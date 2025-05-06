@@ -1,9 +1,7 @@
 ﻿using App.Core.Entities.PromotionManagment;
-using App.Core.Entities.UserManagment;
 using App.Core.Interfaces.UnitOfWork;
 using App.Core.Result;
 using App.Persistance.DbContext;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace App.Services.Services.Promotion
@@ -17,7 +15,6 @@ namespace App.Services.Services.Promotion
             _unitOfWork = unitOfWork;
             _context = context;
         }
-
 
         /// <summary>
         /// Kupon oluşturma işlemi
@@ -221,6 +218,5 @@ namespace App.Services.Services.Promotion
 
             return ServiceResult.SuccessResult("Müşteriye başarıyla kupon ataması gerçekleştirildi.");
         }
-
     }
 }

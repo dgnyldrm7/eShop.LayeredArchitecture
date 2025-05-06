@@ -3,7 +3,7 @@ using App.Core.Interfaces;
 using App.Core.Interfaces.UnitOfWork;
 using Microsoft.Extensions.Logging;
 
-namespace App.Services.Services.Product
+namespace App.Services.Services.ProductManagmentService
 {
     public class ProductService
     {
