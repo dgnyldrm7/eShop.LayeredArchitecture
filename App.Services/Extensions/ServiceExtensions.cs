@@ -13,7 +13,7 @@ namespace App.Services.Extensions
         {
             builder.Services.AddScoped<ProductService>();
 
-            builder.Services.AddScoped<UserRegistrationService>();
+           // builder.Services.AddScoped<UserRegistrationService>();
 
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
         }
