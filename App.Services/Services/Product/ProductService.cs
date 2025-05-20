@@ -9,37 +9,37 @@ namespace App.Services.Services.Product
     {
         private readonly ILogger<ProductService> _logger;
 
-        private readonly IGenericRepository<Product> _productRepository;
+        private readonly IGenericRepository<Core.Entities.ProductManagment.Product> _productRepository;
 
         private readonly IUnitOfWork unitOfWork;
 
-        public ProductService(IGenericRepository<Product> productRepository, ILogger<ProductService> logger, IUnitOfWork unitOfWork)
+        public ProductService(IGenericRepository<Core.Entities.ProductManagment.Product> productRepository, ILogger<ProductService> logger, IUnitOfWork unitOfWork)
         {
             _productRepository = productRepository;
             _logger = logger;
             this.unitOfWork = unitOfWork;
         }
 
-        public async Task<IEnumerable<Product>> GetAllProductsAsync()
+        public async Task<IEnumerable<Core.Entities.ProductManagment.Product>> GetAllProductsAsync()
         {
             var products = await _productRepository.GetAllAsync();
 
             return products;
         }
 
-        public async Task<Product?> GetProductByIdAsync(int id)
+        public async Task<Core.Entities.ProductManagment.Product?> GetProductByIdAsync(int id)
         {
             return await _productRepository.GetByIdAsync(id);
         }
 
-        public async Task AddProductAsync(Product product)
+        public async Task AddProductAsync(Core.Entities.ProductManagment.Product product)
         {
             _productRepository.Add(product);
 
             await unitOfWork.SaveChangesAsync(CancellationToken.None);
         }
 
-        public async Task UpdateProductAsync(Product product)
+        public async Task UpdateProductAsync(Core.Entities.ProductManagment.Product product)
         {
             _productRepository.Update(product);
 
