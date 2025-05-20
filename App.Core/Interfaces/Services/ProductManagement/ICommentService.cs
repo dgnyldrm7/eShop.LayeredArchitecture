@@ -2,7 +2,7 @@ using App.Core.Entities.ProductManagment;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace App.Core.Interfaces.Services
+namespace App.Core.Interfaces.Services.ProductManagement
 {
     public interface ICommentService
     {

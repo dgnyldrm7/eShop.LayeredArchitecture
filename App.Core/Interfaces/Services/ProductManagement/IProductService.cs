@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace App.Core.Interfaces.Services;
+namespace App.Core.Interfaces.Services.ProductManagement;
 public interface IProductService
 {
     Task<IEnumerable<Product>> GetAllProductsAsync();

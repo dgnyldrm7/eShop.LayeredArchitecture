@@ -1,6 +1,6 @@
 using App.Core.Entities.ProductManagment;
 using App.Core.Interfaces;
-using App.Core.Interfaces.Services;
+using App.Core.Interfaces.Services.ProductManagement;
 using App.Core.Interfaces.UnitOfWork;
 using Microsoft.Extensions.Logging;
 
@@ -26,6 +26,7 @@ namespace App.Services.Services.Product
         {
             return await _productPhotoRepository.GetAllAsync();
         }
+
 
         public async Task<ProductPhoto?> GetProductPhotoByIdAsync(int id)
         {
