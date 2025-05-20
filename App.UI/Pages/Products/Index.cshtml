@@ -1,0 +1,31 @@
+@page
+@model App.UI.Pages.Products.IndexModel
+@{
+    ViewData["Title"] = "Ürünler";
+}
+
+<h2>Ürünler</h2>
+<div class="row">
+@foreach (var product in Model.Products)
+{
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <img src="@product.FirstPhotoUrl" class="card-img-top" alt="@product.Name" style="height:200px;object-fit:cover;">
+            <div class="card-body">
+                <h5 class="card-title">@product.Name</h5>
+                <p class="card-text">@product.Description</p>
+                <p class="card-text"><strong>@product.RegularPrice.ToString("C")</strong></p>
+                <form method="post">
+                    <input type="hidden" name="productId" value="@product.Id" />
+                    <button type="submit" name="action" value="addToCart" class="btn btn-primary">Sepete Ekle</button>
+                    <button type="submit" name="action" value="addToFavorites" class="btn btn-outline-danger">Favorilere Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+</div>
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert alert-info mt-2">@Model.Message</div>
+}

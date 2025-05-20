@@ -1,0 +1,36 @@
+@page
+@model App.UI.Pages.CartModel
+@{
+    ViewData["Title"] = "Sepetim";
+}
+
+<h2>Sepetim</h2>
+@if (Model.CartItems.Any())
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Ürün</th>
+                <th>Adet</th>
+                <th>Fiyat</th>
+                <th>Toplam</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model.CartItems)
+        {
+            <tr>
+                <td>@item.Product?.Name</td>
+                <td>@item.Quantity</td>
+                <td>@item.Product?.RegularPrice.ToString("C")</td>
+                <td>@((item.Quantity * (item.Product?.RegularPrice ?? 0)).ToString("C"))</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <a href="/Products" class="btn btn-primary">Alışverişe Devam Et</a>
+}
+else
+{
+    <div class="alert alert-info">Sepetinizde ürün yok.</div>
+}

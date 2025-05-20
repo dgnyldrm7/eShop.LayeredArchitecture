@@ -31,7 +31,7 @@ namespace App.Services.Extensions
             builder.Services.AddScoped<IFavoriteService, FavoriteService>();
             builder.Services.AddScoped<ICartService, CartService>();
             builder.Services.AddScoped<ICartItemService, CartItemService>();
-
+            builder.Services.AddScoped<IAuthService, AuthService>();
 
             // OrderManagement
             builder.Services.AddScoped<IOrderService, OrderService>();

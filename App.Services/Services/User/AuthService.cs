@@ -1,5 +1,6 @@
 ﻿using App.Core.DTOs;
 using App.Core.Entities.UserManagment;
+using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Core.Result;
 using Microsoft.AspNetCore.Http;
@@ -8,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace App.Services.Services.User
 {
-    public class AuthService
+    public class AuthService : IAuthService
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly SignInManager<AppUser> _signInManager;
@@ -107,6 +108,11 @@ namespace App.Services.Services.User
                 await unitOfWork.RollbackAsync(CancellationToken.None);
                 return ServiceResult.FailResult("Kayıt sırasında hata oluştu: " + ex.Message);
             }
+        }
+
+        public async Task Logout(object response)
+        {
+            await _signInManager.SignOutAsync();
         }
 
 

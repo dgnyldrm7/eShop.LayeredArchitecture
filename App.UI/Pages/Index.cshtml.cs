@@ -1,6 +1,5 @@
 using App.Core.Entities.ProductManagment;
 using App.Core.Interfaces.Services.ProductManagement;
-using App.Services.Services.Product;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace App.UI.Pages
