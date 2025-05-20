@@ -1,11 +1,12 @@
 using App.Core.Entities.UserManagment;
 using App.Core.Interfaces;
+using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
 using Microsoft.Extensions.Logging;
 
 namespace App.Services.Services.User
 {
-    public class FavoriteService
+    public class FavoriteService : IFavoriteService
     {
         private readonly ILogger<FavoriteService> _logger;
         private readonly IGenericRepository<Favorite> _favoriteRepository;

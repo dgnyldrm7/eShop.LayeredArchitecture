@@ -21,8 +21,4 @@
     <ProjectReference Include="..\App.Services\App.Services.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="ViewModels\" />
-  </ItemGroup>
-
 </Project>

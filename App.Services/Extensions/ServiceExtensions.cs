@@ -1,4 +1,6 @@
-﻿using App.Core.Interfaces.UnitOfWork;
+﻿using App.Core.Interfaces.Services.ProductManagement;
+using App.Core.Interfaces.Services.UserManagement;
+using App.Core.Interfaces.UnitOfWork;
 using App.Persistance.UnitOfWork;
 using App.Services.Services.Product;
 using App.Services.Services.User;
@@ -11,10 +13,24 @@ namespace App.Services.Extensions
     {
         public static void AddServiceDIContainer(this WebApplicationBuilder builder)
         {
-            builder.Services.AddScoped<ProductService>();
+            // ProductManagement
+            builder.Services.AddScoped<IProductService, ProductService>();
+            builder.Services.AddScoped<IProductPhotoService, ProductPhotoService>();
+            builder.Services.AddScoped<IAnswerService, AnswerService>();
+            builder.Services.AddScoped<ICategoryService, CategoryService>();
+            builder.Services.AddScoped<ICommentService, CommentService>();
+            builder.Services.AddScoped<IRatingService, RatingService>();
+            builder.Services.AddScoped<IQuestionService, QuestionService>();
 
-           // builder.Services.AddScoped<UserRegistrationService>();
+            // UserManagement
+            builder.Services.AddScoped<IAppUserService, AppUserService>();
+            builder.Services.AddScoped<IAppRoleService, AppRoleService>();
+            builder.Services.AddScoped<IAddressService, AddressService>();
+            builder.Services.AddScoped<IFavoriteService, FavoriteService>();
+            builder.Services.AddScoped<ICartService, CartService>();
+            builder.Services.AddScoped<ICartItemService, CartItemService>();
 
+            // UnitOfWork
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
         }
     }

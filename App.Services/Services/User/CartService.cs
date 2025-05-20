@@ -1,11 +1,12 @@
 using App.Core.Entities.UserManagment;
 using App.Core.Interfaces;
+using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
 using Microsoft.Extensions.Logging;
 
 namespace App.Services.Services.User
 {
-    public class CartService
+    public class CartService : ICartService
     {
         private readonly ILogger<CartService> _logger;
         private readonly IGenericRepository<Cart> _cartRepository;
