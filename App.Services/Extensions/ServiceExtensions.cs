@@ -1,7 +1,9 @@
-﻿using App.Core.Interfaces.Services.ProductManagement;
+﻿using App.Core.Interfaces.Services.OrderManagement;
+using App.Core.Interfaces.Services.ProductManagement;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Persistance.UnitOfWork;
+using App.Services.Services.Order;
 using App.Services.Services.Product;
 using App.Services.Services.User;
 using Microsoft.AspNetCore.Builder;
@@ -29,6 +31,14 @@ namespace App.Services.Extensions
             builder.Services.AddScoped<IFavoriteService, FavoriteService>();
             builder.Services.AddScoped<ICartService, CartService>();
             builder.Services.AddScoped<ICartItemService, CartItemService>();
+
+
+            // OrderManagement
+            builder.Services.AddScoped<IOrderService, OrderService>();
+            builder.Services.AddScoped<IPaymentService, PaymentService>();
+            builder.Services.AddScoped<IOrderItemService, OrderItemService>();
+            builder.Services.AddScoped<IShippingService, ShippingService>();
+            builder.Services.AddScoped<ITransactionService, TransactionService>();
 
             // UnitOfWork
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
