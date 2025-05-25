@@ -1,0 +1,445 @@
+<div class="logo">
+    <div class="an">
+        <!-- Overlay -->
+        <div class="overlay"></div>
+        
+        <!--Start Menu Mobile-->
+        <div class="mobi__wrap">
+            <div class="mobile-header">
+                <div class="close-menu over">
+                    <i class="fas fa-times"></i>
+                </div>
+            </div>
+            <div class="search dflex">
+                <input type="text" placeholder="Search for products">
+                <i class="fas fa-search"></i>
+            </div>
+            <div class="tab">
+                <button class="tablinks active" onclick="openCity(event, 'MainMenu')" id="defaultOpen">MENU</button>
+                <button class="tablinks" onclick="openCity(event, 'Categories')">CATEGORIES</button>
+            </div>
+            <div id="MainMenu" class="tabcontent active">
+                <div class="items">
+                    <ul class="mobi__list">
+                        <li><a class="linh" href="/">HOME</a></li>
+                        <li class="mobi__chil">
+                            <i class="fas fa-angle-right"></i>
+                            <a class="linh" href="#">SHOP</a>
+                        </li>
+                        <li><a class="linh" href="#">BLOG</a></li>
+                        <li><a class="linh" href="#">PORTFOLIO</a></li>
+                        <li><a class="linh" href="#">PAGES</a></li>
+                        <li class="mobi__chil">
+                            <i class="fas fa-angle-right"></i>
+                            <a class="linh" href="/Favorites">WISHLIST</a>
+                        </li>
+                        <li><a class="linh" href="#">COMPARE</a></li>
+                        <li><a class="linh" href="/Login">LOGIN/REGISTER</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div id="Categories" class="tabcontent">
+                <div class="items">
+                    <ul class="list__about">
+                        <li class="list___item">
+                            <div class="b">
+                                <img src="~/theme/woodmart/assets/img/chair-1.svg" alt="">
+                                <span>FURNITURE</span>
+                            </div>
+                        </li>
+                        <li class="list___item">
+                            <div class="b">
+                                <img src="~/theme/woodmart/assets/img/knives-1.svg" alt="">
+                                <span>COOKING</span>
+                            </div>
+                        </li>
+                        <li class="list___item">
+                            <div class="b">
+                                <img src="~/theme/woodmart/assets/img/1.svg" alt="">
+                                <span>ACCESSORIES</span>
+                            </div>
+                        </li>
+                        <li class="list___item">
+                            <div class="b">
+                                <img src="~/theme/woodmart/assets/img/2.svg" alt="">
+                                <span>FASHION</span>
+                            </div>
+                        </li>
+                        <li class="list___item">
+                            <div class="b">
+                                <img src="~/theme/woodmart/assets/img/3.svg" alt="">
+                                <span>CLOCK</span>
+                            </div>
+                        </li>
+                        <li class="list___item">
+                            <div class="b">
+                                <img src="~/theme/woodmart/assets/img/4.svg" alt="">
+                                <span>LIGHTING</span>
+                            </div>
+                        </li>
+                        <li class="list___item">
+                            <div class="b">
+                                <img src="~/theme/woodmart/assets/img/5.svg" alt="">
+                                <span>TOYS</span>
+                            </div>
+                        </li>
+                        <li class="list__itemm">
+                            <div class="b">
+                                <img src="~/theme/woodmart/assets/img/6.svg" alt="">
+                                <span>HAND MADE</span>
+                            </div>
+                        </li>
+                        <li class="list__itemm">
+                            <div class="b">
+                                <img src="~/theme/woodmart/assets/img/7.svg" alt="">
+                                <span>MINIMALISM</span>
+                            </div>
+                        </li>
+                        <li class="list__itemm">
+                            <div class="b">
+                                <img src="~/theme/woodmart/assets/img/8.svg" alt="">
+                                <span>ELECTRONICS</span>
+                            </div>
+                        </li>
+                        <li class="list__itemm">
+                            <div class="b">
+                                <img src="~/theme/woodmart/assets/img/9.svg" alt="">
+                                <span>CARS</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!--End Menu Mobile-->
+        <div class="humbeger">
+            <div class="none">
+                <div class="line"></div>
+                <div class="line"></div>
+                <div class="line"></div>
+            </div>
+            <div class="text">
+                <p>MENU</p>
+            </div>
+        </div>
+    </div>    <div class="logo__img">
+        <a href="/">
+            <img src="~/theme/woodmart/assets/img/wood-logo-dark.svg" alt="Woodmart" class="img-fluid">
+        </a>
+    </div>
+    <div class="logo__input">
+        <form class="search-form d-flex">
+            <input class="form-control text" type="text" placeholder="Search for products" name="search">
+            <select class="form-select category-select" name="category">
+                <option value="">Select Category</option>
+                <option value="accessories">Accessories</option>
+                <option value="clocks">Clocks</option>
+                <option value="cooking">Cooking</option>
+                <option value="furniture">Furniture</option>
+                <option value="lighting">Lighting</option>
+                <option value="toys">Toys</option>
+                <option value="uncategorized">Uncategorized</option>
+            </select>
+            <button type="submit" class="btn search-btn">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+    <div class="login">
+        <a href="/Login" class="login-link">LOGIN / REGISTER</a>
+        <a href="/Favorites" class="icon-link">
+            <i class="far fa-heart icon-box" data-notify="0"></i>
+        </a>
+        <a href="#" class="icon-link">
+            <div class="icon icon-box" data-notify="0">
+                <i class="fas fa-random"></i>
+            </div>
+        </a>
+        <a href="/Cart" class="icon-link cart-link">
+            <div class="icon cart-icon" data-notify="0">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <span class="cart-total">$0.00</span>
+        </a>
+    </div>
+</div>
+
+<!-- Mobile Menu JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mobile Menu Toggle
+    const hamburger = document.querySelector('.humbeger');
+    const mobileWrap = document.querySelector('.mobi__wrap');
+    const overlay = document.querySelector('.overlay');
+    const closeBtn = document.querySelector('.over');
+    
+    function openMobileMenu() {
+        mobileWrap.classList.add('showMenu');
+        overlay.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeMobileMenu() {
+        mobileWrap.classList.remove('showMenu');
+        overlay.classList.remove('show');
+        document.body.style.overflow = '';
+    }
+    
+    if (hamburger) {
+        hamburger.addEventListener('click', openMobileMenu);
+    }
+    
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeMobileMenu);
+    }
+    
+    if (overlay) {
+        overlay.addEventListener('click', closeMobileMenu);
+    }
+    
+    // Tab functionality for mobile menu
+    window.openCity = function(evt, cityName) {
+        var i, tabcontent, tablinks;
+        tabcontent = document.getElementsByClassName("tabcontent");
+        for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].classList.remove("active");
+        }
+        tablinks = document.getElementsByClassName("tablinks");
+        for (i = 0; i < tablinks.length; i++) {
+            tablinks[i].classList.remove("active");
+        }
+        document.getElementById(cityName).classList.add("active");
+        evt.currentTarget.classList.add("active");
+    }
+    
+    // Search form
+    const searchForm = document.querySelector('.search-form');
+    if (searchForm) {
+        searchForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const searchTerm = this.querySelector('input[name="search"]').value;
+            const category = this.querySelector('select[name="category"]').value;
+            
+            // Redirect to search page with parameters
+            let searchUrl = '/Search?q=' + encodeURIComponent(searchTerm);
+            if (category) {
+                searchUrl += '&category=' + encodeURIComponent(category);
+            }
+            window.location.href = searchUrl;
+        });
+    }
+});
+</script>
+
+<!-- Mobile Menu Styles -->
+<style>
+/* Overlay */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 998;
+    display: none;
+}
+
+.overlay.show {
+    display: block;
+}
+
+/* Mobile Menu */
+.mobi__wrap {
+    position: fixed;
+    top: 0;
+    left: -100%;
+    width: 300px;
+    height: 100vh;
+    background: white;
+    z-index: 999;
+    transition: left 0.3s ease;
+    overflow-y: auto;
+}
+
+.mobi__wrap.showMenu {
+    left: 0;
+}
+
+.mobile-header {
+    display: flex;
+    justify-content: flex-end;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.close-menu {
+    cursor: pointer;
+    font-size: 20px;
+    color: #666;
+}
+
+.close-menu:hover {
+    color: #83B735;
+}
+
+/* Search in Mobile */
+.mobi__wrap .search {
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.mobi__wrap .search input {
+    flex: 1;
+    border: 1px solid #ddd;
+    padding: 10px;
+    border-radius: 4px 0 0 4px;
+}
+
+.mobi__wrap .search i {
+    background: #83B735;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 0 4px 4px 0;
+    cursor: pointer;
+}
+
+/* Tabs */
+.tab {
+    display: flex;
+    border-bottom: 1px solid #eee;
+}
+
+.tablinks {
+    flex: 1;
+    background: #f8f9fa;
+    border: none;
+    padding: 15px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.tablinks.active,
+.tablinks:hover {
+    background: #83B735;
+    color: white;
+}
+
+/* Tab Content */
+.tabcontent {
+    display: none;
+    padding: 20px;
+}
+
+.tabcontent.active {
+    display: block;
+}
+
+/* Logo Section Improvements */
+.logo__img a {
+    display: block;
+}
+
+.logo__input {
+    flex: 1;
+    max-width: 500px;
+    margin: 0 20px;
+}
+
+.search-form {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.search-form .form-control {
+    border: none;
+    flex: 1;
+    min-width: 200px;
+}
+
+.search-form .form-select {
+    border: none;
+    border-left: 1px solid #ddd;
+    border-right: 1px solid #ddd;
+    border-radius: 0;
+    width: 150px;
+}
+
+.search-btn {
+    background: #83B735;
+    border: none;
+    color: white;
+    padding: 10px 15px;
+}
+
+.search-btn:hover {
+    background: #6fa62a;
+    color: white;
+}
+
+/* Login Section */
+.login {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.login-link {
+    color: #333;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.login-link:hover {
+    color: #83B735;
+}
+
+.icon-link {
+    position: relative;
+    color: #333;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.icon-link:hover {
+    color: #83B735;
+}
+
+.icon-link[data-notify]:not([data-notify="0"]):after {
+    content: attr(data-notify);
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #ff4757;
+    color: white;
+    border-radius: 50%;
+    min-width: 18px;
+    height: 18px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cart-total {
+    font-weight: 600;
+    color: #83B735;
+}
+
+@@media (max-width: 991px) {
+    .logo__input {
+        display: none;
+    }
+}
+
+@@media (max-width: 768px) {
+    .login-link {
+        display: none;
+    }
+    
+    .login {
+        gap: 10px;
+    }
+}
+</style>

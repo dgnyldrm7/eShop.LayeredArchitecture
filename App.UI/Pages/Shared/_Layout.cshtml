@@ -6,67 +6,85 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - morlido.com</title>
+    <title>@ViewData["Title"] - morlido.com</title>    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Owl Carousel -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css">
+    
+    <!-- Fancybox -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fancyapps/fancybox@3.5.7/dist/jquery.fancybox.min.css" />
+    
+    <!-- Woodmart Theme CSS -->
+    <link rel="stylesheet" href="~/theme/woodmart/assets/css/grid.css" />
+    <link rel="stylesheet" href="~/theme/woodmart/assets/css/style.css" />
     <link rel="stylesheet" href="~/css/site.css" />
 </head>
-<body>
-    <header class="bg-white shadow-sm mb-4">
-        <nav class="navbar navbar-expand-lg navbar-light container">
-            <a class="navbar-brand fw-bold text-primary" href="/">morlido.com</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/">Anasayfa</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Products">Ürünler</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Cart">Sepetim</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/Favorites">Favorilerim</a>
-                    </li>
-                    @if (SignInManager.IsSignedIn(User))
-                    {
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                @(User.Identity?.Name ?? "Kullanıcı")
-                            </a>
-                            <ul class="dropdown-menu" aria-labelledby="userDropdown">
-                                <li><a class="dropdown-item" href="/Account/Profile">Profilim</a></li>
-                                <li><a class="dropdown-item" href="/Account/Orders">Siparişlerim</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item text-danger" href="/Logout">Çıkış Yap</a></li>
-                            </ul>
-                        </li>
-                    }
-                    else
-                    {
-                        <li class="nav-item">
-                            <a class="nav-link" href="/Login">Giriş Yap</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/Register">Kayıt Ol</a>
-                        </li>
-                    }
-                </ul>
-            </div>
-        </nav>
-    </header>
+<body>    
+@await Html.PartialAsync("_WoodmartHeader")
+    @await Html.PartialAsync("_WoodmartLogoMenu")
+    @await Html.PartialAsync("_WoodmartMainNav")
     <main role="main" class="pb-3">
         @RenderBody()
     </main>
-    <footer class="footer mt-auto py-4 bg-light border-top">
-        <div class="container text-center">
-            <span class="text-muted">&copy; @DateTime.Now.Year morlido.com | Tüm hakları saklıdır.</span>
-        </div>
-    </footer>
+    @await Html.PartialAsync("_WoodmartFooter")    <!-- jQuery (Woodmart teması için gerekli) -->
+    <script src="~/theme/woodmart/assets/js/plugin/jquery.min.js"></script>
+    
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Owl Carousel JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+    
+    <!-- Fancybox JS -->
+    <script src="https://cdn.jsdelivr.net/gh/fancyapps/fancybox@3.5.7/dist/jquery.fancybox.min.js"></script>
+    
+    <!-- Isotope (Ürün filtreleme için) -->
+    <script src="~/theme/woodmart/assets/js/plugin/isotope.pkgd.min.js"></script>
+      <!-- Woodmart Theme JS -->
+    <script src="~/theme/woodmart/assets/js/main.js"></script>
+    
+    <!-- Woodmart Banner Carousel Initialization -->
+    <script>
+        $(document).ready(function(){
+            // Main banner carousel
+            $('.banner__content .owl-carousel').owlCarousel({
+                loop: true,
+                margin: 0,
+                nav: false,
+                dots: true,
+                autoplay: true,
+                autoplayTimeout: 5000,
+                animateOut: 'fadeOut',
+                animateIn: 'fadeIn',
+                items: 1
+            });
+            
+            // Product carousel (if exists)
+            $('.product-carousel').owlCarousel({
+                loop: true,
+                margin: 20,
+                nav: true,
+                dots: false,
+                autoplay: false,
+                responsive: {
+                    0: { items: 1 },
+                    576: { items: 2 },
+                    768: { items: 3 },
+                    992: { items: 4 },
+                    1200: { items: 5 }
+                }
+            });
+        });
+    </script>
     @RenderSection("Scripts", required: false)
 </body>
 </html>
