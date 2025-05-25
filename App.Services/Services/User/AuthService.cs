@@ -1,5 +1,6 @@
 ﻿using App.Core.DTOs;
 using App.Core.Entities.UserManagment;
+using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Core.Result;
 using Microsoft.AspNetCore.Http;
@@ -8,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace App.Services.Services.User
 {
-    public class AuthService
+    public class AuthService : IAuthService
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly SignInManager<AppUser> _signInManager;
@@ -109,6 +110,11 @@ namespace App.Services.Services.User
             }
         }
 
+        public async Task Logout(object response)
+        {
+            await _signInManager.SignOutAsync();
+        }
+
 
         /// <summary>
         /// Sistemden çıkış yapmayı sağlar. Ekstra var olan cookiyi de silmeye yarar.
@@ -151,19 +157,55 @@ namespace App.Services.Services.User
         }
 
 
-        public void ConfirmEmail()
+        public async Task<ServiceResult> ConfirmEmailAsync(string userId, string token)
         {
-            //confirm email
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                return ServiceResult.FailResult("Kullanıcı bulunamadı.");
+
+            var result = await _userManager.ConfirmEmailAsync(user, token);
+            if (!result.Succeeded)
+                return ServiceResult.FailResult(string.Join("; ", result.Errors.Select(e => e.Description)));
+
+            return ServiceResult.SuccessResult("Email başarıyla onaylandı.");
         }
 
-        public void SendEmailConfirmation()
+        public async Task<ServiceResult> SendEmailConfirmationAsync(string userEmail, Func<string, string, string> confirmationLinkBuilder)
         {
-            //send email confirmation
+            var user = await _userManager.FindByEmailAsync(userEmail);
+            if (user == null)
+                return ServiceResult.FailResult("Kullanıcı bulunamadı.");
+            if (user.EmailConfirmed)
+                return ServiceResult.FailResult("Email zaten onaylanmış.");
+
+            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var confirmationLink = confirmationLinkBuilder(user.Id, token);
+            // TODO: Mail gönderme servisi ile confirmationLink gönderilmeli
+            // örn: await _mailService.SendEmailAsync(user.Email, "Email Onayı", confirmationLink);
+            return ServiceResult.SuccessResult("Onay maili gönderildi.");
         }
 
-        public void SendPasswordResetEmail()
+        public async Task<ServiceResult> SendPasswordResetEmailAsync(string userEmail, Func<string, string, string> resetLinkBuilder)
         {
-            //send password reset email
+            var user = await _userManager.FindByEmailAsync(userEmail);
+            if (user == null)
+                return ServiceResult.FailResult("Kullanıcı bulunamadı.");
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var resetLink = resetLinkBuilder(user.Id, token);
+            // TODO: Mail gönderme servisi ile resetLink gönderilmeli
+            // örn: await _mailService.SendEmailAsync(user.Email, "Şifre Sıfırlama", resetLink);
+            return ServiceResult.SuccessResult("Şifre sıfırlama maili gönderildi.");
+        }
+
+        public async Task<ServiceResult> ResetPasswordAsync(string userId, string token, string newPassword)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                return ServiceResult.FailResult("Kullanıcı bulunamadı.");
+            var result = await _userManager.ResetPasswordAsync(user, token, newPassword);
+            if (!result.Succeeded)
+                return ServiceResult.FailResult(string.Join("; ", result.Errors.Select(e => e.Description)));
+            return ServiceResult.SuccessResult("Şifre başarıyla sıfırlandı.");
         }
     }
 }

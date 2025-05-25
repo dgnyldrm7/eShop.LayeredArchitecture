@@ -1,16 +1,16 @@
 using App.Core.Entities.ProductManagment;
-using App.Services.Services.Product;
+using App.Core.Interfaces.Services.ProductManagement;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace App.UI.Pages
 {
     public class IndexModel : PageModel
     {
-        private readonly ProductService _productService;
+        private readonly IProductService _productService;
 
         public List<Product>? Products { get; set; }
 
-        public IndexModel(ProductService productService)
+        public IndexModel(IProductService productService)
         {
             _productService = productService;
         }

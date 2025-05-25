@@ -10,7 +10,7 @@ namespace App.Persistance.SeedData.UserSeed
         {
             builder.HasData(
             new AppUser
-            {   
+            {
                 Id = "1",
                 UserName = "testuser",
                 NormalizedUserName = "TESTUSER",
@@ -22,7 +22,9 @@ namespace App.Persistance.SeedData.UserSeed
                 IsActive = true,
                 CreatedDate = DateTime.UtcNow,
                 SecurityStamp = Guid.NewGuid().ToString("D"),
-                PasswordHash = "AQAAAAEAACcQAAAAEC4tNDZ4Q3kuvHQGgXV6mkzUayYGuXl0f3kRU6dPFE0Uj6gYX4ZmuCN6PMIqP6ZxDQ==" // "Test123*"
+                PasswordHash = "AQAAAAEAACcQAAAAEC4tNDZ4Q3kuvHQGgXV6mkzUayYGuXl0f3kRU6dPFE0Uj6gYX4ZmuCN6PMIqP6ZxDQ==", // "Test123*"
+                FirstName = "Test",
+                LastName = "User"
             }    
             );
         }
