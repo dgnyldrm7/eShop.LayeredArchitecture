@@ -1,0 +1,332 @@
+@* Woodmart Minimalism Theme Header - Clean & Minimal Design *@
+<div class="minimalism-header">
+    <div class="top-bar">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="header-left">
+                        <span class="minimal-text">FREE SHIPPING FOR ALL ORDER OF $150</span>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="header-right">
+                        <div class="header-links">
+                            <a href="#" class="header-link">LOGIN / REGISTER</a>
+                        </div>
+                        <div class="header-icons">
+                            <a href="#" class="header-icon"><i class="fas fa-search"></i></a>
+                            <a href="#" class="header-icon cart-icon">
+                                <i class="fas fa-shopping-bag"></i>
+                                <span class="cart-count">0</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="main-header">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-lg-3">
+                    <div class="logo-section">
+                        <a href="/" class="logo-link">
+                            <h1 class="minimalism-logo">Woodmart Minimalism</h1>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <nav class="main-navigation">
+                        <ul class="nav-menu">
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">HOME</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">SHOP</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">PRODUCTS</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">PAGES</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">BLOG</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">CONTACT</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+                <div class="col-lg-3">
+                    <div class="search-section">
+                        <form class="search-form">
+                            <input type="text" placeholder="Search products..." class="search-input">
+                            <button type="submit" class="search-btn">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Minimalism Header Styles */
+.minimalism-header {
+    background: #ffffff;
+    border-bottom: 1px solid #eee;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.top-bar {
+    background: #f8f8f8;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.header-left .minimal-text {
+    font-size: 0.85rem;
+    color: #666;
+    letter-spacing: 0.5px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 30px;
+}
+
+.header-links {
+    display: flex;
+    gap: 20px;
+}
+
+.header-link {
+    color: #333;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    transition: color 0.3s ease;
+}
+
+.header-link:hover {
+    color: #666;
+}
+
+.header-icons {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.header-icon {
+    color: #333;
+    font-size: 1.1rem;
+    text-decoration: none;
+    transition: color 0.3s ease;
+    position: relative;
+}
+
+.header-icon:hover {
+    color: #666;
+}
+
+.cart-icon .cart-count {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #333;
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+}
+
+.main-header {
+    padding: 20px 0;
+}
+
+.logo-section .minimalism-logo {
+    font-size: 1.8rem;
+    font-weight: 300;
+    color: #333;
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+
+.logo-link {
+    text-decoration: none;
+}
+
+.main-navigation {
+    text-align: center;
+}
+
+.nav-menu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+}
+
+.nav-item {
+    position: relative;
+}
+
+.nav-link {
+    color: #333;
+    text-decoration: none;
+    font-weight: 400;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    padding: 10px 0;
+    position: relative;
+}
+
+.nav-link:hover {
+    color: #666;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: #333;
+    transition: width 0.3s ease;
+}
+
+.nav-link:hover::after {
+    width: 100%;
+}
+
+.search-section {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.search-form {
+    display: flex;
+    align-items: center;
+    position: relative;
+    max-width: 250px;
+    width: 100%;
+}
+
+.search-input {
+    border: 1px solid #ddd;
+    padding: 12px 45px 12px 15px;
+    width: 100%;
+    font-size: 0.9rem;
+    background: #f8f8f8;
+    border-radius: 0;
+    transition: all 0.3s ease;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #333;
+    background: white;
+}
+
+.search-btn {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    width: 45px;
+    background: transparent;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.search-btn:hover {
+    color: #333;
+}
+
+/* Responsive Design */
+@@media (max-width: 992px) {
+    .header-right {
+        gap: 15px;
+    }
+    
+    .nav-menu {
+        gap: 20px;
+    }
+    
+    .search-form {
+        max-width: 200px;
+    }
+}
+
+@@media (max-width: 768px) {
+    .top-bar {
+        padding: 8px 0;
+    }
+    
+    .header-left .minimal-text {
+        font-size: 0.75rem;
+    }
+    
+    .main-header {
+        padding: 15px 0;
+    }
+    
+    .minimalism-logo {
+        font-size: 1.5rem !important;
+    }
+    
+    .main-navigation {
+        display: none;
+    }
+    
+    .search-form {
+        max-width: 150px;
+    }
+    
+    .search-input {
+        padding: 10px 40px 10px 12px;
+        font-size: 0.85rem;
+    }
+    
+    .search-btn {
+        width: 40px;
+    }
+}
+
+@@media (max-width: 576px) {
+    .header-right {
+        gap: 10px;
+    }
+    
+    .header-icons {
+        gap: 10px;
+    }
+    
+    .search-form {
+        max-width: 120px;
+    }
+}
+</style>
