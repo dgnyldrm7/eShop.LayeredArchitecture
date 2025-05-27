@@ -1,0 +1,27 @@
+@using App.RazorPages.Viewmodels
+@model PopularItemsViewModel
+
+<div class="popular-items">
+    <div class="container-fluid">
+        <div class="row">
+            @foreach (var item in Model.Items)
+            {
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="single-popular-items mb-50 text-center" 
+                         data-aos="fade-up" 
+                         data-aos-duration="1000" 
+                         data-aos-delay="@item.AosDelay">
+                        <div class="popular-img" style="background-image: url('@item.ImageUrl');">
+                            <div class="img-cap">
+                                <span>@item.Name</span>
+                            </div>
+                            <div class="favorit-items">
+                                <a href="@item.ShopUrl" class="btn">Shop Now</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
