@@ -20,8 +20,8 @@ namespace App.Persistance.Extensions
             {
                 //var connectionString = configuration.GetSection(ConnectionStrings.Key).Get<ConnectionStrings>();
 
-                string connectionString = "Data Source=DESKTOP-5ESD6TM\\SQLEXPRESS;Initial Catalog=EcommerceDataBase;Integrated Security=True;Encrypt=True;TrustServerCertificate=True";
-
+                string connectionString =
+                    "Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=ECommerceMorlidoDB;Integrated Security=True;Connect Timeout=30;Encrypt=True;Trust Server Certificate=False;Application Intent=ReadWrite;Multi Subnet Failover=False";
                 options.UseSqlServer(connectionString, sqlServerOptionsAction =>
                 {
                     sqlServerOptionsAction.MigrationsAssembly("App.Persistance");
