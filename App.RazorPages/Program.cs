@@ -50,7 +50,17 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-//Persistance -> All Middleware Congigurations
-app.AddMiddlewares();
+
+app.UseHttpsRedirection();
+
+app.UseStaticFiles();
+
+app.UseRouting();
+
+app.UseAuthentication();
+
+app.UseAuthorization();
+
+app.MapRazorPages();
 
 app.Run();

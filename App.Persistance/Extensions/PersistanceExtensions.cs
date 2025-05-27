@@ -62,21 +62,5 @@ namespace App.Persistance.Extensions
         {
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         }
-
-
-        public static void AddMiddlewares(this WebApplication app)
-        {
-            app.UseHttpsRedirection();
-
-            app.UseStaticFiles();
-
-            app.UseRouting();
-
-            app.UseAuthentication();
-
-            app.UseAuthorization();
-
-            app.MapRazorPages();
-        }
     }
 }
