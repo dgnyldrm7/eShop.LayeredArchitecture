@@ -4,3 +4,54 @@
     ViewData["Title"] = "Home page";
 }
 
+<div class="hero-slider-container">
+    @await Component.InvokeAsync("HeroSlider")
+</div>
+
+<style>
+.hero-slider-container {
+    padding: 2vw; /* Tüm yönlerden eşit boşluk */
+    max-width: 96vw;
+    margin: 0 auto;
+}
+
+/* 4K Ekranlar (2560px ve üzeri) */
+@@media (min-width: 2560px) {
+    .hero-slider-container {
+        max-width: 90vw;
+        padding: 3vw; /* Tüm yönlerden eşit */
+    }
+}
+
+/* 2K Ekranlar (1920px-2559px) */
+@@media (min-width: 1920px) and (max-width: 2559px) {
+    .hero-slider-container {
+        max-width: 92vw;
+        padding: 2.5vw; /* Tüm yönlerden eşit */
+    }
+}
+
+/* Full HD Ekranlar (1200px-1919px) */
+@@media (min-width: 1200px) and (max-width: 1919px) {
+    .hero-slider-container {
+        max-width: 94vw;
+        padding: 2vw; /* Tüm yönlerden eşit */
+    }
+}
+
+/* Tablet Ekranlar (768px ve altı) */
+@@media (max-width: 768px) {
+    .hero-slider-container {
+        max-width: 96vw;
+        padding: 1.5vw; /* Tüm yönlerden eşit */
+    }
+}
+
+/* Mobil Ekranlar (480px ve altı) */
+@@media (max-width: 480px) {
+    .hero-slider-container {
+        max-width: 98vw;
+        padding: 1vw; /* Tüm yönlerden eşit */
+    }
+}
+</style>
