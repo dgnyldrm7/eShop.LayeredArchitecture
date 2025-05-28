@@ -13,6 +13,7 @@ class ProductCardManager {
         this.setupAddToCart();
         this.setupNotifyMe();
         this.setupFavorites();
+        this.setupCategoryFilters();
     }
 
     bindEvents() {
@@ -51,6 +52,12 @@ class ProductCardManager {
                 e.stopPropagation();
                 const button = e.target.classList.contains('btn-fullscreen') ? e.target : e.target.closest('.btn-fullscreen');
                 this.handleFullscreen(button);
+            }        });
+
+        // Category filter buttons
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('category-btn')) {
+                this.handleCategoryFilter(e.target);
             }
         });
 
@@ -480,12 +487,264 @@ class ProductCardManager {
                 }
             }
         });
-    }
-
-    setupFavorites() {
+    }    setupFavorites() {
         // Load saved favorite states on page load
         this.loadFavoriteStates();
         console.log('Favorites functionality initialized');
+    }
+
+    // ============================================
+    // CATEGORY FILTERING FUNCTIONALITY
+    // ============================================
+
+    setupCategoryFilters() {
+        // Initialize category filtering
+        this.currentCategory = 'All';
+        console.log('Category filters initialized');
+    }    handleCategoryFilter(button) {
+        const category = button.getAttribute('data-category');
+        
+        // Don't filter if already selected
+        if (this.currentCategory === category) return;
+        
+        // Add loading state to clicked button
+        button.classList.add('loading');
+        
+        // Update active button after a short delay for better UX
+        setTimeout(() => {
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active', 'loading');
+            });
+            button.classList.add('active');
+            button.classList.remove('loading');
+        }, 150);
+        
+        // Update current category
+        this.currentCategory = category;
+        
+        // Apply filter with smooth animation
+        this.filterProductsByCategory(category);
+        
+        // Track analytics
+        this.trackEvent('category_filter', {
+            category: category,
+            source: 'hot_deals_section',
+            transition_duration: '1200ms'
+        });
+    }filterProductsByCategory(category) {
+        const productCards = document.querySelectorAll('.product-card');
+        const grid = document.querySelector('.products-grid');
+        
+        // Add filtering class to prevent interactions during animation
+        grid.classList.add('filtering');
+        
+        // Show loading indicator
+        this.showFilteringState(true);
+        
+        // Phase 1: Fade out products that don't match (300ms)
+        productCards.forEach((card, index) => {
+            const productCategory = card.getAttribute('data-category');
+            const shouldShow = category === 'All' || productCategory === category;
+            
+            if (!shouldShow) {
+                // Stagger the fade out animation
+                setTimeout(() => {
+                    card.classList.add('fade-out');
+                }, index * 50);
+            }
+        });
+        
+        // Phase 2: After fade out, hide and show matching products (600ms delay)
+        setTimeout(() => {
+            let visibleIndex = 0;
+            
+            productCards.forEach(card => {
+                const productCategory = card.getAttribute('data-category');
+                const shouldShow = category === 'All' || productCategory === category;
+                
+                if (shouldShow) {
+                    card.classList.remove('hidden', 'fade-out');
+                    // Reset animation delay for staggered entrance
+                    card.style.animationDelay = `${visibleIndex * 0.1}s`;
+                    card.classList.add('fade-in');
+                    visibleIndex++;
+                } else {
+                    card.classList.add('hidden');
+                    card.classList.remove('fade-out');
+                }
+            });
+            
+            // Phase 3: Clean up after all animations complete (1200ms total)
+            setTimeout(() => {
+                grid.classList.remove('filtering');
+                this.showFilteringState(false);
+                
+                // Clean up animation classes and reset delays
+                productCards.forEach(card => {
+                    card.classList.remove('fade-in');
+                    card.style.animationDelay = '';
+                });
+                
+                // Trigger AOS refresh if available
+                if (typeof AOS !== 'undefined') {
+                    AOS.refresh();
+                }
+            }, 800);
+            
+        }, 300);
+        
+        // Update product count display
+        setTimeout(() => {
+            this.updateProductCount(category);
+        }, 600);
+    }
+
+    showFilteringState(show) {
+        const grid = document.querySelector('.products-grid');
+        
+        if (show) {
+            // Add subtle loading indicator
+            if (!document.querySelector('.filter-loading')) {
+                const loader = document.createElement('div');
+                loader.className = 'filter-loading';
+                loader.innerHTML = `
+                    <div class="loading-spinner"></div>
+                    <span>Filtering products...</span>
+                `;
+                loader.style.cssText = `
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    z-index: 10;
+                    background: rgba(255, 255, 255, 0.95);
+                    padding: 20px;
+                    border-radius: 8px;
+                    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    font-size: 0.9rem;
+                    color: #666;
+                    opacity: 0;
+                    transition: opacity 0.3s ease;
+                `;
+                
+                const spinner = loader.querySelector('.loading-spinner');
+                spinner.style.cssText = `
+                    width: 20px;
+                    height: 20px;
+                    border: 2px solid #f3f3f3;
+                    border-top: 2px solid #1a1a1a;
+                    border-radius: 50%;
+                    animation: spin 1s linear infinite;
+                `;
+                
+                // Add spinner animation
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes spin {
+                        0% { transform: rotate(0deg); }
+                        100% { transform: rotate(360deg); }
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                grid.style.position = 'relative';
+                grid.appendChild(loader);
+                
+                // Fade in loader
+                setTimeout(() => {
+                    loader.style.opacity = '1';
+                }, 10);
+            }
+        } else {
+            const loader = document.querySelector('.filter-loading');
+            if (loader) {
+                loader.style.opacity = '0';
+                setTimeout(() => {
+                    if (loader.parentNode) {
+                        loader.parentNode.removeChild(loader);
+                    }
+                }, 300);
+            }
+        }
+    }    updateProductCount(category) {
+        const productCards = document.querySelectorAll('.product-card');
+        let visibleCount = 0;
+        let totalCount = productCards.length;
+        
+        productCards.forEach(card => {
+            const productCategory = card.getAttribute('data-category');
+            if (category === 'All' || productCategory === category) {
+                visibleCount++;
+            }
+        });
+        
+        // Update section title with count and smooth animation
+        const sectionTitle = document.querySelector('.section-title');
+        if (sectionTitle) {
+            const baseTitle = 'Hot Deal Products';
+            let newTitle;
+            
+            if (category === 'All') {
+                newTitle = `${baseTitle} (${totalCount} products)`;
+            } else {
+                newTitle = `${baseTitle} - ${category} (${visibleCount} product${visibleCount !== 1 ? 's' : ''})`;
+            }
+            
+            // Animate title change
+            sectionTitle.style.transition = 'opacity 0.3s ease';
+            sectionTitle.style.opacity = '0.7';
+            
+            setTimeout(() => {
+                sectionTitle.textContent = newTitle;
+                sectionTitle.style.opacity = '1';
+            }, 150);
+        }
+        
+        // Update category button with count if desired
+        this.updateCategoryButtonCounts();
+        
+        // Track filter results
+        this.trackEvent('category_filter_complete', {
+            category: category,
+            visible_products: visibleCount,
+            total_products: totalCount,
+            filter_efficiency: ((visibleCount / totalCount) * 100).toFixed(1) + '%'
+        });
+    }
+
+    updateCategoryButtonCounts() {
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const productCards = document.querySelectorAll('.product-card');
+        
+        categoryButtons.forEach(button => {
+            const category = button.getAttribute('data-category');
+            let count = 0;
+            
+            if (category === 'All') {
+                count = productCards.length;
+            } else {
+                productCards.forEach(card => {
+                    if (card.getAttribute('data-category') === category) {
+                        count++;
+                    }
+                });
+            }
+            
+            // Add count to button text if not already present
+            const buttonText = button.textContent.split(' (')[0]; // Remove existing count
+            const originalText = button.getAttribute('data-original-text') || buttonText;
+            button.setAttribute('data-original-text', originalText);
+            
+            // Only show count for non-active buttons to keep design clean
+            if (!button.classList.contains('active')) {
+                button.textContent = `${originalText} (${count})`;
+            } else {
+                button.textContent = originalText;
+            }
+        });
     }
 }
 

@@ -9,16 +9,31 @@
 
 <link rel="stylesheet" href="~/css/product-cards.css" />
 
-<section class="hot-deals-section">
-    <div class="container">
+<section class="hot-deals-section">    <div class="container">
         <div class="section-header text-center mb-5">
             <h2 class="section-title">@Model.SectionTitle</h2>
         </div>
         
-        <div class="products-grid">
-            @foreach (var product in Model.Products)
+        <!-- Category Filter Buttons -->
+        <div class="category-filter-container">
+            <div class="category-buttons">
+                <button class="category-btn active" data-category="All">All Products</button>
+                <button class="category-btn" data-category="Furniture">Furniture</button>
+                <button class="category-btn" data-category="Electronics">Electronics</button>
+                <button class="category-btn" data-category="Clothing">Clothing</button>
+                <button class="category-btn" data-category="Lighting">Lighting</button>
+                <button class="category-btn" data-category="Office">Office</button>
+                <button class="category-btn" data-category="Storage">Storage</button>
+                <button class="category-btn" data-category="Decoration">Decoration</button>
+            </div>
+        </div>
+        
+        <div class="products-grid">            @foreach (var product in Model.Products)
             {
-                <div class="product-card">
+                <div class="product-card" data-category="@product.Category"
+                     data-aos="fade-up" 
+                     data-aos-duration="600" 
+                     data-aos-delay="@((Model.Products.IndexOf(product) * 100))">
                     <!-- Product Image with Badges -->
                     <div class="product-image-container">
                         <img src="@product.ImageUrl" alt="@product.Name" class="product-image" loading="lazy">

@@ -19,8 +19,7 @@ public class HotDealProductsViewComponent : ViewComponent
     private List<ProductViewModel> GenerateSampleProducts()
     {
         return new List<ProductViewModel>
-        {
-            new ProductViewModel
+        {            new ProductViewModel
             {
                 Id = 1,
                 Name = "Modern Minimalist Chair",
@@ -31,9 +30,9 @@ public class HotDealProductsViewComponent : ViewComponent
                 IsOnSale = true,
                 IsOutOfStock = false,
                 Rating = 5,
-                ProductUrl = "/products/modern-minimalist-chair"
-            },
-            new ProductViewModel
+                ProductUrl = "/products/modern-minimalist-chair",
+                Category = "Furniture"
+            },            new ProductViewModel
             {
                 Id = 2,
                 Name = "Scandinavian Dining Table",
@@ -44,9 +43,9 @@ public class HotDealProductsViewComponent : ViewComponent
                 IsOnSale = false,
                 IsOutOfStock = false,
                 Rating = 4,
-                ProductUrl = "/products/scandinavian-dining-table"
-            },
-            new ProductViewModel
+                ProductUrl = "/products/scandinavian-dining-table",
+                Category = "Furniture"
+            },            new ProductViewModel
             {
                 Id = 3,
                 Name = "Luxury Velvet Sofa",
@@ -57,7 +56,8 @@ public class HotDealProductsViewComponent : ViewComponent
                 IsOnSale = true,
                 IsOutOfStock = false,
                 Rating = 5,
-                ProductUrl = "/products/luxury-velvet-sofa"
+                ProductUrl = "/products/luxury-velvet-sofa",
+                Category = "Furniture"
             },
             new ProductViewModel
             {
@@ -70,7 +70,8 @@ public class HotDealProductsViewComponent : ViewComponent
                 IsOnSale = false,
                 IsOutOfStock = true,
                 Rating = 4,
-                ProductUrl = "/products/industrial-coffee-table"
+                ProductUrl = "/products/industrial-coffee-table",
+                Category = "Furniture"
             },
             new ProductViewModel
             {
@@ -83,7 +84,8 @@ public class HotDealProductsViewComponent : ViewComponent
                 IsOnSale = true,
                 IsOutOfStock = false,
                 Rating = 4,
-                ProductUrl = "/products/contemporary-bookshelf"
+                ProductUrl = "/products/contemporary-bookshelf",
+                Category = "Storage"
             },
             new ProductViewModel
             {
@@ -96,7 +98,8 @@ public class HotDealProductsViewComponent : ViewComponent
                 IsOnSale = false,
                 IsOutOfStock = false,
                 Rating = 5,
-                ProductUrl = "/products/ergonomic-office-chair"
+                ProductUrl = "/products/ergonomic-office-chair",
+                Category = "Office"
             },
             new ProductViewModel
             {
@@ -109,7 +112,8 @@ public class HotDealProductsViewComponent : ViewComponent
                 IsOnSale = true,
                 IsOutOfStock = true,
                 Rating = 3,
-                ProductUrl = "/products/marble-side-table"
+                ProductUrl = "/products/marble-side-table",
+                Category = "Decoration"
             },
             new ProductViewModel
             {
@@ -121,8 +125,66 @@ public class HotDealProductsViewComponent : ViewComponent
                 IsNew = false,
                 IsOnSale = false,
                 IsOutOfStock = false,
+                Rating = 4,                ProductUrl = "/products/designer-floor-lamp",
+                Category = "Lighting"
+            },
+            // Electronics Category
+            new ProductViewModel
+            {
+                Id = 9,
+                Name = "Wireless Bluetooth Headphones",
+                ImageUrl = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                Price = 199.99m,
+                OldPrice = 299.99m,
+                IsNew = true,
+                IsOnSale = true,
+                IsOutOfStock = false,
+                Rating = 5,
+                ProductUrl = "/products/wireless-bluetooth-headphones",
+                Category = "Electronics"
+            },
+            new ProductViewModel
+            {
+                Id = 10,
+                Name = "Smart Watch Series X",
+                ImageUrl = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                Price = 399.00m,
+                OldPrice = null,
+                IsNew = true,
+                IsOnSale = false,
+                IsOutOfStock = false,
                 Rating = 4,
-                ProductUrl = "/products/designer-floor-lamp"
+                ProductUrl = "/products/smart-watch-series-x",
+                Category = "Electronics"
+            },
+            // Clothing Category
+            new ProductViewModel
+            {
+                Id = 11,
+                Name = "Premium Cotton T-Shirt",
+                ImageUrl = "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                Price = 29.99m,
+                OldPrice = 39.99m,
+                IsNew = false,
+                IsOnSale = true,
+                IsOutOfStock = false,
+                Rating = 4,
+                ProductUrl = "/products/premium-cotton-t-shirt",
+                Category = "Clothing"
+            },
+            new ProductViewModel
+            {
+                Id = 12,
+                Name = "Designer Denim Jacket",
+                ImageUrl = "https://images.unsplash.com/photo-1551028719-00167b16eac5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                Price = 89.99m,
+                OldPrice = null,
+                IsNew = true,
+                IsOnSale = false,
+                IsOutOfStock = false,
+                Rating = 5,
+                ProductUrl = "/products/designer-denim-jacket",
+                Category = "Clothing"
             }
         };
     }

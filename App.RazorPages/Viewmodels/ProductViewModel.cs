@@ -49,12 +49,15 @@ namespace App.RazorPages.Viewmodels
         /// <summary>
         /// Star rating from 1 to 5 (displayed as ★★★★★)
         /// </summary>
-        public int Rating { get; set; } = 5;
-
-        /// <summary>
+        public int Rating { get; set; } = 5;        /// <summary>
         /// Product URL for navigation
         /// </summary>
         public string ProductUrl { get; set; } = "#";
+
+        /// <summary>
+        /// Product category for filtering
+        /// </summary>
+        public string Category { get; set; } = "All";
 
         /// <summary>
         /// Calculates the discount percentage if OldPrice is available
