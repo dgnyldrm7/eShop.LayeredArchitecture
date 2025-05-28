@@ -43,9 +43,80 @@
                         </ul>
                     </div>
                 </div>
-            </div>
-            <div class="canvas__open">
+            </div>            <div class="canvas__open" id="mobile-menu-trigger">
                 <i class="fa fa-bars"></i>
             </div>
         </div>
     </header>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" id="mobile-menu-overlay"></div>
+
+    <!-- Mobile Menu Sidebar -->
+    <div class="mobile-nav wd-side-hidden wd-side-hidden-nav" id="mobile-menu">
+        <div class="wd-heading">
+            <div class="close-side-widget wd-action-btn wd-style-text wd-cross-icon" id="mobile-menu-close">
+                <a href="#" rel="nofollow">Close</a>
+            </div>
+        </div>
+        
+        <!-- Mobile Search -->
+        <div class="mobile-search">
+            <form class="searchform">
+                <input type="text" placeholder="Search for products..." name="s">
+                <button type="submit"><i class="fa fa-search"></i></button>
+            </form>
+        </div>
+
+        <!-- Mobile Menu Tabs -->
+        <ul class="wd-nav wd-nav-mob-tab wd-style-underline">
+            <li class="mobile-tab-title mobile-pages-title wd-active" data-menu="pages">
+                <a href="#" rel="nofollow noopener">
+                    <span class="nav-link-text">Menu</span>
+                </a>
+            </li>
+        </ul>
+
+        <!-- Mobile Menu Content -->
+        <div class="mobile-pages-menu menu wd-nav wd-nav-mobile wd-active">
+            <ul>
+                <li><a href="./index.html">Home</a></li>
+                <li class="menu-item-has-children">
+                    <a href="#">Women's</a>
+                    <span class="wd-nav-opener"></span>
+                    <ul class="wd-sub-menu">
+                        <li><a href="#">Dresses</a></li>
+                        <li><a href="#">Tops</a></li>
+                        <li><a href="#">Shoes</a></li>
+                    </ul>
+                </li>
+                <li class="menu-item-has-children">
+                    <a href="#">Men's</a>
+                    <span class="wd-nav-opener"></span>
+                    <ul class="wd-sub-menu">
+                        <li><a href="#">Shirts</a></li>
+                        <li><a href="#">Pants</a></li>
+                        <li><a href="#">Shoes</a></li>
+                    </ul>
+                </li>
+                <li><a href="./shop.html">Shop</a></li>
+                <li class="menu-item-has-children">
+                    <a href="#">Pages</a>
+                    <span class="wd-nav-opener"></span>
+                    <ul class="wd-sub-menu">
+                        <li><a href="./product-details.html">Product Details</a></li>
+                        <li><a href="./shop-cart.html">Shop Cart</a></li>
+                        <li><a href="./checkout.html">Checkout</a></li>
+                        <li><a href="./blog-details.html">Blog Details</a></li>
+                    </ul>
+                </li>
+                <li><a href="./blog.html">Blog</a></li>
+                <li><a href="./contact.html">Contact</a></li>
+                <li><a href="#">Login</a></li>
+                <li><a href="#">Register</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Mobile Menu Background Overlay -->
+    <div class="wd-close-side" id="mobile-menu-bg-overlay"></div>
