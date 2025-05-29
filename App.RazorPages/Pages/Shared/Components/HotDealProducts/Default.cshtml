@@ -1,0 +1,120 @@
+﻿@using App.RazorPages.Viewmodels
+@model ProductListViewModel
+
+@{
+    // Include CSS and JS for product cards
+    ViewData["AdditionalCSS"] = "/css/product-cards.css";
+    ViewData["AdditionalJS"] = "/js/product-cards.js";
+}
+
+<link rel="stylesheet" href="~/css/product-cards.css" />
+
+<section class="hot-deals-section">    <div class="container">
+        <div class="section-header text-center mb-5">
+            <h2 class="section-title">@Model.SectionTitle</h2>
+        </div>
+        
+        <!-- Category Filter Buttons -->
+        <div class="category-filter-container">
+            <div class="category-buttons">
+                <button class="category-btn active" data-category="All">All Products</button>
+                <button class="category-btn" data-category="Furniture">Furniture</button>
+                <button class="category-btn" data-category="Electronics">Electronics</button>
+                <button class="category-btn" data-category="Clothing">Clothing</button>
+                <button class="category-btn" data-category="Lighting">Lighting</button>
+                <button class="category-btn" data-category="Office">Office</button>
+                <button class="category-btn" data-category="Storage">Storage</button>
+                <button class="category-btn" data-category="Decoration">Decoration</button>
+            </div>
+        </div>
+        
+        <div class="products-grid">            @foreach (var product in Model.Products)
+            {
+                <div class="product-card" data-category="@product.Category"
+                     data-aos="fade-up" 
+                     data-aos-duration="600" 
+                     data-aos-delay="@((Model.Products.IndexOf(product) * 100))">
+                    <!-- Product Image with Badges -->
+                    <div class="product-image-container">
+                        <img src="@product.ImageUrl" alt="@product.Name" class="product-image" loading="lazy">
+                        
+                        <!-- Badges Overlay -->
+                        <div class="product-badges">
+                            @if (product.IsOutOfStock)
+                            {
+                                <span class="badge badge-out-of-stock">OUT OF STOCK</span>
+                            }
+                            else
+                            {
+                                @if (product.IsNew)
+                                {
+                                    <span class="badge badge-new">NEW</span>
+                                }
+                                @if (product.IsOnSale)
+                                {
+                                    <span class="badge badge-sale">SALE</span>
+                                    @if (product.DiscountPercentage.HasValue)
+                                    {
+                                        <span class="badge badge-discount">-@product.DiscountPercentage%</span>
+                                    }
+                                }                        }
+                        </div>
+                          <!-- Action Buttons Container -->
+                        <div class="action-buttons-container">
+                            <button class="btn-favorite" data-product-id="@product.Id" title="Add to Favorites">
+                                <i class="far fa-heart"></i>
+                            </button>
+                            <a href="@product.ProductUrl" class="btn-quick-view" data-product-id="@product.Id" title="Quick View">
+                                <i class="fas fa-search-plus"></i>
+                            </a>
+                            <button class="btn-fullscreen" data-product-id="@product.Id" data-image-url="@product.ImageUrl" title="View Fullscreen">
+                                <i class="fas fa-expand"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Product Info -->
+                    <div class="product-info">
+                        <h3 class="product-title">
+                            <a href="@product.ProductUrl">@product.Name</a>
+                        </h3>
+                        
+                        <!-- Star Rating -->
+                        <div class="product-rating">
+                            <span class="stars" title="@product.Rating out of 5 stars">@product.StarRatingDisplay</span>
+                        </div>
+                        
+                        <!-- Price -->
+                        <div class="product-price">
+                            @if (product.OldPrice.HasValue)
+                            {
+                                <span class="price-old">$@product.OldPrice.Value.ToString("F2")</span>
+                                <span class="price-current">$@product.Price.ToString("F2")</span>
+                            }
+                            else
+                            {
+                                <span class="price-current">$@product.Price.ToString("F2")</span>
+                            }
+                        </div>
+                        
+                        <!-- Add to Cart Button -->
+                        @if (!product.IsOutOfStock)
+                        {
+                            <button class="btn-add-to-cart" data-product-id="@product.Id">
+                                Add to Cart
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn-notify-me" data-product-id="@product.Id">
+                                Notify When Available
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<script src="~/js/product-cards.js"></script>

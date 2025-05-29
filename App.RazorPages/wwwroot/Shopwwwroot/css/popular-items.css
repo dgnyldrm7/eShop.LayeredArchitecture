@@ -1,0 +1,304 @@
+/* Popular Items Modern Card Styles */
+.popular-items {
+    padding: 20px 0 50px 0;
+    background: #f8fafc;
+}
+
+.popular-items .container-fluid {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+.single-popular-items {
+    position: relative;
+    height: 400px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    margin-bottom: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.single-popular-items:hover {
+    transform: translateY(-12px) scale(1.03);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.2);
+}
+
+.popular-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.popular-img::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+        135deg, 
+        rgba(0, 0, 0, 0.3) 0%, 
+        rgba(0, 0, 0, 0.1) 50%,
+        rgba(0, 0, 0, 0.4) 100%
+    );
+    transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.single-popular-items:hover .popular-img::before {
+    background: linear-gradient(
+        135deg, 
+        rgba(0, 0, 0, 0.7) 0%, 
+        rgba(0, 0, 0, 0.5) 50%,
+        rgba(0, 0, 0, 0.8) 100%
+    );
+    animation: animate__animated animate__fadeIn;
+    animation-duration: 0.6s;
+}
+
+.popular-img img {
+    display: none; /* Artık arka plan resmi kullanıyoruz */
+}
+
+/* Category Label - Full Width Bottom Band */
+.img-cap {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(20px);
+    padding: 20px 30px;
+    border: none;
+    border-radius: 0;
+    transform: translateY(100%);
+    opacity: 1;
+    transition: transform 0.5s ease-out;
+}
+
+.single-popular-items:hover .img-cap {
+    transform: translateY(0);
+}
+
+/* Custom fast slide animation */
+@keyframes fastSlideUp {
+    from {
+        transform: translateY(100%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
+.single-popular-items:hover .img-cap {
+    animation: fastSlideUp 0.3s ease-out forwards;
+}
+
+.img-cap span {
+    font-weight: 600;
+    font-size: 16px;
+    color: #ffffff;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    display: block;
+    text-align: center;
+}
+
+/* Shop Now Button - Orta */
+.favorit-items {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 1;
+    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.favorit-items .btn {
+    background: rgba(255, 255, 255, 1);
+    color: #1a1a1a;
+    border: none;
+    padding: 16px 32px;
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    text-decoration: none;
+    display: inline-block;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+}
+
+.favorit-items .btn:hover {
+    background: #1a1a1a;
+    color: #ffffff;
+    transform: scale(1.08);
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+    text-decoration: none;
+    animation: animate__animated animate__pulse;
+    animation-duration: 0.8s;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .popular-items {
+        padding: 15px 0 40px 0;
+    }
+    
+    .single-popular-items {
+        height: 320px;
+        margin-bottom: 25px;
+    }
+      .img-cap {
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 15px 20px;
+        border-radius: 0;
+    }
+    
+    .img-cap span {
+        font-size: 14px;
+        letter-spacing: 0.5px;
+    }
+    
+    .favorit-items .btn {
+        padding: 14px 28px;
+        font-size: 13px;
+        letter-spacing: 1px;
+    }
+}
+
+@media (max-width: 576px) {
+    .popular-items .container-fluid {
+        padding: 0;
+        width: 100%;
+        max-width: 100%;
+    }
+    
+    .single-popular-items {
+        height: 280px;
+        margin-bottom: 20px;
+    }
+      .img-cap {
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 12px 15px;
+        border-radius: 0;
+    }
+    
+    .img-cap span {
+        font-size: 12px;
+        letter-spacing: 0.3px;
+    }
+    
+    .favorit-items .btn {
+        padding: 12px 24px;
+        font-size: 12px;
+    }
+    
+    /* Mobile: Ensure no gaps */
+    .popular-items .row {
+        margin-left: 0;
+        margin-right: 0;
+    }
+    
+    .popular-items .row .col-lg-3,
+    .popular-items .row .col-md-6,
+    .popular-items .row .col-sm-6 {
+        padding-left: 0;
+        padding-right: 0;
+    }
+}
+
+/* Enhanced AOS animations with Animate.css */
+[data-aos="fade-up"] {
+    opacity: 0;
+    transform: translateY(30px);
+}
+
+[data-aos="fade-up"].aos-animate {
+    opacity: 1;
+    transform: translateY(0);
+    animation: animate__animated animate__fadeInUp;
+    animation-duration: 1s;
+}
+
+/* Additional smooth animations with better easing */
+* {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.single-popular-items * {
+    transition: inherit;
+}
+
+/* Custom Animate.css delays for staggered effect */
+.single-popular-items:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.single-popular-items:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.single-popular-items:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.single-popular-items:nth-child(4) {
+    animation-delay: 0.4s;
+}
+
+/* Remove left padding/margin from first card */
+.popular-items .row .col-lg-3:first-child,
+.popular-items .row .col-md-6:first-child,
+.popular-items .row .col-sm-6:first-child {
+    padding-left: 0;
+    margin-left: 0;
+}
+
+.popular-items .row .col-lg-3:first-child .single-popular-items,
+.popular-items .row .col-md-6:first-child .single-popular-items,
+.popular-items .row .col-sm-6:first-child .single-popular-items {
+    margin-left: 0;
+}
+
+/* Remove right padding/margin from last card */
+.popular-items .row .col-lg-3:last-child,
+.popular-items .row .col-md-6:last-child,
+.popular-items .row .col-sm-6:last-child {
+    padding-right: 0;
+    margin-right: 0;
+}
+
+.popular-items .row .col-lg-3:last-child .single-popular-items,
+.popular-items .row .col-md-6:last-child .single-popular-items,
+.popular-items .row .col-sm-6:last-child .single-popular-items {
+    margin-right: 0;
+}
+
+/* Remove row margins for full width */
+.popular-items .row {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/* Ensure no gaps at edges */
+.popular-items .container-fluid {
+    width: 100%;
+    max-width: 100%;
+}

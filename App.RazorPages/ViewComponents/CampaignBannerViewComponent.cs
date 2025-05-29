@@ -1,0 +1,66 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using App.RazorPages.Viewmodels;
+
+namespace App.RazorPages.ViewComponents
+{
+    public class CampaignBannerViewComponent : ViewComponent
+    {        public IViewComponentResult Invoke()
+        {
+            var model = new TimedCampaignBannerViewModel
+            {
+                Banners = GenerateSampleCampaigns()
+            };
+
+            return View(model);
+        }
+
+        private List<CampaignBanner> GenerateSampleCampaigns()
+        {
+            return new List<CampaignBanner>
+            {
+                new CampaignBanner
+                {
+                    Id = 1,
+                    Title = "Summer 2024",
+                    Subtitle = "Refresh your wardrobe with stunning summer collections",
+                    DiscountText = "SALE 50%",
+                    EndDate = DateTime.Now.AddDays(7), // 7 days from now
+                    ImageUrl = "https://images.unsplash.com/photo-1523359346063-d879354c0ea5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    ButtonText = "SHOP NOW",
+                    ButtonLink = "/products/summer-collection",
+                    TextColor = "#ffffff",
+                    BackgroundColor = "#ff6b35",
+                    IsActive = true
+                },
+                new CampaignBanner
+                {
+                    Id = 2,
+                    Title = "Cyber Week",
+                    Subtitle = "Biggest tech deals of the year - Don't miss out!",
+                    DiscountText = "UP TO 70% OFF",
+                    EndDate = DateTime.Now.AddDays(3), // 3 days from now
+                    ImageUrl = "https://images.unsplash.com/photo-1498049794561-7780e7231661?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    ButtonText = "EXPLORE DEALS",
+                    ButtonLink = "/products/electronics",
+                    TextColor = "#ffffff",
+                    BackgroundColor = "#1a1a1a",
+                    IsActive = true
+                },
+                new CampaignBanner
+                {
+                    Id = 3,
+                    Title = "Home & Garden",
+                    Subtitle = "Transform your living space with elegant furniture",
+                    DiscountText = "SAVE 40%",
+                    EndDate = DateTime.Now.AddDays(12), // 12 days from now
+                    ImageUrl = "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    ButtonText = "DISCOVER MORE",
+                    ButtonLink = "/products/furniture",
+                    TextColor = "#333333",
+                    BackgroundColor = "#f8f8f8",
+                    IsActive = true
+                }
+            };
+        }
+    }
+}

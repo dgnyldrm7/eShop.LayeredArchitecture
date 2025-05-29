@@ -1,0 +1,118 @@
+﻿@model App.RazorPages.ViewComponents.HeroSliderViewComponent.HeroSliderViewModel
+
+<section class="hero-slider swiper" data-auto-slide="@Model.AutoSlideInterval">
+    <div class="swiper-wrapper">
+        @foreach (var slide in Model.Slides)
+        {
+            <div class="swiper-slide">
+                <img src="@slide.ImageUrl" alt="@slide.Title" class="hero-slider__image">
+                <div class="hero-slider__overlay"></div>
+                <div class="hero-slider__content">
+                    <div class="hero-slider__text">
+                        <h1 class="hero-slider__title">@slide.Title</h1>
+                        <p class="hero-slider__subtitle">@slide.Subtitle</p>
+                        <a href="@slide.ButtonUrl" class="hero-slider__cta">
+                            @slide.ButtonText
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }    </div>
+    
+    <!-- Pagination -->
+    <div class="swiper-pagination"></div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const heroSlider = document.querySelector('.hero-slider');
+    if (!heroSlider) {
+        console.error('Hero slider not found!');
+        return;
+    }
+
+    const autoSlideInterval = parseInt(heroSlider.dataset.autoSlide) || 500;    const swiper = new Swiper('.hero-slider', {
+        // Temel ayarlar
+        loop: true,
+        autoplay: {
+            delay: autoSlideInterval,
+            disableOnInteraction: false,
+            pauseOnMouseEnter: true,
+        },
+        effect: 'fade',
+        fadeEffect: {
+            crossFade: true
+        },
+        speed: 800,
+
+        // Pagination
+        pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+            dynamicBullets: false,
+        },
+
+        // Keyboard control
+        keyboard: {
+            enabled: true,
+            onlyInViewport: true,
+        },
+
+        // Enhanced Touch settings for drag experience
+        touchRatio: 1.5,
+        touchAngle: 30,
+        grabCursor: true,
+        simulateTouch: true,
+        allowTouchMove: true,
+        touchStartPreventDefault: false,
+        touchMoveStopPropagation: false,
+        resistance: true,
+        resistanceRatio: 0.85,
+
+        // Responsive breakpoints
+        breakpoints: {
+            320: {
+                autoplay: {
+                    delay: autoSlideInterval + 1000, // Mobilde biraz daha yavaş
+                },
+                touchRatio: 2, // Mobilde daha hassas touch
+            },
+            768: {
+                autoplay: {
+                    delay: autoSlideInterval,
+                },
+                touchRatio: 1.5,
+            }
+        },
+
+        // Events
+        on: {
+            init: function () {
+                console.log('Hero slider initialized with touch experience');
+            },
+            slideChange: function () {
+                console.log('Slide changed to:', this.activeIndex);
+            },
+            touchStart: function() {
+                console.log('Touch started - drag experience active');
+            },
+            touchEnd: function() {
+                console.log('Touch ended');
+            }
+        }
+    });
+
+    // Hover üzerinde otomatik geçişi durdur
+    heroSlider.addEventListener('mouseenter', function() {
+        swiper.autoplay.stop();
+    });
+
+    heroSlider.addEventListener('mouseleave', function() {
+        swiper.autoplay.start();
+    });
+});
+</script>
+
+
+
