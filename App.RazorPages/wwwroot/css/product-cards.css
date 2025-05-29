@@ -22,14 +22,14 @@
     margin: 0;
     transition: all 0.3s ease;
     position: relative;
+    text-align: left; /* Başlık sola hizalansın */
 }
 
 .section-title::after {
     content: '';
     position: absolute;
     bottom: -10px;
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0; /* Ortalamayı kaldırdık, sola hizaladık */
     width: 60px;
     height: 2px;
     background: #1a1a1a;
@@ -39,6 +39,8 @@
 .section-title:hover::after {
     width: 100px;
 }
+
+
 
 /* ============================================
    CATEGORY FILTER BUTTONS

@@ -10,11 +10,11 @@
 <link rel="stylesheet" href="~/css/product-cards.css" />
 
 <section class="hot-deals-section">    <div class="container">
-        <div class="section-header text-center mb-5">
+        <div class="section-header mb-5">
             <h2 class="section-title">@Model.SectionTitle</h2>
         </div>
         
-        <!-- Category Filter Buttons -->
+        <!-- Category Filter Buttons 
         <div class="category-filter-container">
             <div class="category-buttons">
                 <button class="category-btn active" data-category="All">All Products</button>
@@ -27,6 +27,8 @@
                 <button class="category-btn" data-category="Decoration">Decoration</button>
             </div>
         </div>
+        -->
+
         
         <div class="products-grid">            @foreach (var product in Model.Products)
             {
@@ -42,17 +44,17 @@
                         <div class="product-badges">
                             @if (product.IsOutOfStock)
                             {
-                                <span class="badge badge-out-of-stock">OUT OF STOCK</span>
+                                <span class="badge badge-out-of-stock">STOK TÜKENDİ</span>
                             }
                             else
                             {
                                 @if (product.IsNew)
                                 {
-                                    <span class="badge badge-new">NEW</span>
+                                    <span class="badge badge-new">YENİ ÜRÜN</span>
                                 }
                                 @if (product.IsOnSale)
                                 {
-                                    <span class="badge badge-sale">SALE</span>
+                                    <span class="badge badge-sale">İNDİRİM</span>
                                     @if (product.DiscountPercentage.HasValue)
                                     {
                                         <span class="badge badge-discount">-@product.DiscountPercentage%</span>
@@ -64,13 +66,18 @@
                             <button class="btn-favorite" data-product-id="@product.Id" title="Add to Favorites">
                                 <i class="far fa-heart"></i>
                             </button>
-                            <a href="@product.ProductUrl" class="btn-quick-view" data-product-id="@product.Id" title="Quick View">
+
+                            <a href="javascript:void(0);" class="btn-quick-view" data-product-id="@product.Id" title="Ürün Detayı">
                                 <i class="fas fa-search-plus"></i>
                             </a>
+
+
+
                             <button class="btn-fullscreen" data-product-id="@product.Id" data-image-url="@product.ImageUrl" title="View Fullscreen">
                                 <i class="fas fa-expand"></i>
                             </button>
                         </div>
+
                     </div>
                     
                     <!-- Product Info -->
@@ -79,21 +86,22 @@
                             <a href="@product.ProductUrl">@product.Name</a>
                         </h3>
                         
-                        <!-- Star Rating -->
+                        <!-- Star Rating 
                         <div class="product-rating">
                             <span class="stars" title="@product.Rating out of 5 stars">@product.StarRatingDisplay</span>
                         </div>
+                        -->
                         
                         <!-- Price -->
                         <div class="product-price">
                             @if (product.OldPrice.HasValue)
                             {
-                                <span class="price-old">$@product.OldPrice.Value.ToString("F2")</span>
-                                <span class="price-current">$@product.Price.ToString("F2")</span>
+                                <span class="price-old">@product.OldPrice.Value.ToString("F2") TL</span>
+                                <span class="price-current">@product.Price.ToString("F2") TL</span>
                             }
                             else
                             {
-                                <span class="price-current">$@product.Price.ToString("F2")</span>
+                                <span class="price-current">@product.Price.ToString("F2") TL</span>
                             }
                         </div>
                         
@@ -101,13 +109,13 @@
                         @if (!product.IsOutOfStock)
                         {
                             <button class="btn-add-to-cart" data-product-id="@product.Id">
-                                Add to Cart
+                                Sepete Ekle
                             </button>
                         }
                         else
                         {
                             <button class="btn-notify-me" data-product-id="@product.Id">
-                                Notify When Available
+                                Geldiğinde Bildir
                             </button>
                         }
                     </div>
@@ -116,5 +124,154 @@
         </div>
     </div>
 </section>
+
+
+
+<!-- Product Quick View Modal -->
+<div class="modal fade" id="productQuickViewModal" tabindex="-1" aria-labelledby="productQuickViewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title" id="productQuickViewModalLabel">Ürün Detayı</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body modal-body-scrollable">
+                <div class="row">
+                    <!-- Ürün görseli -->
+                    <div class="col-md-6 d-flex justify-content-center align-items-center">
+                        <img id="modalProductImage" src="" alt="" class="img-fluid rounded">
+                    </div>
+
+                    <!-- Ürün bilgisi -->
+                    <div class="col-md-6 d-flex flex-column justify-content-between h-100">
+                        <div>
+                            <h4 id="modalProductName" class="fw-bold mb-3"></h4>
+                            <div class="modal-product-price mb-3">
+                                <span id="modalProductPrice" class="fw-bold fs-4 text-success"></span>
+                            </div>
+                            <p id="modalProductDescription" class="text-muted">Ürün açıklaması burada yer alacak.</p>
+
+                            <div class="d-flex align-items-center mb-3">
+                                <label class="me-3 fw-semibold">Adet:</label>
+                                <div class="input-group" style="width: 120px;">
+                                    <button class="btn btn-outline-secondary" type="button" id="decreaseQty">-</button>
+                                    <input type="number" class="form-control text-center" id="productQuantity" value="1" min="1">
+                                    <button class="btn btn-outline-secondary" type="button" id="increaseQty">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Sabit Sepete Ekle Butonu -->
+                        <div class="sticky-add-to-cart">
+                            <button class="btn btn-dark w-100" id="addToCartBtn">Sepete Ekle</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<style>
+    #modalProductImage {
+        width: 100%;
+        height: 400px;
+        object-fit: contain; /* or 'cover' */
+        border: 1px solid #e0e0e0;
+        background-color: #f9f9f9;
+    }
+
+    /* Modal body'ye scroll ve sabit yükseklik */
+    .modal-body-scrollable {
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+
+    /* Sepete Ekle butonunun sabit kalması */
+    .sticky-add-to-cart {
+        position: sticky;
+        bottom: 0;
+        background: white;
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+        z-index: 10;
+        border-top: 1px solid #eee;
+    }
+
+    /* Küçük ekranlarda modal gövdesinin rahatça görünmesi */
+    @@media (max-width: 768px) {
+        .modal-body-scrollable
+
+    {
+        max-height: 60vh;
+    }
+
+    #modalProductImage {
+        height: 250px;
+    }
+
+    }
+</style>
+
+
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const quickViewButtons = document.querySelectorAll(".btn-quick-view");
+
+        const modal = new bootstrap.Modal(document.getElementById('productQuickViewModal'));
+
+        quickViewButtons.forEach(button => {
+            button.addEventListener("click", function (e) {
+                e.preventDefault();
+
+                const card = button.closest(".product-card");
+                const image = card.querySelector(".product-image").src;
+                const name = card.querySelector(".product-title a").textContent;
+                const price = card.querySelector(".price-current").textContent;
+                const description = card.querySelector(".product-title a").getAttribute("title") || "Bu ürün hakkında henüz açıklama bulunmamaktadır.";
+
+                // Modal verilerini doldur
+                document.getElementById("modalProductImage").src = image;
+                document.getElementById("modalProductName").textContent = name;
+                document.getElementById("modalProductPrice").textContent = price;
+                document.getElementById("modalProductDescription").textContent = description;
+
+                // Adeti sıfırla
+                document.getElementById("productQuantity").value = 1;
+
+                // Modal'ı aç
+                modal.show();
+            });
+        });
+
+        // Adet arttır/azalt işlemleri
+        document.getElementById("increaseQty").addEventListener("click", function () {
+            const qtyInput = document.getElementById("productQuantity");
+            qtyInput.value = parseInt(qtyInput.value) + 1;
+        });
+
+        document.getElementById("decreaseQty").addEventListener("click", function () {
+            const qtyInput = document.getElementById("productQuantity");
+            if (parseInt(qtyInput.value) > 1) {
+                qtyInput.value = parseInt(qtyInput.value) - 1;
+            }
+        });
+
+        // Sepete Ekle Butonu
+        document.getElementById("addToCartBtn").addEventListener("click", function () {
+            const qty = document.getElementById("productQuantity").value;
+            const name = document.getElementById("modalProductName").textContent;
+
+            alert(`${qty} adet "${name}" ürünü sepete eklendi!`);
+            modal.hide();
+        });
+    });
+</script>
+
+
 
 <script src="~/js/product-cards.js"></script>

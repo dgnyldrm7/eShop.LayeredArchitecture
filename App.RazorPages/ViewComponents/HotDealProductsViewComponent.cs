@@ -9,7 +9,7 @@ public class HotDealProductsViewComponent : ViewComponent
     {
         var model = new ProductListViewModel
         {
-            SectionTitle = "Hot Deal Products",
+            SectionTitle = "Avantajlı Ürünler",
             Products = GenerateSampleProducts()
         };
 

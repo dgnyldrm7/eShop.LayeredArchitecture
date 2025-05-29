@@ -21,7 +21,7 @@ namespace App.RazorPages.ViewComponents
                 new CampaignBanner
                 {
                     Id = 1,
-                    Title = "Summer 2024",
+                    Title = "Yaz İndirimi",
                     Subtitle = "Refresh your wardrobe with stunning summer collections",
                     DiscountText = "SALE 50%",
                     EndDate = DateTime.Now.AddDays(7), // 7 days from now

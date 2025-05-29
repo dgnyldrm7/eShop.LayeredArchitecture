@@ -85,8 +85,8 @@ class ProductCardManager {
 
         // Simulate API call
         setTimeout(() => {
-            this.showSuccessMessage('Product added to cart!');
-            this.removeLoadingState(button, 'Add to Cart');
+            this.showSuccessMessage('Ürün sepete eklendi!');
+            this.removeLoadingState(button, 'Sepete Ekle');
             productCard.classList.remove('loading');
             
             // Optional: Update cart count in header
@@ -153,7 +153,7 @@ class ProductCardManager {
             button.classList.remove('favorited');
             icon.classList.remove('fas');
             icon.classList.add('far');
-            this.showSuccessMessage('Removed from favorites');
+            this.showSuccessMessage('Favorilerden Silindi');
             
             // Track analytics event
             this.trackEvent('remove_favorite', {
@@ -165,7 +165,7 @@ class ProductCardManager {
             button.classList.add('favorited');
             icon.classList.remove('far');
             icon.classList.add('fas');
-            this.showSuccessMessage('Added to favorites ❤️');
+            this.showSuccessMessage('Favorilere Eklendi ❤️');
             
             // Track analytics event
             this.trackEvent('add_favorite', {
@@ -684,7 +684,7 @@ class ProductCardManager {
         // Update section title with count and smooth animation
         const sectionTitle = document.querySelector('.section-title');
         if (sectionTitle) {
-            const baseTitle = 'Hot Deal Products';
+            const baseTitle = 'Avantajlı Ürünler';
             let newTitle;
             
             if (category === 'All') {
