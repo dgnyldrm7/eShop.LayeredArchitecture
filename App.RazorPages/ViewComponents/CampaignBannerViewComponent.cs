@@ -22,11 +22,11 @@ namespace App.RazorPages.ViewComponents
                 {
                     Id = 1,
                     Title = "Yaz İndirimi",
-                    Subtitle = "Refresh your wardrobe with stunning summer collections",
-                    DiscountText = "SALE 50%",
+                    Subtitle = "Sadece ilgili ürünlerde kampanya şartlarınca yüksek indirim oranları sizleri bekliyor.",
+                    DiscountText = "İLGİLİ ÜRÜNLERDE 50% İNDİRİM!",
                     EndDate = DateTime.Now.AddDays(7), // 7 days from now
-                    ImageUrl = "https://images.unsplash.com/photo-1523359346063-d879354c0ea5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-                    ButtonText = "SHOP NOW",
+                    ImageUrl = "https://cdn.dsmcdn.com/seller-store/uploads/339080/da94d6ac-17d4-4cc5-9d32-b6639f5805b9.jpeg",
+                    ButtonText = "Alışverişe Başla",
                     ButtonLink = "/products/summer-collection",
                     TextColor = "#ffffff",
                     BackgroundColor = "#ff6b35",
