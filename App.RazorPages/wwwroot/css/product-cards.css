@@ -502,8 +502,8 @@
 .btn-notify-me {
     width: 100%;
     padding: 10px 16px;
-    background: #1a1a1a;
-    color: white;
+    background: white;
+    color: #1a1a1a;
     border: 1px solid #1a1a1a;
     font-size: 0.75rem;
     font-weight: 500;
@@ -514,8 +514,8 @@
 }
 
 .btn-add-to-cart:hover {
-    background: white;
-    color: #1a1a1a;
+    background: #1a1a1a;
+    color: white;
 }
 
 .btn-notify-me {
