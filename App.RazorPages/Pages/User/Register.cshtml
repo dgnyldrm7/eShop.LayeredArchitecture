@@ -65,15 +65,13 @@
                 </label>
                 <input asp-for="RegisterData.PhoneNumber" class="form-input" placeholder="+90 (5XX) XXX XX XX" />
                 <span asp-validation-for="RegisterData.PhoneNumber" class="form-error"></span>
-            </div>
-
-            <div class="form-group">
+            </div>            <div class="form-group">
                 <label asp-for="RegisterData.Password" class="form-label">
                     <i class="fas fa-lock"></i>
                     Şifreniz
                 </label>
                 <div class="password-input-wrapper">
-                    <input asp-for="RegisterData.Password" class="form-input" placeholder="••••••••" />
+                    <input asp-for="RegisterData.Password" type="password" class="form-input" placeholder="••••••••" />
                     <button type="button" class="password-toggle" onclick="togglePassword('RegisterData_Password')">
                         <i class="fas fa-eye" id="password-eye-1"></i>
                     </button>
@@ -85,15 +83,13 @@
                     </div>
                     <span class="password-strength-text" id="password-strength-text">Şifre gücü</span>
                 </div>
-            </div>
-
-            <div class="form-group">
+            </div>            <div class="form-group">
                 <label asp-for="RegisterData.ConfirmPassword" class="form-label">
                     <i class="fas fa-lock"></i>
                     Şifre Tekrar
                 </label>
                 <div class="password-input-wrapper">
-                    <input asp-for="RegisterData.ConfirmPassword" class="form-input" placeholder="••••••••" />
+                    <input asp-for="RegisterData.ConfirmPassword" type="password" class="form-input" placeholder="••••••••" />
                     <button type="button" class="password-toggle" onclick="togglePassword('RegisterData_ConfirmPassword')">
                         <i class="fas fa-eye" id="password-eye-2"></i>
                     </button>
