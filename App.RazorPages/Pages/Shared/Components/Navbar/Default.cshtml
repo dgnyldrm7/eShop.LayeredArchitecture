@@ -1,4 +1,4 @@
-    <header class="header">
+<header class="header">
         <div class="container-fluid">
             <div class="row">
                 <div class="col-xl-3 col-lg-2">
@@ -35,8 +35,42 @@
                 <div class="col-lg-3">
                     <div class="header__right">
                         <div class="header__right__auth">
-                            <a href="#">Giriş yap</a>
-                            <a href="#">Üye ol</a>
+                            @if (User.Identity != null && User.Identity.IsAuthenticated)
+                            {
+                                var fullName = User.FindFirst("FullName")?.Value;
+                                var firstName = User.FindFirst("FirstName")?.Value;
+                                var displayName = firstName ?? User.Identity.Name?.Split('@')[0] ?? "Kullanıcı";                           
+                                <div class="user-dropdown-container">
+                                    <button type="button" class="user-dropdown-btn" onclick="toggleUserDropdown(event)">
+                                        <span class="user-name">@displayName</span>
+                                        <i class="fas fa-chevron-down dropdown-icon"></i>
+                                    </button>
+                                    <div class="user-dropdown-menu" id="userDropdownMenu">                          
+                                        <a href="/User/Account" class="dropdown-item">
+                                            <i class="fas fa-user"></i>
+                                            <span>Hesabım</span>
+                                        </a>
+                                        <a href="#" class="dropdown-item">
+                                            <i class="fas fa-heart"></i>
+                                            <span>Favorilerim</span>
+                                        </a>
+                                        <a href="#" class="dropdown-item">
+                                            <i class="fas fa-shopping-bag"></i>
+                                            <span>Siparişlerim</span>
+                                        </a>
+                                        <div class="dropdown-divider"></div>
+                                        <a href="/User/Logout" class="dropdown-item logout-item">
+                                            <i class="fas fa-sign-out-alt"></i>
+                                            <span>Çıkış Yap</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <a href="/User/Login">Giriş yap</a>
+                                <a href="/User/Register">Üye ol</a>
+                            }
                         </div>
                         <ul class="header__right__widget">
 
@@ -49,12 +83,13 @@
                             <li><a href="#"><span class="icon_bag_alt"></span>
                                 <div class="tip">2</div>
                             </a>
-                            </li>
-                        </ul>
+                            </li>                        </ul>
                     </div>
                 </div>
-            </div>            <div class="canvas__open" id="mobile-menu-trigger">
+            </div>
+            <div class="canvas__open" id="mobile-menu-trigger">
                 <i class="fa fa-bars"></i>
+            </div>
             </div>
         </div>
     </header>
@@ -88,14 +123,48 @@
                 </a>
             </li>
 
-        </ul>
-
-        <!-- Mobile Menu Content -->
-        <div class="mobile-pages-menu menu wd-nav wd-nav-mobile wd-active">
+        </ul>        <!-- Mobile Menu Content -->        <div class="mobile-pages-menu menu wd-nav wd-nav-mobile wd-active">
             <ul>
-
-                <li class="mobile-auth-item"><a href="#">Giriş Yap</a></li>
-                <li class="mobile-auth-item"><a href="#">Üye Ol</a></li>
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    var fullName = User.FindFirst("FullName")?.Value;
+                    var firstName = User.FindFirst("FirstName")?.Value;
+                    var displayName = firstName ?? User.Identity.Name?.Split('@')[0] ?? "Kullanıcı";                    <li class="mobile-user-info">
+                        <div class="mobile-user-welcome">
+                            <i class="fas fa-user-circle me-2"></i>
+                            Hoş geldin, @displayName
+                        </div>
+                    </li>
+                    <li class="mobile-user-links">
+                        <a href="#" class="mobile-dropdown-item">
+                            <i class="fas fa-user me-2"></i>
+                            Hesabım
+                        </a>
+                    </li>
+                    <li class="mobile-user-links">
+                        <a href="#" class="mobile-dropdown-item">
+                            <i class="fas fa-heart me-2"></i>
+                            Favorilerim
+                        </a>
+                    </li>
+                    <li class="mobile-user-links">
+                        <a href="#" class="mobile-dropdown-item">
+                            <i class="fas fa-shopping-bag me-2"></i>
+                            Siparişlerim
+                        </a>
+                    </li>
+                    <li class="mobile-user-links">
+                        <a href="/User/Logout" class="mobile-dropdown-item logout-item">
+                            <i class="fas fa-sign-out-alt me-2"></i>
+                            Çıkış Yap
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <li class="mobile-auth-item"><a href="/User/Login">Giriş Yap</a></li>
+                    <li class="mobile-auth-item"><a href="/User/Register">Üye Ol</a></li>
+                }
 
                 <li class="mobile-icon-item">
                     <a href="#"><span class="icon_heart_alt"></span> Favorilerim </a>
@@ -141,7 +210,49 @@
 
             </ul>
         </div>
-    </div>
-
-    <!-- Mobile Menu Background Overlay -->
+    </div>    <!-- Mobile Menu Background Overlay -->
     <div class="wd-close-side" id="mobile-menu-bg-overlay"></div>
+
+<script>
+    // Simple dropdown functionality - Works 100%
+    function toggleUserDropdown(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        const dropdown = document.getElementById('userDropdownMenu');
+        const icon = event.currentTarget.querySelector('.dropdown-icon');
+        
+        if (dropdown.style.display === 'block') {
+            dropdown.style.display = 'none';
+            icon.style.transform = 'rotate(0deg)';
+        } else {
+            dropdown.style.display = 'block';
+            icon.style.transform = 'rotate(180deg)';
+        }
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+        const dropdown = document.getElementById('userDropdownMenu');
+        const button = document.querySelector('.user-dropdown-btn');
+        
+        if (dropdown && !button.contains(event.target)) {
+            dropdown.style.display = 'none';
+            const icon = button.querySelector('.dropdown-icon');
+            if (icon) icon.style.transform = 'rotate(0deg)';
+        }
+    });
+
+    // Close dropdown on escape
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            const dropdown = document.getElementById('userDropdownMenu');
+            const button = document.querySelector('.user-dropdown-btn');
+            if (dropdown) {
+                dropdown.style.display = 'none';
+                const icon = button?.querySelector('.dropdown-icon');
+                if (icon) icon.style.transform = 'rotate(0deg)';
+            }
+        }
+    });
+</script>

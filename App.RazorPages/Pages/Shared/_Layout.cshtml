@@ -18,18 +18,19 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/Shopwwwroot/css/style.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Shopwwwroot/css/hero-slider-swiper.css" asp-append-version="true" />    <link rel="stylesheet" href="~/Shopwwwroot/css/popular-items.css" asp-append-version="true" />
-        <link rel="stylesheet" href="~/css/products-cards.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/products-cards.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/campaign-banner.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/user-auth.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/App.RazorPages.styles.css" asp-append-version="true" />
 
     <!-- Mobile NavbarMenu CSS -->
-    <link rel="stylesheet" href="~/Shopwwwroot/css/mobile-menu.css" asp-append-version="true" />
-
-    <!-- AOS CSS -->
+    <link rel="stylesheet" href="~/Shopwwwroot/css/mobile-menu.css" asp-append-version="true" />    <!-- AOS CSS -->
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
     <!-- Animate.css for smooth animations -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <header>
@@ -50,10 +51,10 @@
 
 
 
-    @await Component.InvokeAsync("Footer")
-    <script src="~/Shopwwwroot/js/mobile-menu.js" asp-append-version="true"></script>
+    @await Component.InvokeAsync("Footer")    <script src="~/Shopwwwroot/js/mobile-menu.js" asp-append-version="true"></script>
     <script src="~/js/products-cards.js" asp-append-version="true"></script>
     <script src="~/js/campaign-banner.js" asp-append-version="true"></script>
+    <script src="~/js/user-auth.js" asp-append-version="true"></script>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
@@ -89,10 +90,10 @@
                     behavior: "smooth"
                 });
             });
-        });
-    </script>
+        });    </script>
 
-
+    <!-- User Auth JavaScript -->
+    <script src="~/js/user-auth.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -6,334 +6,388 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace App.Persistance.Migrations
 {
     /// <inheritdoc />
-    public partial class update2 : Migration
+    public partial class UpdateUserProfileFields : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropPrimaryKey(
-                name: "PK_contacts",
-                table: "contacts");
+            migrationBuilder.AddColumn<string>(
+                name: "Address",
+                table: "AspNetUsers",
+                type: "nvarchar(max)",
+                nullable: true);
 
-            migrationBuilder.RenameTable(
-                name: "contacts",
-                newName: "Contacts");
+            migrationBuilder.AddColumn<DateTime>(
+                name: "BirthDate",
+                table: "AspNetUsers",
+                type: "datetime2",
+                nullable: true);
 
-            migrationBuilder.AddPrimaryKey(
-                name: "PK_Contacts",
-                table: "Contacts",
-                column: "Id");
+            migrationBuilder.AddColumn<string>(
+                name: "City",
+                table: "AspNetUsers",
+                type: "nvarchar(max)",
+                nullable: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "District",
+                table: "AspNetUsers",
+                type: "nvarchar(max)",
+                nullable: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "Gender",
+                table: "AspNetUsers",
+                type: "nvarchar(max)",
+                nullable: true);
+
+            migrationBuilder.AddColumn<DateTime>(
+                name: "LastLoginDate",
+                table: "AspNetUsers",
+                type: "datetime2",
+                nullable: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "PostalCode",
+                table: "AspNetUsers",
+                type: "nvarchar(max)",
+                nullable: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "ProfileImageUrl",
+                table: "AspNetUsers",
+                type: "nvarchar(max)",
+                nullable: true);
 
             migrationBuilder.UpdateData(
                 table: "Addresses",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 528, DateTimeKind.Utc).AddTicks(9605));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 599, DateTimeKind.Utc).AddTicks(9683));
 
             migrationBuilder.UpdateData(
                 table: "Answers",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 513, DateTimeKind.Utc).AddTicks(1886));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 595, DateTimeKind.Utc).AddTicks(3772));
 
             migrationBuilder.UpdateData(
                 table: "AspNetUsers",
                 keyColumn: "Id",
                 keyValue: "1",
-                columns: new[] { "ConcurrencyStamp", "CreatedDate", "SecurityStamp" },
-                values: new object[] { "eb6e499b-80a6-4381-aed1-caca08fdd310", new DateTime(2025, 5, 31, 13, 3, 18, 534, DateTimeKind.Utc).AddTicks(4297), "2393bc4d-22c6-4a82-86fa-e76c2800ab12" });
+                columns: new[] { "Address", "BirthDate", "City", "ConcurrencyStamp", "CreatedDate", "District", "Gender", "LastLoginDate", "PostalCode", "ProfileImageUrl", "SecurityStamp" },
+                values: new object[] { null, null, null, "eff634a7-814f-45f7-aecf-b0994a2e3c8f", new DateTime(2025, 5, 31, 14, 56, 2, 601, DateTimeKind.Utc).AddTicks(9371), null, null, null, null, null, "4420b63a-f52e-4f04-b6c7-3e81b752fd49" });
 
             migrationBuilder.UpdateData(
                 table: "CartItems",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 535, DateTimeKind.Utc).AddTicks(3239));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 602, DateTimeKind.Utc).AddTicks(2906));
 
             migrationBuilder.UpdateData(
                 table: "Carts",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 536, DateTimeKind.Utc).AddTicks(2017));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 602, DateTimeKind.Utc).AddTicks(5940));
 
             migrationBuilder.UpdateData(
                 table: "Categories",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 513, DateTimeKind.Utc).AddTicks(7415));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 595, DateTimeKind.Utc).AddTicks(6924));
 
             migrationBuilder.UpdateData(
                 table: "Comments",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 514, DateTimeKind.Utc).AddTicks(8990));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 595, DateTimeKind.Utc).AddTicks(9953));
 
             migrationBuilder.UpdateData(
                 table: "Coupons",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 522, DateTimeKind.Utc).AddTicks(1086));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 597, DateTimeKind.Utc).AddTicks(9147));
 
             migrationBuilder.UpdateData(
                 table: "Favorites",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 536, DateTimeKind.Utc).AddTicks(9609));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 602, DateTimeKind.Utc).AddTicks(8817));
 
             migrationBuilder.UpdateData(
                 table: "Moderators",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 526, DateTimeKind.Utc).AddTicks(7370));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 599, DateTimeKind.Utc).AddTicks(1629));
 
             migrationBuilder.UpdateData(
                 table: "OrderItems",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 508, DateTimeKind.Utc).AddTicks(6970));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 592, DateTimeKind.Utc).AddTicks(3141));
 
             migrationBuilder.UpdateData(
                 table: "Orders",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 510, DateTimeKind.Utc).AddTicks(5399));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 593, DateTimeKind.Utc).AddTicks(5696));
 
             migrationBuilder.UpdateData(
                 table: "Payments",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 511, DateTimeKind.Utc).AddTicks(1595));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 594, DateTimeKind.Utc).AddTicks(609));
 
             migrationBuilder.UpdateData(
                 table: "ProductPhotos",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 516, DateTimeKind.Utc).AddTicks(5065));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 596, DateTimeKind.Utc).AddTicks(2920));
 
             migrationBuilder.UpdateData(
                 table: "Products",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 518, DateTimeKind.Utc).AddTicks(509));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 596, DateTimeKind.Utc).AddTicks(7213));
 
             migrationBuilder.UpdateData(
                 table: "Questions",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 519, DateTimeKind.Utc).AddTicks(7359));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 597, DateTimeKind.Utc).AddTicks(2448));
 
             migrationBuilder.UpdateData(
                 table: "Ratings",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 520, DateTimeKind.Utc).AddTicks(9176));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 597, DateTimeKind.Utc).AddTicks(5715));
 
             migrationBuilder.UpdateData(
                 table: "Sellers",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 527, DateTimeKind.Utc).AddTicks(8191));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 599, DateTimeKind.Utc).AddTicks(5265));
 
             migrationBuilder.UpdateData(
                 table: "Shippings",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 511, DateTimeKind.Utc).AddTicks(7551));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 594, DateTimeKind.Utc).AddTicks(4676));
 
             migrationBuilder.UpdateData(
                 table: "Transactions",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 13, 3, 18, 512, DateTimeKind.Utc).AddTicks(5822));
+                value: new DateTime(2025, 5, 31, 14, 56, 2, 594, DateTimeKind.Utc).AddTicks(9910));
 
             migrationBuilder.UpdateData(
                 table: "UserCoupons",
                 keyColumn: "Id",
                 keyValue: 1,
                 columns: new[] { "AssignedDate", "CreatedAt", "ExpirationDate", "UsedDate" },
-                values: new object[] { new DateTime(2025, 5, 31, 13, 3, 18, 523, DateTimeKind.Utc).AddTicks(9460), new DateTime(2025, 5, 31, 13, 3, 18, 523, DateTimeKind.Utc).AddTicks(8235), new DateTime(2025, 6, 30, 13, 3, 18, 523, DateTimeKind.Utc).AddTicks(9891), new DateTime(2025, 6, 10, 13, 3, 18, 524, DateTimeKind.Utc).AddTicks(624) });
+                values: new object[] { new DateTime(2025, 5, 31, 14, 56, 2, 598, DateTimeKind.Utc).AddTicks(4414), new DateTime(2025, 5, 31, 14, 56, 2, 598, DateTimeKind.Utc).AddTicks(3905), new DateTime(2025, 6, 30, 14, 56, 2, 598, DateTimeKind.Utc).AddTicks(4602), new DateTime(2025, 6, 10, 14, 56, 2, 598, DateTimeKind.Utc).AddTicks(4886) });
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropPrimaryKey(
-                name: "PK_Contacts",
-                table: "Contacts");
+            migrationBuilder.DropColumn(
+                name: "Address",
+                table: "AspNetUsers");
 
-            migrationBuilder.RenameTable(
-                name: "Contacts",
-                newName: "contacts");
+            migrationBuilder.DropColumn(
+                name: "BirthDate",
+                table: "AspNetUsers");
 
-            migrationBuilder.AddPrimaryKey(
-                name: "PK_contacts",
-                table: "contacts",
-                column: "Id");
+            migrationBuilder.DropColumn(
+                name: "City",
+                table: "AspNetUsers");
+
+            migrationBuilder.DropColumn(
+                name: "District",
+                table: "AspNetUsers");
+
+            migrationBuilder.DropColumn(
+                name: "Gender",
+                table: "AspNetUsers");
+
+            migrationBuilder.DropColumn(
+                name: "LastLoginDate",
+                table: "AspNetUsers");
+
+            migrationBuilder.DropColumn(
+                name: "PostalCode",
+                table: "AspNetUsers");
+
+            migrationBuilder.DropColumn(
+                name: "ProfileImageUrl",
+                table: "AspNetUsers");
 
             migrationBuilder.UpdateData(
                 table: "Addresses",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 114, DateTimeKind.Utc).AddTicks(4316));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 768, DateTimeKind.Utc).AddTicks(336));
 
             migrationBuilder.UpdateData(
                 table: "Answers",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 108, DateTimeKind.Utc).AddTicks(2378));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 763, DateTimeKind.Utc).AddTicks(3831));
 
             migrationBuilder.UpdateData(
                 table: "AspNetUsers",
                 keyColumn: "Id",
                 keyValue: "1",
                 columns: new[] { "ConcurrencyStamp", "CreatedDate", "SecurityStamp" },
-                values: new object[] { "a1078f32-98f8-4722-8783-f3a87256d638", new DateTime(2025, 5, 31, 12, 58, 17, 116, DateTimeKind.Utc).AddTicks(9893), "da83c066-3376-46a6-923f-c40cdeb3397f" });
+                values: new object[] { "67970b3f-6581-4f7b-b45f-54975fff2b0e", new DateTime(2025, 5, 31, 13, 14, 27, 770, DateTimeKind.Utc).AddTicks(2828), "4ea81d48-337e-4d00-9f58-b1ef18d87903" });
 
             migrationBuilder.UpdateData(
                 table: "CartItems",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 117, DateTimeKind.Utc).AddTicks(8001));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 770, DateTimeKind.Utc).AddTicks(5982));
 
             migrationBuilder.UpdateData(
                 table: "Carts",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 118, DateTimeKind.Utc).AddTicks(3855));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 770, DateTimeKind.Utc).AddTicks(8919));
 
             migrationBuilder.UpdateData(
                 table: "Categories",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 108, DateTimeKind.Utc).AddTicks(6630));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 763, DateTimeKind.Utc).AddTicks(6916));
 
             migrationBuilder.UpdateData(
                 table: "Comments",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 109, DateTimeKind.Utc).AddTicks(717));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 764, DateTimeKind.Utc).AddTicks(156));
 
             migrationBuilder.UpdateData(
                 table: "Coupons",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 111, DateTimeKind.Utc).AddTicks(6403));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 765, DateTimeKind.Utc).AddTicks(7823));
 
             migrationBuilder.UpdateData(
                 table: "Favorites",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 119, DateTimeKind.Utc).AddTicks(192));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 771, DateTimeKind.Utc).AddTicks(1467));
 
             migrationBuilder.UpdateData(
                 table: "Moderators",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 113, DateTimeKind.Utc).AddTicks(2737));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 767, DateTimeKind.Utc).AddTicks(3304));
 
             migrationBuilder.UpdateData(
                 table: "OrderItems",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 104, DateTimeKind.Utc).AddTicks(3290));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 760, DateTimeKind.Utc).AddTicks(479));
 
             migrationBuilder.UpdateData(
                 table: "Orders",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 105, DateTimeKind.Utc).AddTicks(8418));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 761, DateTimeKind.Utc).AddTicks(5407));
 
             migrationBuilder.UpdateData(
                 table: "Payments",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 106, DateTimeKind.Utc).AddTicks(5002));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 762, DateTimeKind.Utc).AddTicks(1749));
 
             migrationBuilder.UpdateData(
                 table: "ProductPhotos",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 109, DateTimeKind.Utc).AddTicks(5228));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 764, DateTimeKind.Utc).AddTicks(2978));
 
             migrationBuilder.UpdateData(
                 table: "Products",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 109, DateTimeKind.Utc).AddTicks(9939));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 764, DateTimeKind.Utc).AddTicks(6371));
 
             migrationBuilder.UpdateData(
                 table: "Questions",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 110, DateTimeKind.Utc).AddTicks(6507));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 765, DateTimeKind.Utc).AddTicks(727));
 
             migrationBuilder.UpdateData(
                 table: "Ratings",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 111, DateTimeKind.Utc).AddTicks(1170));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 765, DateTimeKind.Utc).AddTicks(4282));
 
             migrationBuilder.UpdateData(
                 table: "Sellers",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 113, DateTimeKind.Utc).AddTicks(8421));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 767, DateTimeKind.Utc).AddTicks(6584));
 
             migrationBuilder.UpdateData(
                 table: "Shippings",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 107, DateTimeKind.Utc).AddTicks(859));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 762, DateTimeKind.Utc).AddTicks(5542));
 
             migrationBuilder.UpdateData(
                 table: "Transactions",
                 keyColumn: "Id",
                 keyValue: 1,
                 column: "CreatedAt",
-                value: new DateTime(2025, 5, 31, 12, 58, 17, 107, DateTimeKind.Utc).AddTicks(7681));
+                value: new DateTime(2025, 5, 31, 13, 14, 27, 763, DateTimeKind.Utc).AddTicks(259));
 
             migrationBuilder.UpdateData(
                 table: "UserCoupons",
                 keyColumn: "Id",
                 keyValue: 1,
                 columns: new[] { "AssignedDate", "CreatedAt", "ExpirationDate", "UsedDate" },
-                values: new object[] { new DateTime(2025, 5, 31, 12, 58, 17, 112, DateTimeKind.Utc).AddTicks(3594), new DateTime(2025, 5, 31, 12, 58, 17, 112, DateTimeKind.Utc).AddTicks(2793), new DateTime(2025, 6, 30, 12, 58, 17, 112, DateTimeKind.Utc).AddTicks(3958), new DateTime(2025, 6, 10, 12, 58, 17, 112, DateTimeKind.Utc).AddTicks(4419) });
+                values: new object[] { new DateTime(2025, 5, 31, 13, 14, 27, 766, DateTimeKind.Utc).AddTicks(6594), new DateTime(2025, 5, 31, 13, 14, 27, 766, DateTimeKind.Utc).AddTicks(6079), new DateTime(2025, 6, 30, 13, 14, 27, 766, DateTimeKind.Utc).AddTicks(6755), new DateTime(2025, 6, 10, 13, 14, 27, 766, DateTimeKind.Utc).AddTicks(7065) });
         }
     }
 }

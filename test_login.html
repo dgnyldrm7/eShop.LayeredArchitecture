@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Login</title>
+</head>
+<body>
+    <h2>Test Login</h2>
+    <script>
+        // Auto-submit login form
+        fetch('http://localhost:5175/user/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'RequestVerificationToken': ''
+            },
+            body: 'LoginData.Email=test%40example.com&LoginData.Password=Test123%2A'
+        })
+        .then(response => {
+            console.log('Login response:', response);
+            if (response.ok) {
+                window.location.href = 'http://localhost:5175/user/account';
+            }
+        })
+        .catch(error => {
+            console.error('Login error:', error);
+        });
+    </script>
+</body>
+</html>
