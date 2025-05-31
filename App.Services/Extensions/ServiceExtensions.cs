@@ -1,11 +1,13 @@
 ﻿using App.Core.Interfaces.Services.OrderManagement;
 using App.Core.Interfaces.Services.ProductManagement;
+using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.SellerManagement;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Persistance.UnitOfWork;
 using App.Services.Services.Order;
 using App.Services.Services.Product;
+using App.Services.Services.Promotion;
 using App.Services.Services.Seller;
 using App.Services.Services.User;
 using Microsoft.AspNetCore.Builder;
@@ -44,6 +46,9 @@ namespace App.Services.Extensions
 
             // SelerManagement
             builder.Services.AddScoped<IContactService, ContactService>();
+
+            //PromotionManagement
+            builder.Services.AddScoped<ICouponService, PromotionService>();
 
             // UnitOfWork
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();

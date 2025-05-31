@@ -1,0 +1,235 @@
+﻿@page "/sepet"
+@model App.RazorPages.Pages.CardModel
+@{
+    ViewData["Title"] = "Sepet";
+}
+
+<form id="delete-form" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+<nav aria-label="breadcrumb" class="bg-light py-2">
+    <div class="container">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Ana Sayfa</a></li>
+            <li class="breadcrumb-item"><a href="/sepet" class="text-decoration-none">Sepet</a></li>
+        </ol>
+    </div>
+</nav>
+
+<section class="shop-cart spad">
+    <div class="container">
+        <div class="row">
+            @if (!string.IsNullOrEmpty(Model.CouponMessage))
+            {
+                <div class="alert @(Model.IsCouponValid ? "alert-success" : "alert-danger") alert-dismissible fade show mt-3" role="alert">
+                    @Model.CouponMessage
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @if (Model.Items == null || !Model.Items.Any())
+            {
+                <div class="row justify-content-center">
+                    <div class="col-md-6 text-center py-5">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-cart-x mb-3 text-muted" viewBox="0 0 16 16">
+                            <path d="M11.354 6.354a.5.5 0 0 0-.708-.708L8 8.293 5.354 5.646a.5.5 0 1 0-.708.708L7.293 9l-2.647 2.646a.5.5 0 0 0 .708.708L8 9.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 9l2.647-2.646z" />
+                            <path d="M0 1.5A.5.5 0 0 1 .5 1h1a.5.5 0 0 1 .485.379L2.89 6H14.5a.5.5 0 0 1 .49.598l-1.5 7A.5.5 0 0 1 13 14H4a.5.5 0 0 1-.491-.408L1.01 2H.5a.5.5 0 0 1-.5-.5zm3.14 5l1.25 5h7.22l1.25-5H3.14z" />
+                        </svg>
+                        <h3 class="text-secondary mb-3">Sepetiniz Henüz Boş</h3>
+                        <p class="text-muted mb-4">Şu anda sepetinizde hiç ürün bulunmamaktadır. Alışverişe başlamak için aşağıdaki butona tıklayın.</p>
+                        <a href="/#tum-urunler" class="btn btn-primary btn-lg shadow-sm">Alışverişe Başla</a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="col-lg-12">
+                    <div class="shop__cart__table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ürün</th>
+                                    <th>Fiyat</th>
+                                    <th>Adet</th>
+                                    <th>Toplam</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td class="cart__product__item">
+                                            <img src="https://cdn.dsmcdn.com/mnresize/1200/1800/ty408/product/media/images/20220426/9/98163712/459195352/1/1_org_zoom.jpg" style="width: 90px; height: 90px;" alt="Ürün görseli">
+                                            <div class="cart__product__item__title">
+                                                <h6>@item.Product!.Name</h6>
+                                            </div>
+                                        </td>
+                                        <td class="cart__price">@item.Product.RegularPrice TL</td>
+                                        <td class="cart__quantity">
+                                            <div class="pro-qty">
+                                                <input type="text" value="@item.Quantity">
+                                            </div>
+                                        </td>
+                                        <td class="cart__total">@item.TotalPrice TL</td>
+                                        <td class="cart__close">
+                                            <span class="icon_close text-danger delete-cart-item" style="cursor:pointer" data-id="@item.Id"></span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (Model.Items != null && Model.Items.Any())
+        {
+            <div class="row">
+                <div class="col-lg-6 col-md-6 col-sm-6">
+                    <div class="cart__btn">
+                        <a href="/#tum-urunler">Alışverişe Devam Et</a>
+                    </div>
+                </div>
+            </div>            
+
+
+            <div class="row mt-4">
+                <div class="col-lg-6">
+                    <div class="discount__content">
+                        <h6>Kupon Kullan</h6>
+
+                        <form method="post" asp-page-handler="ApplyCoupon">
+                            @Html.AntiForgeryToken()
+                            <input type="text" name="CouponCode" placeholder="Kupon kodunu gir" value="@Model.CouponCode">
+                            <button type="submit" class="site-btn">Uygula</button>
+                        </form>
+
+                    </div>
+                </div>
+                <div class="col-lg-4 offset-lg-2">
+                    <div class="cart__total__procced">
+                        <h6>Sepet Toplam</h6>
+                        @{
+                            var subtotal = Model.Items.Sum(i => i.TotalPrice);
+                            var discount = Model.DiscountAmount;
+                            var total = subtotal - discount;
+                            var hasDiscount = discount > 0;
+                        }
+                        <ul>
+                            <li>
+                                Ara Toplam 
+                                <span id="subtotal" class="@(hasDiscount ? "text-muted text-decoration-line-through" : "")">
+                                    @subtotal.ToString("0.00") TL
+                                </span>
+                            </li>
+                            @if (hasDiscount)
+                            {
+                                <li>
+                                    İndirim 
+                                    <span id="discount" class="text-danger fw-bold">-@discount.ToString("0.00") TL</span>
+                                </li>
+                                <li>
+                                    Ödenecek Tutar 
+                                    <span id="total" class="text-success fw-bold">@total.ToString("0.00") TL</span>
+                                </li>
+                            }
+                            else
+                            {
+                                <li>
+                                    Toplam 
+                                    <span id="total">@total.ToString("0.00") TL</span>
+                                </li>
+                            }
+                        </ul>
+                        <a href="#" class="primary-btn">Ödeme Yap</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+    $(document).ready(function () {
+        $('.delete-cart-item').on('click', function () {
+            const itemId = $(this).data('id');
+            const row = $(this).closest('tr');
+            const icon = $(this);
+            const token = $('input[name="__RequestVerificationToken"]').val();
+
+            icon.removeClass('icon_close text-danger').addClass('spinner-border spinner-border-sm text-secondary').css({ 'pointer-events': 'none' });
+
+            $.ajax({
+                type: 'POST',
+                url: '/sepet?handler=Delete',
+                data: {
+                    id: itemId,
+                    __RequestVerificationToken: token
+                },
+                success: function (response) {
+                    if (response.success) {
+                        const rowTotalText = row.find('.cart__total').text().trim();
+                        const rowTotal = parseFloat(rowTotalText.replace('TL', '').replace(',', '.'));
+
+                        row.fadeOut(300, function () {
+                            row.remove();
+
+                            // Güncelle
+                            updateCartTotals(rowTotal);
+
+                            if ($('.shop__cart__table tbody tr').length === 0) {
+                                location.reload(); // Sepet boşsa sayfayı yenile
+                            } else {
+                                $('<div class="alert alert-success alert-dismissible fade show mt-3" role="alert">Ürün başarıyla silindi.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>')
+                                    .insertBefore('.shop__cart__table')
+                                    .hide()
+                                    .fadeIn();
+                                setTimeout(function () {
+                                    $('.alert').fadeOut(300, function () {
+                                        $(this).remove();
+                                    });
+                                }, 3000);
+                            }
+                        });
+                    } else {
+                        handleError();
+                    }
+                },
+                error: function () {
+                    handleError();
+                }
+            });
+
+            function handleError() {
+                alert("Silme işlemi başarısız oldu.");
+                icon.removeClass('spinner-border spinner-border-sm text-secondary').addClass('icon_close text-danger').css({ 'pointer-events': 'auto' });
+            }
+
+            function updateCartTotals(removedAmount) {
+                const currentSubtotal = parseFloat($('#subtotal').text().replace('TL', '').replace(',', '.'));
+                const newSubtotal = currentSubtotal - removedAmount;
+                const discount = 0; // Eğer indirim varsa burada dinamik hesapla
+                const newTotal = newSubtotal - discount;
+
+                $('#subtotal').text(newSubtotal.toFixed(2) + ' TL');
+                $('#discount').text(discount.toFixed(2) + ' TL');
+                $('#total').text(newTotal.toFixed(2) + ' TL');
+            }
+        });
+    });
+</script>
+
+}
+
+
+
+<style>
+    .text-decoration-line-through {
+        text-decoration: line-through;
+    }
+</style>

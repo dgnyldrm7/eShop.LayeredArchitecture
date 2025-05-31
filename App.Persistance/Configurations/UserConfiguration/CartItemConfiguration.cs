@@ -12,6 +12,9 @@ namespace App.Persistance.Configurations.UserConfiguration
 
             builder.ToTable("CartItems");
 
+            builder.Property(c => c.TotalPrice)
+                .HasPrecision(18, 2);
+
             builder.HasOne(ci => ci.Cart)
                    .WithMany(c => c.CartItems)
                    .HasForeignKey(ci => ci.CartId)

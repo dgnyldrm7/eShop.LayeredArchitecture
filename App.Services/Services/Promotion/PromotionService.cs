@@ -1,5 +1,6 @@
 ﻿using App.Core.Entities.PromotionManagment;
 using App.Core.Entities.UserManagment;
+using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Core.Result;
 using App.Persistance.DbContext;
@@ -8,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace App.Services.Services.Promotion
 {
-    public class PromotionService
+    public class PromotionService : ICouponService
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly AppDbContext _context;
@@ -90,11 +91,11 @@ namespace App.Services.Services.Promotion
         /// </summary>
         /// <param name="userCouponId"></param>
         /// <returns></returns>
-        public async Task<ServiceResult> UseCouponAsync(string userCouponId)
+        public async Task<ServiceResult> UseCouponAsync(string code)
         {
             var userCoupon = await _context.userCoupons
                 .Include(uc => uc.Coupon)
-                .FirstOrDefaultAsync(uc => uc.Id.ToString() == userCouponId);
+                .FirstOrDefaultAsync(uc => uc.Coupon!.Code!.ToString() == code);
 
             if (userCoupon == null)
             {
@@ -189,7 +190,6 @@ namespace App.Services.Services.Promotion
             return ServiceResult.SuccessResult("Kupon devre dışı bırakıldı");
         }
 
-
         /// <summary>
         /// Kullanıcıya yeni coupon tanımlama!
         /// </summary>
@@ -221,6 +221,36 @@ namespace App.Services.Services.Promotion
 
             return ServiceResult.SuccessResult("Müşteriye başarıyla kupon ataması gerçekleştirildi.");
         }
+
+
+        //Açıklama gelecek
+        public async Task<Coupon?> GetCouponByCodeAsync(string code)
+        {
+            var now = DateTime.UtcNow;
+
+            var userCoupon = await _context.userCoupons
+                .Include(uc => uc.Coupon)
+                .FirstOrDefaultAsync(uc => uc.Coupon!.Code!.ToString() == code);
+
+            if (userCoupon == null)
+            {
+                return null;
+            }
+
+            userCoupon.IsUsed = true;
+            userCoupon.UsedDate = DateTime.UtcNow;
+            userCoupon.Coupon!.UsedCount += 1;
+
+            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+
+            return await _context.coupons
+                .FirstOrDefaultAsync(c => c.Code == code
+                                          && c.IsActive
+                                          && c.StartDate <= now
+                                          && c.EndDate >= now
+                                          && c.UsedCount < c.UsageLimit);
+        }
+
 
     }
 }
