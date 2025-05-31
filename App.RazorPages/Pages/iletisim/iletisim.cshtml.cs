@@ -26,7 +26,6 @@ namespace App.RazorPages.Pages.iletisim
             if (!ModelState.IsValid)
                 return Page();
 
-            // Form verilerini iþleme
             var contact = new Contact
             {
                 Name = Form.Name,
@@ -37,7 +36,7 @@ namespace App.RazorPages.Pages.iletisim
             await _contactService.AddContactAsync(contact);
 
             TempData["Message"] = "Mesajýnýz baþarýyla gönderildi.";
-            return RedirectToPage(); // Sayfayý yenile
+            return RedirectToPage();
         }
 
         public class ContactForm

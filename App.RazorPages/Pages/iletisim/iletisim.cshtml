@@ -7,6 +7,23 @@
 }
 
 <div class="container py-5">
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Message"]
+        </div>
+    }
+
+    @if (!ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            Lütfen formdaki hataları düzeltiniz.
+        </div>
+    }
+
+
+
     <h2 class="mb-4">İletişim</h2>
     <form method="post" class="row g-3">
         <div class="col-md-6">
