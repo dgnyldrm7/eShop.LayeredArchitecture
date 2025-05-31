@@ -513,10 +513,10 @@
     transition: all 0.3s ease;
 }
 
-.btn-add-to-cart:hover {
-    background: #1a1a1a;
-    color: white;
-}
+    .btn-add-to-cart:hover {
+        background: #1a1a1a;
+        color: white;
+    }
 
 .btn-notify-me {
     background: #7f8c8d;

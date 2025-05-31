@@ -30,7 +30,8 @@
         -->
 
         
-        <div class="products-grid">            @foreach (var product in Model.Products)
+        <div class="products-grid">            
+            @foreach (var product in Model.Products)
             {
                 <div class="product-card" data-category="@product.Category"
                      data-aos="fade-up" 
@@ -38,7 +39,9 @@
                      data-aos-delay="@((Model.Products.IndexOf(product) * 100))">
                     <!-- Product Image with Badges -->
                     <div class="product-image-container">
-                        <img src="@product.ImageUrl" alt="@product.Name" class="product-image" loading="lazy">
+                        <a href="/Urun/ProductDetail/@product.Id">
+                            <img src="@product.ImageUrl" alt="@product.Name" class="product-image" loading="lazy" style="cursor: pointer;">
+                        </a>
                         
                         <!-- Badges Overlay -->
                         <div class="product-badges">

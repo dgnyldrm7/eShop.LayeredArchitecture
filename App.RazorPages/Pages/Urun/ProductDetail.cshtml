@@ -1,0 +1,542 @@
+﻿@page "{id:int}"
+@model App.RazorPages.Pages.Urun.ProductDetailModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+}
+
+<div class="container-fluid px-0">
+    <!-- Navigation Breadcrumb -->
+    <nav aria-label="breadcrumb" class="bg-light py-2">
+        <div class="container">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Ana Sayfa</a></li>
+                <li class="breadcrumb-item"><a href="/shop" class="text-decoration-none">Ürünler</a></li>
+                <li class="breadcrumb-item"><a href="/category/@Model.Product.CategorySlug" class="text-decoration-none">@Model.Product.CategoryName</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Product.Name</li>
+            </ol>
+        </div>
+    </nav>
+
+    <!-- Product Navigation -->
+    <div class="container mt-3">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="/" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-chevron-left me-1"></i> Alışverişe Devam Et
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Product Section -->
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Product Images -->
+            <div class="col-lg-6 col-md-12 mb-4">
+                <div class="product-images">
+                    <!-- Main Image -->
+                    <div class="main-image mb-3 position-relative">
+                        <img id="mainProductImage"
+                             src="@Model.Product.MainImage"
+                             alt="@Model.Product.Name"
+                             class="img-fluid w-100 rounded shadow-sm"
+                             style="height: 500px; object-fit: cover;">
+
+                        <!-- Zoom Icon -->
+                        <button class="btn btn-light position-absolute top-0 end-0 m-3"
+                                data-bs-toggle="modal"
+                                data-bs-target="#imageModal">
+                            <i class="fas fa-search-plus"></i>
+                        </button>
+
+                        <!-- Sale Badge -->
+                        @if (Model.Product.IsOnSale)
+                        {
+                            <span class="badge bg-danger position-absolute top-0 start-0 m-3 fs-6">
+                                SALE
+                            </span>
+                        }
+                    </div>
+
+                    <!-- Thumbnail Images -->
+                    <div class="thumbnail-images">
+                        <div class="row g-2">
+                            @foreach (var image in Model.Product.Images)
+                            {
+                                <div class="col-3">
+                                    <img src="@image"
+                                         alt="@Model.Product.Name"
+                                         class="img-fluid w-100 rounded cursor-pointer thumbnail-img"
+                                         style="height: 80px; object-fit: cover;"
+                                         onclick="changeMainImage('@image')">
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Info -->
+            <div class="col-lg-6 col-md-12">
+                <div class="product-info">
+                    <!-- Product Title -->
+                    <h1 class="display-5 fw-bold mb-3">@Model.Product.Name</h1>
+
+                    <!-- Product Rating
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="stars me-2">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                @if (i <= Model.Product.Rating)
+                                {
+                                    <i class="fas fa-star text-warning"></i>
+                                }
+                                else
+                                {
+                                    <i class="far fa-star text-warning"></i>
+                                }
+                            }
+                        </div>
+                        <span class="text-muted">(@Model.Product.ReviewCount reviews)</span>
+                    </div>
+                     -->
+
+                    <!-- Price -->
+                    <div class="price-section mb-4">
+                        @if (Model.Product.IsOnSale)
+                        {
+                            <div class="d-flex align-items-baseline">
+                                <span class="h3 text-danger fw-bold me-3">@Model.Product.SalePrice.ToString("F2") TL</span>
+                                <span class="h5 text-muted text-decoration-line-through">@Model.Product.OriginalPrice.ToString("F2") TL</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="h3 text-primary fw-bold">@Model.Product.OriginalPrice.ToString("F2") TL</span>
+                        }
+                    </div>
+
+                    <!-- Product Description -->
+                    <div class="description mb-4">
+                        <p class="text-muted">@Model.Product.ShortDescription</p>
+                    </div>
+
+                    <!-- Product Options -->
+                    @if (Model.Product.HasVariants)
+                    {
+                        <div class="product-options mb-4">
+                            <!-- Size Selection -->
+                            @if (Model.Product.Sizes.Any())
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Ölçü</label>
+                                    <div class="size-options">
+                                        @foreach (var size in Model.Product.Sizes)
+                                        {
+                                            <input type="radio" class="btn-check" name="size" id="size_@size" value="@size">
+                                            <label class="btn btn-outline-secondary me-2 mb-2" for="size_@size">@size</label>
+                                        }
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Color Selection -->
+                            @if (Model.Product.Colors.Any())
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Renk</label>
+                                    <div class="color-options">
+                                        @foreach (var color in Model.Product.Colors)
+                                        {
+                                            <input type="radio" class="btn-check" name="color" id="color_@color.Value" value="@color.Value">
+                                            <label class="btn btn-outline-secondary me-2 mb-2" for="color_@color.Value">
+                                                <span class="color-swatch d-inline-block me-1"
+                                                      style="width: 15px; height: 15px; background-color: @color.Value; border-radius: 50%;"></span>
+                                                @color.Name
+                                            </label>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <!-- Quantity and Add to Cart -->
+                    <div class="purchase-section mb-4">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="quantity-selector">
+                                    <label class="form-label fw-semibold">Adet</label>
+                                    <div class="input-group">
+                                        <button class="btn btn-outline-secondary" type="button" onclick="decreaseQuantity()">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <input type="number" class="form-control text-center" id="quantity" value="1" min="1" max="@Model.Product.StockQuantity">
+                                        <button class="btn btn-outline-secondary" type="button" onclick="increaseQuantity()">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label fw-semibold">&nbsp;</label>
+                                <button class="btn btn-dark btn-lg w-100" onclick="addToCart()">
+                                    <i class="fas fa-shopping-cart me-2"></i>
+                                    Sepete Ekle
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons mb-4">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <button class="btn btn-outline-danger w-100" onclick="addToWishlist(@Model.Product.Id)">
+                                    <i class="far fa-heart me-2"></i>
+                                    Favorilere Ekle
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Meta -->
+                    <div class="product-meta">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="meta-item mb-2">
+                                    <span class="fw-semibold">Category:</span>
+                                    <a href="/category/@Model.Product.CategorySlug" class="text-decoration-none ms-2">
+                                        @Model.Product.CategoryName
+                                    </a>
+                                </div>
+                                <div class="meta-item mb-2">
+                                    <span class="fw-semibold">SKU:</span>
+                                    <span class="ms-2 text-muted">@Model.Product.SKU</span>
+                                </div>
+                                @if (Model.Product.Tags.Any())
+                                {
+                                    <div class="meta-item mb-2">
+                                        <span class="fw-semibold">Tags:</span>
+                                        @foreach (var tag in Model.Product.Tags)
+                                        {
+                                            <span class="badge bg-light text-dark ms-1">@tag</span>
+                                        }
+                                    </div>
+                                }
+                                <div class="meta-item mb-3">
+                                    <span class="fw-semibold">Share:</span>
+                                    <div class="social-share d-inline-block ms-2">
+                                        <a href="#" class="btn btn-sm btn-outline-primary me-1" onclick="shareOnFacebook()">
+                                            <i class="fab fa-facebook-f"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-sm btn-outline-info me-1" onclick="shareOnTwitter()">
+                                            <i class="fab fa-twitter"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-sm btn-outline-danger me-1" onclick="shareOnPinterest()">
+                                            <i class="fab fa-pinterest"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Details Tabs -->
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-12">
+                <ul class="nav nav-tabs" id="productTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="description-tab" data-bs-toggle="tab" data-bs-target="#description" type="button" role="tab">
+                            Ürün Açıklaması
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="specifications-tab" data-bs-toggle="tab" data-bs-target="#specifications" type="button" role="tab">
+                            Özellikleri
+                        </button>
+                    </li>
+
+                    <!-- 
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">
+                            Reviews (@Model.Product.ReviewCount)
+                        </button>
+                    </li>
+                    -->
+
+                </ul>
+                <div class="tab-content mt-4" id="productTabsContent">
+                    <div class="tab-pane fade show active" id="description" role="tabpanel">
+                        <div class="p-4">
+                            @Html.Raw(Model.Product.FullDescription)
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="specifications" role="tabpanel">
+                        <div class="p-4">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    @foreach (var spec in Model.Product.Specifications)
+                                    {
+                                        <tr>
+                                            <th scope="row" class="w-25">@spec.Key</th>
+                                            <td>@spec.Value</td>
+                                        </tr>
+                                    }
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="reviews" role="tabpanel">
+                        <div class="p-4">
+                            <!-- Reviews will be loaded here -->
+                            <div id="reviewsContainer">
+                                <!-- Review items -->
+                            </div>
+                            <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#reviewModal">
+                                Write a Review
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-12">
+                <h3 class="mb-4">Related Products</h3>
+                <div class="row">
+                    @foreach (var relatedProduct in Model.RelatedProducts)
+                    {
+                        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="position-relative">
+                                    <img src="@relatedProduct.MainImage" class="card-img-top" alt="@relatedProduct.Name" style="height: 200px; object-fit: cover;">
+                                    @if (relatedProduct.IsOnSale)
+                                    {
+                                        <span class="badge bg-danger position-absolute top-0 start-0 m-2">SALE</span>
+                                    }
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        <button class="btn btn-sm btn-light rounded-circle" onclick="addToWishlist(@relatedProduct.Id)">
+                                            <i class="far fa-heart"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body text-center">
+                                    <h6 class="card-title">
+                                        <a href="/product/@relatedProduct.Id" class="text-decoration-none text-dark">
+                                            @relatedProduct.Name
+                                        </a>
+                                    </h6>
+                                    <p class="card-text text-muted small">@relatedProduct.CategoryName</p>
+                                    <div class="price mb-2">
+                                        @if (relatedProduct.IsOnSale)
+                                        {
+                                            <span class="text-danger fw-bold">$@relatedProduct.SalePrice.ToString("F2")</span>
+                                            <span class="text-muted text-decoration-line-through ms-1">$@relatedProduct.OriginalPrice.ToString("F2")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-primary fw-bold">$@relatedProduct.OriginalPrice.ToString("F2")</span>
+                                        }
+                                    </div>
+                                    <button class="btn btn-sm btn-primary" onclick="addToCart(@relatedProduct.Id)">
+                                        Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Image Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalLabel">@Model.Product.Name</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="@Model.Product.MainImage" alt="@Model.Product.Name" class="img-fluid">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="reviewModalLabel">Write a Review</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="reviewForm">
+                    <div class="mb-3">
+                        <label for="reviewerName" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="reviewerName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="reviewRating" class="form-label">Rating</label>
+                        <select class="form-select" id="reviewRating" required>
+                            <option value="">Select Rating</option>
+                            <option value="5">5 Stars</option>
+                            <option value="4">4 Stars</option>
+                            <option value="3">3 Stars</option>
+                            <option value="2">2 Stars</option>
+                            <option value="1">1 Star</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="reviewComment" class="form-label">Review</label>
+                        <textarea class="form-control" id="reviewComment" rows="4" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="submitReview()">Submit Review</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .cursor-pointer {
+        cursor: pointer;
+    }
+
+    .thumbnail-img:hover {
+        opacity: 0.8;
+        transition: opacity 0.3s ease;
+    }
+
+    .color-swatch {
+        border: 1px solid #dee2e6;
+    }
+
+    .btn-check:checked + .btn {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+        color: white;
+    }
+
+    .stars i {
+        font-size: 1.1rem;
+    }
+
+    .social-share a:hover {
+        transform: translateY(-2px);
+        transition: transform 0.2s ease;
+    }
+</style>
+
+<script>
+    function changeMainImage(imageSrc) {
+        document.getElementById('mainProductImage').src = imageSrc;
+        document.getElementById('modalImage').src = imageSrc;
+    }
+
+    function increaseQuantity() {
+        const quantityInput = document.getElementById('quantity');
+        const currentValue = parseInt(quantityInput.value);
+        const maxValue = parseInt(quantityInput.max);
+        if (currentValue < maxValue) {
+            quantityInput.value = currentValue + 1;
+        }
+    }
+
+    function decreaseQuantity() {
+        const quantityInput = document.getElementById('quantity');
+        const currentValue = parseInt(quantityInput.value);
+        if (currentValue > 1) {
+            quantityInput.value = currentValue - 1;
+        }
+    }
+
+    function addToCart(productId = @Model.Product.Id) {
+        const quantity = document.getElementById('quantity')?.value || 1;
+        const selectedSize = document.querySelector('input[name="size"]:checked')?.value;
+        const selectedColor = document.querySelector('input[name="color"]:checked')?.value;
+
+        // Add to cart logic here
+        console.log('Adding to cart:', {
+            productId: productId,
+            quantity: quantity,
+            size: selectedSize,
+            color: selectedColor
+        });
+
+        // Show success message
+        alert('Product added to cart!');
+    }
+
+    function addToWishlist(productId) {
+        // Add to wishlist logic here
+        console.log('Adding to wishlist:', productId);
+        alert('Product added to wishlist!');
+    }
+
+    function addToCompare(productId) {
+        // Add to compare logic here
+        console.log('Adding to compare:', productId);
+        alert('Product added to compare!');
+    }
+
+    function shareOnFacebook() {
+        const url = encodeURIComponent(window.location.href);
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+    }
+
+    function shareOnTwitter() {
+        const url = encodeURIComponent(window.location.href);
+        const text = encodeURIComponent('@Model.Product.Name');
+        window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
+    }
+
+    function shareOnPinterest() {
+        const url = encodeURIComponent(window.location.href);
+        const media = encodeURIComponent('@Model.Product.MainImage');
+        const description = encodeURIComponent('@Model.Product.Name');
+        window.open(`https://pinterest.com/pin/create/button/?url=${url}&media=${media}&description=${description}`, '_blank');
+    }
+
+    function submitReview() {
+        const name = document.getElementById('reviewerName').value;
+        const rating = document.getElementById('reviewRating').value;
+        const comment = document.getElementById('reviewComment').value;
+
+        if (!name || !rating || !comment) {
+            alert('Please fill in all fields');
+            return;
+        }
+
+        // Submit review logic here
+        console.log('Submitting review:', {
+            name: name,
+            rating: rating,
+            comment: comment,
+            productId: @Model.Product.Id
+        });
+
+        alert('Review submitted successfully!');
+        document.getElementById('reviewForm').reset();
+        bootstrap.Modal.getInstance(document.getElementById('reviewModal')).hide();
+    }
+</script>
