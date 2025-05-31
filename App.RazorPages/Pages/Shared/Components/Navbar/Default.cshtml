@@ -31,18 +31,22 @@
                             -->                            
                         </ul>
                     </nav>
-                </div>                <div class="col-lg-3">                    <div class="header__right">                        <div class="header__right__auth">
+                </div>
+                <div class="col-lg-3">
+                    <div class="header__right">
+                        <div class="header__right__auth">
                             @if (User.Identity != null && User.Identity.IsAuthenticated)
                             {
                                 var fullName = User.FindFirst("FullName")?.Value;
                                 var firstName = User.FindFirst("FirstName")?.Value;
-                                var displayName = firstName ?? User.Identity.Name?.Split('@')[0] ?? "Kullanıcı";                                <div class="user-dropdown-container">
+                                var displayName = firstName ?? User.Identity.Name?.Split('@')[0] ?? "Kullanıcı";                           
+                                <div class="user-dropdown-container">
                                     <button type="button" class="user-dropdown-btn" onclick="toggleUserDropdown(event)">
                                         <span class="user-name">@displayName</span>
                                         <i class="fas fa-chevron-down dropdown-icon"></i>
                                     </button>
-                                    <div class="user-dropdown-menu" id="userDropdownMenu">
-                                        <a href="#" class="dropdown-item">
+                                    <div class="user-dropdown-menu" id="userDropdownMenu">                          
+                                        <a href="/User/Account" class="dropdown-item">
                                             <i class="fas fa-user"></i>
                                             <span>Hesabım</span>
                                         </a>
@@ -79,12 +83,13 @@
                             <li><a href="#"><span class="icon_bag_alt"></span>
                                 <div class="tip">2</div>
                             </a>
-                            </li>
-                        </ul>
+                            </li>                        </ul>
                     </div>
                 </div>
-            </div>            <div class="canvas__open" id="mobile-menu-trigger">
+            </div>
+            <div class="canvas__open" id="mobile-menu-trigger">
                 <i class="fa fa-bars"></i>
+            </div>
             </div>
         </div>
     </header>

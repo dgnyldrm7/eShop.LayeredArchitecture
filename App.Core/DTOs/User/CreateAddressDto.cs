@@ -1,0 +1,36 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace App.Core.DTOs.User
+{
+    public class CreateAddressDto
+    {
+        [Required(ErrorMessage = "Adres başlığı zorunludur")]
+        [StringLength(50, ErrorMessage = "Adres başlığı en fazla 50 karakter olabilir")]
+        public string Title { get; set; } = string.Empty;
+        
+        [Required(ErrorMessage = "Şehir zorunludur")]
+        [StringLength(100, ErrorMessage = "Şehir en fazla 100 karakter olabilir")]
+        public string City { get; set; } = string.Empty;
+        
+        [Required(ErrorMessage = "İlçe zorunludur")]
+        [StringLength(100, ErrorMessage = "İlçe en fazla 100 karakter olabilir")]
+        public string District { get; set; } = string.Empty;
+        
+        [Required(ErrorMessage = "Sokak adresi zorunludur")]
+        [StringLength(250, ErrorMessage = "Sokak adresi en fazla 250 karakter olabilir")]
+        public string Street { get; set; } = string.Empty;
+        
+        [StringLength(10, ErrorMessage = "Posta kodu en fazla 10 karakter olabilir")]
+        public string? ZipCode { get; set; }
+        
+        [Phone(ErrorMessage = "Geçerli bir telefon numarası giriniz")]
+        [StringLength(15, ErrorMessage = "Telefon numarası en fazla 15 karakter olabilir")]
+        public string? PhoneNumber { get; set; }
+        
+        [Required(ErrorMessage = "Alıcı adı zorunludur")]
+        [StringLength(100, ErrorMessage = "Alıcı adı en fazla 100 karakter olabilir")]
+        public string ReceiverName { get; set; } = string.Empty;
+        
+        public bool IsDefault { get; set; }
+    }
+}

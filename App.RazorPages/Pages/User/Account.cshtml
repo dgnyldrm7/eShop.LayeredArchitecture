@@ -1,0 +1,511 @@
+@page "/user/account"
+@model App.RazorPages.Pages.User.AccountModel
+@{
+    ViewData["Title"] = "Hesabım";
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account-management.css" asp-append-version="true" />
+}
+
+<!-- Anti-forgery token for AJAX requests -->
+@Html.AntiForgeryToken()
+
+<div class="account-management-container">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar Menu -->
+            <div class="col-lg-3 col-md-4">
+                <div class="account-sidebar">
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            <img src="@(Model.UserProfile?.ProfileImageUrl ?? "/images/default-avatar.png")" 
+                                 alt="Profil Fotoğrafı" id="profile-image">
+                        </div>
+                        <div class="user-details">
+                            <h4>@Model.UserProfile?.FirstName @Model.UserProfile?.LastName</h4>
+                            <p>@Model.UserProfile?.Email</p>
+                        </div>
+                    </div>
+                    
+                    <nav class="account-nav">
+                        <ul class="nav-list">
+                            <li class="nav-item">
+                                <a href="#profile" class="nav-link active" data-tab="profile">
+                                    <i class="fas fa-user"></i>
+                                    <span>Profil Bilgileri</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#password" class="nav-link" data-tab="password">
+                                    <i class="fas fa-lock"></i>
+                                    <span>Şifre Değiştir</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#orders" class="nav-link" data-tab="orders">
+                                    <i class="fas fa-shopping-bag"></i>
+                                    <span>Siparişlerim</span>
+                                </a>
+                            </li>                            <li class="nav-item">
+                                <a href="#addresses" class="nav-link" data-tab="addresses">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>Adreslerim</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#settings" class="nav-link" data-tab="settings">
+                                    <i class="fas fa-cog"></i>
+                                    <span>Hesap Ayarları</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-9 col-md-8">
+                <div class="account-content">
+                    <!-- Profile Tab -->
+                    <div class="tab-content active" id="profile-tab">
+                        <div class="content-header">
+                            <h2>Profil Bilgileri</h2>
+                            <p>Kişisel bilgilerinizi güncelleyebilirsiniz</p>
+                        </div>
+                        
+                        <form id="profile-form" class="account-form">
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="firstName" class="form-label">
+                                        <i class="fas fa-user"></i>
+                                        Ad
+                                    </label>
+                                    <input type="text" id="firstName" name="firstName" class="form-control" 
+                                           value="@Model.UserProfile?.FirstName" required>
+                                </div>
+                                
+                                <div class="form-group col-md-6">
+                                    <label for="lastName" class="form-label">
+                                        <i class="fas fa-user"></i>
+                                        Soyad
+                                    </label>
+                                    <input type="text" id="lastName" name="lastName" class="form-control" 
+                                           value="@Model.UserProfile?.LastName" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="email" class="form-label">
+                                        <i class="fas fa-envelope"></i>
+                                        Email
+                                    </label>
+                                    <input type="email" id="email" name="email" class="form-control" 
+                                           value="@Model.UserProfile?.Email" required>
+                                </div>
+                                
+                                <div class="form-group col-md-6">
+                                    <label for="phoneNumber" class="form-label">
+                                        <i class="fas fa-phone"></i>
+                                        Telefon
+                                    </label>
+                                    <input type="tel" id="phoneNumber" name="phoneNumber" class="form-control" 
+                                           value="@Model.UserProfile?.PhoneNumber" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="birthDate" class="form-label">
+                                        <i class="fas fa-calendar"></i>
+                                        Doğum Tarihi
+                                    </label>
+                                    <input type="date" id="birthDate" name="birthDate" class="form-control" 
+                                           value="@(Model.UserProfile?.BirthDate?.ToString("yyyy-MM-dd"))">
+                                </div>
+                                
+                                <div class="form-group col-md-6">
+                                    <label for="gender" class="form-label">
+                                        <i class="fas fa-venus-mars"></i>
+                                        Cinsiyet
+                                    </label>                                    <select id="gender" name="gender" class="form-control">
+                                        <option value="">Seçiniz</option>
+                                        <option value="Erkek" selected="@(Model.UserProfile?.Gender == "Erkek")">Erkek</option>
+                                        <option value="Kadın" selected="@(Model.UserProfile?.Gender == "Kadın")">Kadın</option>
+                                        <option value="Diğer" selected="@(Model.UserProfile?.Gender == "Diğer")">Diğer</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="address" class="form-label">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    Adres
+                                </label>
+                                <textarea id="address" name="address" class="form-control" rows="3">@Model.UserProfile?.Address</textarea>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group col-md-4">
+                                    <label for="city" class="form-label">
+                                        <i class="fas fa-city"></i>
+                                        Şehir
+                                    </label>
+                                    <input type="text" id="city" name="city" class="form-control" 
+                                           value="@Model.UserProfile?.City">
+                                </div>
+                                
+                                <div class="form-group col-md-4">
+                                    <label for="district" class="form-label">
+                                        <i class="fas fa-map"></i>
+                                        İlçe
+                                    </label>
+                                    <input type="text" id="district" name="district" class="form-control" 
+                                           value="@Model.UserProfile?.District">
+                                </div>
+                                
+                                <div class="form-group col-md-4">
+                                    <label for="postalCode" class="form-label">
+                                        <i class="fas fa-mail-bulk"></i>
+                                        Posta Kodu
+                                    </label>
+                                    <input type="text" id="postalCode" name="postalCode" class="form-control" 
+                                           value="@Model.UserProfile?.PostalCode">
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    Değişiklikleri Kaydet
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                                    <i class="fas fa-undo"></i>
+                                    Geri Al
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Password Tab -->
+                    <div class="tab-content" id="password-tab">
+                        <div class="content-header">
+                            <h2>Şifre Değiştir</h2>
+                            <p>Güvenliğiniz için düzenli olarak şifrenizi değiştirin</p>
+                        </div>
+                        
+                        <form id="password-form" class="account-form">
+                            <div class="form-group">
+                                <label for="currentPassword" class="form-label">
+                                    <i class="fas fa-lock"></i>
+                                    Mevcut Şifre
+                                </label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" id="currentPassword" name="currentPassword" 
+                                           class="form-control" required>
+                                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('currentPassword')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="newPassword" class="form-label">
+                                    <i class="fas fa-key"></i>
+                                    Yeni Şifre
+                                </label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" id="newPassword" name="newPassword" 
+                                           class="form-control" required>
+                                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('newPassword')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="password-strength">
+                                    <div class="strength-meter">
+                                        <div class="strength-bar"></div>
+                                    </div>
+                                    <span class="strength-text">Şifre gücü</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="confirmPassword" class="form-label">
+                                    <i class="fas fa-key"></i>
+                                    Yeni Şifre (Tekrar)
+                                </label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" id="confirmPassword" name="confirmPassword" 
+                                           class="form-control" required>
+                                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('confirmPassword')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    Şifreyi Değiştir
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Orders Tab -->
+                    <div class="tab-content" id="orders-tab">
+                        <div class="content-header">
+                            <h2>Siparişlerim</h2>
+                            <p>Tüm siparişlerinizi burada görebilirsiniz</p>
+                        </div>
+                        
+                        <div class="orders-container">
+                            <div class="no-orders">
+                                <i class="fas fa-shopping-bag"></i>
+                                <h3>Henüz sipariş vermediniz</h3>
+                                <p>İlk siparişinizi vermek için alışverişe başlayın!</p>
+                                <a href="/" class="btn btn-primary">Alışverişe Başla</a>
+                            </div>
+                        </div>
+                    </div>                    <!-- Addresses Tab -->
+                    <div class="tab-content" id="addresses-tab">
+                        <div class="content-header">
+                            <h2>Adreslerim</h2>
+                            <p>Teslimat adreslerinizi yönetin</p>
+                            <button class="btn btn-primary" onclick="showAddAddressModal()">
+                                <i class="fas fa-plus"></i>
+                                Yeni Adres Ekle
+                            </button>
+                        </div>
+                        
+                        <div class="addresses-container">
+                            <!-- Loading indicator -->
+                            <div id="addresses-loading" class="loading-indicator" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <span>Adresler yükleniyor...</span>
+                            </div>
+
+                            <!-- No addresses message -->
+                            <div id="no-addresses" class="no-addresses" style="display: none;">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <h3>Kayıtlı adresiniz yok</h3>
+                                <p>Hızlı teslimat için adres ekleyin</p>
+                                <button class="btn btn-primary" onclick="showAddAddressModal()">
+                                    <i class="fas fa-plus"></i>
+                                    İlk Adresinizi Ekleyin
+                                </button>
+                            </div>
+
+                            <!-- Addresses list -->
+                            <div id="addresses-list" class="addresses-list">
+                                <!-- Addresses will be populated here via JavaScript -->
+                            </div>
+                        </div>
+                    </div><!-- Settings Tab -->
+                    <div class="tab-content" id="settings-tab">
+                        <div class="content-header">
+                            <h2>Hesap Ayarları</h2>
+                            <p>Bildirim ve gizlilik tercihlerinizi yönetin</p>
+                        </div>
+                        
+                        <div class="settings-container">
+                            <div class="setting-group">
+                                <h4>Bildirim Tercihleri</h4>
+                                <div class="setting-item">
+                                    <label class="switch">
+                                        <input type="checkbox" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                    <div class="setting-info">
+                                        <h5>Email Bildirimleri</h5>
+                                        <p>Kampanya ve özel tekliflerden haberdar olun</p>
+                                    </div>
+                                </div>
+                                <div class="setting-item">
+                                    <label class="switch">
+                                        <input type="checkbox" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                    <div class="setting-info">
+                                        <h5>SMS Bildirimleri</h5>
+                                        <p>Sipariş durumu güncellemelerini alın</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="setting-group">
+                                <h4>Gizlilik</h4>
+                                <div class="setting-item">
+                                    <label class="switch">
+                                        <input type="checkbox">
+                                        <span class="slider"></span>
+                                    </label>
+                                    <div class="setting-info">
+                                        <h5>Profil Gizliliği</h5>
+                                        <p>Profilinizi diğer kullanıcılardan gizleyin</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert Messages -->
+<div id="alert-container"></div>
+
+<!-- Add/Edit Address Modal -->
+<div class="modal fade" id="addressModal" tabindex="-1" aria-labelledby="addressModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addressModalLabel">Adres Ekle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="address-form">
+                    <input type="hidden" id="address-id" name="id" value="0">
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="address-title" class="form-label">
+                                    <i class="fas fa-tag"></i>
+                                    Adres Başlığı <span class="required">*</span>
+                                </label>
+                                <input type="text" id="address-title" name="title" class="form-control" 
+                                       placeholder="Ev, İş, vb." required maxlength="50">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="address-recipient" class="form-label">
+                                    <i class="fas fa-user"></i>
+                                    Alıcı Adı <span class="required">*</span>
+                                </label>
+                                <input type="text" id="address-recipient" name="recipientName" class="form-control" 
+                                       placeholder="Ad Soyad" required maxlength="100">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address-phone" class="form-label">
+                            <i class="fas fa-phone"></i>
+                            Telefon <span class="required">*</span>
+                        </label>
+                        <input type="tel" id="address-phone" name="phoneNumber" class="form-control" 
+                               placeholder="0555 123 45 67" required maxlength="20">
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="address-city" class="form-label">
+                                    <i class="fas fa-city"></i>
+                                    İl <span class="required">*</span>
+                                </label>
+                                <input type="text" id="address-city" name="city" class="form-control" 
+                                       placeholder="İl adı" required maxlength="50">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="address-district" class="form-label">
+                                    <i class="fas fa-map"></i>
+                                    İlçe <span class="required">*</span>
+                                </label>
+                                <input type="text" id="address-district" name="district" class="form-control" 
+                                       placeholder="İlçe adı" required maxlength="50">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address-full" class="form-label">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Tam Adres <span class="required">*</span>
+                        </label>
+                        <textarea id="address-full" name="fullAddress" class="form-control" rows="3" 
+                                  placeholder="Mahalle, sokak, kapı no, daire no vb." required maxlength="500"></textarea>
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address-postal" class="form-label">
+                            <i class="fas fa-mail-bulk"></i>
+                            Posta Kodu
+                        </label>
+                        <input type="text" id="address-postal" name="postalCode" class="form-control" 
+                               placeholder="12345" maxlength="10">
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="address-default" name="isDefault">
+                        <label class="form-check-label" for="address-default">
+                            Varsayılan adres olarak ayarla
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i>
+                    İptal
+                </button>
+                <button type="button" class="btn btn-primary" onclick="saveAddress()">
+                    <i class="fas fa-save"></i>
+                    <span id="save-address-text">Kaydet</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Address Confirmation Modal -->
+<div class="modal fade" id="deleteAddressModal" tabindex="-1" aria-labelledby="deleteAddressModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteAddressModalLabel">Adres Sil</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <i class="fas fa-exclamation-triangle text-warning" style="font-size: 3rem;"></i>
+                    <h4 class="mt-3">Adresi silmek istediğinizden emin misiniz?</h4>
+                    <p class="text-muted">Bu işlem geri alınamaz.</p>
+                    <div id="delete-address-info" class="alert alert-info">
+                        <!-- Address info will be populated here -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i>
+                    İptal
+                </button>
+                <button type="button" class="btn btn-danger" onclick="confirmDeleteAddress()">
+                    <i class="fas fa-trash"></i>
+                    Evet, Sil
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/account-management.js" asp-append-version="true"></script>
+    <partial name="_ValidationScriptsPartial" />
+}

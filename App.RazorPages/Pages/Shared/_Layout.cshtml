@@ -24,13 +24,13 @@
     <link rel="stylesheet" href="~/App.RazorPages.styles.css" asp-append-version="true" />
 
     <!-- Mobile NavbarMenu CSS -->
-    <link rel="stylesheet" href="~/Shopwwwroot/css/mobile-menu.css" asp-append-version="true" />
-
-    <!-- AOS CSS -->
+    <link rel="stylesheet" href="~/Shopwwwroot/css/mobile-menu.css" asp-append-version="true" />    <!-- AOS CSS -->
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
     <!-- Animate.css for smooth animations -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <header>
