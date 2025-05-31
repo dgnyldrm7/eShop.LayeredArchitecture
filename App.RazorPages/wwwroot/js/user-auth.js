@@ -4,11 +4,10 @@
  */
 
 (function() {
-    'use strict';
-
-    // Initialize when DOM is loaded
+    'use strict';    // Initialize when DOM is loaded
     document.addEventListener('DOMContentLoaded', function() {
         initializeAuthFeatures();
+        initUserDropdown();
     });
 
     function initializeAuthFeatures() {
@@ -374,6 +373,49 @@
 
         // Set placeholder
         phoneInput.placeholder = '+90 (555) 123 45 67';
+    }    // User Dropdown Menu Functions
+    function initUserDropdown() {
+        // Wait a bit to ensure DOM is fully loaded
+        setTimeout(() => {
+            const userDropdownContainer = document.querySelector('.user-dropdown-container');
+            const userDropdownBtn = document.querySelector('.user-dropdown-btn');
+            const dropdownMenu = document.querySelector('.user-dropdown-menu');
+
+            if (!userDropdownContainer || !userDropdownBtn || !dropdownMenu) {
+                console.log('Dropdown elements not found');
+                return;
+            }
+
+            console.log('Dropdown elements found, setting up events');
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!userDropdownContainer.contains(e.target)) {
+                    userDropdownContainer.classList.remove('active');
+                }
+            });
+
+            // Close dropdown on escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    userDropdownContainer.classList.remove('active');
+                }
+            });
+        }, 100);
     }
+
+    // Global function for the onclick handler
+    window.toggleUserDropdown = function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        const userDropdownContainer = document.querySelector('.user-dropdown-container');
+        if (userDropdownContainer) {
+            userDropdownContainer.classList.toggle('active');
+            console.log('Dropdown toggled:', userDropdownContainer.classList.contains('active'));
+        }
+        
+        return false;
+    };
 
 })();
