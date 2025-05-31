@@ -15,7 +15,7 @@ namespace App.Persistance.SeedData.OrderSeed
                 Id = 1,
                 PaymentId = 1,
                 Amount = 150.00m,
-                TransactionDate = DateTime.Now,
+                TransactionDate = new DateTime(2023, 1, 1),
                 Status = TransactionStatus.Success                
             }
         );

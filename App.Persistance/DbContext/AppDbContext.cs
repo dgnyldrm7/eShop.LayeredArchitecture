@@ -5,6 +5,8 @@ using App.Core.Entities.SellerManagment;
 using App.Core.Entities.UserManagment;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Options;
 
 namespace App.Persistance.DbContext
 {
@@ -37,6 +39,7 @@ namespace App.Persistance.DbContext
         //Seller Management
         public DbSet<Seller> sellers { get; set; }
         public DbSet<Moderator> moderators { get; set; }
+        public DbSet<Contact> contacts { get; set; }
 
         //User Management
         public DbSet<Address> addresses { get; set; }
@@ -52,5 +55,14 @@ namespace App.Persistance.DbContext
             base.OnModelCreating(builder);
             builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         }
+
+        
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            optionsBuilder.ConfigureWarnings(warnings =>
+                warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
+        }
+        
+
     }
-}
+}                                       

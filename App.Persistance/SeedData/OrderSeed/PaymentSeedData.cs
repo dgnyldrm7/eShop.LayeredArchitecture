@@ -16,7 +16,7 @@ namespace App.Persistance.SeedData.OrderSeed
                 OrderId = 1,
                 PaymentMethod = PaymentMethod.CreditCard,
                 Status = PaymentStatus.Success,
-                PaymentDate = DateTime.Now,
+                PaymentDate = new DateTime(2023, 1, 1),
                 TransactionId = 1                
             }
         );

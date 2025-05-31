@@ -16,7 +16,7 @@ namespace App.Persistance.SeedData.OrderSeed
                 UserId = "1",
                 Status = OrderStatus.Shipped,
                 TotalAmount = 100.00m,
-                OrderDate = DateTime.UtcNow,
+                OrderDate = new DateTime(2023, 1, 1),
                 PaymentId = 1,
                 ShippingId = 1,                
             }

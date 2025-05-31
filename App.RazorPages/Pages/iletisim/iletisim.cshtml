@@ -1,0 +1,28 @@
+﻿@page "/iletisim"
+@model App.RazorPages.Pages.iletisim.iletisimModel
+
+
+@{
+    ViewData["Title"] = "İletişim";
+}
+
+<div class="container py-5">
+    <h2 class="mb-4">İletişim</h2>
+    <form method="post" class="row g-3">
+        <div class="col-md-6">
+            <input asp-for="Form.Name" class="form-control" placeholder="Adınız Soyadınız" />
+            <span asp-validation-for="Form.Name" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <input asp-for="Form.Email" class="form-control" placeholder="Email adresiniz" />
+            <span asp-validation-for="Form.Email" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <textarea asp-for="Form.Message" rows="4" class="form-control" placeholder="Mesajınız"></textarea>
+            <span asp-validation-for="Form.Message" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Gönder</button>
+        </div>
+    </form>
+</div>

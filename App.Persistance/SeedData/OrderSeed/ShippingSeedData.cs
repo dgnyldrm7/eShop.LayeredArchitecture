@@ -18,8 +18,8 @@ namespace App.Persistance.SeedData.OrderSeed
                 City = "Springfield",
                 State = "IL",
                 ZipCode = "62701",
-                ShippingDate = DateTime.UtcNow,
-                DeliveryDate = DateTime.UtcNow.AddDays(5),
+                ShippingDate = new DateTime(2023, 1, 1),
+                DeliveryDate = new DateTime(2023, 1, 1),
                 TrackingNumber = "TRACK123456"                
             }
         );

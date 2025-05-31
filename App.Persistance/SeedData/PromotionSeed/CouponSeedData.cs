@@ -18,8 +18,8 @@ namespace App.Persistance.SeedData.PromotionSeed
                 UsageLimit = 10,
                 UsedCount = 0,
                 IsActive = true,
-                StartDate = DateTime.UtcNow,
-                EndDate = DateTime.UtcNow.AddMonths(1),
+                StartDate = new DateTime(2023, 1, 1),
+                EndDate = new DateTime(2023, 1, 1)
             }
             );
         }
