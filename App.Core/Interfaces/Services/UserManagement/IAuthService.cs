@@ -1,4 +1,4 @@
-﻿using App.Core.DTOs;
+﻿using App.Core.DTOs.User;
 using App.Core.Result;
 using System.Threading.Tasks;
 
@@ -6,8 +6,8 @@ namespace App.Core.Interfaces.Services.UserManagement;
 
 public interface IAuthService
 {
-    Task<ServiceResult> LoginAsync(string userMail, string password);
-    Task<ServiceResult> Register(RegisterDto model);
+    Task<ServiceResult> LoginAsync(LoginDto loginDto);
+    Task<ServiceResult> RegisterAsync(RegisterDto registerDto);
     Task Logout(object response); // Geçici olarak object, UI katmanında HttpResponse ile uyumlandırılacak
     Task<ServiceResult> ChangePasswordAsync(string userEmail, string currentPassword, string newPassword);
     Task<ServiceResult> ConfirmEmailAsync(string userId, string token);

@@ -1,0 +1,138 @@
+@page "/user/register"
+@model App.RazorPages.Pages.User.RegisterModel
+@{
+    ViewData["Title"] = "Hesap Oluştur";
+    Layout = "_Layout";
+}
+
+<div class="user-auth-container">
+    <div class="auth-card register-card">
+        <div class="auth-header">
+            <h1 class="auth-title">Hesap Oluştur</h1>
+            <p class="auth-subtitle">Alışveriş deneyiminizi kişiselleştirin</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i>
+                @Model.ErrorMessage
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                @Model.SuccessMessage
+            </div>
+        }
+
+        <form method="post" class="auth-form">
+            <div class="form-row">
+                <div class="form-group form-group-half">
+                    <label asp-for="RegisterData.FirstName" class="form-label">
+                        <i class="fas fa-user"></i>
+                        Adınız
+                    </label>
+                    <input asp-for="RegisterData.FirstName" class="form-input" placeholder="Adınız" />
+                    <span asp-validation-for="RegisterData.FirstName" class="form-error"></span>
+                </div>
+
+                <div class="form-group form-group-half">
+                    <label asp-for="RegisterData.LastName" class="form-label">
+                        <i class="fas fa-user"></i>
+                        Soyadınız
+                    </label>
+                    <input asp-for="RegisterData.LastName" class="form-input" placeholder="Soyadınız" />
+                    <span asp-validation-for="RegisterData.LastName" class="form-error"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="RegisterData.Email" class="form-label">
+                    <i class="fas fa-envelope"></i>
+                    Email Adresiniz
+                </label>
+                <input asp-for="RegisterData.Email" class="form-input" placeholder="ornek@email.com" />
+                <span asp-validation-for="RegisterData.Email" class="form-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="RegisterData.PhoneNumber" class="form-label">
+                    <i class="fas fa-phone"></i>
+                    Telefon Numaranız
+                </label>
+                <input asp-for="RegisterData.PhoneNumber" class="form-input" placeholder="+90 (5XX) XXX XX XX" />
+                <span asp-validation-for="RegisterData.PhoneNumber" class="form-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="RegisterData.Password" class="form-label">
+                    <i class="fas fa-lock"></i>
+                    Şifreniz
+                </label>
+                <div class="password-input-wrapper">
+                    <input asp-for="RegisterData.Password" class="form-input" placeholder="••••••••" />
+                    <button type="button" class="password-toggle" onclick="togglePassword('RegisterData_Password')">
+                        <i class="fas fa-eye" id="password-eye-1"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="RegisterData.Password" class="form-error"></span>
+                <div class="password-strength">
+                    <div class="password-strength-bar">
+                        <div class="password-strength-fill" id="password-strength"></div>
+                    </div>
+                    <span class="password-strength-text" id="password-strength-text">Şifre gücü</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="RegisterData.ConfirmPassword" class="form-label">
+                    <i class="fas fa-lock"></i>
+                    Şifre Tekrar
+                </label>
+                <div class="password-input-wrapper">
+                    <input asp-for="RegisterData.ConfirmPassword" class="form-input" placeholder="••••••••" />
+                    <button type="button" class="password-toggle" onclick="togglePassword('RegisterData_ConfirmPassword')">
+                        <i class="fas fa-eye" id="password-eye-2"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="RegisterData.ConfirmPassword" class="form-error"></span>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <label class="checkbox-label">
+                    <input asp-for="RegisterData.AcceptTerms" type="checkbox" class="checkbox-input" />
+                    <span class="checkbox-custom"></span>
+                    <a href="#" class="terms-link">Kullanım şartlarını</a> ve <a href="#" class="terms-link">gizlilik politikasını</a> kabul ediyorum
+                </label>
+                <span asp-validation-for="RegisterData.AcceptTerms" class="form-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">
+                <span class="btn-text">Hesap Oluştur</span>
+                <div class="btn-ripple"></div>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <div class="auth-divider">
+                <span>veya</span>
+            </div>
+
+            <div class="auth-register">
+                <p>Zaten hesabınız var mı?</p>
+                <a asp-page="/User/Login" class="btn btn-outline">
+                    <span class="btn-text">Giriş Yap</span>
+                    <div class="btn-ripple"></div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/user-auth.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+}

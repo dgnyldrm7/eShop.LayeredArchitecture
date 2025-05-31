@@ -1,4 +1,4 @@
-﻿using App.Core.DTOs;
+﻿using App.Core.DTOs.User;
 using App.Core.Entities.UserManagment;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
@@ -19,16 +19,14 @@ namespace App.Services.Services.User
             _userManager = userManager;
             _signInManager = signInManager;
             this.unitOfWork = unitOfWork;
-        }
-
-        /// <summary>
+        }        /// <summary>
         /// 
         /// Kullanıcı için geniş ölçekli bir login doğrulaması sağlar.
         /// 
         /// </summary>
-        public async Task<ServiceResult> LoginAsync(string userMail, string password)
+        public async Task<ServiceResult> LoginAsync(LoginDto loginDto)
         {
-            var user = await _userManager.FindByEmailAsync(userMail);
+            var user = await _userManager.FindByEmailAsync(loginDto.Email);
 
             if (user == null)
             {
@@ -40,13 +38,13 @@ namespace App.Services.Services.User
                 return ServiceResult.FailResult("Bu kullanıcı banlanmış.");
 
             // Şifre doğru mu?
-            if (await _userManager.CheckPasswordAsync(user, password))
+            if (await _userManager.CheckPasswordAsync(user, loginDto.Password))
             {
                 // Hatalı giriş sayısını sıfırla
                 await _userManager.ResetAccessFailedCountAsync(user);
 
                 // Giriş yaptır (cookie tabanlı)
-                await _signInManager.SignInAsync(user, isPersistent: true);
+                await _signInManager.SignInAsync(user, isPersistent: loginDto.RememberMe);
 
                 return ServiceResult.SuccessResult("Sisteme giriş yapıldı", user);
             }
@@ -56,12 +54,10 @@ namespace App.Services.Services.User
                 await _userManager.AccessFailedAsync(user);
                 return ServiceResult.FailResult("Hatalı giriş yapıldı.");
             }
-        }
-
-        /// <summary>
+        }        /// <summary>
         /// İlgili yeni müşteri, sisteme kayıt olmak için RegisterDto'yu kullanır.
         /// </summary>
-        public async Task<ServiceResult> Register(RegisterDto model)
+        public async Task<ServiceResult> RegisterAsync(RegisterDto model)
         {
             if (model == null)
                 return ServiceResult.FailResult("Kayıt bilgileri boş olamaz.");
