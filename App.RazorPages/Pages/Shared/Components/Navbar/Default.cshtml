@@ -31,11 +31,19 @@
                             -->                            
                         </ul>
                     </nav>
-                </div>
-                <div class="col-lg-3">                    <div class="header__right">
-                        <div class="header__right__auth">
-                            <a href="/User/Login">Giriş yap</a>
-                            <a href="/User/Register">Üye ol</a>
+                </div>                <div class="col-lg-3">                    <div class="header__right">                        <div class="header__right__auth">
+                            @if (User.Identity != null && User.Identity.IsAuthenticated)
+                            {
+                                var fullName = User.FindFirst("FullName")?.Value;
+                                var displayName = fullName ?? User.Identity.Name?.Split('@')[0] ?? "Kullanıcı";
+                                <span class="user-greeting">Hoş geldin, @displayName</span>
+                                <a href="/User/Logout">Çıkış Yap</a>
+                            }
+                            else
+                            {
+                                <a href="/User/Login">Giriş yap</a>
+                                <a href="/User/Register">Üye ol</a>
+                            }
                         </div>
                         <ul class="header__right__widget">
 
@@ -87,13 +95,24 @@
                 </a>
             </li>
 
-        </ul>
-
-        <!-- Mobile Menu Content -->        <div class="mobile-pages-menu menu wd-nav wd-nav-mobile wd-active">
+        </ul>        <!-- Mobile Menu Content -->        <div class="mobile-pages-menu menu wd-nav wd-nav-mobile wd-active">
             <ul>
-
-                <li class="mobile-auth-item"><a href="/User/Login">Giriş Yap</a></li>
-                <li class="mobile-auth-item"><a href="/User/Register">Üye Ol</a></li>
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    var fullName = User.FindFirst("FullName")?.Value;
+                    var displayName = fullName ?? User.Identity.Name?.Split('@')[0] ?? "Kullanıcı";
+                    <li class="mobile-auth-item">
+                        <span class="user-greeting">Hoş geldin, @displayName</span>
+                    </li>
+                    <li class="mobile-auth-item">
+                        <a href="/User/Logout">Çıkış Yap</a>
+                    </li>
+                }
+                else
+                {
+                    <li class="mobile-auth-item"><a href="/User/Login">Giriş Yap</a></li>
+                    <li class="mobile-auth-item"><a href="/User/Register">Üye Ol</a></li>
+                }
 
                 <li class="mobile-icon-item">
                     <a href="#"><span class="icon_heart_alt"></span> Favorilerim </a>

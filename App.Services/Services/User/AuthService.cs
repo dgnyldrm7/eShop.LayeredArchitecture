@@ -35,16 +35,22 @@ namespace App.Services.Services.User
 
             // Hesap kilitli mi?
             if (await _userManager.IsLockedOutAsync(user))
-                return ServiceResult.FailResult("Bu kullanıcı banlanmış.");
-
-            // Şifre doğru mu?
+                return ServiceResult.FailResult("Bu kullanıcı banlanmış.");            // Şifre doğru mu?
             if (await _userManager.CheckPasswordAsync(user, loginDto.Password))
             {
                 // Hatalı giriş sayısını sıfırla
                 await _userManager.ResetAccessFailedCountAsync(user);
 
-                // Giriş yaptır (cookie tabanlı)
-                await _signInManager.SignInAsync(user, isPersistent: loginDto.RememberMe);
+                // Custom claims oluştur
+                var claims = new List<System.Security.Claims.Claim>
+                {
+                    new System.Security.Claims.Claim("FirstName", user.FirstName),
+                    new System.Security.Claims.Claim("LastName", user.LastName),
+                    new System.Security.Claims.Claim("FullName", $"{user.FirstName} {user.LastName}")
+                };
+
+                // Claims ile giriş yaptır
+                await _signInManager.SignInWithClaimsAsync(user, isPersistent: loginDto.RememberMe, claims);
 
                 return ServiceResult.SuccessResult("Sisteme giriş yapıldı", user);
             }
@@ -54,7 +60,9 @@ namespace App.Services.Services.User
                 await _userManager.AccessFailedAsync(user);
                 return ServiceResult.FailResult("Hatalı giriş yapıldı.");
             }
-        }        /// <summary>
+        }
+
+        /// <summary>
         /// İlgili yeni müşteri, sisteme kayıt olmak için RegisterDto'yu kullanır.
         /// </summary>
         public async Task<ServiceResult> RegisterAsync(RegisterDto model)

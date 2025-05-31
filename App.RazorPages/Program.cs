@@ -1,14 +1,19 @@
 using App.Persistance.Extensions;
 using App.Persistance.Options;
 using App.Services.Extensions;
+using FluentValidation.AspNetCore;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
 
+// FluentValidation Configuration (Updated to new recommended approach)
+builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddFluentValidationClientsideAdapters();
+
 //Persistance -> AddDbContext and Identity DbContext
-//For IOptions<ConnectionStrings> - bind etme iþlemi
+//For IOptions<ConnectionStrings> - bind etme iï¿½lemi
 builder.Services.Configure<ConnectionStrings>(builder.Configuration.GetSection(ConnectionStrings.Key));
 
 builder.AddDbContexts(builder.Configuration);
@@ -21,23 +26,23 @@ builder.AddPersistanceDIContainer();
 
 builder.AddServiceDIContainer();
 
-//BURDA COOKIE ÝÞLEMLERÝNE GERÝ DÖN!!!
+//BURDA COOKIE ï¿½ï¿½LEMLERï¿½NE GERï¿½ Dï¿½N!!!
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Cookie.Name = "Morlidocom";
 
-    options.LoginPath = "/Account/Login";
-    options.LogoutPath = "/Account/Logout";
-    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.LoginPath = "/User/Login";
+    options.LogoutPath = "/User/Logout";
+    options.AccessDeniedPath = "/User/AccessDenied";
     options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
     options.SlidingExpiration = true;
 });
 
 
 
-builder.Logging.ClearProviders(); // önce tüm loggerlarý sil
-builder.Logging.AddConsole(); // sonra sadece ihtiyacýn olanlarý ekle (mesela Console)
+builder.Logging.ClearProviders(); // ï¿½nce tï¿½m loggerlarï¿½ sil
+builder.Logging.AddConsole(); // sonra sadece ihtiyacï¿½n olanlarï¿½ ekle (mesela Console)
 
 
 var app = builder.Build();

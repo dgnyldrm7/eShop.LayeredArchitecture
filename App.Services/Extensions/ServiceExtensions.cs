@@ -8,6 +8,8 @@ using App.Services.Services.Order;
 using App.Services.Services.Product;
 using App.Services.Services.Seller;
 using App.Services.Services.User;
+using App.Services.Validations.User;
+using FluentValidation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -43,10 +45,12 @@ namespace App.Services.Extensions
             builder.Services.AddScoped<ITransactionService, TransactionService>();
 
             // SelerManagement
-            builder.Services.AddScoped<IContactService, ContactService>();
-
-            // UnitOfWork
+            builder.Services.AddScoped<IContactService, ContactService>();            // UnitOfWork
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            // FluentValidation
+            builder.Services.AddValidatorsFromAssemblyContaining<LoginDtoValidator>();
+            builder.Services.AddValidatorsFromAssemblyContaining<RegisterDtoValidator>();
         }
     }
 }

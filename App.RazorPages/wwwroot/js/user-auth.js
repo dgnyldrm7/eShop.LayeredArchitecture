@@ -47,11 +47,11 @@
         setTimeout(() => {
             ripple.style.animation = '';
         }, 600);
-    }
-
-    // Password Strength Indicator
+    }    // Password Strength Indicator
     function setupPasswordStrength() {
         const passwordInput = document.getElementById('RegisterData_Password');
+        const confirmPasswordInput = document.getElementById('RegisterData_ConfirmPassword');
+        
         if (!passwordInput) return;
 
         const strengthBar = document.getElementById('password-strength');
@@ -62,7 +62,95 @@
         passwordInput.addEventListener('input', function() {
             const strength = calculatePasswordStrength(this.value);
             updatePasswordStrength(strength, strengthBar, strengthText);
+            
+            // FluentValidation entegrasyonu için real-time validation
+            validatePasswordRealTime(this.value);
         });
+
+        // Add confirm password validation
+        if (confirmPasswordInput) {
+            confirmPasswordInput.addEventListener('input', function() {
+                validateConfirmPassword(passwordInput.value, this.value);
+            });
+        }
+    }
+
+    function validatePasswordRealTime(password) {
+        const passwordInput = document.getElementById('RegisterData_Password');
+        const confirmInput = document.getElementById('RegisterData_ConfirmPassword');
+        
+        if (!passwordInput) return;
+
+        // Clear previous validation messages
+        clearValidationErrors(passwordInput);
+        
+        const errors = [];
+        
+        if (password.length < 8) {
+            errors.push('Şifre en az 8 karakter olmalıdır');
+        }
+        
+        if (!/[A-Z]/.test(password)) {
+            errors.push('Şifre en az bir büyük harf içermelidir');
+        }
+        
+        if (!/[a-z]/.test(password)) {
+            errors.push('Şifre en az bir küçük harf içermelidir');
+        }
+        
+        if (!/\d/.test(password)) {
+            errors.push('Şifre en az bir rakam içermelidir');
+        }
+        
+        if (!/[@$!%*?&]/.test(password)) {
+            errors.push('Şifre en az bir özel karakter içermelidir (@$!%*?&)');
+        }
+        
+        // Show validation errors
+        if (errors.length > 0 && password.length > 0) {
+            showValidationErrors(passwordInput, errors);
+        }
+        
+        // Validate confirm password if it has value
+        if (confirmInput && confirmInput.value) {
+            validateConfirmPassword(password, confirmInput.value);
+        }
+    }
+
+    function validateConfirmPassword(password, confirmPassword) {
+        const confirmInput = document.getElementById('RegisterData_ConfirmPassword');
+        if (!confirmInput) return;
+        
+        clearValidationErrors(confirmInput);
+        
+        if (password !== confirmPassword) {
+            showValidationErrors(confirmInput, ['Şifreler eşleşmiyor']);
+        }
+    }
+
+    function showValidationErrors(input, errors) {
+        input.classList.add('error');
+        input.style.borderColor = '#ef4444';
+        
+        // Remove existing error messages
+        const existingErrors = input.parentElement.querySelectorAll('.client-validation-error');
+        existingErrors.forEach(error => error.remove());
+        
+        // Add new error messages
+        errors.forEach(error => {
+            const errorElement = document.createElement('span');
+            errorElement.className = 'client-validation-error form-error';
+            errorElement.textContent = error;
+            input.parentElement.appendChild(errorElement);
+        });
+    }
+
+    function clearValidationErrors(input) {
+        input.classList.remove('error');
+        input.style.borderColor = '';
+        
+        const existingErrors = input.parentElement.querySelectorAll('.client-validation-error');
+        existingErrors.forEach(error => error.remove());
     }
 
     function calculatePasswordStrength(password) {
@@ -215,13 +303,18 @@
         element.scrollIntoView({
             behavior: 'smooth',
             block: 'center'
-        });
-    }
+        });    }
 
     // Global Functions (accessible from HTML)
     window.togglePassword = function(inputId) {
         const input = document.getElementById(inputId);
-        const icon = input.parentElement.querySelector('.password-toggle i');
+        if (!input) return;
+        
+        const passwordWrapper = input.closest('.password-input-wrapper');
+        if (!passwordWrapper) return;
+        
+        const icon = passwordWrapper.querySelector('.password-toggle i');
+        if (!icon) return;
         
         if (input.type === 'password') {
             input.type = 'text';
@@ -229,35 +322,58 @@
         } else {
             input.type = 'password';
             icon.className = 'fas fa-eye';
-        }
-    };
-
-    // Phone number formatting (Turkish format)
+        }    };    // Phone number formatting (Turkish format)
     const phoneInput = document.getElementById('RegisterData_PhoneNumber');
     if (phoneInput) {
         phoneInput.addEventListener('input', function(e) {
-            let value = e.target.value.replace(/\D/g, '');
+            // Get only digits from input
+            let digits = e.target.value.replace(/\D/g, '');
             
-            if (value.startsWith('90')) {
-                value = value.substring(2);
+            // Remove country code if entered (90)
+            if (digits.startsWith('90')) {
+                digits = digits.substring(2);
             }
             
-            if (value.length > 0) {
-                if (value.length <= 3) {
-                    value = value;
-                } else if (value.length <= 6) {
-                    value = value.substring(0, 3) + ' ' + value.substring(3);
-                } else if (value.length <= 8) {
-                    value = value.substring(0, 3) + ' ' + value.substring(3, 6) + ' ' + value.substring(6);
-                } else {
-                    value = value.substring(0, 3) + ' ' + value.substring(3, 6) + ' ' + value.substring(6, 8) + ' ' + value.substring(8, 10);
-                }
+            // Limit to 10 digits (Turkish mobile number length)
+            if (digits.length > 10) {
+                digits = digits.substring(0, 10);
+            }
+            
+            // Format the number progressively
+            let formatted = '';
+            if (digits.length > 0) {
+                // Always start with +90
+                formatted = '+90';
                 
-                value = '+90 (' + value.substring(0, 3) + ') ' + value.substring(4);
+                if (digits.length >= 1) {
+                    // Add opening parenthesis and first digit(s)
+                    formatted += ' (' + digits.substring(0, Math.min(3, digits.length));
+                    
+                    if (digits.length >= 4) {
+                        // Close parenthesis and add space, then next 3 digits
+                        formatted += ') ' + digits.substring(3, Math.min(6, digits.length));
+                        
+                        if (digits.length >= 7) {
+                            // Add space and next 2 digits
+                            formatted += ' ' + digits.substring(6, Math.min(8, digits.length));
+                            
+                            if (digits.length >= 9) {
+                                // Add space and last 2 digits
+                                formatted += ' ' + digits.substring(8, Math.min(10, digits.length));
+                            }
+                        }
+                    } else if (digits.length === 3) {
+                        // Just close the parenthesis if exactly 3 digits
+                        formatted += ')';
+                    }
+                }
             }
             
-            e.target.value = value;
+            e.target.value = formatted;
         });
+
+        // Set placeholder
+        phoneInput.placeholder = '+90 (555) 123 45 67';
     }
 
 })();
