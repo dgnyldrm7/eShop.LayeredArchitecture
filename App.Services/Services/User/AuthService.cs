@@ -1,4 +1,4 @@
-﻿using App.Core.DTOs;
+﻿using App.Core.DTOs.User;
 using App.Core.Entities.UserManagment;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
@@ -19,16 +19,14 @@ namespace App.Services.Services.User
             _userManager = userManager;
             _signInManager = signInManager;
             this.unitOfWork = unitOfWork;
-        }
-
-        /// <summary>
+        }        /// <summary>
         /// 
         /// Kullanıcı için geniş ölçekli bir login doğrulaması sağlar.
         /// 
         /// </summary>
-        public async Task<ServiceResult> LoginAsync(string userMail, string password)
+        public async Task<ServiceResult> LoginAsync(LoginDto loginDto)
         {
-            var user = await _userManager.FindByEmailAsync(userMail);
+            var user = await _userManager.FindByEmailAsync(loginDto.Email);
 
             if (user == null)
             {
@@ -37,16 +35,22 @@ namespace App.Services.Services.User
 
             // Hesap kilitli mi?
             if (await _userManager.IsLockedOutAsync(user))
-                return ServiceResult.FailResult("Bu kullanıcı banlanmış.");
-
-            // Şifre doğru mu?
-            if (await _userManager.CheckPasswordAsync(user, password))
+                return ServiceResult.FailResult("Bu kullanıcı banlanmış.");            // Şifre doğru mu?
+            if (await _userManager.CheckPasswordAsync(user, loginDto.Password))
             {
                 // Hatalı giriş sayısını sıfırla
                 await _userManager.ResetAccessFailedCountAsync(user);
 
-                // Giriş yaptır (cookie tabanlı)
-                await _signInManager.SignInAsync(user, isPersistent: true);
+                // Custom claims oluştur
+                var claims = new List<System.Security.Claims.Claim>
+                {
+                    new System.Security.Claims.Claim("FirstName", user.FirstName),
+                    new System.Security.Claims.Claim("LastName", user.LastName),
+                    new System.Security.Claims.Claim("FullName", $"{user.FirstName} {user.LastName}")
+                };
+
+                // Claims ile giriş yaptır
+                await _signInManager.SignInWithClaimsAsync(user, isPersistent: loginDto.RememberMe, claims);
 
                 return ServiceResult.SuccessResult("Sisteme giriş yapıldı", user);
             }
@@ -61,7 +65,7 @@ namespace App.Services.Services.User
         /// <summary>
         /// İlgili yeni müşteri, sisteme kayıt olmak için RegisterDto'yu kullanır.
         /// </summary>
-        public async Task<ServiceResult> Register(RegisterDto model)
+        public async Task<ServiceResult> RegisterAsync(RegisterDto model)
         {
             if (model == null)
                 return ServiceResult.FailResult("Kayıt bilgileri boş olamaz.");
@@ -206,6 +210,111 @@ namespace App.Services.Services.User
             if (!result.Succeeded)
                 return ServiceResult.FailResult(string.Join("; ", result.Errors.Select(e => e.Description)));
             return ServiceResult.SuccessResult("Şifre başarıyla sıfırlandı.");
+        }        /// <summary>
+        /// Kullanıcının profil bilgilerini getirir
+        /// </summary>
+        public async Task<ServiceResult<UserProfileDto>> GetUserProfileAsync(string userEmail)
+        {
+            Console.WriteLine($"[AuthService] Getting user profile for email: {userEmail}");
+            var user = await _userManager.FindByEmailAsync(userEmail);
+            if (user == null)
+            {
+                Console.WriteLine($"[AuthService] User not found for email: {userEmail}");
+                return ServiceResult<UserProfileDto>.FailResult("Kullanıcı bulunamadı.");
+            }
+
+            Console.WriteLine($"[AuthService] User found - ID: {user.Id}, FirstName: {user.FirstName}, LastName: {user.LastName}");
+
+            var profileDto = new UserProfileDto
+            {
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email ?? string.Empty,
+                PhoneNumber = user.PhoneNumber ?? string.Empty,
+                BirthDate = user.BirthDate,
+                Gender = user.Gender,
+                Address = user.Address,
+                City = user.City,
+                District = user.District,
+                PostalCode = user.PostalCode,
+                ProfileImageUrl = user.ProfileImageUrl
+            };
+
+            Console.WriteLine($"[AuthService] ProfileDto created - FirstName: {profileDto.FirstName}, LastName: {profileDto.LastName}, Email: {profileDto.Email}");
+
+            return ServiceResult<UserProfileDto>.SuccessResult("Profil bilgileri başarıyla getirildi.", profileDto);
+        }
+
+        /// <summary>
+        /// Kullanıcının profil bilgilerini günceller
+        /// </summary>
+        public async Task<ServiceResult> UpdateUserProfileAsync(string userEmail, UserProfileDto profileDto)
+        {
+            var user = await _userManager.FindByEmailAsync(userEmail);
+            if (user == null)
+                return ServiceResult.FailResult("Kullanıcı bulunamadı.");
+
+            // Email değişikliği kontrolü
+            if (user.Email != profileDto.Email)
+            {
+                var existingUser = await _userManager.FindByEmailAsync(profileDto.Email);
+                if (existingUser != null && existingUser.Id != user.Id)
+                    return ServiceResult.FailResult("Bu email adresi zaten kullanımda.");
+            }
+
+            // Telefon numarası değişikliği kontrolü
+            if (user.PhoneNumber != profileDto.PhoneNumber)
+            {
+                var existingUser = await _userManager.Users
+                    .FirstOrDefaultAsync(x => x.PhoneNumber == profileDto.PhoneNumber && x.Id != user.Id);
+                if (existingUser != null)
+                    return ServiceResult.FailResult("Bu telefon numarası zaten kullanımda.");
+            }
+
+            try
+            {
+                await unitOfWork.BeginTransactionAsync(CancellationToken.None);
+
+                // Profil bilgilerini güncelle
+                user.FirstName = profileDto.FirstName;
+                user.LastName = profileDto.LastName;
+                user.PhoneNumber = profileDto.PhoneNumber;
+                user.BirthDate = profileDto.BirthDate;
+                user.Gender = profileDto.Gender;                user.Address = profileDto.Address;
+                user.City = profileDto.City;
+                user.District = profileDto.District;
+                user.PostalCode = profileDto.PostalCode;
+                user.ProfileImageUrl = profileDto.ProfileImageUrl;
+
+                // Email değişikliği varsa
+                if (user.Email != profileDto.Email)
+                {
+                    user.Email = profileDto.Email;
+                    user.UserName = profileDto.Email;
+                    user.NormalizedEmail = profileDto.Email.ToUpperInvariant();
+                    user.NormalizedUserName = profileDto.Email.ToUpperInvariant();
+                }
+
+                var result = await _userManager.UpdateAsync(user);
+                if (!result.Succeeded)
+                {
+                    await unitOfWork.RollbackAsync(CancellationToken.None);
+                    return ServiceResult.FailResult(string.Join("; ", result.Errors.Select(e => e.Description)));
+                }
+
+                await unitOfWork.SaveChangesAsync(CancellationToken.None);
+                await unitOfWork.CommitAsync(CancellationToken.None);
+
+                // Oturum bilgilerini güncelle
+                await _signInManager.RefreshSignInAsync(user);
+
+                return ServiceResult.SuccessResult("Profil bilgileri başarıyla güncellendi.");
+            }
+            catch (Exception ex)
+            {
+                await unitOfWork.RollbackAsync(CancellationToken.None);
+                return ServiceResult.FailResult("Profil güncellenirken hata oluştu: " + ex.Message);
+            }
         }
     }
 }
