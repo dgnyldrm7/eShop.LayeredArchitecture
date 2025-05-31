@@ -435,9 +435,15 @@
     margin-top: 0.5rem;
 }
 
+/* Force display when active - highest specificity */
 .user-dropdown-container.active .user-dropdown-menu {
-    display: block;
+    display: block !important;
     animation: dropdownFadeIn 0.3s ease-out;
+}
+
+/* Additional safety rule */
+body .user-dropdown-container.active .user-dropdown-menu {
+    display: block !important;
 }
 
 .dropdown-item {
@@ -656,7 +662,7 @@
 
 /* Mobile Responsive Dropdown */
 @media (max-width: 768px) {
-    .dropdown-menu {
+    .user-dropdown-menu {
         position: absolute !important;
         left: auto !important;
         right: 0 !important;
@@ -664,17 +670,26 @@
         min-width: 180px !important;
     }
     
-    .user-name-btn {
+    .user-dropdown-btn {
         font-size: 0.8rem !important;
         padding: 0.4rem 0.8rem !important;
+    }
+    
+    /* Ensure dropdown container works properly on mobile */
+    .user-dropdown-container {
+        position: relative !important;
+        display: inline-block !important;
+    }
+    
+    .user-dropdown-container.active .user-dropdown-menu {
+        display: block !important;
+        z-index: 1050 !important;
     }
 }
 
 /* Ensure dropdown is always visible when active */
-.dropdown-menu.show {
+.user-dropdown-container.active .user-dropdown-menu {
     display: block !important;
-    opacity: 1 !important;
-    visibility: visible !important;
     z-index: 1050 !important;
 }
 

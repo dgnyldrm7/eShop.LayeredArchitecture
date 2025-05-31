@@ -375,23 +375,36 @@
         phoneInput.placeholder = '+90 (555) 123 45 67';
     }    // User Dropdown Menu Functions
     function initUserDropdown() {
+        console.log('Initializing user dropdown...');
+        
         // Wait a bit to ensure DOM is fully loaded
         setTimeout(() => {
             const userDropdownContainer = document.querySelector('.user-dropdown-container');
             const userDropdownBtn = document.querySelector('.user-dropdown-btn');
             const dropdownMenu = document.querySelector('.user-dropdown-menu');
 
+            console.log('Dropdown elements found:', {
+                container: !!userDropdownContainer,
+                button: !!userDropdownBtn,
+                menu: !!dropdownMenu
+            });
+
             if (!userDropdownContainer || !userDropdownBtn || !dropdownMenu) {
-                console.log('Dropdown elements not found');
+                console.log('Some dropdown elements not found, retrying in 500ms...');
+                setTimeout(initUserDropdown, 500);
                 return;
             }
 
             console.log('Dropdown elements found, setting up events');
 
+            // Remove any existing active class to reset state
+            userDropdownContainer.classList.remove('active');
+
             // Close dropdown when clicking outside
             document.addEventListener('click', function(e) {
                 if (!userDropdownContainer.contains(e.target)) {
                     userDropdownContainer.classList.remove('active');
+                    console.log('Dropdown closed by outside click');
                 }
             });
 
@@ -399,8 +412,22 @@
             document.addEventListener('keydown', function(e) {
                 if (e.key === 'Escape') {
                     userDropdownContainer.classList.remove('active');
+                    console.log('Dropdown closed by escape key');
                 }
             });
+
+            // Listen for window resize to reinitialize if needed
+            let resizeTimeout;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(() => {
+                    console.log('Window resized, checking dropdown...');
+                    // Close any open dropdown
+                    userDropdownContainer.classList.remove('active');
+                }, 250);
+            });
+
+            console.log('User dropdown initialized successfully');
         }, 100);
     }
 
@@ -409,13 +436,41 @@
         event.preventDefault();
         event.stopPropagation();
         
+        console.log('Toggle dropdown called');
+        
         const userDropdownContainer = document.querySelector('.user-dropdown-container');
         if (userDropdownContainer) {
+            const wasActive = userDropdownContainer.classList.contains('active');
             userDropdownContainer.classList.toggle('active');
-            console.log('Dropdown toggled:', userDropdownContainer.classList.contains('active'));
+            const isNowActive = userDropdownContainer.classList.contains('active');
+            
+            console.log('Dropdown state changed:', {
+                wasActive: wasActive,
+                isNowActive: isNowActive,
+                element: userDropdownContainer
+            });
+        } else {
+            console.error('User dropdown container not found!');
         }
         
         return false;
     };
+
+    // Reinitialize dropdown on DOM changes (for responsive behavior)
+    function reinitDropdownOnMediaChange() {
+        if (window.matchMedia) {
+            const mediaQuery = window.matchMedia('(max-width: 768px)');
+            mediaQuery.addListener(function(mq) {
+                console.log('Media query changed:', mq.matches ? 'mobile' : 'desktop');
+                // Small delay to let CSS changes apply
+                setTimeout(() => {
+                    initUserDropdown();
+                }, 100);
+            });
+        }
+    }
+
+    // Call reinit function
+    reinitDropdownOnMediaChange();
 
 })();
