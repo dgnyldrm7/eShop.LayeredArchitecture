@@ -273,7 +273,7 @@
 /* Responsive Styles */
 @media (max-width: 991px) {
     .canvas__open {
-        display: block;
+        display: inline-block;
     }
     
     /* Hide ALL elements except hamburger menu on mobile */
@@ -304,7 +304,7 @@
 
 @media (max-width: 767px) {
     .canvas__open {
-        display: block;
+        display: inline-block;
     }
     
     .header__menu {
@@ -333,20 +333,27 @@
         width: 280px;
         right: -280px;
         padding: 15px;
-    }
-      .canvas__open {
-        display: block;
+    }    .canvas__open {
+        display: inline-block;
+        position: absolute;
+        top: 50% !important; /* Header'ın tam ortasında, logo ile aynı hizada */
+        right: 10px;
+        transform: translateY(-50%) !important; /* Perfect center alignment */
         width: 36px;
         height: 36px;
         line-height: 36px;
-        font-size: 18px;
-        right: 15px;
-        border-radius: 4px;
+        font-size: 16px;
+        text-align: center;
+        border-radius: 6px;
+        border: 1px solid #ddd;
+        background: #fff;
+        color: #333;
+        transition: all 0.3s ease;
     }
     
     .header__right {
         display: flex !important;
-        justify-content: flex-end;
+        justify-content: center;
         align-items: center;
         padding: 15px 10px;
     }
