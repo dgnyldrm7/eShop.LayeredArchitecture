@@ -135,41 +135,56 @@
 
 
 <!-- Product Quick View Modal -->
+<!-- Modal -->
 <div class="modal fade" id="productQuickViewModal" tabindex="-1" aria-labelledby="productQuickViewModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header border-0">
-                <h5 class="modal-title" id="productQuickViewModalLabel">Ürün Detayı</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content shadow-lg rounded-4 border-0">
+            <div class="modal-header border-0 pb-0 d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 id="modalProductName" class="fw-bold mb-1"></h4>
+                    <div id="modalProductRating" class="text-warning mb-2" style="font-size: 1.1rem; display:none;">
+                        <!-- Yıldızlar JS ile gelecek -->
+                    </div>
+                </div>
+                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat" style="color: black; font-size: 1.8rem; opacity: 1;"></button>
+
+
             </div>
-            <div class="modal-body modal-body-scrollable">
-                <div class="row">
-                    <!-- Ürün görseli -->
+
+            <div class="modal-body pt-0 overflow-auto" style="max-height: 75vh;">
+                <div class="row gx-4">
                     <div class="col-md-6 d-flex justify-content-center align-items-center">
-                        <img id="modalProductImage" src="" alt="" class="img-fluid rounded">
+                        <img id="modalProductImage" src="" alt="" class="img-fluid rounded-3 border border-light" style="max-height: 450px; object-fit: contain; background: #fff;">
                     </div>
 
-                    <!-- Ürün bilgisi -->
-                    <div class="col-md-6 d-flex flex-column justify-content-between h-100">
+                    <div class="col-md-6 d-flex flex-column justify-content-between">
                         <div>
-                            <h4 id="modalProductName" class="fw-bold mb-3"></h4>
-                            <div class="modal-product-price mb-3">
-                                <span id="modalProductPrice" class="fw-bold fs-4 text-success"></span>
+                            <div class="mb-3">
+                                <span id="modalProductOldPrice" class="text-muted text-decoration-line-through fs-5 me-3"></span>
+                                <span id="modalProductPrice" class="fw-bold fs-3 text-success"></span>
                             </div>
-                            <p id="modalProductDescription" class="text-muted">Ürün açıklaması burada yer alacak.</p>
 
-                            <div class="d-flex align-items-center mb-3">
-                                <label class="me-3 fw-semibold">Adet:</label>
-                                <div class="input-group" style="width: 120px;">
-                                    <button class="btn btn-outline-secondary" type="button" id="decreaseQty">-</button>
-                                    <input type="number" class="form-control text-center" id="productQuantity" value="1" min="1">
-                                    <button class="btn btn-outline-secondary" type="button" id="increaseQty">+</button>
+                            <p id="modalProductDescription" class="text-secondary fs-6 lh-lg" style="min-height: 120px;">Ürün açıklaması burada yer alacak.</p>
+
+                            <div class="mb-3 d-flex align-items-center gap-3">
+                                <label for="productQuantity" class="fw-semibold mb-0">Adet</label>
+                                <div class="input-group" style="width: 130px;">
+                                    <button class="btn btn-secondary" type="button" id="decreaseQty">−</button>
+                                    <input type="number" class="form-control text-center fs-5" id="productQuantity" value="1" min="1" aria-label="Ürün Adedi">
+                                    <button class="btn btn-secondary" type="button" id="increaseQty">+</button>
                                 </div>
+                                <div id="modalStockInfo" class="fw-semibold ms-auto"></div>
                             </div>
                         </div>
-                        <!-- Sabit Sepete Ekle Butonu -->
-                        <div class="sticky-add-to-cart">
-                            <button class="btn btn-dark w-100" id="addToCartBtn">Hemen Al</button>
+
+                        <div>
+                            <button class="btn btn-lg btn-primary w-100 fw-bold shadow-sm" id="addToCartBtn" style="font-size:1.25rem; letter-spacing: 0.05em;">
+                                Sepete Ekle
+                            </button>
+
+                            <small class="d-block text-center text-muted mt-2">
+                                ✅ Güvenli alışveriş | 💳 Kolay ödeme seçenekleri
+                            </small>
                         </div>
                     </div>
                 </div>

@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace App.RazorPages.Pages
 {
+    [Authorize]
     public class FavoritesModel : PageModel
     {
         public List<ProductDto> FavoriteProducts { get; set; } = new();
