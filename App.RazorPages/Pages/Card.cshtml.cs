@@ -1,4 +1,5 @@
 using App.Core.Entities.UserManagment;
+using App.Core.Enums;
 using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Services.Services.User;
@@ -27,6 +28,10 @@ namespace App.RazorPages.Pages
         public decimal DiscountAmount { get; set; }
         public bool IsCouponValid { get; set; }
         public string CouponMessage { get; set; } = string.Empty;
+        public decimal DiscountPercentage { get; set; }
+        public string discountType { get; set; } = string.Empty;
+
+
 
 
         [BindProperty]
@@ -48,7 +53,9 @@ namespace App.RazorPages.Pages
                     IsCouponValid = true;
                     CouponMessage = "Kupon baþarýyla uygulandý.";
                     CouponCode = couponCode;
+                    discountType = coupon.DiscountType; // <-- EKLENDÝ
                 }
+
                 else
                 {
                     IsCouponValid = false;
@@ -83,8 +90,25 @@ namespace App.RazorPages.Pages
 
             if (coupon != null)
             {
+                var totalAmount = Items.Sum(item => item.TotalPrice * item.Quantity);
+
+                if (coupon.DiscountType == DiscountType.Amount.ToString())
+                {
+                    DiscountAmount = coupon.DiscountAmount;
+                    DiscountPercentage = totalAmount > 0 ? (coupon.DiscountAmount / totalAmount) * 100 : 0;
+                    discountType = DiscountType.Amount.ToString();                    
+                }
+                else if (coupon.DiscountType == DiscountType.Percentage.ToString())
+                {
+                    DiscountAmount = (totalAmount * coupon.DiscountAmount) / 100;
+                    DiscountPercentage = coupon.DiscountAmount;
+                    discountType = DiscountType.Percentage.ToString();
+                }
+
                 return RedirectToPage("/Card", new { couponCode = CouponCode });
             }
+
+
 
             CouponMessage = "Kupon kodu geçersiz veya kullanýlmýþ.";
             IsCouponValid = false;

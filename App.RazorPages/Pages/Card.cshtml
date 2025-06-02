@@ -97,6 +97,14 @@
                         <h6>Kupon Kullan</h6>
                         @if (Model.IsCouponValid)
                         {
+                            //Buraya sonradan müdahale edilecek!
+                            @if (Model.discountType == "Percentage")
+                            {
+                                <div class="alert alert-info mt-2">
+                                    Sepete <strong>%@Math.Round(Model.DiscountPercentage, 2)</strong> oranında indirim uygulandı.
+                                </div>
+                            }
+
                             <div class="coupon-overlay-box d-flex justify-content-between align-items-center" id="coupon-box">
                                 <span>Kupon <strong>@Model.CouponCode</strong> uygulandı.</span>
 

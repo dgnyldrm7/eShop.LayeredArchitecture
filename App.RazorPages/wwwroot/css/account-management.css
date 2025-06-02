@@ -984,6 +984,7 @@ input:checked + .slider:before {
     transition: all 0.3s ease;
     position: relative;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    margin-bottom: 25px;    
 }
 
 .coupon-card:hover {

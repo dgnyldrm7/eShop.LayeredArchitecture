@@ -264,10 +264,13 @@ namespace App.Services.Services.Promotion
             var userCoupon = await _context.userCoupons
                 .FirstOrDefaultAsync(uc => uc.CouponId == generallyCoupon.Id && uc.UserId == userId);
 
+
+
             if (userCoupon != null && userCoupon.IsUsed)
             {                
                 return null;
             }
+
 
             /* Burası ödeme yapıldığı anda devreye girmeli!
             
@@ -279,11 +282,14 @@ namespace App.Services.Services.Promotion
             }
             */
 
+
+            /* Burası da ödeme yapıldığında devreye girmelidir!
             if(userCoupon != null)
             {
                 userCoupon.IsUsed = true;
                 userCoupon.UsedDate = DateTime.UtcNow;
             }
+            */
 
             await _unitOfWork.SaveChangesAsync(CancellationToken.None);
 
