@@ -1,6 +1,4 @@
 using App.Core.Entities.UserManagment;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace App.Core.Interfaces.Services.UserManagement
 {
@@ -8,8 +6,8 @@ namespace App.Core.Interfaces.Services.UserManagement
     {
         Task<IEnumerable<Favorite>> GetAllFavoritesAsync();
         Task<Favorite?> GetFavoriteByIdAsync(int id);
-        Task AddFavoriteAsync(Favorite favorite);
+        Task<bool> AddFavoriteAsync(int productId);
         Task UpdateFavoriteAsync(Favorite favorite);
-        Task DeleteFavoriteAsync(int id);
+        Task<bool> DeleteFavoriteAsync(int productId);
     }
 }

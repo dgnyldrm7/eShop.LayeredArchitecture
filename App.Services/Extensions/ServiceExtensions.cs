@@ -58,6 +58,9 @@ namespace App.Services.Extensions
 
             //PromotionManagement
             builder.Services.AddScoped<ICouponService, PromotionService>();
+
+            //UserService
+            builder.Services.AddHttpContextAccessor();
         }
     }
 }
