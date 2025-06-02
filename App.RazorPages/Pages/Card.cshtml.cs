@@ -1,11 +1,14 @@
 using App.Core.Entities.UserManagment;
 using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.UserManagement;
+using App.Services.Services.User;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace App.RazorPages.Pages
 {
+    [Authorize]
     public class CardModel : PageModel
     {
         private readonly ICartItemService _cartItemService;
@@ -29,18 +32,33 @@ namespace App.RazorPages.Pages
         [BindProperty]
         public string CouponCode { get; set; } = string.Empty;
 
-
-        public async Task<IActionResult> OnGet()
+        //Sepet içeriðini görüntülemeve kupon kodunu uygulamak için
+        public async Task<IActionResult> OnGet(string couponCode)
         {
             var data = await _cartItemService.GetAllCartItemsAsync();
-
             Items = data.ToList();
 
+            if (!string.IsNullOrWhiteSpace(couponCode))
+            {
+                var coupon = await _couponService.ApplyCouponByCodeAsync(couponCode);
+
+                if (coupon != null)
+                {
+                    DiscountAmount = coupon.DiscountAmount;
+                    IsCouponValid = true;
+                    CouponMessage = "Kupon baþarýyla uygulandý.";
+                    CouponCode = couponCode;
+                }
+                else
+                {
+                    IsCouponValid = false;
+                    CouponMessage = "Kupon kodu geçersiz veya kullanýlmýþ.";
+                }
+            }
             return Page();
         }
 
-
-
+        //Septten ürünü silmek için
         public async Task<IActionResult> OnPostDeleteAsync(int id)
         {
             await _cartItemService.DeleteCartItemAsync(id);
@@ -48,30 +66,43 @@ namespace App.RazorPages.Pages
             return new JsonResult(new { success = true });
         }
 
+        //Kupon kodunu uygulamak için
         public async Task<IActionResult> OnPostApplyCouponAsync()
         {
-            var cartItems = await _cartItemService.GetAllCartItemsAsync();
-            Items = cartItems.ToList();
+            var carItems = await _cartItemService.GetAllCartItemsAsync();
+            Items = carItems.ToList();
 
-            var subtotal = Items.Sum(i => i.TotalPrice);
+            if (string.IsNullOrEmpty(CouponCode))
+            {
+                CouponMessage = "Kupon kodu boþ olamaz.";
+                IsCouponValid = false;
+                return Page();
+            }
 
-            var coupon = await _couponService.GetCouponByCodeAsync(CouponCode);
+            var coupon = await _couponService.ApplyCouponByCodeAsync(CouponCode);
 
             if (coupon != null)
             {
-                DiscountAmount = coupon.DiscountAmount;
-                coupon.IsActive = false;
-                CouponMessage = "Kupon baþarýyla uygulandý.";
+                return RedirectToPage("/Card", new { couponCode = CouponCode });
             }
-            else
-            {
-                DiscountAmount = 0;
-                IsCouponValid = false;
-                CouponMessage = "Kupon kodu kullanýlmýþ veya geçersizdir.";
-            }
+
+            CouponMessage = "Kupon kodu geçersiz veya kullanýlmýþ.";
+            IsCouponValid = false;
+
+            var data = await _cartItemService.GetAllCartItemsAsync();
+            Items = data.ToList();
 
             return Page();
         }
+
+        //kuponu kaldýrmak için
+        public IActionResult OnPostRemoveCoupon()
+        {
+            return RedirectToPage("/Card");
+        }
+
+
+
 
     }
 }

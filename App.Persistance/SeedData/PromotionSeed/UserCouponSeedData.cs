@@ -16,8 +16,7 @@ namespace App.Persistance.SeedData.PromotionSeed
                 CouponId = 1,
                 IsUsed = false,
                 AssignedDate = DateTime.UtcNow,
-                ExpirationDate = DateTime.UtcNow.AddDays(30),
-                UsedDate = DateTime.UtcNow.AddDays(10)
+                UsedDate = null
             }
             );
         }

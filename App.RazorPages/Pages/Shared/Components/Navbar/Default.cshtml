@@ -15,6 +15,7 @@
                             <li class="active"><a href="/">Ana Sayfa</a></li>
                             <li><a href="/#tum-urunler">Ürünler</a></li>
                             <li><a href="/iletisim" >İletişim</a></li>
+                            <li><a href="/siparis-takibi">Siparis Takibi</a></li>
 
                             <!--
                             <li><a href="./shop.html">Shop</a></li>
@@ -42,7 +43,7 @@
                                 var displayName = firstName ?? User.Identity.Name?.Split('@')[0] ?? "Kullanıcı";                           
                                 <div class="user-dropdown-container">
                                     <button type="button" class="user-dropdown-btn" onclick="toggleUserDropdown(event)">
-                                        <span class="user-name">@displayName</span>
+                                    <span class="user-name">@fullName</span>
                                         <i class="fas fa-chevron-down dropdown-icon"></i>
                                     </button>
                                     <div class="user-dropdown-menu" id="userDropdownMenu">                          

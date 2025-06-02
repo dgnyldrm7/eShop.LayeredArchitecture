@@ -1,6 +1,4 @@
 using App.Core.Entities.OrderManagment;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace App.Core.Interfaces.Services.OrderManagement
 {
@@ -11,5 +9,6 @@ namespace App.Core.Interfaces.Services.OrderManagement
         Task AddShippingAsync(Shipping shipping);
         Task UpdateShippingAsync(Shipping shipping);
         Task DeleteShippingAsync(int id);
+        Task<Shipping?> GetShippingByTrackingNumberAsync(string trackingNumber, string email);
     }
 }

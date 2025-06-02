@@ -53,6 +53,9 @@ namespace App.Services.Extensions
             // FluentValidation
             builder.Services.AddValidatorsFromAssemblyContaining<LoginDtoValidator>();
             builder.Services.AddValidatorsFromAssemblyContaining<RegisterDtoValidator>();
+
+            //PromotionManagement
+            builder.Services.AddScoped<ICouponService, PromotionService>();
         }
     }
 }

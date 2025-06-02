@@ -1,0 +1,160 @@
+﻿@page "/siparis-takibi"
+@model App.RazorPages.Pages.Tracking.TrackingOrderModel
+@{
+    ViewData["Title"] = "Sipariş Takibi";
+}
+
+<div class="container mt-5 animate__animated animate__fadeIn p-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg rounded-4 border-0">
+                <div class="card-body">
+                    <h3 class="card-title text-center mb-4 fw-bold text-primary">Sipariş Takibi</h3>
+
+                    <form method="post" id="orderForm" novalidate>
+                        <div class="row">
+                            <div class="mb-3 col-md-6">
+                                <label asp-for="Email" class="form-label">E-Posta</label>
+                                <input asp-for="Email" class="form-control" placeholder="ornek@mail.com" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3 col-md-6">
+                                <label asp-for="OrderNumber" class="form-label">Sipariş Numarası</label>
+                                <input asp-for="OrderNumber" class="form-control" placeholder="123456789" />
+                                <span asp-validation-for="OrderNumber" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">
+                            Sorgula
+                        </button>
+                    </form>
+
+                    <div id="loadingSpinner" class="text-center mt-4 d-none">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Yükleniyor...</span>
+                        </div>
+                        <p class="mt-2">Siparişler getiriliyor...</p>
+                    </div>
+
+                    @if (Model.orders?.Any() == true)
+                    {
+                        <div class="mt-5 animate__animated animate__fadeInUp">
+                            <h5 class="fw-bold text-success mb-3">Kargo Durumu</h5>
+
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered align-middle shadow-sm rounded-3">
+                                    <thead class="table-primary text-center">
+                                        <tr>
+                                            <th scope="col">Sipariş No</th>
+                                            <th scope="col">Tarih</th>
+                                            <th scope="col">Durum</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var order in Model.orders)
+                                        {
+                                            <tr>
+                                                <td class="text-center fw-semibold">@order.Shipping.TrackingNumber</td>
+                                                <td class="text-center">@order.OrderDate.ToString("dd.MM.yyyy")</td>
+                                                <td class="text-center">
+                                                    @if (order.Status == Core.Enums.OrderStatus.Pending)
+                                                    {
+                                                        <span class="badge bg-warning text-dark">Hazırlanıyor</span>
+                                                    }
+                                                    else if (order.Status == Core.Enums.OrderStatus.Shipped)
+                                                    {
+                                                        <span class="badge bg-info text-dark">Kargoya Verildi</span>
+                                                    }
+                                                    else if (order.Status == Core.Enums.OrderStatus.Delivered)
+                                                    {
+                                                        <span class="badge bg-success">Teslim Edildi</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-secondary">@order.Status</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999">
+    <div id="toastMessage" class="toast align-items-center text-bg-primary border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body" id="toastBody">Mesaj burada görünecek.</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css"></script>
+    <script src="https://www.google.com/recaptcha/api.js?render=6LcKxVIrAAAAAO0vRoIxnl6SFsfm-PHQhADpMe06"></script>
+
+    <script>
+        const form = document.getElementById('orderForm');
+        const spinner = document.getElementById('loadingSpinner');
+        const toastElement = new bootstrap.Toast(document.getElementById('toastMessage'));
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const email = form.querySelector('input[name="Email"]').value.trim();
+            const orderNumber = form.querySelector('input[name="OrderNumber"]').value.trim();
+
+            if (!email) {
+                showToast("Lütfen e-posta adresinizi giriniz.");
+                return;
+            }
+            if (!orderNumber) {
+                showToast("Lütfen sipariş numaranızı giriniz.");
+                return;
+            }
+
+            spinner.classList.remove('d-none');
+
+            grecaptcha.ready(function () {
+                grecaptcha.execute('6LcKxVIrAAAAAO0vRoIxnl6SFsfm-PHQhADpMe06', { action: 'submit' }).then(function (token) {
+                    let recaptchaInput = document.querySelector('input[name="g-recaptcha-response"]');
+                    if (!recaptchaInput) {
+                        recaptchaInput = document.createElement('input');
+                        recaptchaInput.type = 'hidden';
+                        recaptchaInput.name = 'g-recaptcha-response';
+                        form.appendChild(recaptchaInput);
+                    }
+                    recaptchaInput.value = token;
+                    form.submit();
+                });
+            });
+        });
+
+        function showToast(message) {
+            document.getElementById('toastBody').innerText = message;
+            toastElement.show();
+            spinner.classList.add('d-none');
+        }
+
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+                <text>
+                    document.getElementById('toastBody').innerText = "@Model.Message";
+                    toastElement.show();
+                    spinner.classList.add('d-none');
+                </text>
+        }
+    </script>
+}

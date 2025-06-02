@@ -39,7 +39,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
-
+builder.Services.AddHttpContextAccessor();
 
 builder.Logging.ClearProviders(); // �nce t�m loggerlar� sil
 builder.Logging.AddConsole(); // sonra sadece ihtiyac�n olanlar� ekle (mesela Console)
@@ -54,6 +54,7 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
 
 
 app.UseHttpsRedirection();

@@ -10,7 +10,6 @@ namespace App.Core.Entities.PromotionManagment
         public bool IsUsed { get; set; }
         public DateTime AssignedDate { get; set; }
         public DateTime? UsedDate { get; set; }
-        public DateTime? ExpirationDate { get; set; }
         public AppUser? AppUser { get; set; }
         public Coupon? Coupon { get; set; }
     }

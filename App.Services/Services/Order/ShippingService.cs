@@ -1,8 +1,10 @@
 using ShippingEntity = App.Core.Entities.OrderManagment.Shipping;
+using OrderEntity = App.Core.Entities.OrderManagment.Order;
 using App.Core.Interfaces;
 using App.Core.Interfaces.UnitOfWork;
 using Microsoft.Extensions.Logging;
 using App.Core.Interfaces.Services.OrderManagement;
+using Microsoft.EntityFrameworkCore;
 
 namespace App.Services.Services.Order
 {
@@ -31,6 +33,36 @@ namespace App.Services.Services.Order
         {
             return await _shippingRepository.GetByIdAsync(id);
         }
+
+
+        public async Task<ShippingEntity?> GetShippingByTrackingNumberAsync(string trackingNumber, string email)
+        {
+            if(string.IsNullOrEmpty(trackingNumber))
+            {
+                return null;
+            }
+
+            var shippingQuery = await _shippingRepository.GetQueryable();
+
+            var shipping = await shippingQuery
+                .Include(s => s.Order)
+                .ThenInclude(o => o!.AppUser)
+                .ThenInclude(u => u!.Orders)
+                .FirstOrDefaultAsync(s => s.TrackingNumber == trackingNumber);
+
+            if (shipping == null)
+            {
+                return null;
+            }
+
+            if(!(shipping.Order!.AppUser!.Email == email))
+            {
+                return null;
+            }
+
+            return shipping;
+        }
+
 
         public async Task AddShippingAsync(ShippingEntity shipping)
         {

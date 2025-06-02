@@ -4,8 +4,10 @@ using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Core.Result;
 using App.Persistance.DbContext;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace App.Services.Services.Promotion
 {
@@ -13,10 +15,14 @@ namespace App.Services.Services.Promotion
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly AppDbContext _context;
-        public PromotionService(IUnitOfWork unitOfWork, AppDbContext context)
+        private readonly UserManager<AppUser> _userManager;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        public PromotionService(IUnitOfWork unitOfWork, AppDbContext context, UserManager<AppUser> userManager, IHttpContextAccessor httpContextAccessor)
         {
             _unitOfWork = unitOfWork;
             _context = context;
+            _userManager = userManager;
+            _httpContextAccessor = httpContextAccessor;
         }
 
 
@@ -41,18 +47,37 @@ namespace App.Services.Services.Promotion
             return ("Kupon başarıyla oluşturuldu.", coupon);
         }
 
+
+
+
         /// <summary>
         /// Kupon geçerlimi kontrol eder.
         /// </summary>
         /// <param name="coupon"></param>
         /// <returns></returns>
-        public bool IsCouponValid(Coupon coupon)
+        public bool IsCouponValid(string couponCode)
         {
-            return coupon.IsActive &&
-                   coupon.StartDate <= DateTime.UtcNow &&
-                   coupon.EndDate >= DateTime.UtcNow &&
-                   coupon.UsedCount < coupon.UsageLimit;
+            var now = DateTime.UtcNow;
+
+            var coupon = _context.coupons
+                .FirstOrDefault(c => c.Code == couponCode &&
+                                     c.IsActive &&
+                                     c.StartDate <= now &&
+                                     c.EndDate >= now &&
+                                     c.UsedCount < c.UsageLimit);
+
+            if(coupon == null)
+            {
+                return false;
+            }
+
+            return true;
         }
+
+
+
+
+
 
         /// <summary>
         /// Userların couponlarını getir.
@@ -79,7 +104,6 @@ namespace App.Services.Services.Promotion
             return await _context.userCoupons
                 .Where(uc => uc.UserId == userId &&
                              !uc.IsUsed &&
-                             uc.ExpirationDate > currentDate &&
                              uc.Coupon!.IsActive &&
                              uc.Coupon.EndDate > currentDate)
                 .Include(uc => uc.Coupon)
@@ -107,10 +131,6 @@ namespace App.Services.Services.Promotion
                 return ServiceResult.FailResult("Kupon zaten kullanılmış.");
             }
 
-            if (!IsCouponValid(userCoupon.Coupon!))
-            {
-                return ServiceResult.FailResult("Kupon geçerli değil.");
-            }
 
             userCoupon.IsUsed = true;
             userCoupon.UsedDate = DateTime.UtcNow;
@@ -201,17 +221,12 @@ namespace App.Services.Services.Promotion
         {
             var coupon = await _context.coupons.FirstOrDefaultAsync(c => c.Id == couponId);
 
-            if (coupon == null || !IsCouponValid(coupon))
-            {
-                return ServiceResult.FailResult("Kupon geçerli değil");
-            }
 
             var userCoupon = new UserCoupon
             {
                 UserId = userId,
                 CouponId = couponId,
                 AssignedDate = DateTime.UtcNow,
-                ExpirationDate = coupon.EndDate,
                 IsUsed = false
             };
 
@@ -223,34 +238,56 @@ namespace App.Services.Services.Promotion
         }
 
 
-        //Açıklama gelecek
-        public async Task<Coupon?> GetCouponByCodeAsync(string code)
+        public async Task<Coupon?> ApplyCouponByCodeAsync(string code)
         {
-            var now = DateTime.UtcNow;
+            var isValidCoupon = IsCouponValid(code);
 
-            var userCoupon = await _context.userCoupons
-                .Include(uc => uc.Coupon)
-                .FirstOrDefaultAsync(uc => uc.Coupon!.Code!.ToString() == code);
-
-            if (userCoupon == null)
+            if (!isValidCoupon)
             {
                 return null;
             }
 
-            userCoupon.IsUsed = true;
-            userCoupon.UsedDate = DateTime.UtcNow;
-            userCoupon.Coupon!.UsedCount += 1;
+            var generallyCoupon = await _context.coupons.FirstOrDefaultAsync(c => c.Code == code);
+
+            if (generallyCoupon == null || !generallyCoupon.IsActive)
+            {
+                return null;
+            }
+
+            string? userId = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (userId == null)
+            {
+                return null;
+            }
+
+            var userCoupon = await _context.userCoupons
+                .FirstOrDefaultAsync(uc => uc.CouponId == generallyCoupon.Id && uc.UserId == userId);
+
+            if (userCoupon != null && userCoupon.IsUsed)
+            {                
+                return null;
+            }
+
+            /* Burası ödeme yapıldığı anda devreye girmeli!
+            
+            generallyCoupon.UsedCount += 1;
+
+            if(generallyCoupon.UsageLimit == generallyCoupon.UsedCount)
+            {
+                generallyCoupon.IsActive = false;
+            }
+            */
+
+            if(userCoupon != null)
+            {
+                userCoupon.IsUsed = true;
+                userCoupon.UsedDate = DateTime.UtcNow;
+            }
 
             await _unitOfWork.SaveChangesAsync(CancellationToken.None);
 
-            return await _context.coupons
-                .FirstOrDefaultAsync(c => c.Code == code
-                                          && c.IsActive
-                                          && c.StartDate <= now
-                                          && c.EndDate >= now
-                                          && c.UsedCount < c.UsageLimit);
+            return generallyCoupon;
         }
-
-
     }
 }
