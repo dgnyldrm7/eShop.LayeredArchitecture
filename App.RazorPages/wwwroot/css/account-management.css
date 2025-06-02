@@ -92,9 +92,17 @@
 
 .nav-link.active {
     background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); /* Gradient background */
-    color: white;
+    color: white !important;
     box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25); /* Enhanced shadow */
     transform: translateX(2px); /* Slight indent for active state */
+}
+
+.nav-link.active span {
+    color: white !important;
+}
+
+.nav-link.active i {
+    color: white !important;
 }
 
 .nav-link.active::before {
