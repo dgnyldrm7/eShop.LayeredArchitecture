@@ -25,9 +25,7 @@
                 requestAnimationFrame(updateNavbar);
                 isScrolling = true;
             }
-        }
-
-        function updateNavbar() {
+        }        function updateNavbar() {
             const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
             
             // Add scrolled class when scrolling down
@@ -37,17 +35,16 @@
                 header.classList.remove('scrolled');
             }
 
-            // Optional: Hide navbar when scrolling down, show when scrolling up
-            // Uncomment the following lines if you want this behavior
-            /*
+            // Hide navbar when scrolling down, show when scrolling up
             if (scrollTop > lastScrollTop && scrollTop > 200) {
-                // Scrolling down - hide navbar
+                // Scrolling down - hide navbar with animation
                 header.classList.add('navbar-hidden');
-            } else if (scrollTop < lastScrollTop) {
-                // Scrolling up - show navbar
+                header.classList.remove('navbar-visible');
+            } else if (scrollTop < lastScrollTop || scrollTop <= 100) {
+                // Scrolling up or at top - show navbar with animation
                 header.classList.remove('navbar-hidden');
+                header.classList.add('navbar-visible');
             }
-            */
 
             lastScrollTop = scrollTop <= 0 ? 0 : scrollTop; // For Mobile or negative scrolling
             isScrolling = false;

@@ -3,34 +3,41 @@
 /* Canvas Open Button */
 .canvas__open {
     display: none;
-    font-size: 22px;
-    color: #222;
-    height: 35px;
-    width: 35px;
-    line-height: 35px;
+    font-size: 20px;
+    color: #333;
+    height: 40px;
+    width: 40px;
+    line-height: 40px;
     text-align: center;
-    border: 1px solid #323232;
-    border-radius: 2px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
     cursor: pointer;
     position: absolute;
-    right: 15px;
-    top: 24px;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
     z-index: 100;
+    transition: all 0.3s ease;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .canvas__open:hover {
-    background: #f8f8f8;
+    background: #f8f9fa;
+    border-color: #007bff;
+    color: #007bff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
 /* Mobile Menu Overlay */
 .mobile-menu-overlay {
     position: fixed;
     left: 0;
-    top: 0;
-    height: 100%;
+    top: 0; /* Start from top of screen */
+    height: 100vh; /* Full screen height */
     width: 100%;
     background: rgba(0, 0, 0, 0.7);
-    z-index: 998;
+    z-index: 1099; /* Just below mobile menu but above navbar */
     visibility: hidden;
     opacity: 0;
     transition: all 0.3s ease;
@@ -45,11 +52,11 @@
 .mobile-nav.wd-side-hidden.wd-side-hidden-nav {
     position: fixed;
     right: -300px;
-    top: 0;
+    top: 0; /* Start from top of screen */
     width: 300px;
-    height: 100%;
+    height: 100vh; /* Full screen height */
     background: #fff;
-    z-index: 999;
+    z-index: 1100; /* Higher than navbar (1000) */
     overflow-y: auto;
     transition: all 0.3s ease;
     padding: 20px;
@@ -238,12 +245,12 @@
 /* Background Overlay */
 .wd-close-side {
     position: fixed;
-    top: 0;
+    top: 0; /* Start from top of screen */
     left: 0;
     width: 100%;
-    height: 100%;
+    height: 100vh; /* Full screen height */
     background: rgba(0, 0, 0, 0.5);
-    z-index: 998;
+    z-index: 1098; /* Below mobile menu and overlay but above navbar */
     visibility: hidden;
     opacity: 0;
     transition: all 0.3s ease;
@@ -254,18 +261,70 @@
     opacity: 1;
 }
 
+/* Mobile Icon Item Styling */
+.mobile-icon-item a i {
+    font-family: "Font Awesome 6 Free" !important;
+    font-weight: 900 !important;
+    margin-right: 8px;
+    color: #007bff;
+    font-size: 16px;
+}
+
 /* Responsive Styles */
-@media (max-width: 767px) {
+@media (max-width: 991px) {
     .canvas__open {
-        display: block;
+        display: inline-block;
+    }
+    
+    /* Hide ALL elements except hamburger menu on mobile */
+    .header__right__auth {
+        display: none !important;
+    }
+    
+    .header__right__widget {
+        display: none !important;
+    }
+}
+
+/* Desktop styles - ensure elements are visible */
+@media (min-width: 992px) {
+    .canvas__open {
+        display: none !important;
     }
     
     .header__menu {
-        display: none;
+        display: block !important;
+    }
+    
+    .header__right__auth {
+        display: inline-flex !important;
+        margin-right: 25px;
+    }
+}
+
+@media (max-width: 767px) {
+    .canvas__open {
+        display: inline-block;
+    }
+    
+    .header__menu {
+        display: none !important;
     }
     
     .header__right {
-        display: none;
+        display: flex !important;
+        justify-content: flex-end;
+        align-items: center;
+        padding: 15px 0;
+    }
+    
+    /* Hide ALL elements except hamburger menu on mobile */
+    .header__right__auth {
+        display: none !important;
+    }
+    
+    .header__right__widget {
+        display: none !important;
     }
 }
 
@@ -273,11 +332,39 @@
     .mobile-nav.wd-side-hidden.wd-side-hidden-nav {
         width: 280px;
         right: -280px;
+        padding: 15px;
+    }    .canvas__open {
+        display: inline-block;
+        position: absolute;
+        top: 50% !important; /* Header'ın tam ortasında, logo ile aynı hizada */
+        right: 10px;
+        transform: translateY(-50%) !important; /* Perfect center alignment */
+        width: 36px;
+        height: 36px;
+        line-height: 36px;
+        font-size: 16px;
+        text-align: center;
+        border-radius: 6px;
+        border: 1px solid #ddd;
+        background: #fff;
+        color: #333;
+        transition: all 0.3s ease;
     }
     
-    .canvas__open {
-        right: 10px;
-        top: 20px;
+    .header__right {
+        display: flex !important;
+        justify-content: center;
+        align-items: center;
+        padding: 15px 10px;
+    }
+    
+    /* Hide ALL elements except hamburger menu on small mobile */
+    .header__right__auth {
+        display: none !important;
+    }
+    
+    .header__right__widget {
+        display: none !important;
     }
 }
 
