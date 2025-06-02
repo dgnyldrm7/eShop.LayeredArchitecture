@@ -53,11 +53,8 @@ namespace App.Services.Extensions
 
             // SelerManagement
             builder.Services.AddScoped<IContactService, ContactService>();            // UnitOfWork
-            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-
-            // FluentValidation
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();            // FluentValidation
             builder.Services.AddValidatorsFromAssemblyContaining<LoginDtoValidator>();
-            builder.Services.AddValidatorsFromAssemblyContaining<RegisterDtoValidator>();
 
             //PromotionManagement
             builder.Services.AddScoped<ICouponService, PromotionService>();

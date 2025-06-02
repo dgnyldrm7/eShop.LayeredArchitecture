@@ -12,39 +12,31 @@ namespace App.RazorPages.Pages.User
         public ForgotPasswordModel(IAuthService authService)
         {
             _authService = authService;
-        }
-
-        [BindProperty]
-        public string Email { get; set; } = string.Empty;
+        }        [BindProperty]
+        public ForgotPasswordDto ForgotPasswordData { get; set; } = new();
 
         public string? ErrorMessage { get; set; }
         public string? SuccessMessage { get; set; }
 
         public void OnGet()
         {
-        }
-
-        public async Task<IActionResult> OnPostAsync()
+        }        public async Task<IActionResult> OnPostAsync()
         {
             if (!ModelState.IsValid)
             {
                 return Page();
             }
 
-            if (string.IsNullOrEmpty(Email))
-            {
-                ErrorMessage = "Email adresi gereklidir.";
-                return Page();
-            }
-
             // Reset link builder function
             string ResetLinkBuilder(string userId, string token) =>
-                Url.Page("/User/ResetPassword", null, new { userId, token }, Request.Scheme) ?? "";            var result = await _authService.SendPasswordResetEmailAsync(Email, ResetLinkBuilder);
+                Url.Page("/User/ResetPassword", null, new { userId, token }, Request.Scheme) ?? "";
+
+            var result = await _authService.SendPasswordResetEmailAsync(ForgotPasswordData.Email, ResetLinkBuilder);
 
             if (result.isSuccess)
             {
                 SuccessMessage = "Şifre sıfırlama linki email adresinize gönderildi.";
-                Email = string.Empty; // Form temizle
+                ForgotPasswordData = new ForgotPasswordDto(); // Form temizle
             }
             else
             {
