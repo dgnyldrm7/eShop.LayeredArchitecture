@@ -3,10 +3,9 @@
 
 <div class="popular-items">
     <div class="container-fluid">
-        <div class="row">
-            @foreach (var item in Model.Items)
+        <div class="row">            @foreach (var item in Model.Items)
             {
-                <div class="col-lg-3 col-md-6 col-sm-6">
+                <div class="col-4-grid">
                     <div class="single-popular-items mb-50 text-center" 
                          data-aos="fade-up" 
                          data-aos-duration="1000" 
@@ -16,7 +15,7 @@
                                 <span>@item.Name</span>
                             </div>
                             <div class="favorit-items">
-                                <a href="@item.ShopUrl" class="btn">Alýþveriþe Baþla</a>
+                                <a href="@item.ShopUrl" class="btn">AlÄ±ÅŸveriÅŸe BaÅŸla</a>
                             </div>
                         </div>
                     </div>

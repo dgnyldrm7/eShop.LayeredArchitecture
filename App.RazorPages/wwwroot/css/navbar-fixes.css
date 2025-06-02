@@ -1,0 +1,223 @@
+/* Navbar icon fixes and improvements */
+
+/* Sticky navbar implementation */
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+/* Add top padding to body to prevent content overlap when navbar is fixed */
+body {
+    padding-top: 80px; /* Adjust based on your navbar height */
+}
+
+/* Navbar animation when scrolling */
+.header.scrolled {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Ensure navbar stays on top of other elements */
+.header .container-fluid {
+    position: relative;
+    z-index: 1001;
+}
+
+/* Force Font Awesome icons for user dropdown */
+.user-dropdown-btn .fas {
+    font-family: "Font Awesome 6 Free" !important;
+    font-weight: 900 !important;
+}
+
+/* Ensure header icons are visible */
+.header__right__widget li span[class*="icon_"] {
+    font-family: "ElegantIcons" !important;
+    font-size: 16px;
+    color: #333;
+    transition: color 0.3s ease;
+}
+
+.header__right__widget li span[class*="icon_"]:hover {
+    color: #007bff;
+}
+
+/* Fix for mobile menu icons */
+.mobile-nav .fas {
+    font-family: "Font Awesome 6 Free" !important;
+    font-weight: 900 !important;
+}
+
+/* User dropdown styling improvements */
+.user-dropdown-container {
+    position: relative;
+    display: inline-block;
+}
+
+.user-dropdown-btn {
+    background: none;
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.user-dropdown-btn:hover {
+    background-color: rgba(0, 123, 255, 0.1);
+}
+
+.user-name {
+    font-weight: 500;
+    color: #333;
+}
+
+.dropdown-icon {
+    transition: transform 0.2s ease;
+    color: #666;
+}
+
+.user-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: white;
+    min-width: 200px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    display: none;
+    margin-top: 5px;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    text-decoration: none;
+    color: #333;
+    transition: background-color 0.2s ease;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+    color: #007bff;
+}
+
+.dropdown-item i {
+    width: 16px;
+    text-align: center;
+    color: #666;
+}
+
+.dropdown-item:hover i {
+    color: #007bff;
+}
+
+.dropdown-divider {
+    height: 1px;
+    background: rgba(0, 0, 0, 0.1);
+    margin: 8px 0;
+}
+
+.logout-item {
+    color: #dc3545 !important;
+}
+
+.logout-item:hover {
+    background-color: rgba(220, 53, 69, 0.1) !important;
+}
+
+/* Header widget tip styling */
+.header__right__widget .tip {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #007bff;
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+
+/* Mobile menu user styling */
+.mobile-user-info {
+    padding: 16px;
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    margin-bottom: 10px;
+    border-radius: 8px;
+}
+
+.mobile-user-welcome {
+    color: white;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+}
+
+.mobile-user-links a {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    color: #333;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.mobile-user-links a:hover {
+    background-color: #f8f9fa;
+    color: #007bff;
+}
+
+/* Auth links styling */
+.header__right__auth a {
+    color: #333;
+    text-decoration: none;
+    margin: 0 8px;
+    padding: 6px 12px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.header__right__auth a:hover {
+    background-color: rgba(0, 123, 255, 0.1);
+    color: #007bff;
+}
+
+/* Responsive fixes */
+@media (max-width: 768px) {
+    .user-dropdown-menu {
+        right: 0;
+        left: auto;
+        min-width: 180px;
+    }
+    
+    .user-name {
+        max-width: 100px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
