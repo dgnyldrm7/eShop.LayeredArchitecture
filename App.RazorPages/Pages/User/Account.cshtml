@@ -42,13 +42,19 @@
                                     <i class="fas fa-lock"></i>
                                     <span>Şifre Değiştir</span>
                                 </a>
-                            </li>
-                            <li class="nav-item">
+                            </li>                            <li class="nav-item">
                                 <a href="#orders" class="nav-link" data-tab="orders">
                                     <i class="fas fa-shopping-bag"></i>
                                     <span>Siparişlerim</span>
                                 </a>
-                            </li>                            <li class="nav-item">
+                            </li>
+                            <li class="nav-item">
+                                <a href="#coupons" class="nav-link" data-tab="coupons">
+                                    <i class="fas fa-ticket-alt"></i>
+                                    <span>Kuponlarım</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
                                 <a href="#addresses" class="nav-link" data-tab="addresses">
                                     <i class="fas fa-map-marker-alt"></i>
                                     <span>Adreslerim</span>
@@ -268,8 +274,92 @@
                                 <p>İlk siparişinizi vermek için alışverişe başlayın!</p>
                                 <a href="/" class="btn btn-primary">Alışverişe Başla</a>
                             </div>
+                        </div>                    </div>
+
+                    <!-- Coupons Tab -->
+                    <div class="tab-content" id="coupons-tab">
+                        <div class="content-header">
+                            <h2>Kuponlarım</h2>
+                            <p>Tüm kuponlarınızı ve durumlarını burada görebilirsiniz</p>
                         </div>
-                    </div>                    <!-- Addresses Tab -->
+                        
+                        <div class="coupons-container">
+                            <!-- Loading indicator -->
+                            <div id="coupons-loading" class="loading-indicator" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <span>Kuponlar yükleniyor...</span>
+                            </div>
+
+                            <!-- Coupon Stats -->
+                            <div id="coupon-stats" class="coupon-stats" style="display: none;">
+                                <div class="stat-card valid">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-ticket-alt"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3 id="valid-count">0</h3>
+                                        <p>Aktif Kupon</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card used">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3 id="used-count">0</h3>
+                                        <p>Kullanılan</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card expired">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3 id="expired-count">0</h3>
+                                        <p>Süresi Dolmuş</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Coupon Filter Tabs -->
+                            <div id="coupon-filter-tabs" class="coupon-filter-tabs" style="display: none;">
+                                <button class="filter-tab active" data-filter="all">
+                                    <i class="fas fa-list"></i>
+                                    Tümü
+                                </button>
+                                <button class="filter-tab" data-filter="valid">
+                                    <i class="fas fa-ticket-alt"></i>
+                                    Aktif
+                                </button>
+                                <button class="filter-tab" data-filter="used">
+                                    <i class="fas fa-check-circle"></i>
+                                    Kullanılan
+                                </button>
+                                <button class="filter-tab" data-filter="expired">
+                                    <i class="fas fa-clock"></i>
+                                    Süresi Dolmuş
+                                </button>
+                            </div>
+
+                            <!-- No coupons message -->
+                            <div id="no-coupons" class="no-coupons" style="display: none;">
+                                <i class="fas fa-ticket-alt"></i>
+                                <h3>Kuponunuz bulunmuyor</h3>
+                                <p>Kampanyalarımızı takip ederek kupon kazanabilirsiniz!</p>
+                                <a href="/" class="btn btn-primary">
+                                    <i class="fas fa-shopping-bag"></i>
+                                    Alışverişe Başla
+                                </a>
+                            </div>
+
+                            <!-- Coupons list -->
+                            <div id="coupons-list" class="coupons-list" style="display: none;">
+                                <!-- Coupons will be populated here via JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Addresses Tab -->
                     <div class="tab-content" id="addresses-tab">
                         <div class="content-header">
                             <h2>Adreslerim</h2>

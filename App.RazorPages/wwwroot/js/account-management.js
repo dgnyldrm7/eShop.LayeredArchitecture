@@ -44,6 +44,8 @@ function initTabNavigation() {
             // Initialize specific tab functionality
             if (targetTab === 'addresses') {
                 initializeAddressManagement();
+            } else if (targetTab === 'coupons') {
+                initializeCouponsManagement();
             }
             
             // Update URL hash
@@ -57,10 +59,15 @@ function initTabNavigation() {
             targetLink.click();
         }
     } else {
-        // If no hash, check if we're on the first load and initialize addresses if addresses tab is active
+        // If no hash, check if we're on the first load and initialize specific tabs if they are active
         const activeTab = document.querySelector('.nav-link.active[data-tab]');
-        if (activeTab && activeTab.getAttribute('data-tab') === 'addresses') {
-            initializeAddressManagement();
+        if (activeTab) {
+            const tabName = activeTab.getAttribute('data-tab');
+            if (tabName === 'addresses') {
+                initializeAddressManagement();
+            } else if (tabName === 'coupons') {
+                initializeCouponsManagement();
+            }
         }
     }
 }
@@ -988,7 +995,296 @@ document.addEventListener('DOMContentLoaded', function() {
             }, 100);
         });
     }
+    
+    // Add event listener for coupons tab
+    const couponsTab = document.querySelector('[data-tab="coupons"]');
+    if (couponsTab) {
+        couponsTab.addEventListener('click', function() {
+            // Load coupons when tab is activated
+            setTimeout(() => {
+                initializeCouponsManagement();
+            }, 100);
+        });
+    }
 });
+
+// =====================================
+// COUPONS MANAGEMENT
+// =====================================
+
+// Global variables for coupons
+let userCoupons = null;
+let currentCouponFilter = 'all';
+
+function initializeCouponsManagement() {
+    console.log('Initializing coupons management...');
+    
+    // Initialize filter tabs
+    initCouponFilterTabs();
+    
+    // Load coupons
+    loadCoupons();
+}
+
+function initCouponFilterTabs() {
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    filterTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            const filter = this.getAttribute('data-filter');
+            setActiveFilterTab(filter);
+            filterCoupons(filter);
+        });
+    });
+}
+
+function setActiveFilterTab(filter) {
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    filterTabs.forEach(tab => {
+        tab.classList.remove('active');
+        if (tab.getAttribute('data-filter') === filter) {
+            tab.classList.add('active');
+        }
+    });
+    currentCouponFilter = filter;
+}
+
+async function loadCoupons() {
+    console.log('Loading coupons...');
+    
+    const loadingElement = document.getElementById('coupons-loading');
+    const statsElement = document.getElementById('coupon-stats');
+    const filterTabsElement = document.getElementById('coupon-filter-tabs');
+    const noCouponsElement = document.getElementById('no-coupons');
+    const couponsListElement = document.getElementById('coupons-list');
+    
+    // Show loading
+    showElement(loadingElement);
+    hideElement(statsElement);
+    hideElement(filterTabsElement);
+    hideElement(noCouponsElement);
+    hideElement(couponsListElement);    try {
+        console.log('Making request to: /User/Account?handler=Coupons');
+        console.log('Anti-forgery token:', getAntiForgeryToken());
+        
+        const response = await fetch('/User/Account?handler=Coupons', {
+            method: 'GET',
+            headers: {
+                'RequestVerificationToken': getAntiForgeryToken(),
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        console.log('Response status:', response.status);
+        console.log('Response ok:', response.ok);
+        
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('Response error text:', errorText);
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }        const result = await response.json();
+        console.log('Coupons loaded successfully:', result);
+        console.log('Result isSuccess:', result.isSuccess);
+        console.log('Result data:', result.data);
+        
+        if (result.isSuccess) {
+            userCoupons = result.data;
+            displayCoupons();
+        } else {
+            showAlert('error', result.message || 'Kuponlar yüklenirken bir hata oluştu.');
+            showElement(noCouponsElement);
+        }
+    } catch (error) {
+        console.error('Load coupons error:', error);
+        showAlert('error', 'Kuponlar yüklenirken bir hata oluştu. Lütfen tekrar deneyin.');
+        showElement(noCouponsElement);
+    } finally {
+        hideElement(loadingElement);
+    }
+}
+
+function displayCoupons() {
+    const statsElement = document.getElementById('coupon-stats');
+    const filterTabsElement = document.getElementById('coupon-filter-tabs');
+    const noCouponsElement = document.getElementById('no-coupons');
+    const couponsListElement = document.getElementById('coupons-list');
+    
+    if (!userCoupons || (!userCoupons.validCoupons.length && !userCoupons.usedCoupons.length && !userCoupons.expiredCoupons.length)) {
+        showElement(noCouponsElement);
+        return;
+    }
+    
+    // Update stats
+    document.getElementById('valid-count').textContent = userCoupons.validCoupons.length;
+    document.getElementById('used-count').textContent = userCoupons.usedCoupons.length;
+    document.getElementById('expired-count').textContent = userCoupons.expiredCoupons.length;
+    
+    // Show elements
+    showElement(statsElement);
+    showElement(filterTabsElement);
+    showElement(couponsListElement);
+    
+    // Filter and display coupons
+    filterCoupons(currentCouponFilter);
+}
+
+function filterCoupons(filter) {
+    console.log('Filtering coupons by:', filter);
+    
+    if (!userCoupons) return;
+    
+    const couponsListElement = document.getElementById('coupons-list');
+    let couponsToShow = [];
+    
+    switch (filter) {
+        case 'valid':
+            couponsToShow = userCoupons.validCoupons;
+            break;
+        case 'used':
+            couponsToShow = userCoupons.usedCoupons;
+            break;
+        case 'expired':
+            couponsToShow = userCoupons.expiredCoupons;
+            break;
+        default: // 'all'
+            couponsToShow = [
+                ...userCoupons.validCoupons,
+                ...userCoupons.usedCoupons,
+                ...userCoupons.expiredCoupons
+            ];
+    }
+    
+    if (couponsToShow.length === 0) {
+        couponsListElement.innerHTML = `
+            <div class="no-coupons-filtered">
+                <i class="fas fa-filter"></i>
+                <h3>Bu kategoride kupon bulunamadı</h3>
+                <p>Farklı bir kategori seçerek kuponlarınızı görüntüleyebilirsiniz.</p>
+            </div>
+        `;
+        return;
+    }
+      // Sort coupons by creation date (newest first)
+    couponsToShow.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    
+    // Generate HTML for coupons
+    const couponsHTML = couponsToShow.map(coupon => generateCouponHTML(coupon)).join('');
+    couponsListElement.innerHTML = couponsHTML;
+}
+
+function generateCouponHTML(coupon) {
+    const statusClass = coupon.status.toLowerCase();
+    const statusIcon = getStatusIcon(coupon.status);
+    const statusText = getStatusText(coupon.status);
+    
+    const discountText = coupon.coupon.discountType === 'Percentage' 
+        ? `%${coupon.coupon.discountValue} İndirim`
+        : `${coupon.coupon.discountValue.toLocaleString('tr-TR')} ₺ İndirim`;
+    
+    const expiryDate = new Date(coupon.coupon.endDate).toLocaleDateString('tr-TR');
+    const remainingDays = coupon.remainingDays;
+    
+    let timeInfo = '';
+    if (coupon.status === 'Valid' && remainingDays !== null) {
+        if (remainingDays > 0) {
+            timeInfo = `<span class="time-remaining">${remainingDays} gün kaldı</span>`;
+        } else {
+            timeInfo = `<span class="time-remaining urgent">Bugün sona eriyor!</span>`;
+        }
+    } else if (coupon.status === 'Expired') {
+        timeInfo = `<span class="expired-date">Süresi doldu</span>`;
+    } else if (coupon.status === 'Used') {
+        const usedDate = new Date(coupon.usedAt).toLocaleDateString('tr-TR');
+        timeInfo = `<span class="used-date">${usedDate} tarihinde kullanıldı</span>`;
+    }
+      return `
+        <div class="coupon-card ${statusClass}" data-coupon-id="${coupon.id}">
+            <div class="coupon-header">
+                <div class="coupon-status">
+                    <i class="fas ${statusIcon}"></i>
+                    <span>${statusText}</span>
+                </div>
+                <div class="coupon-discount">
+                    ${discountText}
+                </div>
+            </div>
+            
+            <div class="coupon-body">
+                <div class="coupon-info">
+                    <h4 class="coupon-title">${escapeHtml(coupon.coupon.title)}</h4>
+                    <p class="coupon-description">${escapeHtml(coupon.coupon.description || '')}</p>
+                    
+                    <div class="coupon-details">
+                        <div class="detail-item">
+                            <i class="fas fa-barcode"></i>
+                            <span>Kod: ${escapeHtml(coupon.coupon.code)}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>Son Kullanma: ${expiryDate}</span>
+                        </div>
+                        ${coupon.coupon.minimumOrderAmount ? `
+                        <div class="detail-item">
+                            <i class="fas fa-shopping-bag"></i>
+                            <span>Min. Sipariş: ${coupon.coupon.minimumOrderAmount.toLocaleString('tr-TR')} ₺</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="coupon-footer">
+                <div class="coupon-time">
+                    ${timeInfo}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function getStatusIcon(status) {
+    switch (status) {
+        case 'Valid': return 'fa-ticket-alt';
+        case 'Used': return 'fa-check-circle';
+        case 'Expired': return 'fa-clock';
+        default: return 'fa-question-circle';
+    }
+}
+
+function getStatusText(status) {
+    switch (status) {
+        case 'Valid': return 'Aktif';
+        case 'Used': return 'Kullanıldı';
+        case 'Expired': return 'Süresi Doldu';
+        default: return 'Bilinmeyen';
+    }
+}
+
+// Kupon ID'sine göre kupon bulma fonksiyonu
+function findCouponById(couponId) {
+    if (!userCoupons) return null;
+    
+    // Tüm kupon listelerinde ara
+    const allCoupons = [
+        ...userCoupons.validCoupons,
+        ...userCoupons.usedCoupons,
+        ...userCoupons.expiredCoupons
+    ];
+    
+    return allCoupons.find(coupon => coupon.id.toString() === couponId.toString());
+}
+
+// Utility functions for element visibility
+function showElement(element) {
+    if (element) {
+        element.style.display = 'block';
+    }
+}
+
+function hideElement(element) {
+    if (element) {
+        element.style.display = 'none';
+    }
+}
 
 // Add slideOutRight animation
 const style = document.createElement('style');

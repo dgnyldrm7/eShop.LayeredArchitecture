@@ -1,6 +1,8 @@
 using App.Core.DTOs.User;
+using App.Core.DTOs.UserCoupon;
 using App.Core.Entities.UserManagment;
 using App.Core.Interfaces.Services.UserManagement;
+using App.Core.Interfaces.Services.PromotionManagement;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -14,15 +16,16 @@ namespace App.RazorPages.Pages.User
     [Authorize]
     [ValidateAntiForgeryToken] // Applied at class level
     public class AccountModel : PageModel
-    {
-        private readonly IAuthService _authService;
+    {        private readonly IAuthService _authService;
         private readonly IAddressService _addressService;
+        private readonly ICouponService _couponService;
         private readonly UserManager<AppUser> _userManager;
 
-        public AccountModel(IAuthService authService, IAddressService addressService, UserManager<AppUser> userManager)
+        public AccountModel(IAuthService authService, IAddressService addressService, ICouponService couponService, UserManager<AppUser> userManager)
         {
             _authService = authService;
             _addressService = addressService;
+            _couponService = couponService;
             _userManager = userManager;
         }
 
@@ -154,9 +157,7 @@ namespace App.RazorPages.Pages.User
                 return new JsonResult(new { success = result.isSuccess, message = result.Message });
             }
             catch (Exception ex) { return new JsonResult(new { success = false, message = "Sunucu hatası: " + ex.Message }) { StatusCode = 500 }; }
-        }
-
-        public async Task<IActionResult> OnPostSetDefaultAddressAsync()
+        }        public async Task<IActionResult> OnPostSetDefaultAddressAsync()
         {
             try
             {
@@ -173,6 +174,143 @@ namespace App.RazorPages.Pages.User
                 return new JsonResult(new { success = result.isSuccess, message = result.Message });
             }
             catch (Exception ex) { return new JsonResult(new { success = false, message = "Sunucu hatası: " + ex.Message }) { StatusCode = 500 }; }
+        }        public async Task<IActionResult> OnGetCouponsAsync()
+        {
+            try
+            {
+                if (User.Identity?.Name == null) return new JsonResult(new { isSuccess = false, message = "Kullanıcı oturumu bulunamadı" }) { StatusCode = 401 };
+                var user = await _userManager.FindByNameAsync(User.Identity.Name);
+                if (user == null) return new JsonResult(new { isSuccess = false, message = "Kullanıcı bulunamadı" }) { StatusCode = 404 };
+                
+                System.Diagnostics.Debug.WriteLine($"DEBUG: User ID: {user.Id}");
+                var allCoupons = await _couponService.GetUserCouponsAsync(user.Id);
+                System.Diagnostics.Debug.WriteLine($"DEBUG: Found {allCoupons.Count} coupons");
+                  var userCouponListDto = new UserCouponListDto
+                {                    ValidCoupons = allCoupons.Where(uc => uc.Coupon != null && !uc.IsUsed && uc.Coupon.IsActive && 
+                                                    DateTime.UtcNow >= uc.Coupon.StartDate && DateTime.UtcNow <= uc.Coupon.EndDate)
+                                           .Select(uc => {
+                                               var dto = new UserCouponDto
+                                               {
+                                                   Id = uc.Id,
+                                                   UserId = uc.UserId ?? "",
+                                                   CouponId = uc.CouponId,
+                                                   IsUsed = uc.IsUsed,
+                                                   CreatedAt = uc.AssignedDate,
+                                                   UsedAt = uc.UsedDate,
+                                                   Coupon = new CouponInfo
+                                                   {
+                                                       Code = uc.Coupon!.Code ?? "",
+                                                       Title = uc.Coupon.Title ?? uc.Coupon.Code ?? "",
+                                                       Description = uc.Coupon.Description ?? "",
+                                                       DiscountValue = uc.Coupon.DiscountAmount,
+                                                       DiscountType = uc.Coupon.DiscountType ?? "Amount",
+                                                       StartDate = uc.Coupon.StartDate,
+                                                       EndDate = uc.Coupon.EndDate,
+                                                       IsActive = uc.Coupon.IsActive,
+                                                       UsageLimit = uc.Coupon.UsageLimit,
+                                                       UsedCount = uc.Coupon.UsedCount,
+                                                       MinimumOrderAmount = uc.Coupon.MinimumOrderAmount
+                                                   }
+                                               };
+                                               dto.CalculateComputedProperties();
+                                               return dto;
+                                           }).ToList(),                      UsedCoupons = allCoupons.Where(uc => uc.Coupon != null && uc.IsUsed)
+                                          .Select(uc => {
+                                              var dto = new UserCouponDto
+                                              {
+                                                  Id = uc.Id,
+                                                  UserId = uc.UserId ?? "",
+                                                  CouponId = uc.CouponId,
+                                                  IsUsed = uc.IsUsed,
+                                                  CreatedAt = uc.AssignedDate,
+                                                  UsedAt = uc.UsedDate,
+                                                  Coupon = new CouponInfo
+                                                  {
+                                                      Code = uc.Coupon!.Code ?? "",
+                                                      Title = uc.Coupon.Title ?? uc.Coupon.Code ?? "",
+                                                      Description = uc.Coupon.Description ?? "",
+                                                      DiscountValue = uc.Coupon.DiscountAmount,
+                                                      DiscountType = uc.Coupon.DiscountType ?? "Amount",
+                                                      StartDate = uc.Coupon.StartDate,
+                                                      EndDate = uc.Coupon.EndDate,
+                                                      IsActive = uc.Coupon.IsActive,
+                                                      UsageLimit = uc.Coupon.UsageLimit,
+                                                      UsedCount = uc.Coupon.UsedCount,
+                                                      MinimumOrderAmount = uc.Coupon.MinimumOrderAmount
+                                                  }
+                                              };
+                                              dto.CalculateComputedProperties();
+                                              return dto;
+                                          }).ToList(),                      ExpiredCoupons = allCoupons.Where(uc => uc.Coupon != null && !uc.IsUsed && 
+                                                      (DateTime.UtcNow > uc.Coupon.EndDate || !uc.Coupon.IsActive))
+                                             .Select(uc => {
+                                                 var dto = new UserCouponDto
+                                                 {
+                                                     Id = uc.Id,
+                                                     UserId = uc.UserId ?? "",
+                                                     CouponId = uc.CouponId,
+                                                     IsUsed = uc.IsUsed,
+                                                     CreatedAt = uc.AssignedDate,
+                                                     UsedAt = uc.UsedDate,
+                                                     Coupon = new CouponInfo
+                                                     {
+                                                         Code = uc.Coupon!.Code ?? "",
+                                                         Title = uc.Coupon.Title ?? uc.Coupon.Code ?? "",
+                                                         Description = uc.Coupon.Description ?? "",
+                                                         DiscountValue = uc.Coupon.DiscountAmount,
+                                                         DiscountType = uc.Coupon.DiscountType ?? "Amount",
+                                                         StartDate = uc.Coupon.StartDate,
+                                                         EndDate = uc.Coupon.EndDate,
+                                                         IsActive = uc.Coupon.IsActive,
+                                                         UsageLimit = uc.Coupon.UsageLimit,
+                                                         UsedCount = uc.Coupon.UsedCount,
+                                                         MinimumOrderAmount = uc.Coupon.MinimumOrderAmount
+                                                     }
+                                                 };
+                                                 dto.CalculateComputedProperties();
+                                                 return dto;
+                                             }).ToList()
+                };                return new JsonResult(new { isSuccess = true, message = "Kuponlar başarıyla getirildi", data = userCouponListDto });
+            }
+            catch (Exception ex) 
+            { 
+                System.Diagnostics.Debug.WriteLine($"DEBUG ERROR: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"DEBUG STACK: {ex.StackTrace}");
+                return new JsonResult(new { isSuccess = false, message = "Sunucu hatası: " + ex.Message, stackTrace = ex.StackTrace }) { StatusCode = 500 }; 
+            }
+        }public async Task<IActionResult> OnPostUseCouponAsync()
+        {
+            try
+            {
+                if (User.Identity?.Name == null) return new JsonResult(new { isSuccess = false, message = "Kullanıcı oturumu bulunamadı" }) { StatusCode = 401 };
+                var user = await _userManager.FindByNameAsync(User.Identity.Name);
+                if (user == null) return new JsonResult(new { isSuccess = false, message = "Kullanıcı bulunamadı" }) { StatusCode = 404 };
+                
+                Request.EnableBuffering();
+                string jsonContent; 
+                using (var reader = new StreamReader(Request.Body, leaveOpen: true)) 
+                { 
+                    jsonContent = await reader.ReadToEndAsync(); 
+                    Request.Body.Position = 0; 
+                }
+                
+                if (string.IsNullOrWhiteSpace(jsonContent)) 
+                    return new JsonResult(new { isSuccess = false, message = "Boş istek verisi" }) { StatusCode = 400 };
+                
+                var requestData = JsonSerializer.Deserialize<JsonElement>(jsonContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                
+                if (!requestData.TryGetProperty("couponCode", out JsonElement codeElement) || string.IsNullOrEmpty(codeElement.GetString()))
+                    return new JsonResult(new { isSuccess = false, message = "Kupon kodu gerekli" }) { StatusCode = 400 };
+                
+                string couponCode = codeElement.GetString()!;
+                var result = await _couponService.UseCouponAsync(couponCode);
+                
+                return new JsonResult(new { isSuccess = result.isSuccess, message = result.Message });
+            }
+            catch (Exception ex) 
+            { 
+                return new JsonResult(new { isSuccess = false, message = "Sunucu hatası: " + ex.Message }) { StatusCode = 500 }; 
+            }
         }
     }
 }
