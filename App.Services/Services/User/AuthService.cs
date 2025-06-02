@@ -1,6 +1,7 @@
 ﻿using App.Core.DTOs.User;
 using App.Core.Entities.UserManagment;
 using App.Core.Interfaces.Services.UserManagement;
+using App.Core.Interfaces.Services.Email;
 using App.Core.Interfaces.UnitOfWork;
 using App.Core.Result;
 using Microsoft.AspNetCore.Http;
@@ -8,18 +9,20 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace App.Services.Services.User
-{
-    public class AuthService : IAuthService
+{    public class AuthService : IAuthService
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly SignInManager<AppUser> _signInManager;
         private readonly IUnitOfWork unitOfWork;
-        public AuthService(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IUnitOfWork unitOfWork)
+        private readonly IEmailService _emailService;
+        
+        public AuthService(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IUnitOfWork unitOfWork, IEmailService emailService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             this.unitOfWork = unitOfWork;
-        }        /// <summary>
+            _emailService = emailService;
+        }/// <summary>
         /// 
         /// Kullanıcı için geniş ölçekli bir login doğrulaması sağlar.
         /// 
@@ -172,32 +175,39 @@ namespace App.Services.Services.User
                 return ServiceResult.FailResult(string.Join("; ", result.Errors.Select(e => e.Description)));
 
             return ServiceResult.SuccessResult("Email başarıyla onaylandı.");
-        }
-
-        public async Task<ServiceResult> SendEmailConfirmationAsync(string userEmail, Func<string, string, string> confirmationLinkBuilder)
+        }        public async Task<ServiceResult> SendEmailConfirmationAsync(string userEmail, Func<string, string, string> confirmationLinkBuilder)
         {
             var user = await _userManager.FindByEmailAsync(userEmail);
             if (user == null)
                 return ServiceResult.FailResult("Kullanıcı bulunamadı.");
             if (user.EmailConfirmed)
                 return ServiceResult.FailResult("Email zaten onaylanmış.");
+            if (string.IsNullOrEmpty(user.Email))
+                return ServiceResult.FailResult("Kullanıcının email adresi bulunamadı.");
 
             var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             var confirmationLink = confirmationLinkBuilder(user.Id, token);
-            // TODO: Mail gönderme servisi ile confirmationLink gönderilmeli
-            // örn: await _mailService.SendEmailAsync(user.Email, "Email Onayı", confirmationLink);
+            
+            var emailSent = await _emailService.SendEmailConfirmationAsync(user.Email, confirmationLink);
+            if (!emailSent)
+                return ServiceResult.FailResult("Email gönderilirken hata oluştu.");
+                
             return ServiceResult.SuccessResult("Onay maili gönderildi.");
-        }
-
-        public async Task<ServiceResult> SendPasswordResetEmailAsync(string userEmail, Func<string, string, string> resetLinkBuilder)
+        }        public async Task<ServiceResult> SendPasswordResetEmailAsync(string userEmail, Func<string, string, string> resetLinkBuilder)
         {
             var user = await _userManager.FindByEmailAsync(userEmail);
             if (user == null)
                 return ServiceResult.FailResult("Kullanıcı bulunamadı.");
+            if (string.IsNullOrEmpty(user.Email))
+                return ServiceResult.FailResult("Kullanıcının email adresi bulunamadı.");
+                
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
             var resetLink = resetLinkBuilder(user.Id, token);
-            // TODO: Mail gönderme servisi ile resetLink gönderilmeli
-            // örn: await _mailService.SendEmailAsync(user.Email, "Şifre Sıfırlama", resetLink);
+            
+            var emailSent = await _emailService.SendPasswordResetEmailAsync(user.Email, resetLink);
+            if (!emailSent)
+                return ServiceResult.FailResult("Email gönderilirken hata oluştu.");
+                
             return ServiceResult.SuccessResult("Şifre sıfırlama maili gönderildi.");
         }
 
