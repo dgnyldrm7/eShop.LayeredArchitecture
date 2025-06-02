@@ -97,17 +97,27 @@
 .header__right {
   text-align: right;
   padding: 30px 0 27px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 25px;
 }
 
 .header__right__auth {
-  display: inline-block;
-  margin-right: 25px;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  order: 1; /* Auth links come first */
 }
 .header__right__auth a {
-  font-size: 12px;
+  font-size: 13px;
   color: #666666;
   position: relative;
-  margin-right: 8px;
+  padding: 4px 8px;
+  text-decoration: none;
+  transition: color 0.2s ease;
+  line-height: 1.4;
+  vertical-align: middle;
 }
 .header__right__auth a:last-child {
   margin-right: 0;
@@ -118,20 +128,23 @@
 .header__right__auth a:after {
   position: absolute;
   right: -8px;
-  top: -2px;
+  top: 50%;
+  transform: translateY(-50%);
   content: "/";
   font-size: 13px;
+  color: #999;
 }
 
 .header__right__widget {
-  display: inline-block;
+  display: inline-flex;
+  order: 2; /* Widget icons come last (rightmost) */
+  gap: 20px;
 }
 .header__right__widget li {
   list-style: none;
   display: inline-block;
   font-size: 18px;
   color: #111111;
-  margin-right: 20px;
   cursor: pointer;
 }
 .header__right__widget li:last-child {
@@ -141,6 +154,16 @@
   font-size: 18px;
   color: #111111;
   position: relative;
+}
+.header__right__widget li i {
+  font-family: "Font Awesome 6 Free" !important;
+  font-weight: 900 !important;
+  font-size: 18px;
+  color: #111111;
+  transition: color 0.3s ease;
+}
+.header__right__widget li i:hover {
+  color: #007bff;
 }
 .header__right__widget li a .tip {
   position: absolute;
