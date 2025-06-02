@@ -177,6 +177,9 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
         $(document).ready(function () {
+            // Check for selected coupon from sessionStorage
+            checkForSelectedCoupon();
+            
             setTimeout(() => $('.alert-dismissible').fadeOut(300, function () { $(this).remove(); }), 4000);
 
             $('.delete-cart-item').on('click', function () {
@@ -246,6 +249,40 @@
                 }
             });
         });
+        
+        function checkForSelectedCoupon() {
+            const selectedCoupon = sessionStorage.getItem('selectedCoupon');
+            if (selectedCoupon) {
+                try {
+                    const coupon = JSON.parse(selectedCoupon);
+                    console.log('Selected coupon found:', coupon);
+                    
+                    // Auto-fill the coupon code input
+                    const couponInput = $('input[name="CouponCode"]');
+                    if (couponInput.length && !couponInput.val()) {
+                        couponInput.val(coupon.code);
+                        
+                        // Show notification
+                        $('<div class="alert alert-info alert-dismissible fade show mt-3" role="alert">' +
+                          '<i class="fas fa-info-circle me-2"></i>' +
+                          'Seçtiğiniz kupon <strong>' + coupon.code + '</strong> otomatik olarak eklendi. "Uygula" butonuna tıklayarak kuponu aktif hale getirebilirsiniz.' +
+                          '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                          '</div>').prependTo('.container');
+                        
+                        // Auto submit the coupon form after a short delay
+                        setTimeout(() => {
+                            $('#coupon-form').submit();
+                        }, 2000);
+                    }
+                    
+                    // Clear the selected coupon from sessionStorage
+                    sessionStorage.removeItem('selectedCoupon');
+                } catch (error) {
+                    console.error('Error parsing selected coupon:', error);
+                    sessionStorage.removeItem('selectedCoupon');
+                }
+            }
+        }
     </script>
 }
 

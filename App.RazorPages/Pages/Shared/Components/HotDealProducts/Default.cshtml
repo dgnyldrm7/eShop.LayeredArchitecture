@@ -2,12 +2,12 @@
 @model ProductListViewModel
 
 @{
-    // Include CSS and JS for product cards
-    ViewData["AdditionalCSS"] = "/css/product-cards.css";
-    ViewData["AdditionalJS"] = "/js/product-cards.js";
+    // Include CSS and JS for product cards with cache busting
+    ViewData["AdditionalCSS"] = "/css/product-cards.css?v=" + DateTime.Now.Ticks;
+    ViewData["AdditionalJS"] = "/js/product-cards.js?v=" + DateTime.Now.Ticks;
 }
 
-<link rel="stylesheet" href="~/css/product-cards.css" />
+<link rel="stylesheet" href="~/css/product-cards.css?v=@DateTime.Now.Ticks" />
 
 <section id="tum-urunler" class="hot-deals-section">
     <div class="container">
@@ -83,45 +83,48 @@
                         </div>
 
                     </div>
-                    
-                    <!-- Product Info -->
+                      <!-- Product Info -->
                     <div class="product-info">
-                        <h3 class="product-title">
-                            <a href="@product.ProductUrl">@product.Name</a>
-                        </h3>
-                        
-                        <!-- Star Rating 
-                        <div class="product-rating">
-                            <span class="stars" title="@product.Rating out of 5 stars">@product.StarRatingDisplay</span>
+                        <div class="product-content">
+                            <h3 class="product-title">
+                                <a href="@product.ProductUrl">@product.Name</a>
+                            </h3>
+                            
+                            <!-- Star Rating 
+                            <div class="product-rating">
+                                <span class="stars" title="@product.Rating out of 5 stars">@product.StarRatingDisplay</span>
+                            </div>
+                            -->
+                            
+                            <!-- Price -->
+                            <div class="product-price">
+                                @if (product.OldPrice.HasValue)
+                                {
+                                    <span class="price-old">@product.OldPrice.Value.ToString("F2") TL</span>
+                                    <span class="price-current">@product.Price.ToString("F2") TL</span>
+                                }
+                                else
+                                {
+                                    <span class="price-current">@product.Price.ToString("F2") TL</span>
+                                }
+                            </div>
                         </div>
-                        -->
                         
-                        <!-- Price -->
-                        <div class="product-price">
-                            @if (product.OldPrice.HasValue)
+                        <div class="product-actions">
+                            <!-- Add to Cart Button -->
+                            @if (!product.IsOutOfStock)
                             {
-                                <span class="price-old">@product.OldPrice.Value.ToString("F2") TL</span>
-                                <span class="price-current">@product.Price.ToString("F2") TL</span>
+                                <button class="btn-add-to-cart" data-product-id="@product.Id">
+                                    Sepete Ekle
+                                </button>
                             }
                             else
                             {
-                                <span class="price-current">@product.Price.ToString("F2") TL</span>
+                                <button class="btn-notify-me" data-product-id="@product.Id">
+                                    Geldiğinde Bildir
+                                </button>
                             }
                         </div>
-                        
-                        <!-- Add to Cart Button -->
-                        @if (!product.IsOutOfStock)
-                        {
-                            <button class="btn-add-to-cart" data-product-id="@product.Id">
-                                Sepete Ekle
-                            </button>
-                        }
-                        else
-                        {
-                            <button class="btn-notify-me" data-product-id="@product.Id">
-                                Geldiğinde Bildir
-                            </button>
-                        }
                     </div>
                 </div>
             }

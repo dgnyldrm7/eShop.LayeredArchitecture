@@ -3,13 +3,16 @@ using App.Core.Interfaces.Services.ProductManagement;
 using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.SellerManagement;
 using App.Core.Interfaces.Services.UserManagement;
+using App.Core.Interfaces.Services.Email;
 using App.Core.Interfaces.UnitOfWork;
+using App.Core.Settings;
 using App.Persistance.UnitOfWork;
 using App.Services.Services.Order;
 using App.Services.Services.Product;
 using App.Services.Services.Promotion;
 using App.Services.Services.Seller;
 using App.Services.Services.User;
+using App.Services.Services.Email;
 using App.Services.Validations.User;
 using FluentValidation;
 using Microsoft.AspNetCore.Builder;
@@ -28,9 +31,7 @@ namespace App.Services.Extensions
             builder.Services.AddScoped<ICategoryService, CategoryService>();
             builder.Services.AddScoped<ICommentService, CommentService>();
             builder.Services.AddScoped<IRatingService, RatingService>();
-            builder.Services.AddScoped<IQuestionService, QuestionService>();
-
-            // UserManagement
+            builder.Services.AddScoped<IQuestionService, QuestionService>();            // UserManagement
             builder.Services.AddScoped<IAppUserService, AppUserService>();
             builder.Services.AddScoped<IAppRoleService, AppRoleService>();
             builder.Services.AddScoped<IAddressService, AddressService>();
@@ -38,6 +39,10 @@ namespace App.Services.Extensions
             builder.Services.AddScoped<ICartService, CartService>();
             builder.Services.AddScoped<ICartItemService, CartItemService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
+
+            // Email Service
+            builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));
+            builder.Services.AddScoped<IEmailService, EmailService>();
 
             // OrderManagement
             builder.Services.AddScoped<IOrderService, OrderService>();
@@ -48,11 +53,8 @@ namespace App.Services.Extensions
 
             // SelerManagement
             builder.Services.AddScoped<IContactService, ContactService>();            // UnitOfWork
-            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-
-            // FluentValidation
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();            // FluentValidation
             builder.Services.AddValidatorsFromAssemblyContaining<LoginDtoValidator>();
-            builder.Services.AddValidatorsFromAssemblyContaining<RegisterDtoValidator>();
 
             //PromotionManagement
             builder.Services.AddScoped<ICouponService, PromotionService>();
