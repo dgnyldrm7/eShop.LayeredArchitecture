@@ -19,10 +19,6 @@
             <div class="col-lg-3 col-md-4">
                 <div class="account-sidebar">
                     <div class="user-info">
-                        <div class="user-avatar">
-                            <img src="@(Model.UserProfile?.ProfileImageUrl ?? "/images/default-avatar.png")" 
-                                 alt="Profil Fotoğrafı" id="profile-image">
-                        </div>
                         <div class="user-details">
                             <h4>@Model.UserProfile?.FirstName @Model.UserProfile?.LastName</h4>
                             <p>@Model.UserProfile?.Email</p>
