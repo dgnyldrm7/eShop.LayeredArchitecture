@@ -126,7 +126,7 @@
 
                     </div>
                     <div class="col-lg-4 offset-lg-2">
-                        <div class="cart__total__procced">
+                        <div class="card cart__total__procced">
                             <h6>Sepet Toplam</h6>
                             @{
                                 var subtotal = Model.Items.Sum(i => i.TotalPrice);
@@ -160,7 +160,11 @@
                                     </li>
                                 }
                             </ul>
-                            <a href="/checkout?id=@checkoutId" class="primary-btn">Ödeme Yap</a>
+                            <form action="/checkout" method="get">
+                                <input type="hidden" name="id" value="@checkoutId" />
+                                <button type="submit" class="btn btn-primary">Ödeme Yap</button>
+                            </form>
+
                         </div>
                     </div>
                 </div>
