@@ -2,6 +2,8 @@ using App.Core.Entities.UserManagment;
 using App.Core.Interfaces;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
+using App.Infrastructure.User;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace App.Services.Services.User
@@ -10,16 +12,22 @@ namespace App.Services.Services.User
     {
         private readonly ILogger<CartService> _logger;
         private readonly IGenericRepository<Cart> _cartRepository;
+        private readonly IGenericRepository<App.Core.Entities.ProductManagment.Product> _productRepository; // Ürünleri almak için repository
         private readonly IUnitOfWork _unitOfWork;
+        private readonly UserService userService;
 
         public CartService(
             IGenericRepository<Cart> cartRepository,
             ILogger<CartService> logger,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            UserService userService,
+            IGenericRepository<Core.Entities.ProductManagment.Product> productRepository)
         {
             _cartRepository = cartRepository;
             _logger = logger;
             _unitOfWork = unitOfWork;
+            this.userService = userService;
+            _productRepository = productRepository;
         }
 
         public async Task<IEnumerable<Cart>> GetAllCartsAsync()
@@ -32,11 +40,69 @@ namespace App.Services.Services.User
             return await _cartRepository.GetByIdAsync(id);
         }
 
-        public async Task AddCartAsync(Cart cart)
+        /// <summary>
+        /// Sepete ürün ekler. Eðer kullanýcý giriþ yapmamýþsa UnauthorizedAccessException fýrlatýr. ProductId ile belirtilen ürün sepete eklenir. Eðer sepet yoksa yeni bir sepet oluþturulur.
+        /// </summary>
+        /// <param name="productId"></param>
+        /// <returns></returns>
+        /// <exception cref="UnauthorizedAccessException"></exception>
+        /// <exception cref="Exception"></exception>
+        public async Task AddCartAsync(int productId)
         {
-            _cartRepository.Add(cart);
+            var user = await userService.GetCurrentUserAsync();
+            if (user == null)
+            {
+                _logger.LogError("Kullanýcý bulunamadý.");
+                throw new UnauthorizedAccessException("Kullanýcý bulunamadý.");
+            }
+
+            var cartQuery = await _cartRepository.GetQueryable();
+            var cart = await cartQuery
+                .Include(c => c.AppUser)
+                .Include(c => c.CartItems)!
+                .ThenInclude(ci => ci.Product)
+                .FirstOrDefaultAsync(c => c.AppUser!.Id == user.Id);
+
+            if (cart == null)
+            {
+                cart = new Cart
+                {
+                    UserId = user.Id,
+                    CreatedAt = DateTime.UtcNow,
+                    CartItems = new List<CartItem>()
+                };
+
+                _cartRepository.Add(cart);
+            }
+
+            var existingItem = cart.CartItems!               
+                .FirstOrDefault(ci => ci.ProductId == productId);
+
+            if (existingItem != null)
+            {
+                existingItem.Quantity += 1;
+
+                existingItem.TotalPrice = existingItem.Quantity * existingItem.Product!.RegularPrice;
+            }
+            else
+            {
+                var product = await _productRepository.GetByIdAsync(productId);
+
+                if (product == null)
+                    throw new Exception("Ürün bulunamadý.");
+
+                cart.CartItems!.Add(new CartItem
+                {
+                    ProductId = productId,
+                    Quantity = 1,
+                    TotalPrice = product.RegularPrice,
+                });
+            }
+
+            _cartRepository.Update(cart);
             await _unitOfWork.SaveChangesAsync(CancellationToken.None);
         }
+
 
         public async Task UpdateCartAsync(Cart cart)
         {
@@ -48,6 +114,11 @@ namespace App.Services.Services.User
         {
             _cartRepository.Delete(id);
             await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+        }
+
+        public Task<IQueryable<Cart>> GetQueryableCartsAsync()
+        {
+            return _cartRepository.GetQueryable();
         }
     }
 }

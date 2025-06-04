@@ -2,11 +2,11 @@ using App.Core.Entities.UserManagment;
 using App.Core.Interfaces;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
+using App.Infrastructure.User;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using System.Security.Claims;
 
 namespace App.Services.Services.User
 {
@@ -17,36 +17,32 @@ namespace App.Services.Services.User
         private readonly UserManager<AppUser> _userManager;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly UserService userService;
 
         public FavoriteService(
             IGenericRepository<Favorite> favoriteRepository,
             ILogger<FavoriteService> logger,
             IUnitOfWork unitOfWork,
             UserManager<AppUser> userManager,
-            IHttpContextAccessor httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor,
+            UserService userService)
         {
             _favoriteRepository = favoriteRepository;
             _logger = logger;
             _unitOfWork = unitOfWork;
             _userManager = userManager;
             _httpContextAccessor = httpContextAccessor;
+            this.userService = userService;
         }
 
         //Sisteme giriþ yapmýþ kullanýcýlarýn favorilerini getirir.
         public async Task<IEnumerable<Favorite>> GetAllFavoritesAsync()
         {
-            var userId = _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            if (userId == null)
-            {
-                throw new InvalidOperationException("User must be logged in to get favorites.");
-            }
-
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await userService.GetCurrentUserAsync();
 
             if (user == null)
             {
-                throw new InvalidOperationException("User not found.");
+                throw new UnauthorizedAccessException("User is not authenticated.");
             }
 
             var existingFavoriteQuery = await _favoriteRepository.GetQueryable();
@@ -70,18 +66,11 @@ namespace App.Services.Services.User
         //Kullanýcý sisteme giriþ yapmýþsa, favori ekleyebilir ve productId ile favori ekler.
         public async Task<bool> AddFavoriteAsync(int productId)
         {
-            var userId = _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            if (userId == null)
-            {
-                throw new InvalidOperationException("User must be logged in to add a favorite.");
-            }
-
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await userService.GetCurrentUserAsync();
 
             if (user == null)
             {
-                throw new InvalidOperationException("User not found.");
+                throw new UnauthorizedAccessException("User is not authenticated.");
             }
 
             var existingFavoriteQuery = await _favoriteRepository.GetQueryable();
@@ -121,18 +110,11 @@ namespace App.Services.Services.User
         //Kullanýcý sisteme giriþ yapmýþsa, favori silebilir ve productId ile favori siler.
         public async Task<bool> DeleteFavoriteAsync(int productId)
         {
-            var userId = _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            if (userId == null)
-            {
-                throw new InvalidOperationException("User must be logged in to add a favorite.");
-            }
-
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await userService.GetCurrentUserAsync();
 
             if (user == null)
             {
-                throw new InvalidOperationException("User not found.");
+                throw new UnauthorizedAccessException("User is not authenticated.");
             }
 
             var existingFavoriteQuery = await _favoriteRepository.GetQueryable();
@@ -140,16 +122,17 @@ namespace App.Services.Services.User
             var existingFavorite = await existingFavoriteQuery
                 .FirstOrDefaultAsync(f => f.ProductId == productId && f.UserId == user.Id);
 
-            if (existingFavorite != null)
+            if (existingFavorite == null)
             {
-                _favoriteRepository.Delete(existingFavorite.Id);
-
-                await _unitOfWork.SaveChangesAsync(CancellationToken.None);
-
-                return true;
+                return false;
             }
 
-            return false;
+
+            _favoriteRepository.Delete(existingFavorite.Id);
+            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+
+            return true;
         }
+
     }
 }

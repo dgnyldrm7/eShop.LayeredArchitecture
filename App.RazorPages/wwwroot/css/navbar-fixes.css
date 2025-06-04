@@ -25,7 +25,7 @@
 
 /* Add top padding to body to prevent content overlap when navbar is fixed */
 body {
-    padding-top: 80px; /* Adjust based on your navbar height */
+    padding-top: 100px; /* Adjust based on your navbar height */
 }
 
 /* Navbar animation when scrolling */

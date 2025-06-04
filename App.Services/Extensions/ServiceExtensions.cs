@@ -17,6 +17,7 @@ using App.Services.Validations.User;
 using FluentValidation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using App.Infrastructure.User;
 
 namespace App.Services.Extensions
 {
@@ -61,6 +62,7 @@ namespace App.Services.Extensions
 
             //UserService
             builder.Services.AddHttpContextAccessor();
+            builder.Services.AddScoped<UserService>();
         }
     }
 }

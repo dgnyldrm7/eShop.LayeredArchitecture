@@ -1,14 +1,13 @@
 using App.Core.Entities.UserManagment;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace App.Core.Interfaces.Services.UserManagement
 {
     public interface ICartService
     {
         Task<IEnumerable<Cart>> GetAllCartsAsync();
+        Task<IQueryable<Cart>> GetQueryableCartsAsync();
         Task<Cart?> GetCartByIdAsync(int id);
-        Task AddCartAsync(Cart cart);
+        Task AddCartAsync(int productId);
         Task UpdateCartAsync(Cart cart);
         Task DeleteCartAsync(int id);
     }

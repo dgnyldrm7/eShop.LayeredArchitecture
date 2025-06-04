@@ -55,6 +55,8 @@ namespace App.Persistance.Extensions
             builder.Services.AddMemoryCache();
 
             builder.Services.AddScoped<ICacheService, MemoryCacheService>();
+
+            builder.Services.AddHttpContextAccessor();
         }
 
         public static void AddPersistanceDIContainer(this WebApplicationBuilder builder)

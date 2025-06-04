@@ -4,38 +4,31 @@
 @{
     ViewData["Title"] = "Favorilerim";
 }
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            const toastEl = document.getElementById("favoriteToast");
+            if (toastEl) {
+                const toast = new bootstrap.Toast(toastEl);
+                toast.show();
+            }
+        });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            const toastEl = document.getElementById("addToCartToast");
+            if (toastEl) {
+                const toast = new bootstrap.Toast(toastEl);
+                toast.show();
+            }
+        });
+    </script>
+
+
+}
 
 
 <style>
-    @@keyframes heartbeat 
-    {
-        0%
-    {
-        transform: scale(1);
-    }
-
-    14% {
-        transform: scale(1.3);
-    }
-
-    28% {
-        transform: scale(1);
-    }
-
-    42% {
-        transform: scale(1.3);
-    }
-
-    70% {
-        transform: scale(1);
-    }
-
-    }
-
-    .heartbeat {
-        animation: heartbeat 1.5s ease-in-out infinite;
-    }
-
     nav.breadcrumb {
         background-color: #ffffff;
         box-shadow: 0 2px 6px rgb(0 0 0 / 0.05);
@@ -168,12 +161,40 @@
 </style>
 
 
+@if (TempData["FavoriteRemoved"] != null)
+{
+    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1100;">
+        <div id="favoriteToast" class="toast align-items-center text-white bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    @TempData["FavoriteRemoved"]
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Kapat"></button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (TempData["CartAdded"] != null)
+{
+    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1100;">
+        <div id="addToCartToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    @TempData["CartAdded"]
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Kapat"></button>
+            </div>
+        </div>
+    </div>
+}
+
+
 <div class="container mb-5">
 
     @if (!Model.FavoriteProducts.Any())
     {
         <div class="text-center mt-5 py-5">
-            <i class="bi bi-heart-fill fs-1 text-danger bg-light rounded-circle p-4 shadow-sm heartbeat"></i>
             <p class="mt-4 fs-3 fw-semibold text-dark">
                 Kalbiniz boş değil, sadece henüz favori ürününüz yok. ❤️
             </p>
@@ -192,7 +213,7 @@
             {
                 <div class="col-12">
                     <div class="card favorite-card shadow-sm border-0 p-4 d-flex flex-md-row align-items-center">
-                        <img src="@item.ImageUrl" alt="@item.Name" class="product-image me-md-4 mb-3 mb-md-0">
+                        <img src="https://cdn.dsmcdn.com/mnresize/1200/1800/ty408/product/media/images/20220426/9/98163712/459195352/1/1_org_zoom.jpg" alt="@item.Name" class="product-image me-md-4 mb-3 mb-md-0">
 
                         <div class="flex-grow-1 w-100">
                             <div class="d-flex justify-content-between flex-column flex-md-row align-items-md-center mb-3">
@@ -203,15 +224,6 @@
                             @(string.IsNullOrEmpty(item.Description) ? "" : (item.Description.Length > 100 ? item.Description.Substring(0, 100) + "..." : item.Description))
 
 
-                            <div class="product-rating mb-3" aria-label="Ürün değerlendirmesi">
-                                <i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-fill"></i>
-                                <i class="bi bi-star-half"></i>
-                                <i class="bi bi-star"></i>
-                                <span>(154 yorum)</span>
-                            </div>
-
                             <div class="d-flex gap-3 flex-wrap flex-md-nowrap">
                                 <form asp-page-handler="AddToCart" method="post" class="flex-grow-1">
                                     <input type="hidden" name="productId" value="@item.Id" />
@@ -220,7 +232,7 @@
                                     </button>
                                 </form>
 
-                                <form asp-page-handler="Remove" method="post" class="flex-grow-1">
+                                <form asp-page-handler="RemoveFromFavorites" method="post" class="flex-grow-1">
                                     <input type="hidden" name="productId" value="@item.Id" />
                                     <button type="submit" class="btn btn-remove btn-action w-100" aria-label="@item.Name Favorilerden Kaldır">
                                         <i class="bi bi-heartbreak me-2"></i> Kaldır
@@ -234,3 +246,5 @@
         </div>
     }
 </div>
+
+

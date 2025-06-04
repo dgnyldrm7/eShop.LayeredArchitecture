@@ -1,22 +1,79 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using App.Infrastructure.Iyzico;
+using Iyzipay.Model;
 
 namespace App.RazorPages.Pages
 {
     public class CheckoutModel : PageModel
     {
-        public IActionResult OnGet(Guid? id)
+        private readonly IyzicoService _iyzicoService;
+
+        public CheckoutModel(IyzicoService iyzicoService)
         {
-            if (id == null || id == Guid.Empty)
+            _iyzicoService = iyzicoService;
+        }
+
+        // Sepet detaylarý vs.
+        public List<CartItemModel> CartItems { get; set; } = new();
+        public decimal? TotalPrice { get; set; }
+
+        // Form postu için
+        [BindProperty]
+        public PaymentResultModel PaymentResult { get; set; } = new();
+
+        public void OnGet()
+        {
+            // Örnek sepet verisi
+            CartItems = new List<CartItemModel>
             {
-                // Geçersiz ID varsa sepete geri yönlendir
-                return RedirectToPage("/Cart");
+                new CartItemModel { Product = new ProductModel { Name = "test veri", RegularPrice = 150 }, Quantity = 3 }
+            };
+
+            TotalPrice = CartItems.Sum(x => x.Product!.RegularPrice * x.Quantity);
+        }
+
+        public async Task<IActionResult> OnPostPayAsync()
+        {
+            var result = await _iyzicoService.MakeTestPayment();
+
+            PaymentResult.Status = result.Status;
+            PaymentResult.ConversationId = result.ConversationId;
+            PaymentResult.ErrorMessage = result.ErrorMessage;
+
+            if (result.Status == "success")
+            {
+                // baþarýlý ödeme iþlemleri
+                TempData["PaymentMessage"] = "Ödeme baþarýlý!";
+
+                //SIPARIS SERVICE OLUSTURALIM!
+
+                return RedirectToPage("Checkout");
             }
 
-            // id geçerli, iþlemlere devam edebilirsin
-            // Örnek: Session’dan kontrol et, varsa verileri getir
-
-            return Page(); // Checkout.cshtml render edilir
+            // hata durumlarý
+            TempData["PaymentError"] = result.ErrorMessage ?? "Ödeme baþarýsýz oldu.";
+            return Page();
         }
+    }
+
+    // DTO modeller
+    public class CartItemModel
+    {
+        public ProductModel? Product { get; set; }
+        public int Quantity { get; set; }
+    }
+
+    public class ProductModel
+    {
+        public string Name { get; set; } = string.Empty;
+        public decimal RegularPrice { get; set; }
+    }
+
+    public class PaymentResultModel
+    {
+        public string? Status { get; set; }
+        public string? ConversationId { get; set; }
+        public string? ErrorMessage { get; set; }
     }
 }

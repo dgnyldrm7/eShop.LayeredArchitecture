@@ -1,7 +1,9 @@
+using App.Infrastructure.Iyzico;
 using App.Persistance.Extensions;
 using App.Persistance.Options;
 using App.Services.Extensions;
 using FluentValidation.AspNetCore;
+using Iyzipay;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +28,16 @@ builder.AddPersistanceDIContainer();
 
 builder.AddServiceDIContainer();
 
+//Iyzico Configuration
+builder.Services.AddSingleton(new Options
+{
+    ApiKey = "sandbox-nrVdXISX9rIxw1r2HqUwy5YWNapjFhJ3",
+    SecretKey = "sandbox-R69TnyCBCuyc4A94GGTcI2y5oVmrirVS",
+    BaseUrl = "https://sandbox-api.iyzipay.com"
+});
+builder.Services.AddScoped<IyzicoService>();
+
+
 //BURDA COOKIE ��LEMLER�NE GER� D�N!!!
 
 builder.Services.ConfigureApplicationCookie(options =>
@@ -45,6 +57,15 @@ builder.Logging.ClearProviders(); // �nce t�m loggerlar� sil
 builder.Logging.AddConsole(); // sonra sadece ihtiyac�n olanlar� ekle (mesela Console)
 
 
+// 2. Add session-related services
+builder.Services.AddDistributedMemoryCache(); // Bellek içi session saklama
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -57,11 +78,14 @@ if (!app.Environment.IsDevelopment())
 
 
 
+
 app.UseHttpsRedirection();
 
 app.UseStaticFiles();
 
 app.UseRouting();
+
+app.UseSession();
 
 app.UseAuthentication();
 

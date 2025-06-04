@@ -43,7 +43,7 @@
                                 var displayName = firstName ?? User.Identity.Name?.Split('@')[0] ?? "Kullanıcı";                           
                                 <div class="user-dropdown-container">
                                     <button type="button" class="user-dropdown-btn" onclick="toggleUserDropdown(event)">
-                                    <span class="user-name">@fullName</span>
+                                    <span class="user-name">@firstName</span>
                                         <i class="fas fa-chevron-down dropdown-icon"></i>
                                     </button>
                                     <div class="user-dropdown-menu" id="userDropdownMenu">                          
@@ -140,7 +140,7 @@
                     var displayName = firstName ?? User.Identity.Name?.Split('@')[0] ?? "Kullanıcı";                    <li class="mobile-user-info">
                         <div class="mobile-user-welcome">
                             <i class="fas fa-user-circle me-2"></i>
-                            Hoş geldin, @displayName
+                            Hoş geldin, @firstName
                         </div>
                     </li>
                     <li class="mobile-user-links">

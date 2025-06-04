@@ -2,8 +2,10 @@ using App.Core.Entities.UserManagment;
 using App.Core.Interfaces;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Security.Claims;
 
 namespace App.Services.Services.User
 {
@@ -11,63 +13,76 @@ namespace App.Services.Services.User
     {
         private readonly ILogger<CartItemService> _logger;
         private readonly IGenericRepository<CartItem> _cartItemRepository;
+        private readonly IGenericRepository<App.Core.Entities.ProductManagment.Product> _productRepository; // Product repository to fetch product details
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly ICartService _cartService;
 
         public CartItemService(
             IGenericRepository<CartItem> cartItemRepository,
             ILogger<CartItemService> logger,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            IHttpContextAccessor httpContextAccessor,
+            ICartService cartService,
+            IGenericRepository<Core.Entities.ProductManagment.Product> productRepository)
         {
             _cartItemRepository = cartItemRepository;
             _logger = logger;
             _unitOfWork = unitOfWork;
+            _httpContextAccessor = httpContextAccessor;
+            _cartService = cartService;
+            _productRepository = productRepository;
         }
 
         public async Task<IEnumerable<CartItem>> GetAllCartItemsAsync()
         {
-            var query = await _cartItemRepository.GetQueryable();
+            var userId = _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            return await query
+            if (string.IsNullOrEmpty(userId))
+            {
+                _logger.LogWarning("User ID is null or empty. Cannot retrieve cart items.");
+                return Enumerable.Empty<CartItem>();
+            }
+
+            // Sepet öðelerini alýrken, kullanýcýnýn sepetini filtrele
+            var cartQuery = await _cartService.GetQueryableCartsAsync();
+
+            var cart = await cartQuery
+                .FirstOrDefaultAsync(c => c.UserId == userId);
+
+            if (cart == null)
+            {
+                _logger.LogWarning("Cart for user ID {UserId} not found.", userId);
+                return Enumerable.Empty<CartItem>();
+            }
+
+            // Sepet öðelerini kullanýcýnýn sepetine göre filtrele
+            var cartItemsQuery = await _cartItemRepository.GetQueryable();
+
+            var cartItems = await cartItemsQuery
+                .Where(ci => ci.CartId == cart.Id)
                 .Include(ci => ci.Product)
                 .ToListAsync();
+
+            return cartItems;
         }
 
         public async Task<CartItem?> GetCartItemByIdAsync(int id)
         {
-            return await _cartItemRepository.GetByIdAsync(id);
+            var query = await _cartItemRepository.GetQueryable();
+            
+            return await query
+                .Include(c => c.Product)
+                .FirstOrDefaultAsync(c => c.Id == id);
         }
 
+
+        //Sepete (CartItem) ürün ekleme iþlemi
         public async Task AddCartItemAsync(CartItem cartItem)
         {
-            var query = await _cartItemRepository.GetQueryable();
-
-            var existingCartItem = await query
-                .Include(c => c.Product)
-                .FirstOrDefaultAsync(c => c.ProductId == cartItem.ProductId && c.CartId == cartItem.CartId);
-
-            if (existingCartItem != null)
-            {
-                // Varsa, güncelle
-                existingCartItem.Quantity += cartItem.Quantity;
-                existingCartItem.TotalPrice = existingCartItem.Quantity * existingCartItem.Product!.RegularPrice;
-
-                _cartItemRepository.Update(existingCartItem);
-                await _unitOfWork.SaveChangesAsync(CancellationToken.None);
-            }
-            else
-            {
-                var product = await _cartItemRepository.GetByIdAsync(cartItem.ProductId);
-
-                if (product != null)
-                {
-                    cartItem.TotalPrice = cartItem.Quantity * product.Product!.RegularPrice;
-                }
-
-                _cartItemRepository.Add(cartItem);
-            }
-
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            //Sonradan doldurulacak!
         }
+
 
 
 
@@ -77,10 +92,27 @@ namespace App.Services.Services.User
             await _unitOfWork.SaveChangesAsync(CancellationToken.None);
         }
 
+        //Sepetten ürün silme iþlemi
         public async Task DeleteCartItemAsync(int id)
         {
-            _cartItemRepository.Delete(id);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            var query = await _cartItemRepository.GetQueryable();
+            var cartItem = await query
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (cartItem != null)
+            {
+                _cartItemRepository.Delete(id);
+                await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            }
+            else
+            {
+                _logger.LogWarning("Cart item with ID {Id} not found.", id);
+            }
+        }
+
+        public Task<IQueryable<CartItem>> GetQueryableCartItemsAsync()
+        {
+            return _cartItemRepository.GetQueryable();
         }
     }
 }

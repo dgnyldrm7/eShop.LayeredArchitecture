@@ -2,7 +2,6 @@
 @model App.RazorPages.Pages.CardModel
 @{
     ViewData["Title"] = "Sepet";
-    var checkoutId = Guid.NewGuid(); // Burada GUID oluşturuluyor
 }
 
 <form id="delete-form" style="display:none;">
@@ -62,7 +61,7 @@
                                 {
                                     <tr>
                                         <td class="cart__product__item">
-                                            <img src="@item.Product.Name" style="width: 90px; height: 90px;" alt="Ürün görseli" />
+                                            <img src="https://cdn.dsmcdn.com/mnresize/1200/1800/ty408/product/media/images/20220426/9/98163712/459195352/1/1_org_zoom.jpg" style="width: 90px; height: 90px;" alt="Ürün görseli" />
                                             <div class="cart__product__item__title">
                                                 <h6>@item.Product!.Name</h6>
                                             </div>
@@ -168,8 +167,7 @@
                                     </li>
                                 }
                             </ul>
-                            <form action="/checkout" method="get">
-                                <input type="hidden" name="id" value="@checkoutId" />
+                            <form method="post" asp-page-handler="Checkout">
                                 <button type="submit" class="btn btn-primary">Ödeme Yap</button>
                             </form>
 

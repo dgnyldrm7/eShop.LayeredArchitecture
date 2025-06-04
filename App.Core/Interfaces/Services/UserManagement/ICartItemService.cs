@@ -7,6 +7,7 @@ namespace App.Core.Interfaces.Services.UserManagement
     public interface ICartItemService
     {
         Task<IEnumerable<CartItem>> GetAllCartItemsAsync();
+        Task<IQueryable<CartItem>> GetQueryableCartItemsAsync();
         Task<CartItem?> GetCartItemByIdAsync(int id);
         Task AddCartItemAsync(CartItem cartItem);
         Task UpdateCartItemAsync(CartItem cartItem);

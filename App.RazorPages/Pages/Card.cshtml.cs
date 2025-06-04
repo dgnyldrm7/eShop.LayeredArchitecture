@@ -6,6 +6,7 @@ using App.Services.Services.User;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using System.Globalization;
 
 namespace App.RazorPages.Pages
 {
@@ -125,8 +126,19 @@ namespace App.RazorPages.Pages
             return RedirectToPage("/Card");
         }
 
+        //Sepeti, ödeme sayfasýna yönlendirmek için
+        public IActionResult OnPostCheckout()
+        {
+            var subtotal = Items.Sum(i => i.TotalPrice);
+            var total = subtotal - DiscountAmount;
+            var checkoutId = Guid.NewGuid();
 
+            var tempKey = "Checkout_" + checkoutId;
 
+            HttpContext.Session.SetString(tempKey, total.ToString(CultureInfo.InvariantCulture));
+
+            return RedirectToPage("/Checkout", new { id = checkoutId });
+        }
 
     }
 }
