@@ -22,6 +22,139 @@ namespace App.Persistance.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("App.Core.Entities.ContentManagement.CampaignBanner", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BackgroundColor")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(7)
+                        .HasColumnType("nvarchar(7)")
+                        .HasDefaultValue("#ffffff");
+
+                    b.Property<string>("ButtonLink")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasDefaultValue("#");
+
+                    b.Property<string>("ButtonText")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasDefaultValue("SHOP NOW");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DiscountText")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("DisplayOrder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Subtitle")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("TextColor")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(7)
+                        .HasColumnType("nvarchar(7)")
+                        .HasDefaultValue("#333333");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EndDate")
+                        .HasDatabaseName("IX_CampaignBanners_EndDate");
+
+                    b.HasIndex("IsActive", "DisplayOrder")
+                        .HasDatabaseName("IX_CampaignBanners_IsActive_DisplayOrder");
+
+                    b.ToTable("CampaignBanners", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            BackgroundColor = "#ff6b35",
+                            ButtonLink = "/products/summer-collection",
+                            ButtonText = "Alışverişe Başla",
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 142, DateTimeKind.Utc).AddTicks(1487),
+                            DiscountText = "İLGİLİ ÜRÜNLERDE 50% İNDİRİM!",
+                            DisplayOrder = 1,
+                            EndDate = new DateTime(2025, 7, 5, 15, 44, 28, 140, DateTimeKind.Local).AddTicks(1321),
+                            ImageUrl = "https://cdn.dsmcdn.com/seller-store/uploads/339080/da94d6ac-17d4-4cc5-9d32-b6639f5805b9.jpeg",
+                            IsActive = true,
+                            Subtitle = "Sadece ilgili ürünlerde kampanya şartlarınca yüksek indirim oranları sizleri bekliyor.",
+                            TextColor = "#ffffff",
+                            Title = "Yaz İndirimi"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            BackgroundColor = "#e8f4fd",
+                            ButtonLink = "/products/winter-collection",
+                            ButtonText = "Keşfet",
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 142, DateTimeKind.Utc).AddTicks(1522),
+                            DiscountText = "KIŞ ÜRÜNLERİNDE 40% İNDİRİM!",
+                            DisplayOrder = 2,
+                            EndDate = new DateTime(2025, 7, 20, 15, 44, 28, 142, DateTimeKind.Local).AddTicks(1504),
+                            ImageUrl = "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800",
+                            IsActive = true,
+                            Subtitle = "Soğuk havalara hazır olun! En şık kış ürünlerinde büyük kampanya.",
+                            TextColor = "#333333",
+                            Title = "Kış Koleksiyonu"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            BackgroundColor = "#dc3545",
+                            ButtonLink = "/products/flash-sale",
+                            ButtonText = "Hemen Al",
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 142, DateTimeKind.Utc).AddTicks(1527),
+                            DiscountText = "FLASH SALE 60% İNDİRİM!",
+                            DisplayOrder = 3,
+                            EndDate = new DateTime(2025, 6, 6, 3, 44, 28, 142, DateTimeKind.Local).AddTicks(1524),
+                            ImageUrl = "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800",
+                            IsActive = true,
+                            Subtitle = "Sadece bugün geçerli! Sınırlı süre sınırlı stok fırsatı kaçırma.",
+                            TextColor = "#ffffff",
+                            Title = "Flash Sale"
+                        });
+                });
+
             modelBuilder.Entity("App.Core.Entities.ContentManagement.HeroSlider", b =>
                 {
                     b.Property<int>("Id")
@@ -97,6 +230,104 @@ namespace App.Persistance.Migrations
                     b.HasIndex("IsActive", "DisplayOrder");
 
                     b.ToTable("HeroSliders", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ButtonText = "Explore Collection",
+                            ButtonUrl = "/Products/LivingRoom",
+                            CreatedAt = new DateTime(2025, 5, 6, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(3736),
+                            DisplayOrder = 1,
+                            EndDate = new DateTime(2025, 9, 3, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(3425),
+                            ImageUrl = "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
+                            IsActive = true,
+                            IsDeleted = false,
+                            StartDate = new DateTime(2025, 5, 6, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(2939),
+                            Subtitle = "Transform your living room with premium furniture that combines comfort, style, and functionality for the modern home.",
+                            Title = "Luxurious Living Spaces",
+                            UpdatedAt = new DateTime(2025, 5, 31, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(3739)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ButtonText = "Shop Bedrooms",
+                            ButtonUrl = "/Products/Bedroom",
+                            CreatedAt = new DateTime(2025, 5, 11, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4306),
+                            DisplayOrder = 2,
+                            EndDate = new DateTime(2025, 9, 8, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4305),
+                            ImageUrl = "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
+                            IsActive = true,
+                            IsDeleted = false,
+                            StartDate = new DateTime(2025, 5, 11, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4303),
+                            Subtitle = "Create your perfect sanctuary with our elegant bedroom collections featuring minimalist designs and quality craftsmanship.",
+                            Title = "Elegant Bedroom Collections",
+                            UpdatedAt = new DateTime(2025, 6, 2, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4308)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ButtonText = "View Dining Sets",
+                            ButtonUrl = "/Products/Dining",
+                            CreatedAt = new DateTime(2025, 5, 16, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4315),
+                            DisplayOrder = 3,
+                            EndDate = new DateTime(2025, 9, 13, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4314),
+                            ImageUrl = "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
+                            IsActive = true,
+                            IsDeleted = false,
+                            StartDate = new DateTime(2025, 5, 16, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4312),
+                            Subtitle = "Gather in style with our contemporary dining sets that bring family and friends together in sophisticated comfort.",
+                            Title = "Modern Dining Experience",
+                            UpdatedAt = new DateTime(2025, 6, 4, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4316)
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ButtonText = "Kitchen Collection",
+                            ButtonUrl = "/Products/Kitchen",
+                            CreatedAt = new DateTime(2025, 5, 21, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4324),
+                            DisplayOrder = 4,
+                            EndDate = new DateTime(2025, 9, 18, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4322),
+                            ImageUrl = "https://images.unsplash.com/photo-1484154218962-a197022b5858?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
+                            IsActive = true,
+                            IsDeleted = false,
+                            StartDate = new DateTime(2025, 5, 21, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4321),
+                            Subtitle = "Experience clean, functional design with our Scandinavian-inspired kitchen solutions that maximize space and beauty.",
+                            Title = "Scandinavian Kitchen Design",
+                            UpdatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4325)
+                        },
+                        new
+                        {
+                            Id = 5,
+                            ButtonText = "Office Furniture",
+                            ButtonUrl = "/Products/Office",
+                            CreatedAt = new DateTime(2025, 5, 26, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4331),
+                            DisplayOrder = 5,
+                            EndDate = new DateTime(2025, 9, 23, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4330),
+                            ImageUrl = "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
+                            IsActive = true,
+                            IsDeleted = false,
+                            StartDate = new DateTime(2025, 5, 26, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4329),
+                            Subtitle = "Create an inspiring workspace with our modern home office furniture designed for productivity and comfort.",
+                            Title = "Stylish Home Office",
+                            UpdatedAt = new DateTime(2025, 6, 5, 10, 44, 28, 108, DateTimeKind.Utc).AddTicks(4332)
+                        },
+                        new
+                        {
+                            Id = 6,
+                            ButtonText = "Shop Sale",
+                            ButtonUrl = "/Products/Sale",
+                            CreatedAt = new DateTime(2025, 5, 31, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4396),
+                            DisplayOrder = 6,
+                            EndDate = new DateTime(2025, 8, 24, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4395),
+                            ImageUrl = "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
+                            IsActive = false,
+                            IsDeleted = false,
+                            StartDate = new DateTime(2025, 6, 15, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4394),
+                            Subtitle = "Don't miss our exclusive summer deals on premium furniture. Up to 50% off on selected items.",
+                            Title = "Summer Sale Collection",
+                            UpdatedAt = new DateTime(2025, 6, 5, 6, 44, 28, 108, DateTimeKind.Utc).AddTicks(4398)
+                        });
                 });
 
             modelBuilder.Entity("App.Core.Entities.ContentManagement.PopularItem", b =>
@@ -147,6 +378,52 @@ namespace App.Persistance.Migrations
                     b.HasIndex("IsActive");
 
                     b.ToTable("PopularItems", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AosDelay = "0",
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 142, DateTimeKind.Utc).AddTicks(9901),
+                            DisplayOrder = 1,
+                            ImageUrl = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=300&fit=crop",
+                            IsActive = true,
+                            Name = "Wireless Headphones",
+                            ShopUrl = "/products/wireless-headphones"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AosDelay = "200",
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 142, DateTimeKind.Utc).AddTicks(9907),
+                            DisplayOrder = 2,
+                            ImageUrl = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300&h=300&fit=crop",
+                            IsActive = true,
+                            Name = "Smart Watch",
+                            ShopUrl = "/products/smart-watch"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AosDelay = "400",
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 142, DateTimeKind.Utc).AddTicks(9910),
+                            DisplayOrder = 3,
+                            ImageUrl = "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=300&h=300&fit=crop",
+                            IsActive = true,
+                            Name = "Bluetooth Speaker",
+                            ShopUrl = "/products/bluetooth-speaker"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AosDelay = "600",
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 142, DateTimeKind.Utc).AddTicks(9912),
+                            DisplayOrder = 4,
+                            ImageUrl = "https://images.unsplash.com/photo-1527814050087-3793815479db?w=300&h=300&fit=crop",
+                            IsActive = true,
+                            Name = "Gaming Mouse",
+                            ShopUrl = "/products/gaming-mouse"
+                        });
                 });
 
             modelBuilder.Entity("App.Core.Entities.OrderManagment.Order", b =>
@@ -195,7 +472,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 683, DateTimeKind.Utc).AddTicks(1250),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 143, DateTimeKind.Utc).AddTicks(8186),
                             OrderDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             PaymentId = 1,
                             ShippingId = 1,
@@ -240,7 +517,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 681, DateTimeKind.Utc).AddTicks(9349),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 143, DateTimeKind.Utc).AddTicks(3589),
                             OrderId = 1,
                             ProductId = 1,
                             ProductPrice = 50.00m,
@@ -285,7 +562,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 683, DateTimeKind.Utc).AddTicks(6133),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 144, DateTimeKind.Utc).AddTicks(3000),
                             OrderId = 1,
                             PaymentDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             PaymentMethod = 0,
@@ -349,7 +626,7 @@ namespace App.Persistance.Migrations
                             Address = "123 Main St, Springfield, IL",
                             City = "Springfield",
                             CompanyName = "MNG CARGO",
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 684, DateTimeKind.Utc).AddTicks(1031),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 144, DateTimeKind.Utc).AddTicks(7953),
                             DeliveryDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             OrderId = 1,
                             ShippingDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -391,7 +668,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             Amount = 150.00m,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 684, DateTimeKind.Utc).AddTicks(5986),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 145, DateTimeKind.Utc).AddTicks(3016),
                             PaymentId = 1,
                             Status = 1,
                             TransactionDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
@@ -432,7 +709,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 684, DateTimeKind.Utc).AddTicks(9549),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 145, DateTimeKind.Utc).AddTicks(6991),
                             Message = "Evet, bu ürün yeşil renklidir efendim !!",
                             QuestionId = 1,
                             SellerId = 1
@@ -476,7 +753,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 685, DateTimeKind.Utc).AddTicks(2920),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 146, DateTimeKind.Utc).AddTicks(577),
                             IsPopular = false,
                             Name = "Tekstil",
                             Slug = "tekstil"
@@ -517,7 +794,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 685, DateTimeKind.Utc).AddTicks(6259),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 146, DateTimeKind.Utc).AddTicks(4034),
                             Message = "Bu ürün çok güzel, tavsiye ederim.",
                             ProductId = 1,
                             UserId = "1"
@@ -592,7 +869,7 @@ namespace App.Persistance.Migrations
                             Id = 1,
                             BranName = "Brand A",
                             CategoryId = 1,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 686, DateTimeKind.Utc).AddTicks(4092),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 147, DateTimeKind.Utc).AddTicks(1718),
                             Description = "Description for Product 1",
                             DiscountPrice = 19.99m,
                             FirstPhotoUrl = "https://example.com/product1.jpg",
@@ -634,7 +911,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 685, DateTimeKind.Utc).AddTicks(9809),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 146, DateTimeKind.Utc).AddTicks(7593),
                             ProductId = 1,
                             Url = "https://example.com/photo1.jpg"
                         });
@@ -681,7 +958,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             AnswerId = 1,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 686, DateTimeKind.Utc).AddTicks(8892),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 147, DateTimeKind.Utc).AddTicks(7341),
                             IsAnswered = true,
                             Message = "Bu ürün orijinal mi?",
                             ProductId = 1,
@@ -722,7 +999,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 687, DateTimeKind.Utc).AddTicks(2604),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 148, DateTimeKind.Utc).AddTicks(1400),
                             ProductId = 1,
                             Score = 5,
                             UserId = "1"
@@ -788,7 +1065,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             Code = "COUPON100",
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 687, DateTimeKind.Utc).AddTicks(8079),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 148, DateTimeKind.Utc).AddTicks(6561),
                             DiscountAmount = 100m,
                             DiscountType = "Amount",
                             EndDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -802,7 +1079,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 2,
                             Code = "dogan50",
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 687, DateTimeKind.Utc).AddTicks(9621),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 148, DateTimeKind.Utc).AddTicks(8213),
                             DiscountAmount = 50m,
                             DiscountType = "Amount",
                             EndDate = new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -816,7 +1093,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 3,
                             Code = "test20",
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 687, DateTimeKind.Utc).AddTicks(9625),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 148, DateTimeKind.Utc).AddTicks(8218),
                             DiscountAmount = 20m,
                             DiscountType = "Amount",
                             EndDate = new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -866,9 +1143,9 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            AssignedDate = new DateTime(2025, 6, 5, 9, 52, 23, 688, DateTimeKind.Utc).AddTicks(3926),
+                            AssignedDate = new DateTime(2025, 6, 5, 12, 44, 28, 149, DateTimeKind.Utc).AddTicks(3204),
                             CouponId = 1,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 688, DateTimeKind.Utc).AddTicks(3288),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 149, DateTimeKind.Utc).AddTicks(2257),
                             IsUsed = false,
                             UserId = "1"
                         });
@@ -949,7 +1226,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 689, DateTimeKind.Utc).AddTicks(1397),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 150, DateTimeKind.Utc).AddTicks(1723),
                             Email = "hasanali@gmail.com",
                             Name = "Hasan",
                             Password = "password123",
@@ -1007,7 +1284,7 @@ namespace App.Persistance.Migrations
                             Id = 1,
                             Address = "123 Main St, City, Country",
                             BannerUrl = "https://example.com/banner.jpg",
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 689, DateTimeKind.Utc).AddTicks(5749),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 150, DateTimeKind.Utc).AddTicks(6387),
                             Email = "test@gmail.com",
                             FirstName = "John",
                             LastName = "Doe",
@@ -1067,7 +1344,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             City = "New York",
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 690, DateTimeKind.Utc).AddTicks(527),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 151, DateTimeKind.Utc).AddTicks(1918),
                             District = "Manhattan",
                             IsDefault = true,
                             PhoneNumber = "123-456-7890",
@@ -1230,8 +1507,8 @@ namespace App.Persistance.Migrations
                         {
                             Id = "1",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "205d2722-b518-44d8-9746-790d95a389ed",
-                            CreatedDate = new DateTime(2025, 6, 5, 9, 52, 23, 692, DateTimeKind.Utc).AddTicks(4553),
+                            ConcurrencyStamp = "7b50c0b2-8872-42d9-b611-9b540b797b04",
+                            CreatedDate = new DateTime(2025, 6, 5, 12, 44, 28, 153, DateTimeKind.Utc).AddTicks(2610),
                             Email = "test@example.com",
                             EmailConfirmed = true,
                             FirstName = "Test",
@@ -1243,7 +1520,7 @@ namespace App.Persistance.Migrations
                             PasswordHash = "AQAAAAEAACcQAAAAEC4tNDZ4Q3kuvHQGgXV6mkzUayYGuXl0f3kRU6dPFE0Uj6gYX4ZmuCN6PMIqP6ZxDQ==",
                             PhoneNumber = "+905551112233",
                             PhoneNumberConfirmed = true,
-                            SecurityStamp = "1593146f-004f-4a0a-98c6-3277e3af795f",
+                            SecurityStamp = "59a4d97d-674b-424a-a57b-145c67c07dd8",
                             TwoFactorEnabled = false,
                             UserName = "testuser"
                         });
@@ -1273,7 +1550,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 693, DateTimeKind.Utc).AddTicks(2811),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 154, DateTimeKind.Utc).AddTicks(743),
                             UserId = "1"
                         });
                 });
@@ -1315,7 +1592,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             CartId = 1,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 692, DateTimeKind.Utc).AddTicks(8633),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 153, DateTimeKind.Utc).AddTicks(6862),
                             ProductId = 1,
                             Quantity = 2,
                             TotalPrice = 300m
@@ -1351,7 +1628,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 6, 5, 9, 52, 23, 693, DateTimeKind.Utc).AddTicks(6084),
+                            CreatedAt = new DateTime(2025, 6, 5, 12, 44, 28, 154, DateTimeKind.Utc).AddTicks(3820),
                             ProductId = 1,
                             UserId = "1"
                         });

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace App.Persistance.Migrations
 {
     /// <inheritdoc />
-    public partial class AddHeroSlider : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -66,6 +66,30 @@ namespace App.Persistance.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "CampaignBanners",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Title = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Subtitle = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    DiscountText = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    EndDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ImageUrl = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    ButtonText = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false, defaultValue: "SHOP NOW"),
+                    ButtonLink = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false, defaultValue: "#"),
+                    TextColor = table.Column<string>(type: "nvarchar(7)", maxLength: 7, nullable: false, defaultValue: "#333333"),
+                    BackgroundColor = table.Column<string>(type: "nvarchar(7)", maxLength: 7, nullable: false, defaultValue: "#ffffff"),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    DisplayOrder = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CampaignBanners", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Categories",
                 columns: table => new
                 {
@@ -73,6 +97,10 @@ namespace App.Persistance.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Slug = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ShopUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AosDelay = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsPopular = table.Column<bool>(type: "bit", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
@@ -137,6 +165,25 @@ namespace App.Persistance.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Moderators", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PopularItems",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    ImageUrl = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    ShopUrl = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    AosDelay = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
+                    DisplayOrder = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PopularItems", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -744,12 +791,22 @@ namespace App.Persistance.Migrations
             migrationBuilder.InsertData(
                 table: "AspNetUsers",
                 columns: new[] { "Id", "AccessFailedCount", "Address", "BirthDate", "City", "ConcurrencyStamp", "CreatedDate", "District", "Email", "EmailConfirmed", "FirstName", "Gender", "IsActive", "LastLoginDate", "LastName", "LockoutEnabled", "LockoutEnd", "NormalizedEmail", "NormalizedUserName", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "PostalCode", "ProfileImageUrl", "SecurityStamp", "TwoFactorEnabled", "UserName" },
-                values: new object[] { "1", 0, null, null, null, "8e9dce9e-4960-4434-b06e-b500f1cf0885", new DateTime(2025, 6, 5, 7, 53, 44, 16, DateTimeKind.Utc).AddTicks(2971), null, "test@example.com", true, "Test", null, true, null, "User", false, null, "TEST@EXAMPLE.COM", "TESTUSER", "AQAAAAEAACcQAAAAEC4tNDZ4Q3kuvHQGgXV6mkzUayYGuXl0f3kRU6dPFE0Uj6gYX4ZmuCN6PMIqP6ZxDQ==", "+905551112233", true, null, null, "167f7cd7-fbed-40d2-b55e-78e8f4b843ec", false, "testuser" });
+                values: new object[] { "1", 0, null, null, null, "7b50c0b2-8872-42d9-b611-9b540b797b04", new DateTime(2025, 6, 5, 12, 44, 28, 153, DateTimeKind.Utc).AddTicks(2610), null, "test@example.com", true, "Test", null, true, null, "User", false, null, "TEST@EXAMPLE.COM", "TESTUSER", "AQAAAAEAACcQAAAAEC4tNDZ4Q3kuvHQGgXV6mkzUayYGuXl0f3kRU6dPFE0Uj6gYX4ZmuCN6PMIqP6ZxDQ==", "+905551112233", true, null, null, "59a4d97d-674b-424a-a57b-145c67c07dd8", false, "testuser" });
+
+            migrationBuilder.InsertData(
+                table: "CampaignBanners",
+                columns: new[] { "Id", "BackgroundColor", "ButtonLink", "ButtonText", "CreatedAt", "DiscountText", "DisplayOrder", "EndDate", "ImageUrl", "IsActive", "Subtitle", "TextColor", "Title" },
+                values: new object[,]
+                {
+                    { 1, "#ff6b35", "/products/summer-collection", "Alışverişe Başla", new DateTime(2025, 6, 5, 12, 44, 28, 142, DateTimeKind.Utc).AddTicks(1487), "İLGİLİ ÜRÜNLERDE 50% İNDİRİM!", 1, new DateTime(2025, 7, 5, 15, 44, 28, 140, DateTimeKind.Local).AddTicks(1321), "https://cdn.dsmcdn.com/seller-store/uploads/339080/da94d6ac-17d4-4cc5-9d32-b6639f5805b9.jpeg", true, "Sadece ilgili ürünlerde kampanya şartlarınca yüksek indirim oranları sizleri bekliyor.", "#ffffff", "Yaz İndirimi" },
+                    { 2, "#e8f4fd", "/products/winter-collection", "Keşfet", new DateTime(2025, 6, 5, 12, 44, 28, 142, DateTimeKind.Utc).AddTicks(1522), "KIŞ ÜRÜNLERİNDE 40% İNDİRİM!", 2, new DateTime(2025, 7, 20, 15, 44, 28, 142, DateTimeKind.Local).AddTicks(1504), "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800", true, "Soğuk havalara hazır olun! En şık kış ürünlerinde büyük kampanya.", "#333333", "Kış Koleksiyonu" },
+                    { 3, "#dc3545", "/products/flash-sale", "Hemen Al", new DateTime(2025, 6, 5, 12, 44, 28, 142, DateTimeKind.Utc).AddTicks(1527), "FLASH SALE 60% İNDİRİM!", 3, new DateTime(2025, 6, 6, 3, 44, 28, 142, DateTimeKind.Local).AddTicks(1524), "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800", true, "Sadece bugün geçerli! Sınırlı süre sınırlı stok fırsatı kaçırma.", "#ffffff", "Flash Sale" }
+                });
 
             migrationBuilder.InsertData(
                 table: "Categories",
-                columns: new[] { "Id", "CreatedAt", "Name", "Slug" },
-                values: new object[] { 1, new DateTime(2025, 6, 5, 7, 53, 44, 8, DateTimeKind.Utc).AddTicks(8651), "Tekstil", "tekstil" });
+                columns: new[] { "Id", "AosDelay", "CreatedAt", "ImageUrl", "IsPopular", "Name", "ShopUrl", "Slug" },
+                values: new object[] { 1, null, new DateTime(2025, 6, 5, 12, 44, 28, 146, DateTimeKind.Utc).AddTicks(577), null, false, "Tekstil", null, "tekstil" });
 
             migrationBuilder.InsertData(
                 table: "Contacts",
@@ -757,104 +814,132 @@ namespace App.Persistance.Migrations
                 values: new object[] { 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "test@mail.com", "Hello, I have a question about your products.", "Jane Doe" });
 
             migrationBuilder.InsertData(
+                table: "HeroSliders",
+                columns: new[] { "Id", "ButtonText", "ButtonUrl", "CreatedAt", "DisplayOrder", "EndDate", "ImageUrl", "IsActive", "StartDate", "Subtitle", "Title", "UpdatedAt" },
+                values: new object[,]
+                {
+                    { 1, "Explore Collection", "/Products/LivingRoom", new DateTime(2025, 5, 6, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(3736), 1, new DateTime(2025, 9, 3, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(3425), "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80", true, new DateTime(2025, 5, 6, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(2939), "Transform your living room with premium furniture that combines comfort, style, and functionality for the modern home.", "Luxurious Living Spaces", new DateTime(2025, 5, 31, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(3739) },
+                    { 2, "Shop Bedrooms", "/Products/Bedroom", new DateTime(2025, 5, 11, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4306), 2, new DateTime(2025, 9, 8, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4305), "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80", true, new DateTime(2025, 5, 11, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4303), "Create your perfect sanctuary with our elegant bedroom collections featuring minimalist designs and quality craftsmanship.", "Elegant Bedroom Collections", new DateTime(2025, 6, 2, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4308) },
+                    { 3, "View Dining Sets", "/Products/Dining", new DateTime(2025, 5, 16, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4315), 3, new DateTime(2025, 9, 13, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4314), "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80", true, new DateTime(2025, 5, 16, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4312), "Gather in style with our contemporary dining sets that bring family and friends together in sophisticated comfort.", "Modern Dining Experience", new DateTime(2025, 6, 4, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4316) },
+                    { 4, "Kitchen Collection", "/Products/Kitchen", new DateTime(2025, 5, 21, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4324), 4, new DateTime(2025, 9, 18, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4322), "https://images.unsplash.com/photo-1484154218962-a197022b5858?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80", true, new DateTime(2025, 5, 21, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4321), "Experience clean, functional design with our Scandinavian-inspired kitchen solutions that maximize space and beauty.", "Scandinavian Kitchen Design", new DateTime(2025, 6, 5, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4325) },
+                    { 5, "Office Furniture", "/Products/Office", new DateTime(2025, 5, 26, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4331), 5, new DateTime(2025, 9, 23, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4330), "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80", true, new DateTime(2025, 5, 26, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4329), "Create an inspiring workspace with our modern home office furniture designed for productivity and comfort.", "Stylish Home Office", new DateTime(2025, 6, 5, 10, 44, 28, 108, DateTimeKind.Utc).AddTicks(4332) }
+                });
+
+            migrationBuilder.InsertData(
+                table: "HeroSliders",
+                columns: new[] { "Id", "ButtonText", "ButtonUrl", "CreatedAt", "DisplayOrder", "EndDate", "ImageUrl", "StartDate", "Subtitle", "Title", "UpdatedAt" },
+                values: new object[] { 6, "Shop Sale", "/Products/Sale", new DateTime(2025, 5, 31, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4396), 6, new DateTime(2025, 8, 24, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4395), "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80", new DateTime(2025, 6, 15, 12, 44, 28, 108, DateTimeKind.Utc).AddTicks(4394), "Don't miss our exclusive summer deals on premium furniture. Up to 50% off on selected items.", "Summer Sale Collection", new DateTime(2025, 6, 5, 6, 44, 28, 108, DateTimeKind.Utc).AddTicks(4398) });
+
+            migrationBuilder.InsertData(
                 table: "Moderators",
                 columns: new[] { "Id", "CreatedAt", "Email", "Name", "Password", "PhoneNumber", "Surname", "UserName" },
-                values: new object[] { 1, new DateTime(2025, 6, 5, 7, 53, 44, 12, DateTimeKind.Utc).AddTicks(7395), "hasanali@gmail.com", "Hasan", "password123", "1234567890", "Ali", "hasan" });
+                values: new object[] { 1, new DateTime(2025, 6, 5, 12, 44, 28, 150, DateTimeKind.Utc).AddTicks(1723), "hasanali@gmail.com", "Hasan", "password123", "1234567890", "Ali", "hasan" });
+
+            migrationBuilder.InsertData(
+                table: "PopularItems",
+                columns: new[] { "Id", "AosDelay", "CreatedAt", "DisplayOrder", "ImageUrl", "IsActive", "Name", "ShopUrl" },
+                values: new object[,]
+                {
+                    { 1, "0", new DateTime(2025, 6, 5, 12, 44, 28, 142, DateTimeKind.Utc).AddTicks(9901), 1, "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=300&fit=crop", true, "Wireless Headphones", "/products/wireless-headphones" },
+                    { 2, "200", new DateTime(2025, 6, 5, 12, 44, 28, 142, DateTimeKind.Utc).AddTicks(9907), 2, "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300&h=300&fit=crop", true, "Smart Watch", "/products/smart-watch" },
+                    { 3, "400", new DateTime(2025, 6, 5, 12, 44, 28, 142, DateTimeKind.Utc).AddTicks(9910), 3, "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=300&h=300&fit=crop", true, "Bluetooth Speaker", "/products/bluetooth-speaker" },
+                    { 4, "600", new DateTime(2025, 6, 5, 12, 44, 28, 142, DateTimeKind.Utc).AddTicks(9912), 4, "https://images.unsplash.com/photo-1527814050087-3793815479db?w=300&h=300&fit=crop", true, "Gaming Mouse", "/products/gaming-mouse" }
+                });
 
             migrationBuilder.InsertData(
                 table: "Sellers",
                 columns: new[] { "Id", "Address", "BannerUrl", "CreatedAt", "Email", "FirstName", "LastName", "LogoUrl", "Password", "Phone", "UserName" },
-                values: new object[] { 1, "123 Main St, City, Country", "https://example.com/banner.jpg", new DateTime(2025, 6, 5, 7, 53, 44, 13, DateTimeKind.Utc).AddTicks(1215), "test@gmail.com", "John", "Doe", "https://example.com/logo.jpg", "password123", "1234567890", "johndoe" });
+                values: new object[] { 1, "123 Main St, City, Country", "https://example.com/banner.jpg", new DateTime(2025, 6, 5, 12, 44, 28, 150, DateTimeKind.Utc).AddTicks(6387), "test@gmail.com", "John", "Doe", "https://example.com/logo.jpg", "password123", "1234567890", "johndoe" });
 
             migrationBuilder.InsertData(
                 table: "Shippings",
                 columns: new[] { "Id", "Address", "City", "CompanyName", "CreatedAt", "DeliveryDate", "OrderId", "ShippingDate", "State", "TrackingNumber", "ZipCode" },
-                values: new object[] { 1, "123 Main St, Springfield, IL", "Springfield", "MNG CARGO", new DateTime(2025, 6, 5, 7, 53, 44, 7, DateTimeKind.Utc).AddTicks(4257), new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "IL", "TRACK123456", "62701" });
+                values: new object[] { 1, "123 Main St, Springfield, IL", "Springfield", "MNG CARGO", new DateTime(2025, 6, 5, 12, 44, 28, 144, DateTimeKind.Utc).AddTicks(7953), new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "IL", "TRACK123456", "62701" });
 
             migrationBuilder.InsertData(
                 table: "Transactions",
                 columns: new[] { "Id", "Amount", "CreatedAt", "PaymentId", "Status", "TransactionDate" },
-                values: new object[] { 1, 150.00m, new DateTime(2025, 6, 5, 7, 53, 44, 7, DateTimeKind.Utc).AddTicks(9869), 1, 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) });
+                values: new object[] { 1, 150.00m, new DateTime(2025, 6, 5, 12, 44, 28, 145, DateTimeKind.Utc).AddTicks(3016), 1, 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) });
 
             migrationBuilder.InsertData(
                 table: "Addresses",
                 columns: new[] { "Id", "City", "CreatedAt", "District", "IsDefault", "PhoneNumber", "ReceiverName", "Street", "Title", "UserId", "ZipCode" },
-                values: new object[] { 1, "New York", new DateTime(2025, 6, 5, 7, 53, 44, 13, DateTimeKind.Utc).AddTicks(6059), "Manhattan", true, "123-456-7890", "John Doe", "5th Avenue", "Ev Adresim", "1", "10001" });
+                values: new object[] { 1, "New York", new DateTime(2025, 6, 5, 12, 44, 28, 151, DateTimeKind.Utc).AddTicks(1918), "Manhattan", true, "123-456-7890", "John Doe", "5th Avenue", "Ev Adresim", "1", "10001" });
 
             migrationBuilder.InsertData(
                 table: "Carts",
                 columns: new[] { "Id", "CreatedAt", "UserId" },
-                values: new object[] { 1, new DateTime(2025, 6, 5, 7, 53, 44, 17, DateTimeKind.Utc).AddTicks(187), "1" });
+                values: new object[] { 1, new DateTime(2025, 6, 5, 12, 44, 28, 154, DateTimeKind.Utc).AddTicks(743), "1" });
 
             migrationBuilder.InsertData(
                 table: "Coupons",
                 columns: new[] { "Id", "Code", "CreatedAt", "Description", "DiscountAmount", "DiscountType", "EndDate", "IsActive", "MinimumOrderAmount", "SellerId", "StartDate", "Title", "UsageLimit", "UsedCount" },
                 values: new object[,]
                 {
-                    { 1, "COUPON100", new DateTime(2025, 6, 5, 7, 53, 44, 11, DateTimeKind.Utc).AddTicks(4477), null, 100m, "Amount", new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), true, null, 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), null, 10, 0 },
-                    { 2, "dogan50", new DateTime(2025, 6, 5, 7, 53, 44, 11, DateTimeKind.Utc).AddTicks(6098), null, 50m, "Amount", new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), true, null, 1, new DateTime(2025, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), null, 4, 0 },
-                    { 3, "test20", new DateTime(2025, 6, 5, 7, 53, 44, 11, DateTimeKind.Utc).AddTicks(6103), null, 20m, "Amount", new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), true, null, 1, new DateTime(2025, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), null, 1, 0 }
+                    { 1, "COUPON100", new DateTime(2025, 6, 5, 12, 44, 28, 148, DateTimeKind.Utc).AddTicks(6561), null, 100m, "Amount", new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), true, null, 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), null, 10, 0 },
+                    { 2, "dogan50", new DateTime(2025, 6, 5, 12, 44, 28, 148, DateTimeKind.Utc).AddTicks(8213), null, 50m, "Amount", new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), true, null, 1, new DateTime(2025, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), null, 4, 0 },
+                    { 3, "test20", new DateTime(2025, 6, 5, 12, 44, 28, 148, DateTimeKind.Utc).AddTicks(8218), null, 20m, "Amount", new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), true, null, 1, new DateTime(2025, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), null, 1, 0 }
                 });
 
             migrationBuilder.InsertData(
                 table: "Payments",
                 columns: new[] { "Id", "CreatedAt", "OrderId", "PaymentDate", "PaymentMethod", "Status", "TransactionId" },
-                values: new object[] { 1, new DateTime(2025, 6, 5, 7, 53, 44, 6, DateTimeKind.Utc).AddTicks(9744), 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 0, 5, 1 });
+                values: new object[] { 1, new DateTime(2025, 6, 5, 12, 44, 28, 144, DateTimeKind.Utc).AddTicks(3000), 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 0, 5, 1 });
 
             migrationBuilder.InsertData(
                 table: "Products",
                 columns: new[] { "Id", "BranName", "CategoryId", "CreatedAt", "Description", "DiscountPrice", "FirstPhotoUrl", "IsActive", "IsShippingFree", "Name", "RegularPrice", "SellerId", "Slug", "Stock" },
-                values: new object[] { 1, "Brand A", 1, new DateTime(2025, 6, 5, 7, 53, 44, 9, DateTimeKind.Utc).AddTicks(9785), "Description for Product 1", 19.99m, "https://example.com/product1.jpg", true, false, "Product 1", 29.99m, 1, "product-1", 100 });
+                values: new object[] { 1, "Brand A", 1, new DateTime(2025, 6, 5, 12, 44, 28, 147, DateTimeKind.Utc).AddTicks(1718), "Description for Product 1", 19.99m, "https://example.com/product1.jpg", true, false, "Product 1", 29.99m, 1, "product-1", 100 });
 
             migrationBuilder.InsertData(
                 table: "CartItems",
                 columns: new[] { "Id", "CartId", "CreatedAt", "ProductId", "Quantity", "TotalPrice" },
-                values: new object[] { 1, 1, new DateTime(2025, 6, 5, 7, 53, 44, 16, DateTimeKind.Utc).AddTicks(6830), 1, 2, 300m });
+                values: new object[] { 1, 1, new DateTime(2025, 6, 5, 12, 44, 28, 153, DateTimeKind.Utc).AddTicks(6862), 1, 2, 300m });
 
             migrationBuilder.InsertData(
                 table: "Comments",
                 columns: new[] { "Id", "CreatedAt", "Message", "ProductId", "UserId" },
-                values: new object[] { 1, new DateTime(2025, 6, 5, 7, 53, 44, 9, DateTimeKind.Utc).AddTicks(1830), "Bu ürün çok güzel, tavsiye ederim.", 1, "1" });
+                values: new object[] { 1, new DateTime(2025, 6, 5, 12, 44, 28, 146, DateTimeKind.Utc).AddTicks(4034), "Bu ürün çok güzel, tavsiye ederim.", 1, "1" });
 
             migrationBuilder.InsertData(
                 table: "Favorites",
                 columns: new[] { "Id", "CreatedAt", "ProductId", "UserId" },
-                values: new object[] { 1, new DateTime(2025, 6, 5, 7, 53, 44, 17, DateTimeKind.Utc).AddTicks(2885), 1, "1" });
+                values: new object[] { 1, new DateTime(2025, 6, 5, 12, 44, 28, 154, DateTimeKind.Utc).AddTicks(3820), 1, "1" });
 
             migrationBuilder.InsertData(
                 table: "Orders",
                 columns: new[] { "Id", "CreatedAt", "OrderDate", "PaymentId", "ShippingId", "Status", "TotalAmount", "UserId" },
-                values: new object[] { 1, new DateTime(2025, 6, 5, 7, 53, 44, 6, DateTimeKind.Utc).AddTicks(4679), new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, 1, 1, 100.00m, "1" });
+                values: new object[] { 1, new DateTime(2025, 6, 5, 12, 44, 28, 143, DateTimeKind.Utc).AddTicks(8186), new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, 1, 1, 100.00m, "1" });
 
             migrationBuilder.InsertData(
                 table: "ProductPhotos",
                 columns: new[] { "Id", "CreatedAt", "ProductId", "Url" },
-                values: new object[] { 1, new DateTime(2025, 6, 5, 7, 53, 44, 9, DateTimeKind.Utc).AddTicks(5165), 1, "https://example.com/photo1.jpg" });
+                values: new object[] { 1, new DateTime(2025, 6, 5, 12, 44, 28, 146, DateTimeKind.Utc).AddTicks(7593), 1, "https://example.com/photo1.jpg" });
 
             migrationBuilder.InsertData(
                 table: "Questions",
                 columns: new[] { "Id", "AnswerId", "CreatedAt", "IsAnswered", "Message", "ProductId", "UserId" },
-                values: new object[] { 1, 1, new DateTime(2025, 6, 5, 7, 53, 44, 10, DateTimeKind.Utc).AddTicks(5864), true, "Bu ürün orijinal mi?", 1, "1" });
+                values: new object[] { 1, 1, new DateTime(2025, 6, 5, 12, 44, 28, 147, DateTimeKind.Utc).AddTicks(7341), true, "Bu ürün orijinal mi?", 1, "1" });
 
             migrationBuilder.InsertData(
                 table: "Ratings",
                 columns: new[] { "Id", "CreatedAt", "ProductId", "Score", "UserId" },
-                values: new object[] { 1, new DateTime(2025, 6, 5, 7, 53, 44, 10, DateTimeKind.Utc).AddTicks(9498), 1, 5, "1" });
+                values: new object[] { 1, new DateTime(2025, 6, 5, 12, 44, 28, 148, DateTimeKind.Utc).AddTicks(1400), 1, 5, "1" });
 
             migrationBuilder.InsertData(
                 table: "UserCoupons",
                 columns: new[] { "Id", "AssignedDate", "CouponId", "CreatedAt", "IsUsed", "UsedDate", "UserId" },
-                values: new object[] { 1, new DateTime(2025, 6, 5, 7, 53, 44, 12, DateTimeKind.Utc).AddTicks(53), 1, new DateTime(2025, 6, 5, 7, 53, 44, 11, DateTimeKind.Utc).AddTicks(9456), false, null, "1" });
+                values: new object[] { 1, new DateTime(2025, 6, 5, 12, 44, 28, 149, DateTimeKind.Utc).AddTicks(3204), 1, new DateTime(2025, 6, 5, 12, 44, 28, 149, DateTimeKind.Utc).AddTicks(2257), false, null, "1" });
 
             migrationBuilder.InsertData(
                 table: "Answers",
                 columns: new[] { "Id", "CreatedAt", "Message", "QuestionId", "SellerId" },
-                values: new object[] { 1, new DateTime(2025, 6, 5, 7, 53, 44, 8, DateTimeKind.Utc).AddTicks(5227), "Evet, bu ürün yeşil renklidir efendim !!", 1, 1 });
+                values: new object[] { 1, new DateTime(2025, 6, 5, 12, 44, 28, 145, DateTimeKind.Utc).AddTicks(6991), "Evet, bu ürün yeşil renklidir efendim !!", 1, 1 });
 
             migrationBuilder.InsertData(
                 table: "OrderItems",
                 columns: new[] { "Id", "CreatedAt", "OrderId", "ProductId", "ProductPrice", "Quantity" },
-                values: new object[] { 1, new DateTime(2025, 6, 5, 7, 53, 44, 5, DateTimeKind.Utc).AddTicks(3009), 1, 1, 50.00m, 2 });
+                values: new object[] { 1, new DateTime(2025, 6, 5, 12, 44, 28, 143, DateTimeKind.Utc).AddTicks(3589), 1, 1, 50.00m, 2 });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Addresses_UserId",
@@ -910,6 +995,16 @@ namespace App.Persistance.Migrations
                 column: "NormalizedUserName",
                 unique: true,
                 filter: "[NormalizedUserName] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CampaignBanners_EndDate",
+                table: "CampaignBanners",
+                column: "EndDate");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CampaignBanners_IsActive_DisplayOrder",
+                table: "CampaignBanners",
+                columns: new[] { "IsActive", "DisplayOrder" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_CartItems_CartId",
@@ -1005,6 +1100,16 @@ namespace App.Persistance.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_PopularItems_DisplayOrder",
+                table: "PopularItems",
+                column: "DisplayOrder");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PopularItems_IsActive",
+                table: "PopularItems",
+                column: "IsActive");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ProductPhotos_ProductId",
                 table: "ProductPhotos",
                 column: "ProductId");
@@ -1075,6 +1180,9 @@ namespace App.Persistance.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
+                name: "CampaignBanners");
+
+            migrationBuilder.DropTable(
                 name: "CartItems");
 
             migrationBuilder.DropTable(
@@ -1094,6 +1202,9 @@ namespace App.Persistance.Migrations
 
             migrationBuilder.DropTable(
                 name: "OrderItems");
+
+            migrationBuilder.DropTable(
+                name: "PopularItems");
 
             migrationBuilder.DropTable(
                 name: "ProductPhotos");

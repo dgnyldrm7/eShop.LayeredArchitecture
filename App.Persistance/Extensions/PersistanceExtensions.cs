@@ -63,6 +63,7 @@ namespace App.Persistance.Extensions
             builder.Services.AddScoped(typeof(App.Core.Interfaces.IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<App.Core.Interfaces.Repositories.IHeroSliderRepository, App.Persistance.Repositories.HeroSliderRepository>();
             builder.Services.AddScoped<App.Core.Interfaces.Repositories.IPopularItemRepository, App.Persistance.Repositories.PopularItemRepository>();
+            builder.Services.AddScoped<App.Core.Interfaces.Repositories.ICampaignBannerRepository, App.Persistance.Repositories.CampaignBannerRepository>();
         }
     }
 }

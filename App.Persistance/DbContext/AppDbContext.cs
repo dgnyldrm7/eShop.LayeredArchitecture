@@ -23,6 +23,7 @@ namespace App.Persistance.DbContext
         public DbSet<Transaction> transactions { get; set; }        //Content Management
         public DbSet<HeroSlider> heroSliders { get; set; }
         public DbSet<PopularItem> PopularItems { get; set; }
+        public DbSet<CampaignBanner> CampaignBanners { get; set; }
 
         //Product Management
         public DbSet<Answer> answers { get; set; }

@@ -16,6 +16,7 @@ using App.Services.Services.Promotion;
 using App.Services.Services.Seller;
 using App.Services.Services.User;
 using App.Services.Services.Email;
+using App.Services.Services;
 using App.Services.Validations.User;
 using FluentValidation;
 using Microsoft.AspNetCore.Builder;
@@ -57,6 +58,7 @@ namespace App.Services.Extensions
             builder.Services.AddScoped<IContactService, ContactService>();            // ContentManagement
             builder.Services.AddScoped<IHeroSliderService, HeroSliderService>();
             builder.Services.AddScoped<IPopularItemService, PopularItemService>();
+            builder.Services.AddScoped<ICampaignBannerService, CampaignBannerService>();
 
             // AutoMapper
             builder.Services.AddAutoMapper(typeof(App.Services.Mappings.AppMapping));

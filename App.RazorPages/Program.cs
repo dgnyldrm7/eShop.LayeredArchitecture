@@ -97,7 +97,7 @@ app.UseAuthorization();
 app.MapRazorPages();
 
 // Seed data'ları çalıştır
-using (var scope = app.Services.CreateScope())
+/*using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     
@@ -108,6 +108,6 @@ using (var scope = app.Services.CreateScope())
         context.heroSliders.AddRange(heroSliders);
         await context.SaveChangesAsync();
     }
-}
+}*/
 
 app.Run();

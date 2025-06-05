@@ -1,0 +1,410 @@
+@page "/admin/campaign-banners"
+@model App.RazorPages.Pages.Admin.CampaignBanners.IndexModel
+
+@{
+    ViewData["Title"] = "Kampanya Banner'ları Yönetimi";
+    Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Kampanya Banner'ları</h1>
+    <button type="button" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm" data-toggle="modal" data-target="#createModal">
+        <i class="fas fa-plus fa-sm text-white-50"></i> Yeni Kampanya Banner'ı Ekle
+    </button>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Kampanya Banner'ları Listesi</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Sıra</th>
+                        <th>Resim</th>
+                        <th>Başlık</th>
+                        <th>İndirim Metni</th>
+                        <th>Bitiş Tarihi</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.CampaignBanners?.Any() == true)
+                    {
+                        @foreach (var banner in Model.CampaignBanners.OrderBy(x => x.DisplayOrder))
+                        {
+                            <tr>
+                                <td>@banner.DisplayOrder</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(banner.ImageUrl))
+                                    {
+                                        <img src="@banner.ImageUrl" alt="@banner.Title" style="width: 80px; height: 50px; object-fit: cover;" class="rounded" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Resim yok</span>
+                                    }
+                                </td>
+                                <td>
+                                    <strong>@banner.Title</strong>
+                                    <br />
+                                    <small class="text-muted">@banner.Subtitle</small>
+                                </td>
+                                <td>
+                                    <span class="badge badge-warning">@banner.DiscountText</span>
+                                </td>
+                                <td>
+                                    @banner.EndDate.ToString("dd.MM.yyyy HH:mm")
+                                    <br />
+                                    @if (banner.EndDate > DateTime.Now)
+                                    {
+                                        <small class="text-success">Aktif</small>
+                                    }
+                                    else
+                                    {
+                                        <small class="text-danger">Süresi Dolmuş</small>
+                                    }
+                                </td>
+                                <td>
+                                    @if (banner.IsActive)
+                                    {
+                                        <span class="badge badge-success">Aktif</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-secondary">Pasif</span>
+                                    }
+                                </td>                                <td>
+                                    <button type="button" class="btn btn-primary btn-sm edit-btn" 
+                                            data-id="@banner.Id"
+                                            data-title="@banner.Title"
+                                            data-subtitle="@banner.Subtitle"
+                                            data-discount-text="@banner.DiscountText"
+                                            data-end-date="@banner.EndDate.ToString("yyyy-MM-ddTHH:mm")"
+                                            data-image-url="@banner.ImageUrl"
+                                            data-button-text="@banner.ButtonText"
+                                            data-button-link="@banner.ButtonLink"
+                                            data-text-color="@banner.TextColor"
+                                            data-background-color="@banner.BackgroundColor"
+                                            data-display-order="@banner.DisplayOrder"
+                                            data-is-active="@banner.IsActive.ToString().ToLower()">
+                                        <i class="fas fa-edit"></i> Düzenle
+                                    </button>
+                                    <button type="button" class="btn btn-danger btn-sm delete-btn" 
+                                            data-id="@banner.Id"
+                                            data-title="@banner.Title">
+                                        <i class="fas fa-trash"></i> Sil
+                                    </button>
+                                    <button type="button" class="btn btn-@(banner.IsActive ? "warning" : "success") btn-sm toggle-btn" 
+                                            data-id="@banner.Id"
+                                            data-title="@banner.Title"
+                                            data-is-active="@banner.IsActive.ToString().ToLower()">
+                                        <i class="fas fa-@(banner.IsActive ? "eye-slash" : "eye")"></i> @(banner.IsActive ? "Pasif Yap" : "Aktif Yap")
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">Henüz kampanya banner'ı eklenmemiş.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Create Modal -->
+<div class="modal fade" id="createModal" tabindex="-1" role="dialog" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createModalLabel">Yeni Kampanya Banner'ı Ekle</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="createForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="createTitle">Başlık <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="createTitle" name="title" required>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="createDiscountText">İndirim Metni <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="createDiscountText" name="discountText" required>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="createSubtitle">Alt Başlık <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="createSubtitle" name="subtitle" rows="3" required></textarea>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="createEndDate">Bitiş Tarihi <span class="text-danger">*</span></label>
+                                <input type="datetime-local" class="form-control" id="createEndDate" name="endDate" required>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="createDisplayOrder">Görüntüleme Sırası</label>
+                                <input type="number" class="form-control" id="createDisplayOrder" name="displayOrder" min="0" value="0">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                    </div>                    <div class="form-group">
+                        <label for="createImageUrl">Resim URL'si <span class="text-danger">*</span></label>
+                        <input type="url" class="form-control" id="createImageUrl" name="imageUrl" required>
+                        <div class="invalid-feedback"></div>
+                        <!-- Image Preview -->
+                        <div id="createImagePreview" class="d-none mt-2">
+                            <img id="createPreviewImg" src="" alt="Preview" style="max-width: 200px; max-height: 150px;" class="img-thumbnail">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="createButtonText">Buton Metni</label>
+                                <input type="text" class="form-control" id="createButtonText" name="buttonText" value="SHOP NOW">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="createButtonLink">Buton Linki</label>
+                                <input type="url" class="form-control" id="createButtonLink" name="buttonLink" value="#" placeholder="https://example.com">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="createTextColor">Metin Rengi</label>
+                                <input type="color" class="form-control" id="createTextColor" name="textColor" value="#333333">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="createBackgroundColor">Arkaplan Rengi</label>
+                                <input type="color" class="form-control" id="createBackgroundColor" name="backgroundColor" value="#ffffff">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="createIsActive" name="isActive" checked>
+                        <label class="form-check-label" for="createIsActive">
+                            Aktif
+                        </label>
+                    </div>
+                </div>                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary" id="createSubmitBtn">
+                        <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                        Ekle
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Kampanya Banner'ı Düzenle</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editId" name="id">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editTitle">Başlık <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="editTitle" name="title" required>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editDiscountText">İndirim Metni <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="editDiscountText" name="discountText" required>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="editSubtitle">Alt Başlık <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="editSubtitle" name="subtitle" rows="3" required></textarea>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editEndDate">Bitiş Tarihi <span class="text-danger">*</span></label>
+                                <input type="datetime-local" class="form-control" id="editEndDate" name="endDate" required>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editDisplayOrder">Görüntüleme Sırası</label>
+                                <input type="number" class="form-control" id="editDisplayOrder" name="displayOrder" min="0">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                    </div>                    <div class="form-group">
+                        <label for="editImageUrl">Resim URL'si <span class="text-danger">*</span></label>
+                        <input type="url" class="form-control" id="editImageUrl" name="imageUrl" required>
+                        <div class="invalid-feedback"></div>
+                        <!-- Image Preview -->
+                        <div id="editImagePreview" class="d-none mt-2">
+                            <img id="editPreviewImg" src="" alt="Preview" style="max-width: 200px; max-height: 150px;" class="img-thumbnail">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editButtonText">Buton Metni</label>
+                                <input type="text" class="form-control" id="editButtonText" name="buttonText">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editButtonLink">Buton Linki</label>
+                                <input type="url" class="form-control" id="editButtonLink" name="buttonLink">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editTextColor">Metin Rengi</label>
+                                <input type="color" class="form-control" id="editTextColor" name="textColor">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editBackgroundColor">Arkaplan Rengi</label>
+                                <input type="color" class="form-control" id="editBackgroundColor" name="backgroundColor">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="editIsActive" name="isActive">
+                        <label class="form-check-label" for="editIsActive">
+                            Aktif
+                        </label>
+                    </div>
+                </div>                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary" id="editSubmitBtn">
+                        <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                        Güncelle
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Banner'ı Sil</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Bu banner'ı silmek istediğinizden emin misiniz?</p>
+                <p><strong id="deleteItemName"></strong></p>
+                <p class="text-danger"><small>Bu işlem geri alınamaz!</small></p>
+            </div>            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                    Sil
+                </button>
+            </div>
+        </div>    </div>
+</div>
+
+<!-- Status Change Confirmation Modal -->
+<div class="modal fade" id="statusModal" tabindex="-1" role="dialog" aria-labelledby="statusModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="statusModalLabel">Durum Değiştir</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="statusMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-warning" id="confirmStatusBtn">
+                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                    <span id="statusBtnText">Durumu Değiştir</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/admin/campaign-banners.js"></script>
+}
