@@ -5,6 +5,7 @@ using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.SellerManagement;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.Services.Email;
+using App.Core.Interfaces.Services;
 using App.Core.Interfaces.UnitOfWork;
 using App.Core.Settings;
 using App.Persistance.UnitOfWork;
@@ -55,6 +56,7 @@ namespace App.Services.Extensions
             builder.Services.AddScoped<ITransactionService, TransactionService>();            // SelerManagement
             builder.Services.AddScoped<IContactService, ContactService>();            // ContentManagement
             builder.Services.AddScoped<IHeroSliderService, HeroSliderService>();
+            builder.Services.AddScoped<IPopularItemService, PopularItemService>();
 
             // AutoMapper
             builder.Services.AddAutoMapper(typeof(App.Services.Mappings.AppMapping));

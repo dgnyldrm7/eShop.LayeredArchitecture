@@ -1,5 +1,6 @@
 ﻿using App.Core.Entities.UserManagment;
 using App.Core.Interfaces;
+using App.Core.Interfaces.Repositories;
 using App.Infrastructure.Caching;
 using App.Persistance.DbContext;
 using App.Persistance.Repositories;
@@ -59,8 +60,9 @@ namespace App.Persistance.Extensions
             builder.Services.AddHttpContextAccessor();
         }        public static void AddPersistanceDIContainer(this WebApplicationBuilder builder)
         {
-            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            builder.Services.AddScoped(typeof(App.Core.Interfaces.IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<App.Core.Interfaces.Repositories.IHeroSliderRepository, App.Persistance.Repositories.HeroSliderRepository>();
+            builder.Services.AddScoped<App.Core.Interfaces.Repositories.IPopularItemRepository, App.Persistance.Repositories.PopularItemRepository>();
         }
     }
 }

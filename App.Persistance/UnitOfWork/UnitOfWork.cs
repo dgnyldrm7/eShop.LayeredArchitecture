@@ -20,11 +20,14 @@ namespace App.Persistance.UnitOfWork
         public async Task BeginTransactionAsync(CancellationToken cancellationToken)
         {
             await _context.Database.BeginTransactionAsync();
-        }
-
-        public async Task CommitAsync(CancellationToken cancellationToken)
+        }        public async Task CommitAsync(CancellationToken cancellationToken)
         {
             await _context.Database.CommitTransactionAsync();
+        }
+
+        public async Task<int> CommitAsync()
+        {
+            return await _context.SaveChangesAsync();
         }
 
         public Task RollbackAsync(CancellationToken cancellationToken)

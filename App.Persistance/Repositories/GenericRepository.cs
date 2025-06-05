@@ -3,10 +3,9 @@ using App.Persistance.DbContext;
 using Microsoft.EntityFrameworkCore;
 
 namespace App.Persistance.Repositories
-{
-    public class GenericRepository<T> : IGenericRepository<T> where T : class
+{    public class GenericRepository<T> : IGenericRepository<T> where T : class
     {
-        private readonly AppDbContext _context;
+        protected readonly AppDbContext _context;
 
         private readonly DbSet<T> _dbSet;
 
@@ -16,10 +15,14 @@ namespace App.Persistance.Repositories
 
             _dbSet = context.Set<T>();
         }
-        
-        public void Add(T entity)
+          public void Add(T entity)
         {
             _dbSet.Add(entity);
+        }
+
+        public async Task AddAsync(T entity)
+        {
+            await _dbSet.AddAsync(entity);
         }
 
         public void Delete(int Id)
@@ -30,6 +33,10 @@ namespace App.Persistance.Repositories
             {
                 _dbSet.Remove(entity);
             }
+        }        public async Task DeleteAsync(T entity)
+        {
+            _dbSet.Remove(entity);
+            await Task.CompletedTask;
         }
 
         public async Task<IEnumerable<T>> GetAllAsync()
@@ -45,11 +52,13 @@ namespace App.Persistance.Repositories
         public Task<IQueryable<T>> GetQueryable()
         {
             return Task.FromResult(_dbSet.AsQueryable());
-        }
-
-        public void Update(T entity)
+        }        public void Update(T entity)
         {
             _dbSet.Update(entity);
+        }        public async Task UpdateAsync(T entity)
+        {
+            _dbSet.Update(entity);
+            await Task.CompletedTask;
         }
     }
 }

@@ -20,10 +20,9 @@ namespace App.Persistance.DbContext
         public DbSet<OrderItem> orderItems { get; set; }
         public DbSet<Payment> payments { get; set; }
         public DbSet<Shipping> shippings { get; set; }
-        public DbSet<Transaction> transactions { get; set; }
-
-        //Content Management
+        public DbSet<Transaction> transactions { get; set; }        //Content Management
         public DbSet<HeroSlider> heroSliders { get; set; }
+        public DbSet<PopularItem> PopularItems { get; set; }
 
         //Product Management
         public DbSet<Answer> answers { get; set; }
