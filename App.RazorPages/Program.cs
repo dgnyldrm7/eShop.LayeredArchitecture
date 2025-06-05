@@ -4,6 +4,9 @@ using App.Persistance.Options;
 using App.Services.Extensions;
 using FluentValidation.AspNetCore;
 using Iyzipay;
+using App.Persistance.DbContext;
+using App.Persistance.SeedData.ContentSeed;
+using Microsoft.EntityFrameworkCore;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -92,5 +95,19 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapRazorPages();
+
+// Seed data'ları çalıştır
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    
+    // Hero Slider seed data'ları
+    if (!context.heroSliders.Any())
+    {
+        var heroSliders = HeroSliderSeed.GetHeroSliders();
+        context.heroSliders.AddRange(heroSliders);
+        await context.SaveChangesAsync();
+    }
+}
 
 app.Run();

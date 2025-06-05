@@ -1,4 +1,5 @@
-﻿using App.Core.Interfaces.Services.OrderManagement;
+﻿using App.Core.Interfaces.Services.ContentManagement;
+using App.Core.Interfaces.Services.OrderManagement;
 using App.Core.Interfaces.Services.ProductManagement;
 using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.SellerManagement;
@@ -7,6 +8,7 @@ using App.Core.Interfaces.Services.Email;
 using App.Core.Interfaces.UnitOfWork;
 using App.Core.Settings;
 using App.Persistance.UnitOfWork;
+using App.Services.Services.ContentManagement;
 using App.Services.Services.Order;
 using App.Services.Services.Product;
 using App.Services.Services.Promotion;
@@ -50,11 +52,15 @@ namespace App.Services.Extensions
             builder.Services.AddScoped<IPaymentService, PaymentService>();
             builder.Services.AddScoped<IOrderItemService, OrderItemService>();
             builder.Services.AddScoped<IShippingService, ShippingService>();
-            builder.Services.AddScoped<ITransactionService, TransactionService>();
+            builder.Services.AddScoped<ITransactionService, TransactionService>();            // SelerManagement
+            builder.Services.AddScoped<IContactService, ContactService>();            // ContentManagement
+            builder.Services.AddScoped<IHeroSliderService, HeroSliderService>();
 
-            // SelerManagement
-            builder.Services.AddScoped<IContactService, ContactService>();            // UnitOfWork
-            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();            // FluentValidation
+            // AutoMapper
+            builder.Services.AddAutoMapper(typeof(App.Services.Mappings.AppMapping));
+
+            // UnitOfWork
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();// FluentValidation
             builder.Services.AddValidatorsFromAssemblyContaining<LoginDtoValidator>();
 
             //PromotionManagement

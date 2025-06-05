@@ -57,11 +57,10 @@ namespace App.Persistance.Extensions
             builder.Services.AddScoped<ICacheService, MemoryCacheService>();
 
             builder.Services.AddHttpContextAccessor();
-        }
-
-        public static void AddPersistanceDIContainer(this WebApplicationBuilder builder)
+        }        public static void AddPersistanceDIContainer(this WebApplicationBuilder builder)
         {
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            builder.Services.AddScoped<App.Core.Interfaces.Repositories.IHeroSliderRepository, App.Persistance.Repositories.HeroSliderRepository>();
         }
     }
 }

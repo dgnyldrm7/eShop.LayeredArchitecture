@@ -1,4 +1,5 @@
-﻿using App.Core.Entities.OrderManagment;
+﻿using App.Core.Entities.ContentManagement;
+using App.Core.Entities.OrderManagment;
 using App.Core.Entities.ProductManagment;
 using App.Core.Entities.PromotionManagment;
 using App.Core.Entities.SellerManagment;
@@ -14,14 +15,15 @@ namespace App.Persistance.DbContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> option) : base(option)
         {
-        }
-
-        //Order Management
+        }        //Order Management
         public DbSet<Order> orders { get; set; }
         public DbSet<OrderItem> orderItems { get; set; }
         public DbSet<Payment> payments { get; set; }
         public DbSet<Shipping> shippings { get; set; }
         public DbSet<Transaction> transactions { get; set; }
+
+        //Content Management
+        public DbSet<HeroSlider> heroSliders { get; set; }
 
         //Product Management
         public DbSet<Answer> answers { get; set; }
