@@ -1,0 +1,323 @@
+@page "/admin/popular-items"
+@model App.RazorPages.Pages.Admin.PopularItems.IndexModel
+
+@{
+    ViewData["Title"] = "Popüler Ürünler Yönetimi";
+    Layout = "/Pages/Admin/Shared/_AdminLayout.cshtml";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Popüler Ürünler</h1>
+    <button type="button" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm" data-toggle="modal" data-target="#createModal">
+        <i class="fas fa-plus fa-sm text-white-50"></i> Yeni Popüler Ürün Ekle
+    </button>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Popüler Ürünler Listesi</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">                <thead>
+                    <tr>
+                        <th>Sıra</th>
+                        <th>Resim</th>
+                        <th>Ürün Adı</th>
+                        <th>Mağaza URL'si</th>
+                        <th>Durum</th>
+                        <th>AOS Gecikmesi</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.PopularItems?.Any() == true)
+                    {
+                        @foreach (var item in Model.PopularItems.OrderBy(x => x.DisplayOrder))
+                        {
+                            <tr>
+                                <td>@item.DisplayOrder</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                    {
+                                        <img src="@item.ImageUrl" alt="@item.Name" style="width: 50px; height: 50px; object-fit: cover;" class="rounded" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Resim yok</span>
+                                    }
+                                </td>                                <td>@item.Name</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.ShopUrl))
+                                    {
+                                        <a href="@item.ShopUrl" target="_blank" class="text-primary">@item.ShopUrl</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">URL yok</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge badge-success">Aktif</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-secondary">Pasif</span>
+                                    }
+                                </td>
+                                <td>@item.AosDelay ms</td>                                <td>                                    <button type="button" class="btn btn-primary btn-sm" onclick="editItem(@item.Id, '@item.Name', '@item.ImageUrl', '@item.ShopUrl', '@item.AosDelay', @item.DisplayOrder, '@item.IsActive.ToString().ToLower()')">
+                                        <i class="fas fa-edit"></i> Düzenle
+                                    </button>
+                                    <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete(@item.Id, '@item.Name')">
+                                        <i class="fas fa-trash"></i> Sil
+                                    </button>
+                                    <button type="button" class="btn btn-@(item.IsActive ? "warning" : "success") btn-sm" onclick="toggleStatus(@item.Id, '@item.Name', @item.IsActive.ToString().ToLower())">
+                                        <i class="fas fa-@(item.IsActive ? "eye-slash" : "eye")"></i> @(item.IsActive ? "Pasif Yap" : "Aktif Yap")
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {                        <tr>
+                            <td colspan="7" class="text-center text-muted">Henüz popüler ürün eklenmemiş.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Create Modal -->
+<div class="modal fade" id="createModal" tabindex="-1" role="dialog" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createModalLabel">Yeni Popüler Ürün Ekle</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="createForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="createName">Ürün Adı <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="createName" name="name" required>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="createDisplayOrder">Görüntüleme Sırası <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="createDisplayOrder" name="displayOrder" min="1" required>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="createImageUrl">Resim URL'si <span class="text-danger">*</span></label>
+                        <input type="url" class="form-control" id="createImageUrl" name="imageUrl" required>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="createShopUrl">Mağaza URL'si</label>
+                        <input type="url" class="form-control" id="createShopUrl" name="shopUrl">
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="createAosDelay">AOS Animasyon Gecikmesi (ms)</label>
+                                <input type="number" class="form-control" id="createAosDelay" name="aosDelay" min="0" value="0">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="custom-control custom-switch mt-4">
+                                    <input type="checkbox" class="custom-control-input" id="createIsActive" name="isActive" checked>
+                                    <label class="custom-control-label" for="createIsActive">Aktif</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div id="createImagePreview" class="text-center d-none">
+                            <img id="createPreviewImg" src="" alt="Önizleme" class="img-fluid rounded" style="max-height: 150px;">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary" id="createSubmitBtn">
+                        <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                        Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Popüler Ürün Düzenle</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editId" name="id">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editName">Ürün Adı <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="editName" name="name" required>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editDisplayOrder">Görüntüleme Sırası <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="editDisplayOrder" name="displayOrder" min="1" required>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="editImageUrl">Resim URL'si <span class="text-danger">*</span></label>
+                        <input type="url" class="form-control" id="editImageUrl" name="imageUrl" required>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="editShopUrl">Mağaza URL'si</label>
+                        <input type="url" class="form-control" id="editShopUrl" name="shopUrl">
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="editAosDelay">AOS Animasyon Gecikmesi (ms)</label>
+                                <input type="number" class="form-control" id="editAosDelay" name="aosDelay" min="0">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="custom-control custom-switch mt-4">
+                                    <input type="checkbox" class="custom-control-input" id="editIsActive" name="isActive">
+                                    <label class="custom-control-label" for="editIsActive">Aktif</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div id="editImagePreview" class="text-center d-none">
+                            <img id="editPreviewImg" src="" alt="Önizleme" class="img-fluid rounded" style="max-height: 150px;">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary" id="editSubmitBtn">
+                        <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                        Güncelle
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Silme Onayı</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteMessage">Bu popüler ürünü silmek istediğinizden emin misiniz?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                    Sil
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Status Toggle Modal -->
+<div class="modal fade" id="statusModal" tabindex="-1" role="dialog" aria-labelledby="statusModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="statusModalLabel">Durum Değiştir</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="statusMessage">Bu ürünün durumunu değiştirmek istediğinizden emin misiniz?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary" id="confirmStatusBtn">
+                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                    <span id="statusBtnText">Değiştir</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Initialize PopularItems admin panel variables for external JS file
+        window.PopularItemsConfig = {
+            createUrl: '@Url.Page("/Admin/PopularItems/Index", "Create")',
+            updateUrl: '@Url.Page("/Admin/PopularItems/Index", "Update")',
+            deleteUrl: '@Url.Page("/Admin/PopularItems/Index", "Delete")',
+            toggleStatusUrl: '@Url.Page("/Admin/PopularItems/Index", "ToggleStatus")',
+            requestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        };
+    </script>
+    <script src="~/Adminwwwroot/js/popularitems.js"></script>
+}
