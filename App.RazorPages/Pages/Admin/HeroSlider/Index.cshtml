@@ -1,18 +1,21 @@
 @page
 @model App.RazorPages.Pages.Admin.HeroSlider.IndexModel
 @{
-    ViewData["Title"] = "Hero Slider Yönetimi";
-    Layout = "~/Pages/Admin/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Hero Slider Yönetimi";    Layout = "~/Pages/Admin/Shared/_AdminLayout.cshtml";
 }
+
+<!-- Hidden form for CSRF token -->
+<form style="display: none;">
+    @Html.AntiForgeryToken()
+</form>
 
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
-            <div class="page-title-box">
-                <div class="page-title-right">
-                    <a href="/Admin/HeroSlider/Create" class="btn btn-success">
+            <div class="page-title-box">                <div class="page-title-right">
+                    <button type="button" class="btn btn-success" onclick="showCreateModal()">
                         <i class="fas fa-plus"></i> Yeni Hero Slider Ekle
-                    </a>
+                    </button>
                 </div>
                 <h4 class="page-title">Hero Slider Yönetimi</h4>
             </div>
@@ -90,28 +93,24 @@
                                                 @slider.StartDate?.ToString("dd.MM.yyyy") - 
                                                 @slider.EndDate?.ToString("dd.MM.yyyy")
                                             </small>
-                                        </td>
-                                        <td>
+                                        </td>                                        <td>
                                             <div class="btn-group" role="group">
-                                                <a href="/Admin/HeroSlider/Edit/@slider.Id" 
-                                                   class="btn btn-sm btn-outline-primary" title="Düzenle">
+                                                <button type="button" class="btn btn-sm btn-outline-primary" 
+                                                        onclick="showEditModal(@slider.Id)" title="Düzenle">
                                                     <i class="fas fa-edit"></i>
-                                                </a>
-                                                @if (slider.IsActive)
+                                                </button>                                                @if (slider.IsActive)
                                                 {
-                                                    <form method="post" asp-page-handler="ToggleStatus" asp-route-id="@slider.Id" class="d-inline">
-                                                        <button type="submit" class="btn btn-sm btn-outline-warning" title="Pasif Yap">
-                                                            <i class="fas fa-eye-slash"></i>
-                                                        </button>
-                                                    </form>
+                                                    <button type="button" class="btn btn-sm btn-outline-warning" 
+                                                            onclick="toggleStatus(@slider.Id)" title="Pasif Yap">
+                                                        <i class="fas fa-eye-slash"></i>
+                                                    </button>
                                                 }
                                                 else
                                                 {
-                                                    <form method="post" asp-page-handler="ToggleStatus" asp-route-id="@slider.Id" class="d-inline">
-                                                        <button type="submit" class="btn btn-sm btn-outline-success" title="Aktif Yap">
-                                                            <i class="fas fa-eye"></i>
-                                                        </button>
-                                                    </form>
+                                                    <button type="button" class="btn btn-sm btn-outline-success" 
+                                                            onclick="toggleStatus(@slider.Id)" title="Aktif Yap">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
                                                 }
                                                 <button type="button" class="btn btn-sm btn-outline-danger" 
                                                         onclick="confirmDelete(@slider.Id, '@slider.Title')" title="Sil">
@@ -141,34 +140,134 @@
     </div>
 </div>
 
+<!-- Create/Edit Modal -->
+<div class="modal fade" id="heroSliderModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Hero Slider</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="heroSliderForm">
+                    <input type="hidden" id="sliderId" name="Id" value="0" />
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Başlık <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="title" name="Title" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="subtitle" class="form-label">Alt Başlık</label>
+                                <input type="text" class="form-control" id="subtitle" name="Subtitle">
+                            </div>
+                        </div>
+                    </div>                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="imageUrl" class="form-label">Görsel URL <span class="text-danger">*</span></label>
+                                <input type="url" class="form-control" id="imageUrl" name="ImageUrl" required onchange="previewImage()">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="displayOrder" class="form-label">Sıralama <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="displayOrder" name="DisplayOrder" min="1" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image Preview -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="mb-3">
+                                <div id="imagePreview" style="display: none;">
+                                    <label class="form-label">Görsel Önizleme:</label>
+                                    <div class="border rounded p-2">
+                                        <img id="previewImg" src="" alt="Önizleme" class="img-fluid" style="max-height: 200px;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="buttonText" class="form-label">Buton Metni</label>
+                                <input type="text" class="form-control" id="buttonText" name="ButtonText">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="buttonUrl" class="form-label">Buton URL</label>
+                                <input type="url" class="form-control" id="buttonUrl" name="ButtonUrl">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="startDate" class="form-label">Başlangıç Tarihi</label>
+                                <input type="datetime-local" class="form-control" id="startDate" name="StartDate">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="endDate" class="form-label">Bitiş Tarihi</label>
+                                <input type="datetime-local" class="form-control" id="endDate" name="EndDate">
+                            </div>
+                        </div>                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <div class="form-check mt-4">
+                                    <input type="checkbox" class="form-check-input" id="isActive" name="IsActive">
+                                    <label for="isActive" class="form-check-label">Aktif</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary" onclick="saveHeroSlider()">
+                    <i class="fas fa-save"></i> Kaydet
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Delete Confirmation Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Hero Slider Silme Onayı</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
             </div>
             <div class="modal-body">
-                <p><strong id="sliderName"></strong> adlı Hero Slider'ı silmek istediğinizden emin misiniz?</p>
+                <p><strong id="sliderNameToDelete"></strong> adlı Hero Slider'ı silmek istediğinizden emin misiniz?</p>
                 <p class="text-muted">Bu işlem geri alınamaz.</p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
-                <form id="deleteForm" method="post" class="d-inline">
-                    <button type="submit" class="btn btn-danger">Sil</button>
-                </form>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-danger" onclick="deleteHeroSlider()">
+                    <i class="fas fa-trash"></i> Sil
+                </button>
             </div>
         </div>
     </div>
 </div>
 
 @section Scripts {
-    <script>
-        function confirmDelete(id, name) {
-            document.getElementById('sliderName').textContent = name;
-            document.getElementById('deleteForm').action = '/Admin/HeroSlider/Index?handler=Delete&id=' + id;
-            new bootstrap.Modal(document.getElementById('deleteModal')).show();
-        }
-    </script>
+    <script src="~/Adminwwwroot/js/heroslider.js"></script>
 }
