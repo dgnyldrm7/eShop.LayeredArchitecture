@@ -22,7 +22,7 @@ public class HotDealProductsViewComponent : ViewComponent
         {            new ProductViewModel
             {
                 Id = 1,
-                Name = "Modern Minimalist Chair",
+                Name = "Test product",
                 ImageUrl = "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
                 Price = 299.99m,
                 OldPrice = 399.99m,

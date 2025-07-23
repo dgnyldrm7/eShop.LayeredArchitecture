@@ -7,6 +7,10 @@
     ViewData["AdditionalJS"] = "/js/product-cards.js?v=" + DateTime.Now.Ticks;
 }
 
+<form id="favoriteForm">
+    @Html.AntiForgeryToken()
+</form>
+
 <link rel="stylesheet" href="~/css/product-cards.css?v=@DateTime.Now.Ticks" />
 
 <section id="tum-urunler" class="hot-deals-section">
@@ -236,7 +240,6 @@
 
     }
 </style>
-
 
 
 

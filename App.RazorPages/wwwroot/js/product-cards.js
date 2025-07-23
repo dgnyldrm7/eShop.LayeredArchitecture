@@ -138,49 +138,75 @@ class ProductCardManager {
         }, 500);
     }
 
-    handleFavorite(button) {
+
+
+
+
+
+    
+
+
+
+    async handleFavorite(button) {
         const productId = button.getAttribute('data-product-id');
         const icon = button.querySelector('i');
-        
-        // Add heart beat animation
+
+        // Animasyon başlat
         button.classList.add('animate-heart');
-        
-        // Toggle favorite state
-        const isFavorited = button.classList.contains('favorited');
-        
-        if (isFavorited) {
-            // Remove from favorites
-            button.classList.remove('favorited');
-            icon.classList.remove('fas');
-            icon.classList.add('far');
-            this.showSuccessMessage('Favorilerden Silindi');
-            
-            // Track analytics event
-            this.trackEvent('remove_favorite', {
-                product_id: productId,
-                source: 'product_grid'
+
+        try {
+            const formData = new FormData();
+            formData.append('productId', productId);
+
+            const response = await fetch('/api/favoritemanager/product/add-favorite', {
+                method: 'POST',
+                body: formData
             });
-        } else {
-            // Add to favorites
-            button.classList.add('favorited');
-            icon.classList.remove('far');
-            icon.classList.add('fas');
-            this.showSuccessMessage('Favorilere Eklendi ❤️');
-            
-            // Track analytics event
-            this.trackEvent('add_favorite', {
-                product_id: productId,
-                source: 'product_grid'
-            });
+
+            if (response.status === 500) {
+                // Kullanıcı yetkisiz ise login sayfasına yönlendir
+                window.location.href = "User/Login"; // Login sayfanın path'ini buraya yaz
+                return;
+            }
+
+            const result = await response.text(); // Çünkü sadece string dönüyorsun (örneğin: "favorilere eklendi")
+
+            if (!response.ok) throw new Error(result);
+
+            const isRemoving = result.toLowerCase().includes('çıkarıldı');
+            const isAdding = result.toLowerCase().includes('eklendi');
+
+            if (isRemoving) {
+                button.classList.remove('favorited');
+                icon.classList.remove('fas');
+                icon.classList.add('far');
+                this.showSuccessMessage('Favorilerden Silindi :(');
+                this.trackEvent('remove_favorite', { product_id: productId });
+                this.saveFavoriteState(productId, false);
+            } else if (isAdding) {
+                button.classList.add('favorited');
+                icon.classList.remove('far');
+                icon.classList.add('fas');
+                this.showSuccessMessage('Favorilere Eklendi ❤️');
+                this.trackEvent('add_favorite', { product_id: productId });
+                this.saveFavoriteState(productId, true);
+            } else {
+                this.showSuccessMessage(result); // Eğer mesaj ne ekleme ne çıkarma ise
+            }
+
+        } catch (error) {
+            this.showSuccessMessage('İşlem başarısız: Ürün bulunamadı!');
         }
-        
-        // Remove animation class after animation completes
+
+        // Animasyonu temizle
         setTimeout(() => {
             button.classList.remove('animate-heart');
         }, 600);
-          // Save to localStorage for persistence
-        this.saveFavoriteState(productId, !isFavorited);
     }
+
+
+
+
 
     handleFullscreen(button) {
         const productId = button.getAttribute('data-product-id');
