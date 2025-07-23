@@ -75,30 +75,62 @@ class ProductCardManager {
         });
     }
 
+
+
+
     handleAddToCart(button) {
         const productId = button.getAttribute('data-product-id');
         const productCard = button.closest('.product-card');
-        
+
         // Add loading state
-        this.setLoadingState(button, 'Adding...');
+        this.setLoadingState(button, 'Ekleniyor...');
         productCard.classList.add('loading');
 
-        // Simulate API call
+        const formData = new FormData();
+        formData.append('productId', productId);
+
         setTimeout(() => {
-            this.showSuccessMessage('Ürün sepete eklendi!');
-            this.removeLoadingState(button, 'Sepete Ekle');
-            productCard.classList.remove('loading');
+
+            fetch('/api/BasketManager/product/add-basket', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        if (response.status === 401 || response.status === 403 || response.status === 500) {
+                            window.location.href = "/User/Login"; // Login sayfası path'i
+                            throw new Error("Oturum açmanız gerekiyor.");
+                        }
+                        throw new Error("İstek başarısız.");
+                    }
+                    return response.text();
+                })
+                .then(message => {
+                    this.showSuccessMessage("Seçtiğin Ürün Sepete Eklendi ❤️");
+                    this.updateCartCount();
+                })
+                .catch(error => {
+                    this.showErrorMessage(error.message);
+                })
+                .finally(() => {
+                    this.removeLoadingState(button, 'Sepete Ekle');
+                    productCard.classList.remove('loading');
+                });
+
             
-            // Optional: Update cart count in header
-            this.updateCartCount();
         }, 1000);
 
-        // Track analytics event
         this.trackEvent('add_to_cart', {
             product_id: productId,
             source: 'product_grid'
         });
     }
+
+
+
+
+
+
 
     handleNotifyMe(button) {
         const productId = button.getAttribute('data-product-id');

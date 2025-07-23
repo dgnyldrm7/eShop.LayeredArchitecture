@@ -30,13 +30,58 @@ namespace App.Services.Services.User
             _productRepository = productRepository;
         }
 
+        //Kullanýcýnýn kartýný getirir.
         public async Task<IEnumerable<Cart>> GetAllCartsAsync()
         {
-            return await _cartRepository.GetAllAsync();
+            var query = await _cartRepository.GetQueryable();
+
+            var carts = query.Include(x => x.CartItems).ToList();
+
+            return carts;
         }
 
         public async Task<Cart?> GetCartByIdAsync(int id)
         {
+            /*
+            var user = await userService.GetCurrentUserAsync();
+
+            if (user == null)
+            {
+                throw new UnauthorizedAccessException("Kullanýcý bulunamadý.");
+            }
+
+            var cartQuery = await _cartRepository.GetQueryable();
+
+            var cart = await cartQuery
+                .Include(c => c.AppUser)
+                .Include(c => c.CartItems)!
+                .ThenInclude(ci => ci.Product)
+                .FirstOrDefaultAsync(c => c.AppUser!.Id == user.Id);
+
+            if (cart == null)
+            {
+                cart = new Cart
+                {
+                    UserId = user.Id,
+                    CreatedAt = DateTime.UtcNow,
+                    CartItems = new List<CartItem>()
+                };
+
+                _cartRepository.Add(cart);
+            }
+
+            var existingItem = cart.CartItems!
+                .FirstOrDefault(ci => ci.ProductId == productId);
+
+            if (existingItem == null)
+            {
+                throw new UnauthorizedAccessException("Kullanýcý bulunamadý.");
+            }
+
+
+
+            */
+
             return await _cartRepository.GetByIdAsync(id);
         }
 

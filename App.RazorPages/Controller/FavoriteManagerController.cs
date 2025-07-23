@@ -20,7 +20,7 @@ namespace App.RazorPages.Controller
 
         [HttpPost]
         [Route("product/add-favorite")]
-        public async Task<IActionResult> AddFavoriteMethod([FromForm] int productId)
+        public async Task<IActionResult> AddFavorite([FromForm] int productId)
         {
             var product = await  _productService.GetProductByIdAsync(productId);
 
