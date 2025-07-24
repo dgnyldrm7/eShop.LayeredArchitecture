@@ -1,5 +1,6 @@
 ﻿using App.Core.Interfaces.UnitOfWork;
 using App.Persistance.DbContext;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace App.Persistance.UnitOfWork
 {
@@ -17,9 +18,9 @@ namespace App.Persistance.UnitOfWork
             // _context.Dispose();
         }
 
-        public async Task BeginTransactionAsync(CancellationToken cancellationToken)
+        public async Task<IDbContextTransaction> BeginTransactionAsync()
         {
-            await _context.Database.BeginTransactionAsync();
+            return await _context.Database.BeginTransactionAsync();
         }
 
         public async Task CommitAsync(CancellationToken cancellationToken)
