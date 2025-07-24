@@ -2,6 +2,7 @@ using App.Core.Entities.UserManagment;
 using App.Core.Interfaces;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
+using App.Infrastructure.User;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -17,6 +18,7 @@ namespace App.Services.Services.User
         private readonly IUnitOfWork _unitOfWork;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly ICartService _cartService;
+        private readonly UserService _userService;
 
         public CartItemService(
             IGenericRepository<CartItem> cartItemRepository,
@@ -24,7 +26,8 @@ namespace App.Services.Services.User
             IUnitOfWork unitOfWork,
             IHttpContextAccessor httpContextAccessor,
             ICartService cartService,
-            IGenericRepository<Core.Entities.ProductManagment.Product> productRepository)
+            IGenericRepository<Core.Entities.ProductManagment.Product> productRepository,
+            UserService userService)
         {
             _cartItemRepository = cartItemRepository;
             _logger = logger;
@@ -32,6 +35,7 @@ namespace App.Services.Services.User
             _httpContextAccessor = httpContextAccessor;
             _cartService = cartService;
             _productRepository = productRepository;
+            _userService = userService;
         }
 
         public async Task<IEnumerable<CartItem>> GetAllCartItemsAsync()
@@ -113,6 +117,29 @@ namespace App.Services.Services.User
         public Task<IQueryable<CartItem>> GetQueryableCartItemsAsync()
         {
             return _cartItemRepository.GetQueryable();
+        }
+
+
+
+
+        //Sepetinde kaç tane ürün var bunu hesaplar!
+        public async Task<int> GetCartItemCountAsync()
+        {
+            var user = await _userService.GetCurrentUserAsync();
+
+            if(user == null)
+            {
+                throw new ArgumentNullException(nameof(user));
+            }
+
+            var cartQueryable = await _cartService.GetQueryableCartsAsync();
+
+            var cartItemCount = await cartQueryable
+                .Where(x => x.AppUser!.Id == user.Id)
+                .SelectMany(x => x.CartItems!)
+                .SumAsync(ci => ci.Quantity);
+
+            return cartItemCount;
         }
     }
 }

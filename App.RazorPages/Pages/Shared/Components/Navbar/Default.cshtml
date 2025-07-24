@@ -1,3 +1,6 @@
+@using App.RazorPages.ViewModels
+@model NavbarViewModel
+
 <header class="header">
         <div class="container-fluid">
             <div class="row">
@@ -73,19 +76,30 @@
                                 <a href="/User/Register">Üye ol</a>
                             }
 
-                        </div>                          <ul class="header__right__widget">
+                        </div>                          
+                        <ul class="header__right__widget">
                             <li><i class="fas fa-search search-switch"></i></li>
                        
                             <li>
                             <a href="/favoriler">
                                 <i class="fas fa-heart"></i>
-                                <div class="tip">2</div>
+
+                                @if (User.Identity.IsAuthenticated)
+                                {
+                                    <div class="tip" id="favoriteCount">@Model.FavoriteCount</div>
+                                }
+
+
                             </a>
                             </li>
                             
                             <li>
                             <a href="/sepet"><i class="fas fa-shopping-bag"></i>
-                                <div class="tip">2</div>
+
+                                @if (User.Identity.IsAuthenticated)
+                                {
+                                    <div class="tip" id="cartCount">@Model.BasketItemCount</div>
+                                }
                             </a>
                             </li>                        
                         </ul>
@@ -262,3 +276,4 @@
         }
     });
 </script>
+

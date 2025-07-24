@@ -9,5 +9,6 @@ namespace App.Core.Interfaces.Services.UserManagement
         Task<bool> AddFavoriteAsync(int productId);
         Task UpdateFavoriteAsync(Favorite favorite);
         Task<bool> DeleteFavoriteAsync(int productId);
+        Task<int> GetCountByUserAsync();
     }
 }

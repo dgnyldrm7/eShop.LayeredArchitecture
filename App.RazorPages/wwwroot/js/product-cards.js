@@ -107,7 +107,13 @@ class ProductCardManager {
                 })
                 .then(message => {
                     this.showSuccessMessage("Seçtiğin Ürün Sepete Eklendi ❤️");
-                    this.updateCartCount();
+
+                    // Burada navbar sayaçlarını güncelle
+                    if (typeof updateNavbarCounts === 'function') {
+                        updateNavbarCounts();
+                    } else if (typeof this.updateCartCount === 'function') {
+                        this.updateCartCount();
+                    }
                 })
                 .catch(error => {
                     this.showErrorMessage(error.message);
@@ -117,7 +123,7 @@ class ProductCardManager {
                     productCard.classList.remove('loading');
                 });
 
-            
+
         }, 1000);
 
         this.trackEvent('add_to_cart', {
@@ -125,6 +131,7 @@ class ProductCardManager {
             source: 'product_grid'
         });
     }
+
 
 
 
@@ -180,10 +187,10 @@ class ProductCardManager {
 
 
     async handleFavorite(button) {
+
         const productId = button.getAttribute('data-product-id');
         const icon = button.querySelector('i');
 
-        // Animasyon başlat
         button.classList.add('animate-heart');
 
         try {
@@ -196,12 +203,11 @@ class ProductCardManager {
             });
 
             if (response.status === 500) {
-                // Kullanıcı yetkisiz ise login sayfasına yönlendir
-                window.location.href = "User/Login"; // Login sayfanın path'ini buraya yaz
+                window.location.href = "User/Login";
                 return;
             }
 
-            const result = await response.text(); // Çünkü sadece string dönüyorsun (örneğin: "favorilere eklendi")
+            const result = await response.text();
 
             if (!response.ok) throw new Error(result);
 
@@ -215,6 +221,8 @@ class ProductCardManager {
                 this.showSuccessMessage('Favorilerden Silindi :(');
                 this.trackEvent('remove_favorite', { product_id: productId });
                 this.saveFavoriteState(productId, false);
+                await updateNavbarCounts();
+
             } else if (isAdding) {
                 button.classList.add('favorited');
                 icon.classList.remove('far');
@@ -222,15 +230,16 @@ class ProductCardManager {
                 this.showSuccessMessage('Favorilere Eklendi ❤️');
                 this.trackEvent('add_favorite', { product_id: productId });
                 this.saveFavoriteState(productId, true);
+                await updateNavbarCounts();
+
             } else {
-                this.showSuccessMessage(result); // Eğer mesaj ne ekleme ne çıkarma ise
+                this.showSuccessMessage(result);
             }
 
         } catch (error) {
             this.showSuccessMessage('İşlem başarısız: Ürün bulunamadı!');
         }
 
-        // Animasyonu temizle
         setTimeout(() => {
             button.classList.remove('animate-heart');
         }, 600);

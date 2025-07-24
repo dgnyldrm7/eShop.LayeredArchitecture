@@ -37,9 +37,9 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-    <header>
-        @await Component.InvokeAsync("Navbar")
-    </header>
+        <div id="navbar-container">
+            @await Component.InvokeAsync("Navbar")
+        </div>
 
     <main role="main" class="pb-3">
         @RenderBody()
@@ -66,6 +66,9 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
 
 
+
+
+
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
         AOS.init({
@@ -74,6 +77,45 @@
             once: true
         });
     </script>
+
+
+<script>
+    async function updateNavbarCounts() {
+    try {
+        const response = await fetch('/api/NavbarCount/count', { cache: 'no-cache' });
+        if (!response.ok) throw new Error('API isteği başarısız');
+
+        const data = await response.json();
+
+        const favElem = document.getElementById('favoriteCount');
+        const cartElem = document.getElementById('cartCount');
+
+        if (favElem && typeof data.favoriteCount !== 'undefined') {
+            favElem.textContent = data.favoriteCount;
+        }
+        if (cartElem && typeof data.cartItemCount !== 'undefined') {
+            cartElem.textContent = data.cartItemCount;
+        }
+
+        console.log("Navbar sayıları güncellendi:", data);
+    } catch (error) {
+        console.error("Navbar sayıları güncellenirken hata:", error);
+    }
+}
+
+
+    document.addEventListener('click', async function(event) {
+        // İstersen event.target ile tıklanan elemanı görebilirsin
+        console.log('Tıklanan:', event.target);
+
+        await updateNavbarCounts();
+    });
+
+</script>
+
+
+
+
 
 
     <script>

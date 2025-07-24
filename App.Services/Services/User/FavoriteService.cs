@@ -134,5 +134,23 @@ namespace App.Services.Services.User
             return true;
         }
 
+        //Sisteme giriþ yapmýþ kullanýcýnýn kaç tane favorisinde ürün var onu döndürür!
+        public async Task<int> GetCountByUserAsync()
+        {
+            var user = await userService.GetCurrentUserAsync();            
+
+            if (user == null)
+            {
+                throw new UnauthorizedAccessException("User not found!");
+            }
+
+            var favoritedRepositoryQuery = await _favoriteRepository.GetQueryable();
+
+            var favoriteCount = favoritedRepositoryQuery
+                .Include(f => f.User)
+                .Where(f => f.User!.Id == user.Id).Count();
+
+            return favoriteCount;
+        }
     }
 }
