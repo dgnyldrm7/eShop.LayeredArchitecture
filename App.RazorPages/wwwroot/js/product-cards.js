@@ -79,58 +79,58 @@ class ProductCardManager {
 
 
     handleAddToCart(button) {
-        const productId = button.getAttribute('data-product-id');
-        const productCard = button.closest('.product-card');
+    const productId = button.getAttribute('data-product-id');
+    const productCard = button.closest('.product-card');
 
-        // Add loading state
-        this.setLoadingState(button, 'Ekleniyor...');
-        productCard.classList.add('loading');
+    // Add loading state
+    this.setLoadingState(button, 'Ekleniyor...');
+    productCard.classList.add('loading');
 
-        const formData = new FormData();
-        formData.append('productId', productId);
+    const formData = new FormData();
+    formData.append('productId', productId);
 
-        setTimeout(() => {
+    setTimeout(() => {
 
-            fetch('/api/BasketManager/product/add-basket', {
-                method: 'POST',
-                body: formData
+        fetch('/api/BasketManager/product/add-basket', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => {
+                if (!response.ok) {
+                    if (response.status === 401 || response.status === 403 || response.status === 500) {
+                        window.location.href = "/User/Login"; // Login sayfası path'i
+                        throw new Error("Oturum açmanız gerekiyor.");
+                    }
+                    throw new Error("İstek başarısız.");
+                }
+                return response.text();
             })
-                .then(response => {
-                    if (!response.ok) {
-                        if (response.status === 401 || response.status === 403 || response.status === 500) {
-                            window.location.href = "/User/Login"; // Login sayfası path'i
-                            throw new Error("Oturum açmanız gerekiyor.");
-                        }
-                        throw new Error("İstek başarısız.");
-                    }
-                    return response.text();
-                })
-                .then(message => {
-                    this.showSuccessMessage("Seçtiğin Ürün Sepete Eklendi ❤️");
+            .then(message => {
+                this.showSuccessMessage("Seçtiğin Ürün Sepete Eklendi ❤️");
 
-                    // Burada navbar sayaçlarını güncelle
-                    if (typeof updateNavbarCounts === 'function') {
-                        updateNavbarCounts();
-                    } else if (typeof this.updateCartCount === 'function') {
-                        this.updateCartCount();
-                    }
-                })
-                .catch(error => {
-                    this.showErrorMessage(error.message);
-                })
-                .finally(() => {
-                    this.removeLoadingState(button, 'Sepete Ekle');
-                    productCard.classList.remove('loading');
-                });
+                // Burada navbar sayaçlarını güncelle
+                if (typeof updateNavbarCounts === 'function') {
+                    updateNavbarCounts();
+                } else if (typeof this.updateCartCount === 'function') {
+                    this.updateCartCount();
+                }
+            })
+            .catch(error => {
+                this.showErrorMessage(error.message);
+            })
+            .finally(() => {
+                this.removeLoadingState(button, 'Sepete Ekle');
+                productCard.classList.remove('loading');
+            });
 
 
-        }, 1000);
+    }, 1000);
 
-        this.trackEvent('add_to_cart', {
-            product_id: productId,
-            source: 'product_grid'
-        });
-    }
+    this.trackEvent('add_to_cart', {
+        product_id: productId,
+        source: 'product_grid'
+    });
+}
 
 
 

@@ -213,6 +213,12 @@
                             row.remove();
                             updateCartTotals(rowTotal);
 
+                            // ✅ Navbar sayaçlarını güncelle
+                            if (typeof updateNavbarCounts === 'function') {
+                                updateNavbarCounts();
+                            }
+                     
+
                             // Eğer tüm ürünler silindiyse sayfa reload ediliyor
                             if ($('.shop__cart__table tbody tr').length === 0) {
                                 // URL'deki query parametreleri temizle ve sayfayı yenile
