@@ -95,10 +95,11 @@ namespace App.Services.Services.User
         public async Task AddCartAsync(int productId)
         {
             var user = await userService.GetCurrentUserAsync();
+
             if (user == null)
             {
                 _logger.LogError("Kullanýcý bulunamadý.");
-                throw new UnauthorizedAccessException("Kullanýcý bulunamadý.");
+                throw new UnauthorizedAccessException("Kullanýcý giriþ yapmamýþ.");
             }
 
             var cartQuery = await _cartRepository.GetQueryable();
@@ -107,6 +108,8 @@ namespace App.Services.Services.User
                 .Include(c => c.CartItems)!
                 .ThenInclude(ci => ci.Product)
                 .FirstOrDefaultAsync(c => c.AppUser!.Id == user.Id);
+
+            var isNewCart = false;
 
             if (cart == null)
             {
@@ -117,16 +120,16 @@ namespace App.Services.Services.User
                     CartItems = new List<CartItem>()
                 };
 
-                _cartRepository.Add(cart);
+                _cartRepository.Add(cart); // Yeni cart'ý ekledik
+                isNewCart = true;
             }
 
-            var existingItem = cart.CartItems!               
+            var existingItem = cart.CartItems!
                 .FirstOrDefault(ci => ci.ProductId == productId);
 
             if (existingItem != null)
             {
                 existingItem.Quantity += 1;
-
                 existingItem.TotalPrice = existingItem.Quantity * existingItem.Product!.RegularPrice;
             }
             else
@@ -144,10 +147,14 @@ namespace App.Services.Services.User
                 });
             }
 
-            _cartRepository.Update(cart);
+            // Sadece var olan cart'larda update yapýlmalý
+            if (!isNewCart)
+            {
+                _cartRepository.Update(cart);
+            }
+
             await _unitOfWork.SaveChangesAsync();
         }
-
 
         public async Task UpdateCartAsync(Cart cart)
         {
@@ -155,10 +162,22 @@ namespace App.Services.Services.User
             await _unitOfWork.SaveChangesAsync();
         }
 
-        public async Task DeleteCartAsync(int id)
+        //Müþterinin sepetini/cart'ýný komple siler. CartItemler de direkt silinir!
+        public async Task DeleteCartAsync(string userId)
         {
-            _cartRepository.Delete(id);
-            await _unitOfWork.SaveChangesAsync();
+            var user = await userService.GetCurrentUserAsync();
+
+            if (user != null)
+            {
+                var cartQuery = await GetQueryableCartsAsync();
+
+                var cart = await cartQuery.Where(x => x.UserId == user.Id).FirstOrDefaultAsync();
+
+                if(cart != null)
+                {
+                    _cartRepository.Delete(cart.Id);
+                }
+            }
         }
 
         public Task<IQueryable<Cart>> GetQueryableCartsAsync()

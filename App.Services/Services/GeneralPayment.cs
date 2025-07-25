@@ -80,13 +80,14 @@ namespace App.Services.Services
                     UserId = user.Id,
                     Status = OrderStatus.Pending,
                     TotalAmount = totalAmount,
-                    OrderDate = DateTime.UtcNow,
-                    CreatedAt = DateTime.UtcNow,
+                    OrderDate = DateTime.UtcNow.AddHours(3),
+                    CreatedAt = DateTime.UtcNow.AddHours(3),
                     PaymentId = null,
                     ShippingId = null
                 };
 
                 await _orderService.AddOrderAsync(order);
+
                 await unitOfWork.SaveChangesAsync();
 
                 // 2. Sipariş kalemlerini ekle
@@ -98,8 +99,9 @@ namespace App.Services.Services
                         ProductId = item.Product.Id,
                         Quantity = item.Quantity,
                         ProductPrice = item.Product.RegularPrice,
-                        CreatedAt = DateTime.UtcNow
+                        CreatedAt = DateTime.UtcNow.AddHours(3)
                     };
+
                     await _orderItemService.AddOrderItemAsync(orderItem);
                 }
                 await unitOfWork.SaveChangesAsync();
@@ -108,11 +110,12 @@ namespace App.Services.Services
                 var newTransaction = new Transaction
                 {
                     Amount = totalAmount,
-                    TransactionDate = DateTime.UtcNow,
+                    TransactionDate = DateTime.UtcNow.AddHours(3),
                     Status = TransactionStatus.Success,
-                    CreatedAt = DateTime.UtcNow,
+                    CreatedAt = DateTime.UtcNow.AddHours(3),
                 };
                 await _transactionService.AddTransactionAsync(newTransaction);
+
                 await unitOfWork.SaveChangesAsync();
 
                 // 4. Payment oluştur (TransactionId ile birlikte)
@@ -121,15 +124,18 @@ namespace App.Services.Services
                     OrderId = order.Id,
                     PaymentMethod = PaymentMethod.CreditCard,
                     Status = PaymentStatus.Success,
-                    PaymentDate = DateTime.UtcNow,
-                    CreatedAt = DateTime.UtcNow,
+                    PaymentDate = DateTime.UtcNow.AddHours(3),
+                    CreatedAt = DateTime.UtcNow.AddHours(3),
                     TransactionId = newTransaction.Id
                 };
                 await _paymentService.AddPaymentAsync(payment);
+
                 await unitOfWork.SaveChangesAsync();
 
                 newTransaction.PaymentId = payment.Id;
+
                 await _transactionService.UpdateTransactionAsync(newTransaction);
+
                 await unitOfWork.SaveChangesAsync();
 
                 // 5. Shipping oluştur
@@ -142,20 +148,21 @@ namespace App.Services.Services
                     City = "formdanGelecek",
                     ZipCode = "formdanGelecek",
                     State = "testc",
-                    ShippingDate = DateTime.UtcNow,
-                    DeliveryDate = DateTime.UtcNow,
-                    CreatedAt = DateTime.UtcNow                    
+                    ShippingDate = DateTime.UtcNow.AddHours(3),
+                    DeliveryDate = DateTime.UtcNow.AddHours(3),
+                    CreatedAt = DateTime.UtcNow.AddHours(3)
                 };
                 await _shippingService.AddShippingAsync(shipping);
+
                 await unitOfWork.SaveChangesAsync();
 
-                // 6. Order nesnesine PaymentId ve ShippingId ata
                 order.PaymentId = payment.Id;
+
                 order.ShippingId = shipping.Id;
+
                 await _orderService.UpdateOrderAsync(order);
+
                 await unitOfWork.SaveChangesAsync();
-
-
 
                 //SİPARİŞ OLUŞTURULDU MAİLİ GÖNDERİYORUZ!
                 var orderDetailsHtml = @"
@@ -170,32 +177,28 @@ namespace App.Services.Services
                         </thead>
                         <tbody>";
 
-                                    foreach (var item in cartItems)
-                                    {
-                                        var productName = item.Product.Name;
-                                        var quantity = item.Quantity;
-                                        var unitPrice = item.Product.RegularPrice;
-                                        var totalPrice = quantity * unitPrice;
-                                        var imageUrl = item.Product.FirstPhotoUrl ?? "https://via.placeholder.com/60";
+                foreach (var item in cartItems)
+                {
+                    var productName = item.Product.Name;
+                    var quantity = item.Quantity;
+                    var unitPrice = item.Product.RegularPrice;
+                    var totalPrice = quantity * unitPrice;
+                    var imageUrl = item.Product.FirstPhotoUrl ?? "https://via.placeholder.com/60";
 
-                                        orderDetailsHtml += $@"
-                            <tr>
-                                <td style='border: 1px solid #ddd; padding: 8px; display: flex; align-items: center; gap: 10px;'>
-                                    <img src='{imageUrl}' alt='Ürün Resmi' width='60' height='60' style='border: 1px solid #ccc; border-radius: 4px;' />
-                                    <span style='color: #ffffff;'>{productName}</span>
-                                </td>
-                                <td style='border: 1px solid #ddd; padding: 8px; text-align: center; color: #ffffff;'>{quantity}</td>
-                                <td style='border: 1px solid #ddd; padding: 8px; text-align: right; color: #ffffff;'>{unitPrice:C2}</td>
-                                <td style='border: 1px solid #ddd; padding: 8px; text-align: right; color: #ffffff;'>{totalPrice:C2}</td>
-                            </tr>";
-                                    }
-
-                                    orderDetailsHtml += @"
-                        </tbody>
-                    </table>";
-
-
-
+                    orderDetailsHtml += $@"
+                                <tr>
+                                    <td style='border: 1px solid #ddd; padding: 8px; display: flex; align-items: center; gap: 10px;'>
+                                        <img src='{imageUrl}' alt='Ürün Resmi' width='60' height='60' style='border: 1px solid #ccc; border-radius: 4px;' />
+                                        <span style='color: #ffffff;'>{productName}</span>
+                                    </td>
+                                    <td style='border: 1px solid #ddd; padding: 8px; text-align: center; color: #ffffff;'>{quantity}</td>
+                                    <td style='border: 1px solid #ddd; padding: 8px; text-align: right; color: #ffffff;'>{unitPrice:C2}</td>
+                                    <td style='border: 1px solid #ddd; padding: 8px; text-align: right; color: #ffffff;'>{totalPrice:C2}</td>
+                                </tr>";
+                                }
+                                orderDetailsHtml += @"
+                            </tbody>
+                        </table>";
 
                 await orderMail.SendOrderInfoEmailAsync(
                     toEmail: user.Email!,
@@ -206,14 +209,20 @@ namespace App.Services.Services
                     orderDetailsHtml: orderDetailsHtml
                 );
 
+                await _cartService.DeleteCartAsync(user.Id);
+
+                await unitOfWork.SaveChangesAsync();
 
                 await transaction.CommitAsync();
+
                 return true;
             }
             catch (Exception ex)
             {
                 Console.WriteLine("Hata mesajı => " + ex.ToString());
+
                 await transaction.RollbackAsync();
+
                 return false;
             }
         }

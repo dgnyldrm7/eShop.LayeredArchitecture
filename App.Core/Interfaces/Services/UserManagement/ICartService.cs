@@ -9,6 +9,6 @@ namespace App.Core.Interfaces.Services.UserManagement
         Task<Cart?> GetCartByIdAsync(int id);
         Task AddCartAsync(int productId);
         Task UpdateCartAsync(Cart cart);
-        Task DeleteCartAsync(int id);
+        Task DeleteCartAsync(string userId);
     }
 }
