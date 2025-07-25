@@ -276,14 +276,22 @@
                                                 <strong>Sipariş Numarası:</strong> <span class="text-primary">@order.Shipping?.TrackingNumber</span><br />
                                                 <small class="text-muted">@order.OrderDate.ToString("dd MMMM yyyy - HH:mm")</small>
                                             </div>
+
                                             <span class="badge
-                                    @(order.Status == OrderStatus.Delivered ? "bg-success" :
-                                                                                order.Status == OrderStatus.Pending ? "bg-warning text-dark" :
-                                                                                order.Status == OrderStatus.Cancelled ? "bg-danger" :
-                                                                                "bg-secondary") fs-6 py-2 px-3 rounded-pill text-uppercase">
-                                        @order.Status.ToString()
-                                    </span>
-                                </div>
+                                                @(order.Status == OrderStatus.Delivered ? "bg-success" :
+                                                order.Status == OrderStatus.Pending ? "bg-warning text-dark" :
+                                                order.Status == OrderStatus.Shipped ? "bg-info" :
+                                                order.Status == OrderStatus.Cancelled ? "bg-danger" :
+                                                order.Status == OrderStatus.Refunded ? "bg-secondary" :
+                                                "bg-dark") fs-6 py-2 px-3 rounded-pill text-uppercase">
+                                                @(order.Status == OrderStatus.Delivered ? "Teslim Edildi" :
+                                                order.Status == OrderStatus.Pending ? "İşleme Alındı" :
+                                                order.Status == OrderStatus.Shipped ? "Kargoya Verildi" :
+                                                order.Status == OrderStatus.Cancelled ? "İptal Edildi" :
+                                                order.Status == OrderStatus.Refunded ? "İade Edildi" :
+                                                "Bilinmiyor")
+                                            </span>
+                                        </div>
 
                                         <div class="order-items mb-3">
                                     @if (order.OrderItems != null && order.OrderItems.Any())
