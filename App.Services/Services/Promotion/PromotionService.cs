@@ -42,7 +42,7 @@ namespace App.Services.Services.Promotion
 
             await _context.coupons.AddAsync(coupon);
 
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
 
             return ("Kupon başarıyla oluşturuldu.", coupon);
         }
@@ -136,7 +136,7 @@ namespace App.Services.Services.Promotion
             userCoupon.UsedDate = DateTime.UtcNow;
             userCoupon.Coupon!.UsedCount += 1;
 
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
 
             return ServiceResult.SuccessResult("Kupon başarıyla kullanıldı.");
         }
@@ -166,7 +166,7 @@ namespace App.Services.Services.Promotion
             userCoupon.UsedDate = null;
             userCoupon.Coupon!.UsedCount = Math.Max(0, userCoupon.Coupon.UsedCount - 1);
 
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
 
             return ServiceResult.SuccessResult("Kupon iptal edildi.");
         }
@@ -205,7 +205,7 @@ namespace App.Services.Services.Promotion
 
             coupon.IsActive = false;
 
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
 
             return ServiceResult.SuccessResult("Kupon devre dışı bırakıldı");
         }
@@ -232,7 +232,7 @@ namespace App.Services.Services.Promotion
 
             await _context.userCoupons.AddAsync(userCoupon);
 
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
 
             return ServiceResult.SuccessResult("Müşteriye başarıyla kupon ataması gerçekleştirildi.");
         }
@@ -291,7 +291,7 @@ namespace App.Services.Services.Promotion
             }
             */
 
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
 
             return generallyCoupon;
         }

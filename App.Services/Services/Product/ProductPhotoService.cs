@@ -36,19 +36,19 @@ namespace App.Services.Services.Product
         public async Task AddProductPhotoAsync(ProductPhoto productPhoto)
         {
             _productPhotoRepository.Add(productPhoto);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task UpdateProductPhotoAsync(ProductPhoto productPhoto)
         {
             _productPhotoRepository.Update(productPhoto);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task DeleteProductPhotoAsync(int id)
         {
             _productPhotoRepository.Delete(id);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }

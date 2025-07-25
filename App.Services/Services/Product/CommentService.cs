@@ -35,19 +35,19 @@ namespace App.Services.Services.Product
         public async Task AddCommentAsync(Comment comment)
         {
             _commentRepository.Add(comment);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task UpdateCommentAsync(Comment comment)
         {
             _commentRepository.Update(comment);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task DeleteCommentAsync(int id)
         {
             _commentRepository.Delete(id);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }

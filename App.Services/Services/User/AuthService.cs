@@ -1,9 +1,10 @@
 ﻿using App.Core.DTOs.User;
 using App.Core.Entities.UserManagment;
-using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.Services.Email;
+using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Core.Result;
+using App.Persistance.UnitOfWork;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -95,7 +96,7 @@ namespace App.Services.Services.User
             try
             {
                 // Transaction!!
-                await unitOfWork.BeginTransactionAsync(CancellationToken.None);
+                await unitOfWork.BeginTransactionAsync();
 
                 var result = await _userManager.CreateAsync(newUser, model.Password);
 
@@ -105,7 +106,7 @@ namespace App.Services.Services.User
                     return ServiceResult.FailResult(string.Join("; ", result.Errors.Select(e => e.Description)));
                 }
 
-                await unitOfWork.SaveChangesAsync(CancellationToken.None);
+                await unitOfWork.SaveChangesAsync();
                 await unitOfWork.CommitAsync(CancellationToken.None);
 
                 return ServiceResult.SuccessResult("Başarıyla kayıt oluşturuldu.", newUser);
@@ -283,7 +284,7 @@ namespace App.Services.Services.User
 
             try
             {
-                await unitOfWork.BeginTransactionAsync(CancellationToken.None);
+                await unitOfWork.BeginTransactionAsync();
 
                 // Profil bilgilerini güncelle
                 user.FirstName = profileDto.FirstName;
@@ -312,7 +313,7 @@ namespace App.Services.Services.User
                     return ServiceResult.FailResult(string.Join("; ", result.Errors.Select(e => e.Description)));
                 }
 
-                await unitOfWork.SaveChangesAsync(CancellationToken.None);
+                await unitOfWork.SaveChangesAsync();
                 await unitOfWork.CommitAsync(CancellationToken.None);
 
                 // Oturum bilgilerini güncelle

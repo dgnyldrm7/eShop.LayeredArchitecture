@@ -36,19 +36,19 @@ namespace App.Services.Services.Order
         public async Task AddOrderAsync(OrderEntity order)
         {
             _orderRepository.Add(order);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task UpdateOrderAsync(OrderEntity order)
         {
             _orderRepository.Update(order);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task DeleteOrderAsync(int id)
         {
             _orderRepository.Delete(id);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }

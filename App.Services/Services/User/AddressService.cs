@@ -42,7 +42,8 @@ namespace App.Services.Services.User
                 }
 
                 var addresses = await _addressRepository.GetAllAsync();
-                var userAddresses = addresses.Where(a => a.UserId == userId);                var addressDtos = userAddresses.Select(a => new AddressDto
+                var userAddresses = addresses.Where(a => a.UserId == userId);                
+                var addressDtos = userAddresses.Select(a => new AddressDto
                 {
                     Id = a.Id,
                     Title = a.Title ?? string.Empty,
@@ -134,7 +135,8 @@ namespace App.Services.Services.User
                     IsDefault = createAddressDto.IsDefault,
                     UserId = userId
                 };                _addressRepository.Add(address);
-                await _unitOfWork.SaveChangesAsync(CancellationToken.None);                var addressDto = new AddressDto
+                await _unitOfWork.SaveChangesAsync();
+                var addressDto = new AddressDto
                 {
                     Id = address.Id,
                     Title = address.Title ?? string.Empty,
@@ -193,8 +195,10 @@ namespace App.Services.Services.User
                 address.ZipCode = updateAddressDto.ZipCode;
                 address.PhoneNumber = updateAddressDto.PhoneNumber;
                 address.ReceiverName = updateAddressDto.ReceiverName;
-                address.IsDefault = updateAddressDto.IsDefault;                _addressRepository.Update(address);
-                await _unitOfWork.SaveChangesAsync(CancellationToken.None);                var addressDto = new AddressDto
+                address.IsDefault = updateAddressDto.IsDefault;                
+                _addressRepository.Update(address);
+                await _unitOfWork.SaveChangesAsync();
+                var addressDto = new AddressDto
                 {
                     Id = address.Id,
                     Title = address.Title ?? string.Empty,
@@ -237,7 +241,7 @@ namespace App.Services.Services.User
                 }
 
                 _addressRepository.Delete(id);
-                await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+                await _unitOfWork.SaveChangesAsync();
 
                 return ServiceResult.SuccessResult("Adres başarıyla silindi.");
             }
@@ -276,7 +280,7 @@ namespace App.Services.Services.User
                 address.IsDefault = true;
                 _addressRepository.Update(address);
 
-                await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+                await _unitOfWork.SaveChangesAsync();
 
                 return ServiceResult.SuccessResult("Varsayılan adres başarıyla güncellendi.");
             }

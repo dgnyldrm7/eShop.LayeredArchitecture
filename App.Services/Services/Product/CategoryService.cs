@@ -35,19 +35,19 @@ namespace App.Services.Services.Product
         public async Task AddCategoryAsync(Category category)
         {
             _categoryRepository.Add(category);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task UpdateCategoryAsync(Category category)
         {
             _categoryRepository.Update(category);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task DeleteCategoryAsync(int id)
         {
             _categoryRepository.Delete(id);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }

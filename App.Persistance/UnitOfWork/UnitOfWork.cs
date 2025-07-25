@@ -33,7 +33,7 @@ namespace App.Persistance.UnitOfWork
             return _context.Database.RollbackTransactionAsync();
         }
 
-        public Task<int> SaveChangesAsync(CancellationToken cancellationToken)
+        public Task<int> SaveChangesAsync()
         {
             return _context.SaveChangesAsync();
         }

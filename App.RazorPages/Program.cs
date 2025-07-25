@@ -2,6 +2,7 @@ using App.Infrastructure.Iyzico;
 using App.Persistance.Extensions;
 using App.Persistance.Options;
 using App.Services.Extensions;
+using App.Services.Services;
 using FluentValidation.AspNetCore;
 using Iyzipay;
 
@@ -28,6 +29,11 @@ builder.AddInfrastructureServices();
 builder.AddPersistanceDIContainer();
 
 builder.AddServiceDIContainer();
+
+//Ödeme işlemleri oluşturma DI
+builder.Services.AddScoped<GeneralPayment>();
+
+
 
 //Iyzico Configuration
 builder.Services.AddSingleton(new Options

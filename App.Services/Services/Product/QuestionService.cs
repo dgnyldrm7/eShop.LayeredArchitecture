@@ -35,19 +35,19 @@ namespace App.Services.Services.Product
         public async Task AddQuestionAsync(Question question)
         {
             _questionRepository.Add(question);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task UpdateQuestionAsync(Question question)
         {
             _questionRepository.Update(question);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task DeleteQuestionAsync(int id)
         {
             _questionRepository.Delete(id);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }

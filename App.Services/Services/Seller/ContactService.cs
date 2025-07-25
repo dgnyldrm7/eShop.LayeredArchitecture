@@ -23,7 +23,7 @@ namespace App.Services.Services.Seller
                 throw new ArgumentNullException(nameof(contact), "Contact cannot be null");
             }
             _contactRepository.Add(contact);
-            return _unitOfWork.SaveChangesAsync(default);
+            return _unitOfWork.SaveChangesAsync();
         }
 
         public Task DeleteContactAsync(int id)
@@ -33,7 +33,7 @@ namespace App.Services.Services.Seller
                 throw new ArgumentException("Invalid contact ID", nameof(id));
             }
             _contactRepository.Delete(id);
-            return _unitOfWork.SaveChangesAsync(default);
+            return _unitOfWork.SaveChangesAsync();
         }
 
         public Task<IEnumerable<Contact>> GetAllContactsAsync()

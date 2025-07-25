@@ -93,7 +93,7 @@ namespace App.Services.Services.User
         public async Task UpdateCartItemAsync(CartItem cartItem)
         {
             _cartItemRepository.Update(cartItem);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         //Sepetten ürün silme iþlemi
@@ -106,7 +106,7 @@ namespace App.Services.Services.User
             if (cartItem != null)
             {
                 _cartItemRepository.Delete(id);
-                await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+                await _unitOfWork.SaveChangesAsync();
             }
             else
             {

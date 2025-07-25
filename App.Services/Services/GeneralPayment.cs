@@ -51,10 +51,8 @@ namespace App.Services.Services
         {
             var user = await _userService.GetCurrentUserAsync();
 
-            if(user == null)
-            {
+            if (user == null)
                 return false;
-            }
 
             var cartQuery = await _cartService.GetQueryableCartsAsync();
 
@@ -68,26 +66,29 @@ namespace App.Services.Services
                 .ToListAsync();
 
             if (!cartItems.Any())
-            {
                 return false;
-            }
 
             var totalAmount = cartItems.Sum(cI => cI.Quantity * cI.Product.RegularPrice);
 
             await using var transaction = await unitOfWork.BeginTransactionAsync();
             try
             {
+                // 1. Order oluşturuyoruz, PaymentId ve ShippingId null bırakıyoruz
                 var order = new App.Core.Entities.OrderManagment.Order
                 {
                     UserId = user.Id,
                     Status = OrderStatus.Pending,
-                    TotalAmount = totalAmount, //FORMDAN GELECEK!
+                    TotalAmount = totalAmount,
                     OrderDate = DateTime.UtcNow,
                     CreatedAt = DateTime.UtcNow,
+                    PaymentId = null,
+                    ShippingId = null
                 };
 
                 await _orderService.AddOrderAsync(order);
+                await unitOfWork.SaveChangesAsync();
 
+                // 2. OrderItem'ları ekle
                 foreach (var item in cartItems)
                 {
                     var orderItem = new OrderItem
@@ -98,21 +99,23 @@ namespace App.Services.Services
                         ProductPrice = item.Product.RegularPrice,
                         CreatedAt = DateTime.UtcNow
                     };
-
                     await _orderItemService.AddOrderItemAsync(orderItem);
                 }
+                await unitOfWork.SaveChangesAsync();
 
+                // 3. Payment oluştur
                 var payment = new Payment
                 {
                     OrderId = order.Id,
-                    PaymentMethod = PaymentMethod.CreditCard, //Formdan gelebilir
-                    Status = PaymentStatus.Success, //Ödeme alınırsa başarılıdır diyecek!
+                    PaymentMethod = PaymentMethod.CreditCard,
+                    Status = PaymentStatus.Success,
                     PaymentDate = DateTime.UtcNow,
-                    CreatedAt = DateTime.UtcNow,
+                    CreatedAt = DateTime.UtcNow
                 };
-
                 await _paymentService.AddPaymentAsync(payment);
+                await unitOfWork.SaveChangesAsync();
 
+                // 4. Shipping oluştur
                 var shipping = new Shipping
                 {
                     CompanyName = "formdanGelecek",
@@ -125,29 +128,32 @@ namespace App.Services.Services
                     DeliveryDate = DateTime.UtcNow,
                     CreatedAt = DateTime.UtcNow
                 };
-
                 await _shippingService.AddShippingAsync(shipping);
+                await unitOfWork.SaveChangesAsync();
 
+                // 5. Order nesnesine PaymentId ve ShippingId ata ve güncelle
                 order.PaymentId = payment.Id;
-                
                 order.ShippingId = shipping.Id;
 
                 await _orderService.UpdateOrderAsync(order);
+                await unitOfWork.SaveChangesAsync();
 
+                // 6. Transaction oluştur
                 var newTransaction = new Transaction
                 {
                     PaymentId = payment.Id,
                     Amount = totalAmount,
                     TransactionDate = DateTime.UtcNow,
-                    Status = TransactionStatus.Success, //Ödeme başarılı olarak çekilirse bu alınacak!
+                    Status = TransactionStatus.Success,
                     CreatedAt = DateTime.UtcNow
                 };
-
                 await _transactionService.AddTransactionAsync(newTransaction);
+                await unitOfWork.SaveChangesAsync();
 
+                // 7. Payment nesnesine TransactionId ata ve güncelle
                 payment.TransactionId = newTransaction.Id;
-
                 await _paymentService.UpdatePaymentAsync(payment);
+                await unitOfWork.SaveChangesAsync();
 
                 await transaction.CommitAsync();
 
@@ -155,10 +161,8 @@ namespace App.Services.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Hata mesajı => ", ex);
-
+                Console.WriteLine("Hata mesajı => " + ex.ToString());
                 await transaction.RollbackAsync();
-
                 return false;
             }
         }

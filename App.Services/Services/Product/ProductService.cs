@@ -39,21 +39,21 @@ namespace App.Services.Services.Product
         {
             _productRepository.Add(product);
 
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task UpdateProductAsync(Core.Entities.ProductManagment.Product product)
         {
             _productRepository.Update(product);
 
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task DeleteProductAsync(int id)
         {
             _productRepository.Delete(id);
 
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }

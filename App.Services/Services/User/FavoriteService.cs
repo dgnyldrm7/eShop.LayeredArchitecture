@@ -89,7 +89,7 @@ namespace App.Services.Services.User
 
                 _favoriteRepository.Add(favorite);
 
-                await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+                await _unitOfWork.SaveChangesAsync();
 
                 return true;
             }
@@ -102,7 +102,7 @@ namespace App.Services.Services.User
         public async Task UpdateFavoriteAsync(Favorite favorite)
         {
             _favoriteRepository.Update(favorite);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
 
@@ -129,7 +129,7 @@ namespace App.Services.Services.User
 
 
             _favoriteRepository.Delete(existingFavorite.Id);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
 
             return true;
         }

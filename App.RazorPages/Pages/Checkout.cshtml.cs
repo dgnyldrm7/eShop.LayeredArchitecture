@@ -2,16 +2,19 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using App.Infrastructure.Iyzico;
 using Iyzipay.Model;
+using App.Services.Services;
 
 namespace App.RazorPages.Pages
 {
     public class CheckoutModel : PageModel
     {
         private readonly IyzicoService _iyzicoService;
+        private readonly GeneralPayment generalPayment;
 
-        public CheckoutModel(IyzicoService iyzicoService)
+        public CheckoutModel(IyzicoService iyzicoService, GeneralPayment generalPayment)
         {
             _iyzicoService = iyzicoService;
+            this.generalPayment = generalPayment;
         }
 
         // Sepet detaylarý vs.
@@ -46,7 +49,8 @@ namespace App.RazorPages.Pages
                 // baþarýlý ödeme iþlemleri
                 TempData["PaymentMessage"] = "Ödeme baþarýlý!";
 
-                //SIPARIS SERVICE OLUSTURALIM!
+                //SIPARIS SERVICE'i burada çaðýralým. Bütün her yeri oluþturur!
+                await generalPayment.PaymentTransactionAsync();
 
                 return RedirectToPage("Checkout");
             }

@@ -67,19 +67,19 @@ namespace App.Services.Services.Order
         public async Task AddShippingAsync(ShippingEntity shipping)
         {
             _shippingRepository.Add(shipping);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task UpdateShippingAsync(ShippingEntity shipping)
         {
             _shippingRepository.Update(shipping);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task DeleteShippingAsync(int id)
         {
             _shippingRepository.Delete(id);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }

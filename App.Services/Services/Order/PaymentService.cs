@@ -35,19 +35,19 @@ namespace App.Services.Services.Order
         public async Task AddPaymentAsync(PaymentEntity payment)
         {
             _paymentRepository.Add(payment);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task UpdatePaymentAsync(PaymentEntity payment)
         {
             _paymentRepository.Update(payment);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task DeletePaymentAsync(int id)
         {
             _paymentRepository.Delete(id);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }

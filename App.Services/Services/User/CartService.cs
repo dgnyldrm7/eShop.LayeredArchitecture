@@ -145,20 +145,20 @@ namespace App.Services.Services.User
             }
 
             _cartRepository.Update(cart);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
 
         public async Task UpdateCartAsync(Cart cart)
         {
             _cartRepository.Update(cart);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task DeleteCartAsync(int id)
         {
             _cartRepository.Delete(id);
-            await _unitOfWork.SaveChangesAsync(CancellationToken.None);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public Task<IQueryable<Cart>> GetQueryableCartsAsync()
