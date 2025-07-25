@@ -5,6 +5,7 @@ using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Infrastructure.User;
+using App.Services.Services.Email;
 using Microsoft.EntityFrameworkCore;
 
 namespace App.Services.Services
@@ -12,6 +13,7 @@ namespace App.Services.Services
     public class GeneralPayment
     {
         private readonly UserService _userService;
+        private readonly OrderMail orderMail;
         private readonly ICartService _cartService;
         private readonly ICartItemService _cartItemService;
         private readonly IOrderService _orderService;
@@ -32,7 +34,8 @@ namespace App.Services.Services
             ICouponService couponService,
             IUnitOfWork unitOfWork,
             ICartItemService cartItemService,
-            IOrderItemService orderItemService)
+            IOrderItemService orderItemService,
+            OrderMail orderMail)
         {
             _userService = userService;
             _cartService = cartService;
@@ -44,15 +47,14 @@ namespace App.Services.Services
             this.unitOfWork = unitOfWork;
             _cartItemService = cartItemService;
             _orderItemService = orderItemService;
+            this.orderMail = orderMail;
         }
 
         //Sipariş almaya hazır service!
         public async Task<bool> PaymentTransactionAsync()
         {
             var user = await _userService.GetCurrentUserAsync();
-
-            if (user == null)
-                return false;
+            if (user == null) return false;
 
             var cartQuery = await _cartService.GetQueryableCartsAsync();
 
@@ -65,15 +67,14 @@ namespace App.Services.Services
                 }))
                 .ToListAsync();
 
-            if (!cartItems.Any())
-                return false;
+            if (!cartItems.Any()) return false;
 
             var totalAmount = cartItems.Sum(cI => cI.Quantity * cI.Product.RegularPrice);
 
             await using var transaction = await unitOfWork.BeginTransactionAsync();
             try
             {
-                // 1. Order oluşturuyoruz, PaymentId ve ShippingId null bırakıyoruz
+                // 1. Sipariş oluştur
                 var order = new App.Core.Entities.OrderManagment.Order
                 {
                     UserId = user.Id,
@@ -88,7 +89,7 @@ namespace App.Services.Services
                 await _orderService.AddOrderAsync(order);
                 await unitOfWork.SaveChangesAsync();
 
-                // 2. OrderItem'ları ekle
+                // 2. Sipariş kalemlerini ekle
                 foreach (var item in cartItems)
                 {
                     var orderItem = new OrderItem
@@ -103,19 +104,35 @@ namespace App.Services.Services
                 }
                 await unitOfWork.SaveChangesAsync();
 
-                // 3. Payment oluştur
+                // 3. Transaction'ı oluştur
+                var newTransaction = new Transaction
+                {
+                    Amount = totalAmount,
+                    TransactionDate = DateTime.UtcNow,
+                    Status = TransactionStatus.Success,
+                    CreatedAt = DateTime.UtcNow,
+                };
+                await _transactionService.AddTransactionAsync(newTransaction);
+                await unitOfWork.SaveChangesAsync();
+
+                // 4. Payment oluştur (TransactionId ile birlikte)
                 var payment = new Payment
                 {
                     OrderId = order.Id,
                     PaymentMethod = PaymentMethod.CreditCard,
                     Status = PaymentStatus.Success,
                     PaymentDate = DateTime.UtcNow,
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    TransactionId = newTransaction.Id
                 };
                 await _paymentService.AddPaymentAsync(payment);
                 await unitOfWork.SaveChangesAsync();
 
-                // 4. Shipping oluştur
+                newTransaction.PaymentId = payment.Id;
+                await _transactionService.UpdateTransactionAsync(newTransaction);
+                await unitOfWork.SaveChangesAsync();
+
+                // 5. Shipping oluştur
                 var shipping = new Shipping
                 {
                     CompanyName = "formdanGelecek",
@@ -124,39 +141,73 @@ namespace App.Services.Services
                     Address = "formdanGelecek",
                     City = "formdanGelecek",
                     ZipCode = "formdanGelecek",
+                    State = "testc",
                     ShippingDate = DateTime.UtcNow,
                     DeliveryDate = DateTime.UtcNow,
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow                    
                 };
                 await _shippingService.AddShippingAsync(shipping);
                 await unitOfWork.SaveChangesAsync();
 
-                // 5. Order nesnesine PaymentId ve ShippingId ata ve güncelle
+                // 6. Order nesnesine PaymentId ve ShippingId ata
                 order.PaymentId = payment.Id;
                 order.ShippingId = shipping.Id;
-
                 await _orderService.UpdateOrderAsync(order);
                 await unitOfWork.SaveChangesAsync();
 
-                // 6. Transaction oluştur
-                var newTransaction = new Transaction
-                {
-                    PaymentId = payment.Id,
-                    Amount = totalAmount,
-                    TransactionDate = DateTime.UtcNow,
-                    Status = TransactionStatus.Success,
-                    CreatedAt = DateTime.UtcNow
-                };
-                await _transactionService.AddTransactionAsync(newTransaction);
-                await unitOfWork.SaveChangesAsync();
 
-                // 7. Payment nesnesine TransactionId ata ve güncelle
-                payment.TransactionId = newTransaction.Id;
-                await _paymentService.UpdatePaymentAsync(payment);
-                await unitOfWork.SaveChangesAsync();
+
+                //SİPARİŞ OLUŞTURULDU MAİLİ GÖNDERİYORUZ!
+                var orderDetailsHtml = @"
+                    <table style='width:100%; border-collapse: collapse; margin-top: 20px; font-family: Arial, sans-serif;'>
+                        <thead>
+                            <tr style='background-color: #f2f2f2;'>
+                                <th style='border: 1px solid #ddd; padding: 8px; text-align: left;'>Ürün</th>
+                                <th style='border: 1px solid #ddd; padding: 8px; text-align: center;'>Adet</th>
+                                <th style='border: 1px solid #ddd; padding: 8px; text-align: right;'>Birim Fiyat</th>
+                                <th style='border: 1px solid #ddd; padding: 8px; text-align: right;'>Toplam</th>
+                            </tr>
+                        </thead>
+                        <tbody>";
+
+                                    foreach (var item in cartItems)
+                                    {
+                                        var productName = item.Product.Name;
+                                        var quantity = item.Quantity;
+                                        var unitPrice = item.Product.RegularPrice;
+                                        var totalPrice = quantity * unitPrice;
+                                        var imageUrl = item.Product.FirstPhotoUrl ?? "https://via.placeholder.com/60";
+
+                                        orderDetailsHtml += $@"
+                            <tr>
+                                <td style='border: 1px solid #ddd; padding: 8px; display: flex; align-items: center; gap: 10px;'>
+                                    <img src='{imageUrl}' alt='Ürün Resmi' width='60' height='60' style='border: 1px solid #ccc; border-radius: 4px;' />
+                                    <span style='color: #ffffff;'>{productName}</span>
+                                </td>
+                                <td style='border: 1px solid #ddd; padding: 8px; text-align: center; color: #ffffff;'>{quantity}</td>
+                                <td style='border: 1px solid #ddd; padding: 8px; text-align: right; color: #ffffff;'>{unitPrice:C2}</td>
+                                <td style='border: 1px solid #ddd; padding: 8px; text-align: right; color: #ffffff;'>{totalPrice:C2}</td>
+                            </tr>";
+                                    }
+
+                                    orderDetailsHtml += @"
+                        </tbody>
+                    </table>";
+
+
+
+
+                await orderMail.SendOrderInfoEmailAsync(
+                    toEmail: user.Email!,
+                    userFullName: $"{user.FirstName} {user.LastName}",
+                    orderNumber: order.Shipping!.TrackingNumber,
+                    orderDate: order.OrderDate,
+                    totalAmount: order.TotalAmount,
+                    orderDetailsHtml: orderDetailsHtml
+                );
+
 
                 await transaction.CommitAsync();
-
                 return true;
             }
             catch (Exception ex)
@@ -166,5 +217,6 @@ namespace App.Services.Services
                 return false;
             }
         }
+
     }
 }

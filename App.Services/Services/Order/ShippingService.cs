@@ -37,31 +37,26 @@ namespace App.Services.Services.Order
 
         public async Task<ShippingEntity?> GetShippingByTrackingNumberAsync(string trackingNumber, string email)
         {
-            if(string.IsNullOrEmpty(trackingNumber))
-            {
+            if (string.IsNullOrEmpty(trackingNumber))
                 return null;
-            }
 
             var shippingQuery = await _shippingRepository.GetQueryable();
 
             var shipping = await shippingQuery
                 .Include(s => s.Order)
-                .ThenInclude(o => o!.AppUser)
-                .ThenInclude(u => u!.Orders)
+                    .ThenInclude(o => o.AppUser)
+                        .ThenInclude(u => u.Orders)
                 .FirstOrDefaultAsync(s => s.TrackingNumber == trackingNumber);
 
             if (shipping == null)
-            {
                 return null;
-            }
 
-            if(!(shipping.Order!.AppUser!.Email == email))
-            {
+            if (shipping.Order?.AppUser?.Email != email)
                 return null;
-            }
 
             return shipping;
         }
+
 
 
         public async Task AddShippingAsync(ShippingEntity shipping)

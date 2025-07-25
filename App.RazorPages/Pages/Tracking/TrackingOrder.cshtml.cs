@@ -46,11 +46,9 @@ namespace App.RazorPages.Pages.Tracking
 
             var shipping = await _shippingService.GetShippingByTrackingNumberAsync(OrderNumber, Email);
 
-            if (shipping != null)
+            if (shipping?.Order != null)
             {
-                // Order listesi doluysa UI’da göstermek üzere assign ediliyor.
-                orders = shipping?.Order?.AppUser?.Orders?.ToList() ?? new List<Order>();
-                //Message = $"{OrderNumber} nolu siparisine ait bilgileri getirildi.";
+                orders = new List<Order> { shipping.Order };
             }
             else
             {

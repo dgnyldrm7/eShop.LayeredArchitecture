@@ -1,4 +1,5 @@
 ﻿@page "/siparis-takibi"
+@using App.Core.Entities.OrderManagment
 @model App.RazorPages.Pages.Tracking.TrackingOrderModel
 @{
     ViewData["Title"] = "Sipariş Takibi";
@@ -53,10 +54,10 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach (var order in Model.orders)
+                                        @foreach (var order in Model.orders ?? new List<Order>())
                                         {
                                             <tr>
-                                                <td class="text-center fw-semibold">@order.Shipping.TrackingNumber</td>
+                                                <td class="text-center fw-semibold">@order.Shipping!.TrackingNumber</td>
                                                 <td class="text-center">@order.OrderDate.ToString("dd.MM.yyyy")</td>
                                                 <td class="text-center">
                                                     @if (order.Status == Core.Enums.OrderStatus.Pending)

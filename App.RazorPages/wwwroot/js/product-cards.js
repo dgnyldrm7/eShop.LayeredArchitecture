@@ -97,10 +97,6 @@ class ProductCardManager {
         })
             .then(response => {
                 if (!response.ok) {
-                    if (response.status === 401 || response.status === 403 || response.status === 500) {
-                        window.location.href = "/User/Login"; // Login sayfası path'i
-                        throw new Error("Oturum açmanız gerekiyor.");
-                    }
                     throw new Error("İstek başarısız.");
                 }
                 return response.text();

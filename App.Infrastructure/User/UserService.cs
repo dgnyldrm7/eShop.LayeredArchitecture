@@ -50,11 +50,6 @@ namespace App.Infrastructure.User
         {
             var user = await GetCurrentUserAsync();
 
-            if (user == null)
-            {
-                throw new UnauthorizedAccessException("User is not authenticated.");
-            }
-
             var userId = user.Id;
 
             if (string.IsNullOrEmpty(userId))

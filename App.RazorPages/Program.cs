@@ -33,6 +33,8 @@ builder.AddServiceDIContainer();
 //Ödeme işlemleri oluşturma DI
 builder.Services.AddScoped<GeneralPayment>();
 
+builder.Services.AddScoped<OrderMail>();
+
 
 
 //Iyzico Configuration

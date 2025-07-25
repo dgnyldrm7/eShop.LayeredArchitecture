@@ -28,9 +28,9 @@ namespace App.RazorPages.ViewComponents
 
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
-                var userId = await userService.GetCurrentUserIdAsync();
+                var user = await userService.GetCurrentUserAsync();
 
-                if (!string.IsNullOrEmpty(userId))
+                if (!string.IsNullOrEmpty(user?.Id))
                 {
                     favoriteCount = await favoriteService.GetCountByUserAsync();
                     cartItemCount = await cartItemService.GetCartItemCountAsync();
