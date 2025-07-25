@@ -2,6 +2,7 @@
 using App.Core.Interfaces;
 using App.Core.Interfaces.Services.OrderManagement;
 using App.Core.Interfaces.UnitOfWork;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using OrderEntity = App.Core.Entities.OrderManagment.Order;
 
@@ -49,6 +50,19 @@ namespace App.Services.Services.Order
         {
             _orderRepository.Delete(id);
             await _unitOfWork.SaveChangesAsync();
+        }
+
+        public async Task<List<OrderEntity>> GetOrdersByUserIdAsync(string userId)
+        {
+            var queryable = await _orderRepository.GetQueryable();
+
+            return await queryable
+                .Where(o => o.UserId == userId)
+                .Include(o => o.Shipping)
+                .Include(o => o.Payment)
+                .Include(o => o.OrderItems)
+                    .ThenInclude(oi => oi.Product)
+                .ToListAsync();
         }
     }
 }

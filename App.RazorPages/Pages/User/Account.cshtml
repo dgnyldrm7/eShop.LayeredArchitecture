@@ -1,4 +1,5 @@
 @page "/user/account"
+@using App.Core.Enums
 @model App.RazorPages.Pages.User.AccountModel
 @{
     ViewData["Title"] = "Hesabım";
@@ -256,21 +257,91 @@
                         </form>
                     </div>
 
+
                     <!-- Orders Tab -->
                     <div class="tab-content" id="orders-tab">
-                        <div class="content-header">
-                            <h2>Siparişlerim</h2>
-                            <p>Tüm siparişlerinizi burada görebilirsiniz</p>
+                        <div class="content-header mb-4">
+                            <h2 class="fw-bold">Siparişlerim</h2>
+                            <p class="text-secondary">Tüm siparişlerinizi burada görebilirsiniz</p>
                         </div>
-                        
-                        <div class="orders-container">
-                            <div class="no-orders">
-                                <i class="fas fa-shopping-bag"></i>
-                                <h3>Henüz sipariş vermediniz</h3>
-                                <p>İlk siparişinizi vermek için alışverişe başlayın!</p>
-                                <a href="/" class="btn btn-primary">Alışverişe Başla</a>
+
+                        @if (Model.Orders != null && Model.Orders.Any())
+                        {
+                            <div class="orders-container">
+                                @foreach (var order in Model.Orders)
+                                {
+                                    <div class="order-card shadow rounded p-4 mb-4 bg-white border">
+                                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+                                            <div>
+                                                <strong>Sipariş Numarası:</strong> <span class="text-primary">@order.Shipping?.TrackingNumber</span><br />
+                                                <small class="text-muted">@order.OrderDate.ToString("dd MMMM yyyy - HH:mm")</small>
+                                            </div>
+                                            <span class="badge
+                                    @(order.Status == OrderStatus.Delivered ? "bg-success" :
+                                                                                order.Status == OrderStatus.Pending ? "bg-warning text-dark" :
+                                                                                order.Status == OrderStatus.Cancelled ? "bg-danger" :
+                                                                                "bg-secondary") fs-6 py-2 px-3 rounded-pill text-uppercase">
+                                        @order.Status.ToString()
+                                    </span>
+                                </div>
+
+                                        <div class="order-items mb-3">
+                                    @if (order.OrderItems != null && order.OrderItems.Any())
+                                            {
+                                                var maxDisplay = 3; // maksimum kaç ürün gösterilecek
+                                                var itemsToShow = order.OrderItems.Take(maxDisplay);
+                                                int hiddenCount = order.OrderItems.Count - maxDisplay;
+
+                                                foreach (var item in itemsToShow)
+                                                {
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <img src="https://cdn.dsmcdn.com/mnresize/1200/1800/ty408/product/media/images/20220426/9/98163712/459195352/1/1_org_zoom.jpg"
+                                                             alt="@item.Product?.Name"
+                                                             class="img-thumbnail me-3 rounded"
+                                                             style="width: 60px; height: 60px; object-fit: cover;" />
+                                                        <div>
+                                                            <strong>@item.Product?.Name</strong><br />
+                                                            <small>@item.Quantity adet × @item.ProductPrice.ToString("N2") ₺</small>
+                                                        </div>
+                                                    </div>
+                                                }
+                                                @if (hiddenCount > 0)
+                                                {
+                                                    <div class="text-muted small fst-italic">
+                                                        +@hiddenCount diğer ürün...
+                                                    </div>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <div class="text-muted fst-italic">Ürün bilgisi bulunamadı.</div>
+                                            }
+                                        </div>
+
+                                        <div class="d-flex justify-content-end pt-3 border-top">
+                                            <strong>Toplam Tutar:</strong> <span class="text-primary fs-5 fw-bold ms-2">@order.TotalAmount.ToString("N2") ₺</span>
+                                        </div>
+                                    </div>
+                                }
                             </div>
-                        </div>                    </div>
+                        }
+                        else
+                        {
+                            <div class="no-orders text-center py-5">
+                                <i class="fas fa-shopping-bag fa-3x mb-3 text-muted"></i>
+                                <h3 class="mb-2">Henüz sipariş vermediniz</h3>
+                                <p class="mb-4">İlk siparişinizi vermek için alışverişe başlayın!</p>
+                                <a href="/" class="btn btn-primary btn-lg">Alışverişe Başla</a>
+                            </div>
+                        }
+                    </div>
+
+
+
+
+
+
+
 
                     <!-- Coupons Tab -->
                     <div class="tab-content" id="coupons-tab">

@@ -10,35 +10,58 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
+using App.Core.Entities.OrderManagment;
+using App.Core.Interfaces.Services.OrderManagement;
+using App.Infrastructure.User;
 
 namespace App.RazorPages.Pages.User
 {
     [Authorize]
     [ValidateAntiForgeryToken] // Applied at class level
     public class AccountModel : PageModel
-    {        private readonly IAuthService _authService;
+    {   
+        private readonly IAuthService _authService;
         private readonly IAddressService _addressService;
         private readonly ICouponService _couponService;
+        private readonly IOrderService _orderService;
         private readonly UserManager<AppUser> _userManager;
+        private readonly UserService userService;
 
-        public AccountModel(IAuthService authService, IAddressService addressService, ICouponService couponService, UserManager<AppUser> userManager)
+        public AccountModel(IAuthService authService, IAddressService addressService, ICouponService couponService, UserManager<AppUser> userManager, IOrderService orderService)
         {
             _authService = authService;
             _addressService = addressService;
             _couponService = couponService;
             _userManager = userManager;
+            _orderService = orderService;
         }
 
         public UserProfileDto? UserProfile { get; set; }
+
+        //Siparişleri burada tutacağız!
+        public List<Order> Orders { get; set; } = new();
+
         public string? ErrorMessage { get; set; }
         public string? SuccessMessage { get; set; }
 
         public async Task<IActionResult> OnGetAsync()
         {
             if (User.Identity?.Name == null) return RedirectToPage("/User/Login");
+
             var result = await _authService.GetUserProfileAsync(User.Identity.Name);
-            if (result.isSuccess) UserProfile = result.Data;
-            else ErrorMessage = result.Message;
+
+            if (result.isSuccess)
+            {
+                UserProfile = result.Data;
+
+                Orders = await _orderService.GetOrdersByUserIdAsync(result.Data!.Id);
+            }
+            else
+            {
+                ErrorMessage = result.Message;
+                Orders = new List<Order>(); // Hatalı durumlarda boş liste dön
+            }
+
             return Page();
         }
 
@@ -157,7 +180,9 @@ namespace App.RazorPages.Pages.User
                 return new JsonResult(new { success = result.isSuccess, message = result.Message });
             }
             catch (Exception ex) { return new JsonResult(new { success = false, message = "Sunucu hatası: " + ex.Message }) { StatusCode = 500 }; }
-        }        public async Task<IActionResult> OnPostSetDefaultAddressAsync()
+        }        
+
+        public async Task<IActionResult> OnPostSetDefaultAddressAsync()
         {
             try
             {
@@ -174,7 +199,9 @@ namespace App.RazorPages.Pages.User
                 return new JsonResult(new { success = result.isSuccess, message = result.Message });
             }
             catch (Exception ex) { return new JsonResult(new { success = false, message = "Sunucu hatası: " + ex.Message }) { StatusCode = 500 }; }
-        }        public async Task<IActionResult> OnGetCouponsAsync()
+        }        
+
+        public async Task<IActionResult> OnGetCouponsAsync()
         {
             try
             {
@@ -278,7 +305,9 @@ namespace App.RazorPages.Pages.User
                 System.Diagnostics.Debug.WriteLine($"DEBUG STACK: {ex.StackTrace}");
                 return new JsonResult(new { isSuccess = false, message = "Sunucu hatası: " + ex.Message, stackTrace = ex.StackTrace }) { StatusCode = 500 }; 
             }
-        }public async Task<IActionResult> OnPostUseCouponAsync()
+        }
+
+        public async Task<IActionResult> OnPostUseCouponAsync()
         {
             try
             {

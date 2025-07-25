@@ -238,6 +238,7 @@ namespace App.Services.Services.User
 
             var profileDto = new UserProfileDto
             {
+                Id = user.Id,
                 FirstName = user.FirstName,
                 LastName = user.LastName,
                 Email = user.Email ?? string.Empty,
