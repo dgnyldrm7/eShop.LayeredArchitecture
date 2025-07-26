@@ -1,4 +1,5 @@
-﻿using App.Core.Entities.OrderManagment;
+﻿using App.Core.DTOs;
+using App.Core.Entities.OrderManagment;
 using App.Core.Enums;
 using App.Core.Interfaces.Services.OrderManagement;
 using App.Core.Interfaces.Services.PromotionManagement;
@@ -51,7 +52,7 @@ namespace App.Services.Services
         }
 
         //Sipariş almaya hazır service!
-        public async Task<bool> PaymentTransactionAsync()
+        public async Task<bool> PaymentTransactionAsync(ShippingInputModelDto shippingInputModelDto)
         {
             var user = await _userService.GetCurrentUserAsync();
             if (user == null) return false;
@@ -122,7 +123,7 @@ namespace App.Services.Services
                 var payment = new Payment
                 {
                     OrderId = order.Id,
-                    PaymentMethod = PaymentMethod.CreditCard,
+                    PaymentMethod = Enum.Parse<PaymentMethod>(shippingInputModelDto.PaymentMethod),
                     Status = PaymentStatus.Success,
                     PaymentDate = DateTime.UtcNow.AddHours(3),
                     CreatedAt = DateTime.UtcNow.AddHours(3),
@@ -141,13 +142,13 @@ namespace App.Services.Services
                 // 5. Shipping oluştur
                 var shipping = new Shipping
                 {
-                    CompanyName = "formdanGelecek",
+                    CompanyName = "formdanSeçilecek",
                     TrackingNumber = Guid.NewGuid().ToString(),
                     OrderId = order.Id,
-                    Address = "formdanGelecek",
-                    City = "formdanGelecek",
-                    ZipCode = "formdanGelecek",
-                    State = "testc",
+                    Address = shippingInputModelDto.Address1,
+                    City = shippingInputModelDto.City,
+                    ZipCode = shippingInputModelDto.ZipCode,
+                    State = shippingInputModelDto.State,
                     ShippingDate = DateTime.UtcNow.AddHours(3),
                     DeliveryDate = DateTime.UtcNow.AddHours(3),
                     CreatedAt = DateTime.UtcNow.AddHours(3)
