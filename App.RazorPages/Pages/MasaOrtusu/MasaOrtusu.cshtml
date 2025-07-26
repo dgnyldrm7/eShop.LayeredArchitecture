@@ -12,8 +12,6 @@
     var categories = Model.Products.Select(p => p.Category).Distinct().Where(c => !string.IsNullOrEmpty(c)).OrderBy(c => c).ToList();
 }
 
-
-
 <form id="favoriteForm">
     @Html.AntiForgeryToken()
 </form>
@@ -39,17 +37,29 @@ else if (Model.Products != null && Model.Products.Any())
 {
     <section id="tum-urunler" class="hot-deals-section">
         <div class="container">
-            <div class="section-header mb-5">
-                <h2 class="section-title">@ViewData["Title"]</h2>
-            </div>
-
             <div class="row">
                 <!-- Sol filtre alanı -->
                 <aside class="col-lg-3 mb-4">
                     <div class="p-3 border rounded shadow-sm bg-white" style="top: 80px;">
                         <h5 class="mb-3">Filtrele</h5>
-
                         <hr />
+
+                        <!-- Kategoriler (Gizli) -->
+                        <div class="mb-4 d-none">
+                            <h6>Kategoriler</h6>
+                            <div>
+                                <input type="checkbox" id="categoryAll" class="filter-category" checked />
+                                <label for="categoryAll" class="ms-1">Tümü</label>
+                            </div>
+                            @foreach (var category in categories)
+                            {
+                                var categoryId = "category_" + category.Replace(" ", "_");
+                                <div>
+                                    <input type="checkbox" id="@categoryId" class="filter-category" checked />
+                                    <label for="@categoryId" class="ms-1">@category</label>
+                                </div>
+                            }
+                        </div>
 
                         <!-- Fiyat aralığı -->
                         <div class="mb-4">
@@ -91,7 +101,7 @@ else if (Model.Products != null && Model.Products.Any())
                                  data-aos-delay="@(Model.Products.IndexOf(product) * 100)">
                                 <div class="product-image-container">
                                     <a href="/Urun/ProductDetail/@product.Id">
-                                        <img src="@product.ImageUrl" alt="@product.Name" class="product-image" loading="lazy" style="cursor: pointer;" />
+                                        <img src="https://cdn.dsmcdn.com/mnresize/1200/1800/ty408/product/media/images/20220426/9/98163712/459195352/1/1_org_zoom.jpg" alt="@product.Name" class="product-image" loading="lazy" style="cursor: pointer;" />
                                     </a>
                                     <div class="product-badges">
                                         @if (product.Stock <= 0)
@@ -161,6 +171,11 @@ else if (Model.Products != null && Model.Products.Any())
                             </div>
                         }
                     </div>
+
+                    <!-- Ürün yoksa filtre sonucu mesajı -->
+                    <div id="noProductsMessage" class="alert alert-warning text-center mt-4 d-none">
+                        <i class="fas fa-exclamation-circle me-2"></i> Filtreleme sonucunda hiçbir ürün bulunamadı.
+                    </div>
                 </main>
             </div>
         </div>
@@ -173,21 +188,17 @@ else if (Model.Products != null && Model.Products.Any())
             const applyBtn = document.getElementById("applyFilters");
             const categoryAllCheckbox = document.getElementById("categoryAll");
 
-            // "Tümü" seçilince diğer kategorileri de seç
             categoryAllCheckbox.addEventListener("change", function () {
                 const categoryCheckboxes = document.querySelectorAll(".filter-category:not(#categoryAll)");
                 categoryCheckboxes.forEach(cb => cb.checked = categoryAllCheckbox.checked);
             });
 
-            // Eğer herhangi kategori checkbox işaret kaldırılırsa "Tümü" checkbox otomatik kalkar
             const categoryCheckboxes = document.querySelectorAll(".filter-category:not(#categoryAll)");
             categoryCheckboxes.forEach(cb => {
                 cb.addEventListener("change", function () {
                     if (!this.checked) {
                         categoryAllCheckbox.checked = false;
-                    }
-                    else {
-                        // Eğer tüm kategori checkbox'ları seçili ise "Tümü" checkbox işaretlensin
+                    } else {
                         const allChecked = Array.from(categoryCheckboxes).every(c => c.checked);
                         categoryAllCheckbox.checked = allChecked;
                     }
@@ -198,15 +209,12 @@ else if (Model.Products != null && Model.Products.Any())
                 e.preventDefault();
 
                 const checkedCategories = Array.from(document.querySelectorAll(".filter-category:checked:not(#categoryAll)")).map(cb => cb.nextElementSibling.textContent.trim());
+                const categoriesToFilter = checkedCategories.length > 0
+                    ? checkedCategories
+                    : Array.from(document.querySelectorAll(".filter-category:not(#categoryAll)")).map(cb => cb.nextElementSibling.textContent.trim());
 
-                // Eğer hiç kategori seçili değilse, tüm kategorileri seçili kabul et
-                const categoriesToFilter = checkedCategories.length > 0 ? checkedCategories : Array.from(document.querySelectorAll(".filter-category:not(#categoryAll)")).map(cb => cb.nextElementSibling.textContent.trim());
-
-                const priceMinRaw = document.getElementById("priceMin").value.trim();
-                const priceMaxRaw = document.getElementById("priceMax").value.trim();
-
-                const priceMin = priceMinRaw === "" ? 0 : parseFloat(priceMinRaw);
-                const priceMax = priceMaxRaw === "" ? Number.MAX_VALUE : parseFloat(priceMaxRaw);
+                const priceMin = parseFloat(document.getElementById("priceMin").value.trim()) || 0;
+                const priceMax = parseFloat(document.getElementById("priceMax").value.trim()) || Number.MAX_VALUE;
 
                 const stockIn = document.getElementById("stockIn").checked;
                 const stockOut = document.getElementById("stockOut").checked;
@@ -220,9 +228,7 @@ else if (Model.Products != null && Model.Products.Any())
 
                     const categoryMatch = categoriesToFilter.includes(category);
                     const priceMatch = price >= priceMin && price <= priceMax;
-                    const stockMatch =
-                        (stock > 0 && stockIn) ||
-                        (stock <= 0 && stockOut);
+                    const stockMatch = (stock > 0 && stockIn) || (stock <= 0 && stockOut);
 
                     if (categoryMatch && priceMatch && stockMatch) {
                         card.style.display = "block";
@@ -230,6 +236,15 @@ else if (Model.Products != null && Model.Products.Any())
                         card.style.display = "none";
                     }
                 });
+
+                // Ürün kalmadıysa mesaj göster
+                const visibleProducts = Array.from(productCards).filter(card => card.style.display !== "none");
+                const noProductsMessage = document.getElementById("noProductsMessage");
+                if (visibleProducts.length === 0) {
+                    noProductsMessage.classList.remove("d-none");
+                } else {
+                    noProductsMessage.classList.add("d-none");
+                }
             });
         });
     </script>
