@@ -1,4 +1,251 @@
-﻿@page
+﻿@page "/oda-kokusu"
 @model App.RazorPages.Pages.OdaKokusu.OdaKokusuModel
+
+@using App.RazorPages.Viewmodels
 @{
+    ViewData["Title"] = "Masa Örtüsü";
+    ViewData["AdditionalCSS"] = "/css/product-cards.css?v=" + DateTime.Now.Ticks;
+    ViewData["AdditionalJS"] = "/js/product-cards.js?v=" + DateTime.Now.Ticks;
+}
+
+@{
+    var categories = Model.Products.Select(p => p.Category).Distinct().Where(c => !string.IsNullOrEmpty(c)).OrderBy(c => c).ToList();
+}
+
+<form id="favoriteForm">
+    @Html.AntiForgeryToken()
+</form>
+
+<link rel="stylesheet" href="~/css/product-cards.css?v=@DateTime.Now.Ticks" />
+
+@if (TempData["NotProducts"]?.ToString() == "true")
+{
+    <div class="container">
+        <div class="d-flex flex-column align-items-center justify-content-center mt-5 p-4 border rounded bg-light shadow-sm" style="min-height: 300px;">
+            <svg width="120" height="120" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity: 0.6;">
+                <path d="M20 40 h80 v60 h-80 z" fill="#d1d5db" stroke="#9ca3af" stroke-width="2" />
+                <path d="M20 40 l40 -25 l40 25" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2" />
+                <text x="60" y="80" text-anchor="middle" fill="#6b7280" font-size="12">404</text>
+            </svg>
+            <h4 class="mt-4 text-secondary">Bu kategoride ürün bulunmamaktadır</h4>
+            <p class="text-muted">Yeni ürünler eklendiğinde burada görünecek.</p>
+            <a href="/" class="btn btn-outline-primary mt-3">Anasayfaya Dön</a>
+        </div>
+    </div>
+}
+else if (Model.Products != null && Model.Products.Any())
+{
+    <section id="tum-urunler" class="hot-deals-section">
+        <div class="container">
+            <div class="row">
+                <!-- Sol filtre alanı -->
+                <aside class="col-lg-3 mb-4">
+                    <div class="p-3 border rounded shadow-sm bg-white" style="top: 80px;">
+                        <h5 class="mb-3">Filtrele</h5>
+                        <hr />
+
+                        <!-- Kategoriler (Gizli) -->
+                        <div class="mb-4 d-none">
+                            <h6>Kategoriler</h6>
+                            <div>
+                                <input type="checkbox" id="categoryAll" class="filter-category" checked />
+                                <label for="categoryAll" class="ms-1">Tümü</label>
+                            </div>
+                            @foreach (var category in categories)
+                            {
+                                var categoryId = "category_" + category.Replace(" ", "_");
+                                <div>
+                                    <input type="checkbox" id="@categoryId" class="filter-category" checked />
+                                    <label for="@categoryId" class="ms-1">@category</label>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Fiyat aralığı -->
+                        <div class="mb-4">
+                            <h6>Fiyat Aralığı (TL)</h6>
+                            <div class="d-flex gap-2">
+                                <input type="number" class="form-control" id="priceMin" placeholder="Min" min="0" />
+                                <input type="number" class="form-control" id="priceMax" placeholder="Max" min="0" />
+                            </div>
+                        </div>
+
+                        <!-- Stok durumu -->
+                        <div class="mb-4">
+                            <h6>Stok Durumu</h6>
+                            <div>
+                                <input type="checkbox" id="stockIn" class="filter-stock" checked />
+                                <label for="stockIn" class="ms-1">Stokta Olanlar</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="stockOut" class="filter-stock" checked />
+                                <label for="stockOut" class="ms-1">Stokta Olmayanlar</label>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary w-100" id="applyFilters">Filtrele</button>
+                    </div>
+                </aside>
+
+                <!-- Ürünler grid alanı -->
+                <main class="col-lg-9">
+                    <div class="products-grid row g-4">
+                        @foreach (var product in Model.Products)
+                        {
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-6 product-card"
+                                 data-category="@product.Category"
+                                 data-price="@product.Price"
+                                 data-stock="@product.Stock"
+                                 data-aos="fade-up"
+                                 data-aos-duration="600"
+                                 data-aos-delay="@(Model.Products.IndexOf(product) * 100)">
+                                <div class="product-image-container">
+                                    <a href="/Urun/ProductDetail/@product.Id">
+                                        <img src="https://cdn.dsmcdn.com/mnresize/1200/1800/ty408/product/media/images/20220426/9/98163712/459195352/1/1_org_zoom.jpg" alt="@product.Name" class="product-image" loading="lazy" style="cursor: pointer;" />
+                                    </a>
+                                    <div class="product-badges">
+                                        @if (product.Stock <= 0)
+                                        {
+                                            <span class="badge badge-out-of-stock">STOK TÜKENDİ</span>
+                                        }
+                                        else
+                                        {
+                                            @if (product.IsNew)
+                                            {
+                                                <span class="badge badge-new">YENİ ÜRÜN</span>
+                                            }
+                                            @if (product.IsOnSale)
+                                            {
+                                                <span class="badge badge-sale">İNDİRİM</span>
+                                                @if (product.DiscountPercentage.HasValue)
+                                                {
+                                                    <span class="badge badge-discount">-@product.DiscountPercentage%</span>
+                                                }
+                                            }
+                                        }
+                                    </div>
+                                    <div class="action-buttons-container">
+                                        <button class="btn-favorite" data-product-id="@product.Id" title="Favoriye Ekle">
+                                            <i class="far fa-heart"></i>
+                                        </button>
+                                        <a href="javascript:void(0);" class="btn-quick-view" data-product-id="@product.Id" title="Hızlı Ürün Detayı">
+                                            <i class="fas fa-search-plus"></i>
+                                        </a>
+                                        <button class="btn-fullscreen" data-product-id="@product.Id" data-image-url="@product.ImageUrl" title="Yakın Görsel">
+                                            <i class="fas fa-expand"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="product-info">
+                                    <div class="product-content">
+                                        <h3 class="product-title">
+                                            <a href="@product.ImageUrl">@product.Name</a>
+                                        </h3>
+                                        <div class="product-price">
+                                            @if (product.OldPrice.HasValue)
+                                            {
+                                                <span class="price-old">@product.OldPrice.Value.ToString("F2") TL</span>
+                                                <span class="price-current">@product.Price.ToString("F2") TL</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="price-current">@product.Price.ToString("F2") TL</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="product-actions">
+                                        @if (product.Stock > 0)
+                                        {
+                                            <button class="btn-add-to-cart" data-product-id="@product.Id">
+                                                Sepete Ekle
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn-notify-me" data-product-id="@product.Id">
+                                                Geldiğinde Bildir
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Ürün yoksa filtre sonucu mesajı -->
+                    <div id="noProductsMessage" class="alert alert-warning text-center mt-4 d-none">
+                        <i class="fas fa-exclamation-circle me-2"></i> Filtreleme sonucunda hiçbir ürün bulunamadı.
+                    </div>
+                </main>
+            </div>
+        </div>
+    </section>
+
+    <script src="~/js/product-cards.js?v=@DateTime.Now.Ticks"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const applyBtn = document.getElementById("applyFilters");
+            const categoryAllCheckbox = document.getElementById("categoryAll");
+
+            categoryAllCheckbox.addEventListener("change", function () {
+                const categoryCheckboxes = document.querySelectorAll(".filter-category:not(#categoryAll)");
+                categoryCheckboxes.forEach(cb => cb.checked = categoryAllCheckbox.checked);
+            });
+
+            const categoryCheckboxes = document.querySelectorAll(".filter-category:not(#categoryAll)");
+            categoryCheckboxes.forEach(cb => {
+                cb.addEventListener("change", function () {
+                    if (!this.checked) {
+                        categoryAllCheckbox.checked = false;
+                    } else {
+                        const allChecked = Array.from(categoryCheckboxes).every(c => c.checked);
+                        categoryAllCheckbox.checked = allChecked;
+                    }
+                });
+            });
+
+            applyBtn.addEventListener("click", function (e) {
+                e.preventDefault();
+
+                const checkedCategories = Array.from(document.querySelectorAll(".filter-category:checked:not(#categoryAll)")).map(cb => cb.nextElementSibling.textContent.trim());
+                const categoriesToFilter = checkedCategories.length > 0
+                    ? checkedCategories
+                    : Array.from(document.querySelectorAll(".filter-category:not(#categoryAll)")).map(cb => cb.nextElementSibling.textContent.trim());
+
+                const priceMin = parseFloat(document.getElementById("priceMin").value.trim()) || 0;
+                const priceMax = parseFloat(document.getElementById("priceMax").value.trim()) || Number.MAX_VALUE;
+
+                const stockIn = document.getElementById("stockIn").checked;
+                const stockOut = document.getElementById("stockOut").checked;
+
+                const productCards = document.querySelectorAll(".product-card");
+
+                productCards.forEach(card => {
+                    const category = card.getAttribute("data-category");
+                    const price = parseFloat(card.getAttribute("data-price"));
+                    const stock = parseInt(card.getAttribute("data-stock"));
+
+                    const categoryMatch = categoriesToFilter.includes(category);
+                    const priceMatch = price >= priceMin && price <= priceMax;
+                    const stockMatch = (stock > 0 && stockIn) || (stock <= 0 && stockOut);
+
+                    if (categoryMatch && priceMatch && stockMatch) {
+                        card.style.display = "block";
+                    } else {
+                        card.style.display = "none";
+                    }
+                });
+
+                // Ürün kalmadıysa mesaj göster
+                const visibleProducts = Array.from(productCards).filter(card => card.style.display !== "none");
+                const noProductsMessage = document.getElementById("noProductsMessage");
+                if (visibleProducts.length === 0) {
+                    noProductsMessage.classList.remove("d-none");
+                } else {
+                    noProductsMessage.classList.add("d-none");
+                }
+            });
+        });
+    </script>
 }
