@@ -93,15 +93,15 @@ namespace App.RazorPages.Pages
 
             if (result.Status == "success")
             {
-                TempData["PaymentMessage"] = "Ödeme baþarýlý!";
 
                 // Sipariþ oluþtur, sepeti boþalt vs.
                 await _generalPayment.PaymentTransactionAsync(ShippingInfo);
 
+                TempData["OrderSuccess"] = "true"; // Tek seferlik veri
+
                 return RedirectToPage("OrderSuccess");
             }
 
-            TempData["PaymentError"] = result.ErrorMessage ?? "Ödeme baþarýsýz oldu.";
             return RedirectToPage("Checkout");
         }
     }

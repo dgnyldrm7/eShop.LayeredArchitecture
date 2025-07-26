@@ -7,22 +7,23 @@
 }
 
 
-
-<section class="d-flex justify-content-center align-items-center vh-100 bg-light">
-    <div class="card p-5 shadow" style="max-width: 500px; width: 100%; border-radius: 12px;">
-        <div class="text-center">
-            <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" fill="none" stroke="green" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="mb-4" viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M9 12l2 2 4-4" />
-            </svg>
-            <h2 class="mb-3 text-success">Siparişiniz Başarıyla Oluşturuldu!</h2>
-            <p class="mb-4 text-muted">
-                Siparişiniz alınmıştır ve en kısa sürede kargoya verilecektir.
-                Bizi tercih ettiğiniz için teşekkür ederiz.
-            </p>
-            <a href="/" class="btn btn-primary px-4">Ana Sayfaya Dön</a>
-            <a href="/User/Account#orders" class="btn btn-outline-secondary ms-2 px-4">Siparişlerim</a>
+@if(Model.IsSuccess)
+{
+    <section class="d-flex justify-content-center align-items-center vh-100 bg-light">
+        <div class="card p-5 shadow" style="max-width: 500px; width: 100%; border-radius: 12px;">
+            <div class="text-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" fill="none" stroke="green" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="mb-4" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M9 12l2 2 4-4" />
+                </svg>
+                <h2 class="mb-3 text-success">Siparişiniz Başarıyla Oluşturuldu!</h2>
+                <p class="mb-4 text-muted">
+                    Siparişiniz alınmıştır ve en kısa sürede kargoya verilecektir.
+                    Bizi tercih ettiğiniz için teşekkür ederiz.
+                </p>
+                <a href="/" class="btn btn-primary px-4">Ana Sayfaya Dön</a>
+                <a href="/User/Account#orders" class="btn btn-outline-secondary ms-2 px-4">Siparişlerim</a>
+            </div>
         </div>
-    </div>
-</section>
-
+    </section>
+}

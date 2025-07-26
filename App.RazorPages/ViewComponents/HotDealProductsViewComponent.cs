@@ -1,12 +1,24 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using App.RazorPages.Viewmodels;
+using App.Core.Interfaces.Services.ProductManagement;
 
 namespace App.RazorPages.ViewComponents;
 
 public class HotDealProductsViewComponent : ViewComponent
 {
-    public IViewComponentResult Invoke()
+    private readonly IProductService productService;
+
+    public HotDealProductsViewComponent(IProductService productService)
     {
+        this.productService = productService;
+    }
+
+    public async Task<IViewComponentResult> InvokeAsync()
+    {
+
+        //DEVAM EDİLECEK!
+        //var products = await productService.GetAllProductsAsync(); 
+
         var model = new ProductListViewModel
         {
             SectionTitle = "Avantajlı Ürünler",

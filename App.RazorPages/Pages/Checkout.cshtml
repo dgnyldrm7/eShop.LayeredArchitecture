@@ -28,14 +28,6 @@
     </div>
 </nav>
 
-@if (TempData["PaymentMessage"] != null)
-{
-    <div class="alert alert-success">@TempData["PaymentMessage"]</div>
-}
-@if (TempData["PaymentError"] != null)
-{
-    <div class="alert alert-danger">@TempData["PaymentError"]</div>
-}
 
 <section class="checkout spad">
     <div class="container">
