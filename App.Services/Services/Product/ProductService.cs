@@ -3,7 +3,9 @@ using App.Core.Interfaces;
 using App.Core.Interfaces.Services.ProductManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Core.Result;
+using App.Core.DTOs.Product;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 
 namespace App.Services.Services.Product
 {
@@ -54,6 +56,41 @@ namespace App.Services.Services.Product
             _productRepository.Delete(id);
 
             await _unitOfWork.SaveChangesAsync();
+        }
+
+        public async Task<IEnumerable<Core.Entities.ProductManagment.Product>> GetDiscountedProductsAsync()
+        {
+            var products = await _productRepository.GetAllAsync();
+            return products.Where(p => p.DiscountPrice > 0 && p.DiscountPrice < p.RegularPrice);
+        }
+
+        public async Task<IEnumerable<HotDealProductDto>> GetHotDealProductsAsync(int take = 20)
+        {
+            var queryable = await _productRepository.GetQueryable();
+            var query = queryable
+                .Where(p => p.IsActive && p.DiscountPrice > 0 && p.DiscountPrice < p.RegularPrice)
+                .Include(p => p.Ratings)
+                .OrderByDescending(p => p.CreatedAt)
+                .Take(take);
+
+            var products = await query.ToListAsync();
+
+            var hotDealProducts = products.Select(p => new HotDealProductDto
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Slug = p.Slug,
+                FirstPhotoUrl = p.FirstPhotoUrl,
+                RegularPrice = p.RegularPrice,
+                DiscountPrice = p.DiscountPrice,
+                Stock = p.Stock,
+                IsActive = p.IsActive,
+                AverageRating = p.Ratings?.Any() == true ? Convert.ToInt32(p.Ratings.Average(r => r.Score)) : 0,
+                RatingCount = p.Ratings?.Count ?? 0,
+                CreatedDate = p.CreatedAt ?? DateTime.UtcNow
+            }).ToList();
+
+            return hotDealProducts;
         }
     }
 }

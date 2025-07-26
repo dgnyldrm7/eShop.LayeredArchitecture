@@ -42,9 +42,9 @@ namespace App.Persistance.Repositories
             return await _dbSet.FindAsync(id);
         }
 
-        public Task<IQueryable<T>> GetQueryable()
+        public async Task<IQueryable<T>> GetQueryable()
         {
-            return Task.FromResult(_dbSet.AsQueryable());
+            return await Task.FromResult(_dbSet.AsQueryable());
         }
 
         public void Update(T entity)
