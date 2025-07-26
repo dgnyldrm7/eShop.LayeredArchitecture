@@ -72,6 +72,10 @@ namespace App.RazorPages.Viewmodels
                 }
                 return null;
             }
+            set
+            {
+
+            } 
         }
 
         /// <summary>
