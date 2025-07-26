@@ -2022,26 +2022,6 @@ ol {
 	margin-bottom: 40px;
 }
 
-.nav::before {
-	position: absolute;
-	left: 0;
-	top: 13px;
-	height: 1px;
-	width: 335px;
-	background: #e1e1e1;
-	content: "";
-}
-
-.nav::after {
-	position: absolute;
-	right: 0;
-	top: 13px;
-	height: 1px;
-	width: 335px;
-	background: #e1e1e1;
-	content: "";
-}
-
 .nav-item {
 	margin-right: 46px;
 }

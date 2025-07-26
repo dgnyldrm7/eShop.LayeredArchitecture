@@ -16,57 +16,77 @@
 <div class="account-management-container p-5">
     <div class="container-fluid">
         <div class="row">
+
+
             <!-- Sidebar Menu -->
             <div class="col-lg-3 col-md-4">
-                <div class="account-sidebar">
-                    <div class="user-info">
+                <div class="account-sidebar p-4 shadow-sm bg-white rounded-3 border">
+                    <!-- Kullanıcı Kartı -->
+                    <div class="user-info text-center mb-3">
                         <div class="user-details">
-                            <h4>@Model.UserProfile?.FirstName @Model.UserProfile?.LastName</h4>
-                            <p>@Model.UserProfile?.Email</p>
+                            <h5 class="fw-bold mb-1">@Model.UserProfile?.FirstName @Model.UserProfile?.LastName</h5>
+                            <p class="text-muted mb-0 small">@Model.UserProfile?.Email</p>
                         </div>
                     </div>
-                    
+
+                    <!-- Menü Başlığı -->
+                    <div class="sidebar-title text-uppercase text-secondary fw-semibold small mb-2 ps-2">
+                        Hesabım
+                    </div>
+
+                    <!-- Sidebar Menü -->
                     <nav class="account-nav">
-                        <ul class="nav-list">
-                            <li class="nav-item">
-                                <a href="#profile" class="nav-link active" data-tab="profile">
-                                    <i class="fas fa-user"></i>
+                        <ul class="nav flex-column nav-pills">
+                            <li class="nav-item mb-1">
+                                <a href="#profile" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded active" data-tab="profile">
+                                    <i class="fas fa-user text-primary"></i>
                                     <span>Profil Bilgileri</span>
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a href="#password" class="nav-link" data-tab="password">
-                                    <i class="fas fa-lock"></i>
+                            <li class="nav-item mb-1">
+                                <a href="#password" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded" data-tab="password">
+                                    <i class="fas fa-lock text-primary"></i>
                                     <span>Şifre Değiştir</span>
                                 </a>
-                            </li>                            <li class="nav-item">
-                                <a href="#orders" class="nav-link" data-tab="orders">
-                                    <i class="fas fa-shopping-bag"></i>
+                            </li>
+                            <li class="nav-item mb-1">
+                                <a href="#orders" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded" data-tab="orders">
+                                    <i class="fas fa-shopping-bag text-primary"></i>
                                     <span>Siparişlerim</span>
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a href="#coupons" class="nav-link" data-tab="coupons">
-                                    <i class="fas fa-ticket-alt"></i>
+                            <li class="nav-item mb-1">
+                                <a href="#coupons" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded" data-tab="coupons">
+                                    <i class="fas fa-ticket-alt text-primary"></i>
                                     <span>Kuponlarım</span>
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a href="#addresses" class="nav-link" data-tab="addresses">
-                                    <i class="fas fa-map-marker-alt"></i>
+                            <li class="nav-item mb-1">
+                                <a href="#addresses" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded" data-tab="addresses">
+                                    <i class="fas fa-map-marker-alt text-primary"></i>
                                     <span>Adreslerim</span>
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a href="#settings" class="nav-link" data-tab="settings">
-                                    <i class="fas fa-cog"></i>
+                            <li class="nav-item mb-3">
+                                <a href="#settings" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded" data-tab="settings">
+                                    <i class="fas fa-cog text-primary"></i>
                                     <span>Hesap Ayarları</span>
                                 </a>
                             </li>
                         </ul>
+
+                        <!-- CTA: Alışverişe Başla -->
+                        <div class="mt-4 px-3">
+                            <a href="/" class="btn btn-outline-primary w-100 fw-semibold">
+                                <i class="fas fa-shopping-cart me-2"></i>
+                                Alışverişe Başla
+                            </a>
+                        </div>
                     </nav>
                 </div>
             </div>
+
+
 
             <!-- Main Content -->
             <div class="col-lg-9 col-md-8">
