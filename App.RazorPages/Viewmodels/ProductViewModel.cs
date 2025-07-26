@@ -46,6 +46,8 @@ namespace App.RazorPages.Viewmodels
         /// </summary>
         public bool IsOutOfStock { get; set; }
 
+        public int Stock { get; set; }
+
         /// <summary>
         /// Star rating from 1 to 5 (displayed as ★★★★★)
         /// </summary>
