@@ -1,0 +1,298 @@
+﻿@page "/admin/siparis-yonetimi"
+@model App.RazorPages.Pages.Admin.SiparislerModel
+@using App.Core.Enums
+@{
+    ViewData["Title"] = "Sipariş Yönetimi";
+
+    // Türkçe status map fonksiyonu
+    string GetStatusText(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => "İşleme Alındı",
+        OrderStatus.Shipped => "Kargoya Verildi",
+        OrderStatus.Delivered => "Teslim Edildi",
+        OrderStatus.Cancelled => "İptal Edildi",
+        OrderStatus.Refunded => "İade Edildi",
+        _ => "Bilinmiyor"
+    };
+
+    string GetBadgeClass(OrderStatus status) => status switch
+    {
+        OrderStatus.Pending => "bg-warning text-dark",
+        OrderStatus.Shipped => "bg-info text-white",
+        OrderStatus.Delivered => "bg-success",
+        OrderStatus.Cancelled => "bg-danger",
+        OrderStatus.Refunded => "bg-secondary",
+        _ => "bg-light text-dark"
+    };
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
+
+<div class="container">
+    <h2 class="mb-4 fw-bold text-primary">📦 Sipariş Yönetimi Paneli</h2>
+
+    <!-- Sekmeler -->
+    <ul class="nav nav-pills mb-4 shadow-sm bg-white p-2 rounded" id="orderTabs">
+        <li class="nav-item">
+            <a class="nav-link active fw-bold" data-status="All" href="#">Tümü</a>
+        </li>
+        @foreach (OrderStatus status in Enum.GetValues(typeof(OrderStatus)))
+        {
+            <li class="nav-item">
+                <a class="nav-link fw-bold" data-status="@status.ToString()" href="#">@GetStatusText(status)</a>
+            </li>
+        }
+    </ul>
+
+    <!-- Sipariş Listesi -->
+    <div class="row" id="orderList">
+        @foreach (var order in Model.Orders)
+        {
+            <div class="col-md-6 mb-4 order-card" data-status="@order.Status">
+                <div class="card border-0 shadow-lg rounded-4 h-100">
+                    <div class="card-body">
+                        <h5 class="card-title text-secondary-emphasis mb-3">🧾 Sipariş #@order.Id</h5>
+                        <ul class="list-unstyled mb-3">
+                            <li><strong>👤 Müşteri:</strong> @order.UserId</li>
+                            <li><strong>📅 Tarih:</strong> @order.CreatedAt</li>
+                            <li><strong>💰 Tutar:</strong> ₺@order.TotalAmount.ToString("N2")</li>
+                            <li>
+                                <strong>📌 Durum:</strong>
+                                <span class="badge @GetBadgeClass(order.Status) px-3 py-2 rounded-pill">
+                                    @GetStatusText(order.Status)
+                                </span>
+                            </li>
+                        </ul>
+
+                        <!-- Durumu Değiştir -->
+                        <form method="post" asp-page-handler="UpdateStatus" class="d-flex align-items-center gap-2">
+                            <input type="hidden" name="orderId" value="@order.Id" />
+
+                            <select class="form-select form-select-sm" name="newStatus">
+                                @foreach (OrderStatus status in Enum.GetValues(typeof(OrderStatus)))
+                                {
+                                    <option value="@status" selected="@(status == order.Status ? "selected" : null)">
+                                        @GetStatusText(status)
+                                    </option>
+                                }
+                            </select>
+
+
+                            <button type="submit" class="btn btn-sm btn-gradient-primary">Güncelle</button>
+                        </form>
+
+                        <button class="btn btn-outline-secondary mt-3" data-bs-toggle="modal" data-bs-target="#orderItemsModal-@order.Id">
+                            🛒 Sipariş İçeriğini Görüntüle
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+            <!-- Sipariş İçeriği Modal -->
+            <div class="modal fade" id="orderItemsModal-@order.Id" tabindex="-1" aria-labelledby="modalLabel-@order.Id" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                    <div class="modal-content">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title" id="modalLabel-@order.Id">🛍 Sipariş #@order.Id İçeriği</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                        </div>
+                        <div class="modal-body">
+                            @if (Model.OrderItemsByOrderId.TryGetValue(order.Id, out var items) && items.Any())
+                            {
+                                <table class="table table-striped table-bordered align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Görseli</th>
+                                            <th>Ürün Adı</th>
+                                            <th>Adet</th>
+                                            <th>Birim Fiyat</th>
+                                            <th>Toplam</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in items)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <img src="https://cdn.dsmcdn.com/mnresize/1200/1800/ty408/product/media/images/20220426/9/98163712/459195352/1/1_org_zoom.jpg" alt="@item.Product!.Name" style="width: 60px; height: auto; object-fit: contain;" />
+                                                </td>
+                                                <td>@item.Product!.Name</td>
+                                                <td>@item.Quantity</td>
+                                                <td>₺@item.ProductPrice.ToString("N2")</td>
+                                                <td>₺@(item.Quantity * item.ProductPrice) TL</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning">Bu siparişe ait ürün bulunamadı.</div>
+                            }
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        }
+    </div>
+
+
+
+
+
+
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <script>
+        // Sekmeye göre filtreleme
+        document.querySelectorAll('.nav-link').forEach(tab => {
+            tab.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                document.querySelectorAll('.nav-link').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+
+                const status = this.getAttribute('data-status');
+                const cards = document.querySelectorAll('.order-card');
+
+                cards.forEach(card => {
+                    if (status === 'All' || card.getAttribute('data-status') === status)
+                        card.style.display = 'block';
+                    else
+                        card.style.display = 'none';
+                });
+            });
+        });
+
+        // TempData ile toast gösterimi
+        const statusMessage = '@TempData["StatusUpdated"]';
+        if (statusMessage) {
+            toastr.success(statusMessage, "Durum Güncellendi", {
+                positionClass: "toast-top-right",
+                closeButton: true,
+                progressBar: true,
+                timeOut: 4000
+            });
+        }
+    </script>
+}
+
+<style>
+    .btn-gradient-primary {
+        background: linear-gradient(to right, #4e54c8, #8f94fb);
+        color: white;
+        border: none;
+    }
+
+        .btn-gradient-primary:hover {
+            background: linear-gradient(to right, #5e63d8, #a0a5ff);
+            color: white;
+        }
+
+    .nav-pills .nav-link.active {
+        background-color: #4e54c8 !important;
+        color: white !important;
+    }
+
+    .nav-pills .nav-link {
+        border-radius: 20px;
+        color: #4e54c8;
+    }
+
+    .card-title {
+        font-weight: 600;
+    }
+</style>
+
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <!-- Bootstrap JS ve Popper.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
+
+    <script>
+        // Sekmeye göre filtreleme
+        document.querySelectorAll('.nav-link').forEach(tab => {
+            tab.addEventListener('click', function (e) {
+                e.preventDefault();
+
+                document.querySelectorAll('.nav-link').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+
+                const status = this.getAttribute('data-status');
+                const cards = document.querySelectorAll('.order-card');
+
+                cards.forEach(card => {
+                    if (status === 'All' || card.getAttribute('data-status') === status)
+                        card.style.display = 'block';
+                    else
+                        card.style.display = 'none';
+                });
+            });
+        });
+
+        // TempData ile toast gösterimi
+        const statusMessage = '@TempData["StatusUpdated"]';
+        if (statusMessage) {
+            toastr.success(statusMessage, "Durum Güncellendi", {
+                positionClass: "toast-top-right",
+                closeButton: true,
+                progressBar: true,
+                timeOut: 4000
+            });
+        }
+    </script>
+

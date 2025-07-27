@@ -9,7 +9,7 @@
     <meta name="description" content="MSB ALFA PLASTIK Yönetici Paneli">
     <meta name="author" content="dgnyldrm7">
 
-    <title> Admin Panel @ViewData["Title"]</title>
+    <title>@ViewData["Title"] | Operasyon Yönetimi</title>
 
     <!-- Custom fonts for this template-->
     <link href="~/Adminwwwroot/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
@@ -144,9 +144,9 @@
 
             <!-- Nav Item - Category -->
             <li class="nav-item">
-                <a class="nav-link" href="/admin/products">
+                <a class="nav-link" href="/admin/siparis-yonetimi">
                     <i class="fas fa-fw fa-table"></i>
-                    <span>Ürünler</span>
+                    <span>Siparişler</span>
                 </a>
             </li>
 
@@ -175,7 +175,7 @@
 
                     <!-- Topbar Welcome Message -->
                     <div class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-welcome">
-                        <span class="text-dark font-weight-bold">Eticaret - Operasyon Bölümü</span>
+                        <span class="text-dark font-weight-bold">Eticaret - Operasyon Yönetimi</span>
                     </div>
 
 
@@ -276,6 +276,9 @@
     <!--Benim Eklediklerim-->
     <script src="~/Adminwwwroot/js/demo/urunSatisChart.js"></script>
     <script src="~/Adminwwwroot/js/demo/kargo.js"></script>
+
+    @RenderSection("Scripts", required: false)
+
 
 </body>
 

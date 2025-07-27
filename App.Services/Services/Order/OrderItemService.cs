@@ -1,8 +1,9 @@
-using OrderItemEntity = App.Core.Entities.OrderManagment.OrderItem;
 using App.Core.Interfaces;
-using App.Core.Interfaces.UnitOfWork;
-using Microsoft.Extensions.Logging;
 using App.Core.Interfaces.Services.OrderManagement;
+using App.Core.Interfaces.UnitOfWork;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using OrderItemEntity = App.Core.Entities.OrderManagment.OrderItem;
 
 namespace App.Services.Services.Order
 {
@@ -24,8 +25,15 @@ namespace App.Services.Services.Order
 
         public async Task<IEnumerable<OrderItemEntity>> GetAllOrderItemsAsync()
         {
-            return await _orderItemRepository.GetAllAsync();
+            var query = await _orderItemRepository.GetQueryable();
+
+            var result = await query
+                .Include(x => x.Product)
+                .ToListAsync();
+
+            return result;
         }
+
 
         public async Task<OrderItemEntity?> GetOrderItemByIdAsync(int id)
         {
