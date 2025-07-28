@@ -33,7 +33,7 @@
         <ul class="navbar-nav bg-gradient-dark sidebar sidebar-dark accordion" id="accordionSidebar">
 
             <!-- Sidebar - Brand -->
-            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="@Url.Action("Dashboard", "Admin")">
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="/admin/index">
                 <div class="sidebar-brand-text mx-3">Morlido Shop</div>
             </a>
 
@@ -42,7 +42,7 @@
 
             <!-- Nav Item - Dashboard -->
             <li class="nav-item active">
-                <a class="nav-link" target="_blank" href="@Url.Action("Index", "Home")">
+                <a class="nav-link" target="_blank" href="/">
                     <i class="fas fa-fw fa-tachometer-alt"></i>
                     <span>Siteyi Görüntüle</span>
                 </a>
@@ -53,7 +53,7 @@
 
             <!-- Heading -->
             <div class="sidebar-heading">
-                Site Ayarları
+                Satış
             </div>
 
             <!-- Nav Item - Pages Collapse Menu -->
@@ -61,19 +61,12 @@
                 <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseTwo"
                    aria-expanded="true" aria-controls="collapseTwo">
                     <i class="fas fa-fw fa-cog"></i>
-                    <span>Site Sabitleri</span>
+                    <span>Satış Sonrası</span>
                 </a>
                 <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
-                        <h6 class="collapse-header">Özelleştirmeler</h6>
-                        <a class="collapse-item" href="/admin/career">Kariyer Sayfası</a>
-                        <a class="collapse-item" href="/admin/contact">İletişim Sayfası</a>
-                        <a class="collapse-item" href="/admin/about-us">Hakkımızda Sayfası</a>
-                        <a class="collapse-item" href="/admin/surdurulebilirlik">Surdurulebilirlik Sayfası</a>
-                        <a class="collapse-item" href="/admin/calisma">Çalışma Ortamı Sayfası</a>
-                        <a class="collapse-item" href="/admin/inovasyon">İnovasyon Sayfası</a>
-                        <a class="collapse-item" href="/admin/subscriber">Aboneler</a>
-                        <a class="collapse-item" href="/admin/slider">Slider</a>
+                        <h6 class="collapse-header">YÖNETİMLER</h6>
+                        <a class="collapse-item" href="/admin/muhasebe">Muhasebe</a>
                     </div>
                 </div>
             </li>
@@ -102,7 +95,7 @@
 
             <!-- Heading -->
             <div class="sidebar-heading">
-                Paylaşımlar
+                Sipariş Yönetimi
             </div>
 
             <!-- Nav Item - Pages Collapse Menu
@@ -126,25 +119,10 @@
                 </div>
             </li>
             -->
-            <!-- Nav Item - Charts -->
-            <li class="nav-item">
-                <a class="nav-link" href="/admin/category">
-                    <i class="fas fa-fw fa-chart-area"></i>
-                    <span>Kategoriler</span>
-                </a>
-            </li>
-
-            <!-- Nav Item - Tables -->
-            <li class="nav-item">
-                <a class="nav-link" href="/admin/blogs">
-                    <i class="fas fa-fw fa-table"></i>
-                    <span>Blog Yazıları</span>
-                </a>
-            </li>
 
             <!-- Nav Item - Category -->
             <li class="nav-item">
-                <a class="nav-link" href="/admin/siparis-yonetimi">
+                <a class="nav-link" href="/admin/siparis-yonetimi#">
                     <i class="fas fa-fw fa-table"></i>
                     <span>Siparişler</span>
                 </a>
@@ -276,6 +254,8 @@
     <!--Benim Eklediklerim-->
     <script src="~/Adminwwwroot/js/demo/urunSatisChart.js"></script>
     <script src="~/Adminwwwroot/js/demo/kargo.js"></script>
+
+
 
     @RenderSection("Scripts", required: false)
 
