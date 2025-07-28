@@ -1,12 +1,11 @@
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Security.Claims;
 
-namespace App.RazorPages.Pages.Admin
+namespace App.RazorPages.Pages.Admin.Shared
 {
-    public class LoginModel : PageModel
+    public class AuthLoginModel : PageModel
     {
         [BindProperty]
         public string Email { get; set; } = string.Empty;
@@ -23,23 +22,25 @@ namespace App.RazorPages.Pages.Admin
 
         public async Task<IActionResult> OnPostAsync()
         {
-            if (Email == "admin@example.com" && Password == "123456")
+            //Denemelik-test bilgi!
+            if (Email == "emsabilisimteknoloji@gmail.com" && Password == "Salmantek1.*")
             {
                 var claims = new List<Claim>
                 {
                     new Claim(ClaimTypes.Name, Email),
-                    new Claim(ClaimTypes.Role, "User")
+                    new Claim(ClaimTypes.Role, "Admin")
                 };
 
-                var claimsIdentity = new ClaimsIdentity(claims, "UserScheme");
+                var claimsIdentity = new ClaimsIdentity(claims, "AdminScheme");
 
-                await HttpContext.SignInAsync("UserScheme", new ClaimsPrincipal(claimsIdentity));
+                await HttpContext.SignInAsync("AdminScheme", new ClaimsPrincipal(claimsIdentity));
 
-                return RedirectToPage("/Admin/User/Login");
+                return RedirectToPage("/Admin/Index");
             }
 
             ErrorMessage = "E-posta veya þifre hatalý.";
             return Page();
         }
+
     }
 }

@@ -175,9 +175,9 @@
                                  aria-labelledby="userDropdown">
                                 <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
                                     <form asp-action="Logout" method="post" class="d-inline">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-secondary">Çıkış Yap</button>
+                                        @Html.AntiForgeryToken()                                        
                                     </form>
+                                    <a href="/admin/logout" class="btn btn-secondary">Çıkış Yap</a>
                                 </a>
                             </div>
                         </li>
