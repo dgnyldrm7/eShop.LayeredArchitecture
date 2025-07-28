@@ -47,18 +47,6 @@ builder.Services.AddSingleton(new Options
 builder.Services.AddScoped<IyzicoService>();
 
 
-//BURDA COOKIE ��LEMLER�NE GER� D�N!!!
-
-builder.Services.ConfigureApplicationCookie(options =>
-{
-    options.Cookie.Name = "Morlidocom";
-
-    options.LoginPath = "/User/Login";
-    options.LogoutPath = "/User/Logout";
-    options.AccessDeniedPath = "/User/AccessDenied";
-    options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
-    options.SlidingExpiration = true;
-});
 
 builder.Services.AddHttpContextAccessor();
 
@@ -68,11 +56,43 @@ builder.Logging.AddConsole(); // sonra sadece ihtiyac�n olanlar� ekle (mesel
 
 // 2. Add session-related services
 builder.Services.AddDistributedMemoryCache(); // Bellek içi session saklama
+
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromMinutes(30);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
+});
+
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
+// Authentication
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultScheme = "UserScheme";
+})
+.AddCookie("UserScheme", options =>
+{
+    options.Cookie.Name = "Morlidocom";
+    options.LoginPath = "/User/Login";
+    options.LogoutPath = "/User/Logout";
+    options.AccessDeniedPath = "/User/AccessDenied";
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
+    options.SlidingExpiration = true;
+})
+.AddCookie("AdminScheme", options =>
+{
+    options.Cookie.Name = "MorlidocomAdmin";
+    options.LoginPath = "/admin/login";
+    options.LogoutPath = "/admin/logout";
+    options.AccessDeniedPath = "/User/AccessDenied";
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
+    options.SlidingExpiration = true;
 });
 
 var app = builder.Build();
