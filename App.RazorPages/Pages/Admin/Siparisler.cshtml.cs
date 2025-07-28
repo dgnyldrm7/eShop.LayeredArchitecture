@@ -1,12 +1,14 @@
 using App.Core.Entities.OrderManagment;
 using App.Core.Enums;
 using App.Core.Interfaces.Services.OrderManagement;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Threading.Tasks;
 
 namespace App.RazorPages.Pages.Admin
 {
+    [Authorize(AuthenticationSchemes = "AdminScheme")]
     public class SiparislerModel : PageModel
     {
 
