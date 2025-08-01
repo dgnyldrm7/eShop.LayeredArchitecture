@@ -1,4 +1,5 @@
 ﻿using App.Core.Common.Entities;
+using App.Core.Entities.Attributes;
 using App.Core.Entities.OrderManagment;
 using App.Core.Entities.SellerManagment;
 using App.Core.Entities.UserManagment;
@@ -28,4 +29,5 @@ public class Product : EntityBase<int>
     public List<Comment>? Comments { get; set; }
     public List<Favorite>? Favorites { get; set; }
     public Category? Category { get; set; }
+    public List<ProductAttributeValue>? AttributeValues { get; set; }
 }

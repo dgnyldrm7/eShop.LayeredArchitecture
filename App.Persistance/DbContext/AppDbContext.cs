@@ -1,4 +1,5 @@
-﻿using App.Core.Entities.OrderManagment;
+﻿using App.Core.Entities.Attributes;
+using App.Core.Entities.OrderManagment;
 using App.Core.Entities.ProductManagment;
 using App.Core.Entities.PromotionManagment;
 using App.Core.Entities.SellerManagment;
@@ -48,6 +49,11 @@ namespace App.Persistance.DbContext
         public DbSet<Cart> carts { get; set; }
         public DbSet<CartItem> cartItems { get; set; }
         public DbSet<Favorite> favorites { get; set; }
+
+        //Attribute Management
+        public DbSet<ProductAttribute> ProductAttributes { get; set; }
+        public DbSet<ProductAttributeOption> ProductAttributeOptions { get; set; }
+        public DbSet<ProductAttributeValue> ProductAttributeValues { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder builder)
