@@ -10,13 +10,12 @@ namespace App.Persistance.SeedData.AttributesSeed
         {
             builder.HasData
                 (
-                    new ProductAttribute { Id = 1, Name = "Renk" },
-                    new ProductAttribute { Id = 2, Name = "Ölçü" },
-                    new ProductAttribute { Id = 3, Name = "Cins" },
-                    new ProductAttribute { Id = 4, Name = "Alkol Durumu" },
-                    new ProductAttribute { Id = 5, Name = "Desen" },
-                    new ProductAttribute { Id = 6, Name = "Kumaş Tipi" },
-                    new ProductAttribute { Id = 6, Name = "Materyal" }
+                    new ProductAttribute { Id = 1, Name = "Renk", CategoryId = 1},
+                    new ProductAttribute { Id = 2, Name = "Ölçü", CategoryId = 1 },
+                    new ProductAttribute { Id = 3, Name = "Cins", CategoryId = 1 },
+                    new ProductAttribute { Id = 4, Name = "Alkol Durumu", CategoryId = 1 },
+                    new ProductAttribute { Id = 5, Name = "Desen", CategoryId = 1 },
+                    new ProductAttribute { Id = 6, Name = "Kumaş Tipi", CategoryId = 1 }
                 );
         }
     }

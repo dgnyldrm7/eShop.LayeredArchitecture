@@ -15,7 +15,8 @@ namespace App.Persistance.Configurations.AttributesConfiguration
 
             builder.HasMany(a => a.Values)
                 .WithOne(v => v.ProductAttribute)
-                .HasForeignKey(v => v.ProductAttributeId);
+                .HasForeignKey(v => v.ProductAttributeId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
