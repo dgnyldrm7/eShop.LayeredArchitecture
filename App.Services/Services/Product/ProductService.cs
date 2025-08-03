@@ -6,6 +6,7 @@ using App.Core.Result;
 using App.Core.DTOs.Product;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
 
 namespace App.Services.Services.Product
 {
@@ -29,7 +30,7 @@ namespace App.Services.Services.Product
         {
             var products = await _productRepository.GetAllAsync();
 
-            return products;
+            return products.OrderByDescending(x => x.Id); //Son eklenen ürün, yukarı çıkar!
         }
 
         public async Task<Core.Entities.ProductManagment.Product?> GetProductByIdAsync(int id)

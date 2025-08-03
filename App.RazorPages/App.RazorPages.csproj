@@ -21,4 +21,8 @@
     <ProjectReference Include="..\App.Services\App.Services.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\img\product\" />
+  </ItemGroup>
+
 </Project>
