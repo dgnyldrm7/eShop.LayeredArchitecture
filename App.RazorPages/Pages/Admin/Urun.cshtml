@@ -24,9 +24,11 @@
                         <th scope="col">Görsel</th>
                         <th scope="col">Ürün Adı</th>
                         <th scope="col">Kategori</th>
-                        <th scope="col">Fiyat</th>
+                        <th scope="col">Piyasa Fiyatı</th>
+                        <th scope="col">Satış Fiyatı</th>
                         <th scope="col">Stok</th>
                         <th scope="col">Durum</th>
+                        <th scope="col">Marka</th>
                         <th scope="col">İşlemler</th>
                     </tr>
                 </thead>
@@ -40,7 +42,8 @@
                             </td>
                             <td class="fw-semibold">@product.Name</td>
                             <td>@product.Category?.Name</td>
-                            <td>@product.RegularPrice.ToString("C")</td>
+                            <td style="text-decoration: line-through;">@product.RegularPrice.ToString("C")</td>
+                            <td>@product.DiscountPrice.ToString("C")</td>
                             <td>@product.Stock</td>
                             <td>
                                 @if (product.IsActive)
@@ -52,6 +55,7 @@
                                     <span class="badge bg-secondary">Pasif</span>
                                 }
                             </td>
+                            <td>@product.BranName</td>
                             <td>
                                 <button class="btn btn-sm btn-outline-primary me-1"
                                         data-bs-toggle="modal"

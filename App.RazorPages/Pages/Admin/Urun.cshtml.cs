@@ -12,7 +12,10 @@ public class UrunModel : PageModel
     private readonly ICategoryService categoryService;
 
     [BindProperty]
-    public Product Product { get; set; } = new();  // Modal için tekil ürün
+    public Product Product { get; set; } = new();
+
+    [BindProperty]
+    public IFormFile? FirstPhotoFile { get; set; }
 
 
     public UrunModel(IProductService productService, ICategoryService categoryService)
@@ -25,8 +28,6 @@ public class UrunModel : PageModel
     public IEnumerable<Category> Categories { get; set; }
 
 
-    [BindProperty]
-    public IFormFile? FirstPhotoFile { get; set; }
 
 
     public async Task<IActionResult> OnGetAsync()
