@@ -76,6 +76,7 @@ namespace App.Services.Services.User
                 return ServiceResult.FailResult("Kayıt bilgileri boş olamaz.");
 
             var existingUserMail = await _userManager.FindByEmailAsync(model.Email);
+
             if (existingUserMail != null)
                 return ServiceResult.FailResult("Bu email adresi zaten kayıtlı.");
 
@@ -96,10 +97,13 @@ namespace App.Services.Services.User
 
             try
             {
-                // Transaction!!
                 await unitOfWork.BeginTransactionAsync();
 
                 var result = await _userManager.CreateAsync(newUser, model.Password);
+
+                newUser.IsActive = true;
+
+                newUser.City = "Türkiye";
 
                 if (!result.Succeeded)
                 {
