@@ -41,5 +41,7 @@ namespace App.RazorPages.Controller
 
             return Ok(new { favoriteCount, cartItemCount });
         }
+
+
     }
 }

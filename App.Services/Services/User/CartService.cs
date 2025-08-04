@@ -103,6 +103,7 @@ namespace App.Services.Services.User
             }
 
             var cartQuery = await _cartRepository.GetQueryable();
+
             var cart = await cartQuery
                 .Include(c => c.AppUser)
                 .Include(c => c.CartItems)!
@@ -184,5 +185,6 @@ namespace App.Services.Services.User
         {
             return _cartRepository.GetQueryable();
         }
+
     }
 }
