@@ -16,9 +16,11 @@ namespace App.Services.Services.Attributes
             _productAttributeValueRepository = productAttributeValueRepository;
         }
 
-        public Task AddProductAttributeValueAsync(ProductAttributeValue productAttributeValue)
+        public async Task AddProductAttributeValueAsync(ProductAttributeValue productAttributeValue)
         {
-            throw new NotImplementedException();
+            _productAttributeValueRepository.Add(productAttributeValue);
+
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public Task DeleteProductAttributeValueAsync(int id)
@@ -26,9 +28,9 @@ namespace App.Services.Services.Attributes
             throw new NotImplementedException();
         }
 
-        public Task<IEnumerable<ProductAttributeValue>> GetAllProductAttributeValuesAsync()
+        public async Task<IEnumerable<ProductAttributeValue>> GetAllProductAttributeValuesAsync()
         {
-            throw new NotImplementedException();
+            return await _productAttributeValueRepository.GetAllAsync();
         }
 
         public Task<ProductAttributeValue?> GetProductAttributeValueByIdAsync(int id)

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace App.RazorPages.Controller
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/attributes")]
     public class ProductAttributeController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -15,9 +15,7 @@ namespace App.RazorPages.Controller
             _context = context;
         }
 
-
-        //Sonrasında temiz kod yazılarak işlem yapılması lazım! ŞİMDİLİK BURASI BÖYLE KALSIN!
-        [HttpGet("{categoryId}")]
+        [HttpGet("by-category/{categoryId}")]
         public async Task<IActionResult> GetAttributesByCategory(int categoryId)
         {
             var attributes = await _context.ProductAttributes
@@ -26,11 +24,12 @@ namespace App.RazorPages.Controller
                 .Select(a => new {
                     id = a.Id,
                     name = a.Name,
+                    type = a.Type.ToString(), //Text, Select ....
                     options = a.Options.Select(o => new {
                         id = o.Id,
                         value = o.Value
                     })
-                }).ToListAsync();
+                }).ToListAsync();            
 
             return Ok(attributes);
         }

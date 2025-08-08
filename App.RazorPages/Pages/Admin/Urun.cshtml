@@ -118,9 +118,12 @@
                         <label asp-for="Product.Stock" class="form-label">Stok</label>
                         <input asp-for="Product.Stock" class="form-control" type="number" />
                     </div>
+
+
+
                     <div class="col-md-6">
                         <label class="form-label">Kategori</label>
-                        <select asp-for="Product.CategoryId" class="form-select">
+                        <select asp-for="Product.CategoryId" class="form-select" id="category-select">
                             <option value="">Kategori Seçin</option>
                             @foreach (var category in Model.Categories)
                             {
@@ -128,6 +131,11 @@
                             }
                         </select>
                     </div>
+
+
+                    <!-- Dinamik alanlar -->
+                    <div id="dynamic-attributes" class="col-12 mt-3"></div>
+
                     <div class="col-md-6">
                         <label class="form-label">Ürün Görseli</label>
                         <input type="file" asp-for="FirstPhotoFile" class="form-control" />
@@ -240,5 +248,54 @@
             document.getElementById('edit-isactive').checked = button.getAttribute('data-isactive') === "True";
             document.getElementById('edit-isshippingfree').checked = button.getAttribute('data-isshippingfree') === "True";
         });
+
+            document.getElementById('category-select').addEventListener('change', function () {
+            const categoryId = this.value;
+            const dynamicContainer = document.getElementById('dynamic-attributes');
+            dynamicContainer.innerHTML = '';
+
+            if (!categoryId) return;
+
+            fetch(`/api/attributes/by-category/${categoryId}`)
+                .then(res => res.json())
+                .then(data => {
+                    data.forEach(attr => {
+                        let html = '';
+                        const label = `<label class="form-label">${attr.name}</label>`;
+
+                        switch (attr.type) {
+                            case 'Text':
+                                if (attr.name.toLowerCase() === "ölçü") {
+                                    html = `<textarea name="Attributes[${attr.id}]" class="form-control" rows="2" placeholder="Örn: 100x140, 100x160, 100x180"></textarea>`;
+                                } else {
+                                    html = `<input type="text" name="Attributes[${attr.id}]" class="form-control" />`;
+                                }
+                                break;
+                            case 'Number':
+                                html = `<input type="number" name="Attributes[${attr.id}]" class="form-control" />`;
+                                break;
+                            case 'Select':
+                                html = `<select name="Attributes[${attr.id}]" class="form-select">
+                                            ${attr.options.map(opt => `<option value="${opt.id}">${opt.value}</option>`).join('')}
+                                        </select>`;
+                                break;
+                            case 'MultiSelect':
+                                html = `<select name="Attributes[${attr.id}][]" class="form-select" multiple>
+                                            ${attr.options.map(opt => `<option value="${opt.id}">${opt.value}</option>`).join('')}
+                                        </select>`;
+                                break;
+                            default:
+                                html = `<input type="text" name="Attributes[${attr.id}]" class="form-control" />`;
+                        }
+
+                        const wrapper = document.createElement('div');
+                        wrapper.classList.add('col-md-6');
+                        wrapper.innerHTML = `${label}${html}`;
+                        dynamicContainer.appendChild(wrapper);
+                    });
+                });
+        });
+
     </script>
 }
+

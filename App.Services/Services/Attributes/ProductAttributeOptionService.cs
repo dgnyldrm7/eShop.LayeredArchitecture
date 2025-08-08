@@ -16,9 +16,11 @@ namespace App.Services.Services.Attributes
             _productAttributeOptionRepository = productAttributeOptionRepository;
         }
 
-        public Task AddProductAttributeOptionAsync(ProductAttributeOption productAttributeOption)
+        public async Task AddProductAttributeOptionAsync(ProductAttributeOption productAttributeOption)
         {
-            throw new NotImplementedException();
+            _productAttributeOptionRepository.Add(productAttributeOption);
+
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public Task DeleteProductAttributeOptionAsync(int id)
@@ -26,9 +28,11 @@ namespace App.Services.Services.Attributes
             throw new NotImplementedException();
         }
 
-        public Task<IEnumerable<ProductAttributeOption>> GetAllProductAttributeOptionsAsync()
+        public async Task<IEnumerable<ProductAttributeOption>> GetAllProductAttributeOptionsAsync()
         {
-            throw new NotImplementedException();
+            var result = await _productAttributeOptionRepository.GetAllAsync();
+
+            return result;
         }
 
         public Task<ProductAttributeOption?> GetProductAttributeOptionByIdAsync(int id)

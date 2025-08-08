@@ -11,11 +11,18 @@ public class UrunModel : PageModel
 
     private readonly ICategoryService categoryService;
 
+
+
+
     [BindProperty]
     public Product Product { get; set; } = new();
 
     [BindProperty]
     public IFormFile? FirstPhotoFile { get; set; }
+
+    [BindProperty]
+    public Dictionary<string, string> DynamicAttributes { get; set; } = new();
+
 
 
     public UrunModel(IProductService productService, ICategoryService categoryService)
@@ -36,6 +43,11 @@ public class UrunModel : PageModel
 
         Categories = await categoryService.GetAllCategoriesAsync() ?? new List<Category>();
 
+        return Page();
+    }
+
+    public async Task<IActionResult> AddNewProductOnPostAsync()
+    {
         return Page();
     }
 }
