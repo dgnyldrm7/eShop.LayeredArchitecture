@@ -14,8 +14,5 @@
     <ProjectReference Include="..\App.Infrastructure\App.Infrastructure.csproj" />
     <ProjectReference Include="..\App.Persistance\App.Persistance.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Services\Attributes\" />
-  </ItemGroup>
 
 </Project>
