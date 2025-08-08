@@ -1,12 +1,9 @@
-﻿using App.Core.Entities.ProductManagment;
+﻿using App.Core.DTOs.Product;
 using App.Core.Interfaces;
 using App.Core.Interfaces.Services.ProductManagement;
 using App.Core.Interfaces.UnitOfWork;
-using App.Core.Result;
-using App.Core.DTOs.Product;
-using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
-using System.Linq;
+using Microsoft.Extensions.Logging;
 
 namespace App.Services.Services.Product
 {
@@ -36,13 +33,6 @@ namespace App.Services.Services.Product
         public async Task<Core.Entities.ProductManagment.Product?> GetProductByIdAsync(int id)
         {
             return await _productRepository.GetByIdAsync(id);
-        }
-
-        public async Task AddProductAsync(Core.Entities.ProductManagment.Product product)
-        {
-            _productRepository.Add(product);
-
-            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task UpdateProductAsync(Core.Entities.ProductManagment.Product product)
@@ -92,6 +82,18 @@ namespace App.Services.Services.Product
             }).ToList();
 
             return hotDealProducts;
+        }
+
+        public async Task AddProductAsync(Core.Entities.ProductManagment.Product product)
+        {
+            if (product == null)
+            {
+                throw new ArgumentNullException(nameof(product));
+            }
+
+            _productRepository.Add(product);
+
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }
