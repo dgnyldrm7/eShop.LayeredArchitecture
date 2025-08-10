@@ -21,7 +21,7 @@ public class UrunModel : PageModel
     public IFormFile? FirstPhotoFile { get; set; }
 
     [BindProperty]
-    public Dictionary<string, string> DynamicAttributes { get; set; } = new();
+    public Dictionary<int, string> DynamicAttributes { get; set; } = new();
 
 
 
@@ -46,8 +46,20 @@ public class UrunModel : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> AddNewProductOnPostAsync()
+    public async Task<IActionResult> OnPostAsync()
     {
+        //Ýþlemler burada olacak!
+
+        if(!ModelState.IsValid)
+        {
+            Categories = await categoryService.GetAllCategoriesAsync();
+            Products = await productService.GetAllProductsAsync();
+            return Page();
+        }
+
+
+
+
         return Page();
     }
 }

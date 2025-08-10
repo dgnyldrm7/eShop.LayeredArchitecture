@@ -19,8 +19,6 @@ namespace App.Services.Services.Attributes
         public async Task AddProductAttributeValueAsync(ProductAttributeValue productAttributeValue)
         {
             _productAttributeValueRepository.Add(productAttributeValue);
-
-            await _unitOfWork.SaveChangesAsync();
         }
 
         public Task DeleteProductAttributeValueAsync(int id)
