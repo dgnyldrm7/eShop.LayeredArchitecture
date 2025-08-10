@@ -13,37 +13,41 @@ namespace App.Services.Services.Seller
         private readonly IProductAttributeOption _productAttributeOption;
         private readonly IProductAttributeValue _productAttributeValue;
         private readonly IProductService productService;
+        private readonly ICategoryService categoryService;
         private readonly IUnitOfWork unitOfWork;
 
-        public AddProductService(IProductService productService, IProductAttribute productAttribute, IProductAttributeOption productAttributeOption, IProductAttributeValue productAttributeValue, IUnitOfWork unitOfWork)
+        public AddProductService(IProductService productService, IProductAttribute productAttribute, IProductAttributeOption productAttributeOption, IProductAttributeValue productAttributeValue, IUnitOfWork unitOfWork, ICategoryService categoryService)
         {
             this.productService = productService;
             _productAttribute = productAttribute;
             _productAttributeOption = productAttributeOption;
             _productAttributeValue = productAttributeValue;
             this.unitOfWork = unitOfWork;
+            this.categoryService = categoryService;
         }
 
-        public async Task AddAttributeForProduct(_Product product, int productAttributeId, IEnumerable<string>? sizes)
+        public async Task AddAttributeForProduct(_Product product, IEnumerable<string>? sizes)
         {
             var productAttributeOption = new ProductAttributeOption
             {
-                ProductAttributeId = productAttributeId,
-                Value = string.Join(", ", sizes)
+                ProductAttributeId = 2,
+                Value = string.Join(", ", sizes!)
             };
             await _productAttributeOption.AddProductAttributeOptionAsync(productAttributeOption);
+            await unitOfWork.SaveChangesAsync();
 
             var productAttributeValue = new ProductAttributeValue
             {
                 ProductId = product.Id,
-                ProductAttributeId = productAttributeId,
+                ProductAttributeId = 2,
                 ProductAttributeOptionId = productAttributeOption.Id
             };
             await _productAttributeValue.AddProductAttributeValueAsync(productAttributeValue);
+
         }
 
 
-        public async Task Add(_Product product, ProductAttributeDto attribute)
+        public async Task AddProduct(_Product product,ProductAttributeDto productAttributeDto)
         {
             var _product = await productService.GetProductByIdAsync(product.Id);
 
@@ -51,18 +55,14 @@ namespace App.Services.Services.Seller
             {
                 throw new NullReferenceException("Böyle bir ürün zaten var!");
             }
-
-            var category = _product!.Category;
-
-            if(category == null)
-            {
-                throw new NullReferenceException("Ürünün kategorisi olmadan yükleme yapılamaz!");
-            }
             
 
             await using var transaction = await unitOfWork.BeginTransactionAsync();
             try
             {
+                await productService.AddProductAsync(product);
+
+                var category = await categoryService.GetCategoryByIdAsync(product.CategoryId);
 
                 if(category!.Name == "Tekstil")
                 {
@@ -74,7 +74,7 @@ namespace App.Services.Services.Seller
 
                     foreach(var size in sizeList)
                     {
-                        await AddAttributeForProduct(_product, 2, new List<string> { size });
+                        await AddAttributeForProduct(product, new List<string> { size });
                     }
 
                     await unitOfWork.SaveChangesAsync();
@@ -83,7 +83,7 @@ namespace App.Services.Services.Seller
                 {
                     string oneSize = "100x140";
 
-                    await AddAttributeForProduct(_product, 2, new List<string> { oneSize });
+                    await AddAttributeForProduct(product, new List<string> { oneSize });
 
                     await unitOfWork.SaveChangesAsync();
                 }

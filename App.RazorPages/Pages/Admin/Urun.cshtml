@@ -21,7 +21,6 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th scope="col">Görsel</th>
                         <th scope="col">Ürün Adı</th>
                         <th scope="col">Kategori</th>
                         <th scope="col">Piyasa Fiyatı</th>
@@ -96,33 +95,57 @@
 <div class="modal fade" id="addProductModal" tabindex="-1" aria-labelledby="addProductModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <form method="post" enctype="multipart/form-data">
+            <form method="post" asp-page="/admin/urunler" enctype="multipart/form-data">
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold" id="addProductModalLabel">Yeni Ürün Ekle</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
                 </div>
+
                 <div class="modal-body row g-3">
                     <div class="col-md-6">
                         <label asp-for="Product.Name" class="form-label">Ürün Adı</label>
                         <input asp-for="Product.Name" class="form-control" />
+                        <span asp-validation-for="Product.Name" class="text-danger"></span>
                     </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.Slug" class="form-label">Slug</label>
+                        <input asp-for="Product.Slug" class="form-control" />
+                        <span asp-validation-for="Product.Slug" class="text-danger"></span>
+                    </div>
+
                     <div class="col-md-6">
                         <label asp-for="Product.BranName" class="form-label">Marka</label>
                         <input asp-for="Product.BranName" class="form-control" />
+                        <span asp-validation-for="Product.BranName" class="text-danger"></span>
                     </div>
+
                     <div class="col-md-6">
-                        <label asp-for="Product.RegularPrice" class="form-label">Fiyat</label>
-                        <input asp-for="Product.RegularPrice" class="form-control" type="number" step="0.01" />
+                        <label asp-for="Product.FirstPhotoUrl" class="form-label">Ana Fotoğraf URL</label>
+                        <input asp-for="Product.FirstPhotoUrl" class="form-control" type="url" />
+                        <span asp-validation-for="Product.FirstPhotoUrl" class="text-danger"></span>
                     </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.RegularPrice" class="form-label">Piyasa Fiyatı</label>
+                        <input asp-for="Product.RegularPrice" class="form-control" type="number" step="0.01" />
+                        <span asp-validation-for="Product.RegularPrice" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Product.DiscountPrice" class="form-label">İndirimli Fiyat</label>
+                        <input asp-for="Product.DiscountPrice" class="form-control" type="number" step="0.01" />
+                        <span asp-validation-for="Product.DiscountPrice" class="text-danger"></span>
+                    </div>
+
                     <div class="col-md-6">
                         <label asp-for="Product.Stock" class="form-label">Stok</label>
                         <input asp-for="Product.Stock" class="form-control" type="number" />
+                        <span asp-validation-for="Product.Stock" class="text-danger"></span>
                     </div>
 
-
-
                     <div class="col-md-6">
-                        <label class="form-label">Kategori</label>
+                        <label asp-for="Product.CategoryId" class="form-label">Kategori</label>
                         <select asp-for="Product.CategoryId" class="form-select" id="category-select">
                             <option value="">Kategori Seçin</option>
                             @foreach (var category in Model.Categories)
@@ -130,32 +153,37 @@
                                 <option value="@category.Id">@category.Name</option>
                             }
                         </select>
+                        <span asp-validation-for="Product.CategoryId" class="text-danger"></span>
                     </div>
 
 
-                    <!-- Dinamik alanlar -->
+                    <!-- Gizli alanlar -->
+                    <input type="hidden" asp-for="Product.SellerId" value="1" />
+                    <input type="hidden" asp-for="Product.BranName" value="morlido" />
+
+                    <!-- Dinamik Alanlar -->
                     <div id="dynamic-attributes" class="col-12 mt-3"></div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">Ürün Görseli</label>
-                        <input type="file" asp-for="FirstPhotoFile" class="form-control" />
-                    </div>
                     <div class="col-md-12">
                         <label asp-for="Product.Description" class="form-label">Açıklama</label>
                         <textarea asp-for="Product.Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Product.Description" class="text-danger"></span>
                     </div>
+
                     <div class="col-md-6 form-check ms-3">
                         <input asp-for="Product.IsActive" class="form-check-input" type="checkbox" />
                         <label class="form-check-label" asp-for="Product.IsActive">Ürün Aktif</label>
                     </div>
+
                     <div class="col-md-6 form-check ms-3">
                         <input asp-for="Product.IsShippingFree" class="form-check-input" type="checkbox" />
                         <label class="form-check-label" asp-for="Product.IsShippingFree">Kargo Ücretsiz</label>
                     </div>
                 </div>
+
                 <div class="modal-footer mt-3">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
-                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                    <button type="submit" class="btn btn-primary">EKLE</button>
                 </div>
             </form>
         </div>
@@ -164,68 +192,7 @@
 
 
 
-<!-- Ürün Düzenleme Modal -->
-<div class="modal fade" id="editProductModal" tabindex="-1" aria-labelledby="editProductModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <form method="post" enctype="multipart/form-data" asp-page-handler="Update">
-                <input type="hidden" name="Product.Id" id="edit-id" />
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold" id="editProductModalLabel">Ürünü Güncelle</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
-                </div>
-                <div class="modal-body row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Ürün Adı</label>
-                        <input name="Product.Name" id="edit-name" class="form-control" />
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Marka</label>
-                        <input name="Product.BranName" id="edit-brand" class="form-control" />
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Fiyat</label>
-                        <input name="Product.RegularPrice" id="edit-price" class="form-control" type="number" step="0.01" />
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Stok</label>
-                        <input name="Product.Stock" id="edit-stock" class="form-control" type="number" />
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Kategori</label>
-                        <select name="Product.CategoryId" id="edit-category" class="form-select">
-                            <option value="">Kategori Seçin</option>
-                            @foreach (var category in Model.Categories)
-                            {
-                                <option value="@category.Id">@category.Name</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Ürün Görseli</label>
-                        <input type="file" name="FirstPhotoFile" class="form-control" />
-                    </div>
-                    <div class="col-md-12">
-                        <label class="form-label">Açıklama</label>
-                        <textarea name="Product.Description" id="edit-description" class="form-control" rows="3"></textarea>
-                    </div>
-                    <div class="col-md-6 form-check ms-3">
-                        <input class="form-check-input" type="checkbox" name="Product.IsActive" id="edit-isactive" value="true" />
-                        <label class="form-check-label" for="edit-isactive">Ürün Aktif</label>
-                    </div>
-                    <div class="col-md-6 form-check ms-3">
-                        <input class="form-check-input" type="checkbox" name="Product.IsShippingFree" id="edit-isshippingfree" value="true" />
-                        <label class="form-check-label" for="edit-isshippingfree">Kargo Ücretsiz</label>
-                    </div>
-                </div>
-                <div class="modal-footer mt-3">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
-                    <button type="submit" class="btn btn-primary">Güncelle</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
+
 
 
 
@@ -266,7 +233,7 @@
                         switch (attr.type) {
                             case 'Text':
                                 if (attr.name.toLowerCase() === "ölçü") {
-                                    html = `<textarea name="Attributes[${attr.id}]" class="form-control" rows="2" placeholder="Örn: 100x140, 100x160, 100x180"></textarea>`;
+                                    html = `<textarea name="SizeOptionsRaw" class="form-control" rows="2" placeholder="Örn: 100x140, 100x160, 100x180"></textarea>`;
                                 } else {
                                     html = `<input type="text" name="Attributes[${attr.id}]" class="form-control" />`;
                                 }

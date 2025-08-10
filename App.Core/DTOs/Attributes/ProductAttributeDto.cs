@@ -2,7 +2,11 @@
 {
     public class ProductAttributeDto
     {
-        public List<string> SizeOptions { get; set; } = new List<string>();
+        public string SizeOptionsRaw { get; set; } = string.Empty;
 
+        public IEnumerable<string> SizeOptions =>
+            SizeOptionsRaw?
+                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(s => s.Trim()) ?? new List<string>();
     }
 }

@@ -1,3 +1,4 @@
+using App.Core.DTOs.Attributes;
 using App.Core.Entities.ProductManagment;
 using App.Core.Interfaces.Services.ProductManagement;
 using Microsoft.AspNetCore.Mvc;
@@ -21,22 +22,15 @@ public class UrunModel : PageModel
         this.addProductService = addProductService;
     }
 
-
-
     [BindProperty]
     public Product Product { get; set; } = new();
 
-    [BindProperty]
-    public IFormFile? FirstPhotoFile { get; set; }
-
-    [BindProperty]
-    public Dictionary<int, string> DynamicAttributes { get; set; } = new();
-
-
     public IEnumerable<Product> Products { get; set; }
+
     public IEnumerable<Category> Categories { get; set; }
 
-
+    [BindProperty]
+    public ProductAttributeDto ProductAttributeDto { get; set; } = new();
 
 
     public async Task<IActionResult> OnGetAsync()
@@ -48,20 +42,21 @@ public class UrunModel : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync()
+    public async Task<IActionResult> OnPostAsync(ProductAttributeDto productAttributeDto)
     {
-        //Ýþlemler burada olacak!
-
         if(!ModelState.IsValid)
         {
             Categories = await categoryService.GetAllCategoriesAsync();
+
             Products = await productService.GetAllProductsAsync();
+
+            Console.WriteLine("Form Not valid");
+
             return Page();
         }
 
+        await addProductService.AddProduct(Product, productAttributeDto);
 
-
-
-        return Page();
+        return RedirectToPage();
     }
 }
