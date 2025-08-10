@@ -11,6 +11,15 @@ public class UrunModel : PageModel
 
     private readonly ICategoryService categoryService;
 
+    private readonly IAddProductService addProductService;
+
+
+    public UrunModel(IProductService productService, ICategoryService categoryService, IAddProductService addProductService)
+    {
+        this.productService = productService;
+        this.categoryService = categoryService;
+        this.addProductService = addProductService;
+    }
 
 
 
@@ -23,13 +32,6 @@ public class UrunModel : PageModel
     [BindProperty]
     public Dictionary<int, string> DynamicAttributes { get; set; } = new();
 
-
-
-    public UrunModel(IProductService productService, ICategoryService categoryService)
-    {
-        this.productService = productService;
-        this.categoryService = categoryService;
-    }
 
     public IEnumerable<Product> Products { get; set; }
     public IEnumerable<Category> Categories { get; set; }

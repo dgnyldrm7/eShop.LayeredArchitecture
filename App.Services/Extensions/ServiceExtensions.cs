@@ -18,6 +18,8 @@ using FluentValidation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using App.Infrastructure.User;
+using App.Core.Interfaces.Services.Attributes;
+using App.Services.Services.Attributes;
 
 namespace App.Services.Extensions
 {
@@ -40,6 +42,13 @@ namespace App.Services.Extensions
             builder.Services.AddScoped<ICartService, CartService>();
             builder.Services.AddScoped<ICartItemService, CartItemService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
+
+            //AttributeManagement
+            builder.Services.AddScoped<IAddProductService, AddProductService>();
+            builder.Services.AddScoped<IProductAttributeOption, ProductAttributeOptionService>();
+            builder.Services.AddScoped<IProductAttribute, ProductAttributeService>();
+            builder.Services.AddScoped<IProductAttributeValue, ProductAttributeValueService>();
+
 
             // Email Service
             builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));
