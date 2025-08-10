@@ -42,7 +42,7 @@ public class UrunModel : PageModel
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync(ProductAttributeDto productAttributeDto)
+    public async Task<IActionResult> OnPostAsync()
     {
         if(!ModelState.IsValid)
         {
@@ -55,7 +55,7 @@ public class UrunModel : PageModel
             return Page();
         }
 
-        await addProductService.AddProduct(Product, productAttributeDto);
+        await addProductService.AddProduct(Product, ProductAttributeDto);
 
         return RedirectToPage();
     }

@@ -66,13 +66,8 @@ namespace App.Services.Services.Seller
 
                 if(category!.Name == "Tekstil")
                 {
-                    var input = "100x140, 145x152, 100x780"; //BURAYI FORMDAN YAKALICAZ! Sonra düzenlecenek
 
-                    var sizeList = input.Split(',')
-                            .Select(s => s.Trim())
-                            .ToList();
-
-                    foreach(var size in sizeList)
+                    foreach(var size in productAttributeDto.SizeOptions)
                     {
                         await AddAttributeForProduct(product, new List<string> { size });
                     }
