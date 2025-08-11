@@ -1,7 +1,9 @@
 using App.Core.DTOs.Attributes;
+using App.Core.DTOs.Product;
 using App.Core.Entities.ProductManagment;
 using App.Core.Interfaces.Services.ProductManagement;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace App.RazorPages.Pages.Admin;
@@ -22,15 +24,13 @@ public class UrunModel : PageModel
         this.addProductService = addProductService;
     }
 
+
     [BindProperty]
-    public Product Product { get; set; } = new();
+    public AddProductForAdminDto AddProductForAdminDto { get; set; }
 
     public IEnumerable<Product> Products { get; set; }
 
     public IEnumerable<Category> Categories { get; set; }
-
-    [BindProperty]
-    public ProductAttributeDto ProductAttributeDto { get; set; } = new();
 
 
     public async Task<IActionResult> OnGetAsync()
@@ -52,10 +52,24 @@ public class UrunModel : PageModel
 
             Console.WriteLine("Form Not valid");
 
+            foreach(var state in ModelState)
+            {
+                var key = state.Key;
+
+                var errors = state.Value.Errors;
+
+                foreach(var error in errors)
+                {
+                    Console.WriteLine($"Field: {key}, error: {error.ErrorMessage}");
+                }
+
+
+            }
+
             return Page();
         }
 
-        await addProductService.AddProduct(Product, ProductAttributeDto);
+        await addProductService.AddProduct(AddProductForAdminDto);
 
         return RedirectToPage();
     }

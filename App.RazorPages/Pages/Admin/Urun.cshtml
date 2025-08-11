@@ -104,87 +104,86 @@
 
                 <div class="modal-body row g-3">
                     <div class="col-md-6">
-                        <label asp-for="Product.Name" class="form-label">Ürün Adı</label>
-                        <input asp-for="Product.Name" class="form-control" />
-                        <span asp-validation-for="Product.Name" class="text-danger"></span>
+                        <label asp-for="AddProductForAdminDto.Product.Name" class="form-label">Ürün Adı</label>
+                        <input asp-for="AddProductForAdminDto.Product.Name" class="form-control" />
+                        <span asp-validation-for="AddProductForAdminDto.Product.Name" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="Product.Slug" class="form-label">Slug</label>
-                        <input asp-for="Product.Slug" class="form-control" />
-                        <span asp-validation-for="Product.Slug" class="text-danger"></span>
+                        <label for="firstPhoto" class="form-label fw-semibold">Ana Fotoğraf</label>
+                        <input type="file" asp-for="AddProductForAdminDto.FirstPhoto" id="firstPhoto"
+                               class="form-control" accept="image/*" required />
+                        <div class="form-text">Ürünün vitrin fotoğrafı</div>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="Product.BranName" class="form-label">Marka</label>
-                        <input asp-for="Product.BranName" class="form-control" />
-                        <span asp-validation-for="Product.BranName" class="text-danger"></span>
+                        <label for="photos" class="form-label fw-semibold">Diğer Fotoğraflar</label>
+                        <input type="file" asp-for="AddProductForAdminDto.Photos" id="photos"
+                               class="form-control" accept="image/*" multiple />
+                        <div class="form-text">Birden fazla fotoğraf seçebilirsiniz</div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label asp-for="AddProductForAdminDto.Product.RegularPrice" class="form-label">Piyasa Fiyatı</label>
+                        <input asp-for="AddProductForAdminDto.Product.RegularPrice" class="form-control" type="number" step="0.01" />
+                        <span asp-validation-for="AddProductForAdminDto.Product.RegularPrice" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="Product.FirstPhotoUrl" class="form-label">Ana Fotoğraf URL</label>
-                        <input asp-for="Product.FirstPhotoUrl" class="form-control" type="url" />
-                        <span asp-validation-for="Product.FirstPhotoUrl" class="text-danger"></span>
+                        <label asp-for="AddProductForAdminDto.Product.DiscountPrice" class="form-label">İndirimli Fiyat</label>
+                        <input asp-for="AddProductForAdminDto.Product.DiscountPrice" class="form-control" type="number" step="0.01" />
+                        <span asp-validation-for="AddProductForAdminDto.Product.DiscountPrice" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="Product.RegularPrice" class="form-label">Piyasa Fiyatı</label>
-                        <input asp-for="Product.RegularPrice" class="form-control" type="number" step="0.01" />
-                        <span asp-validation-for="Product.RegularPrice" class="text-danger"></span>
+                        <label asp-for="AddProductForAdminDto.Product.Stock" class="form-label">Stok</label>
+                        <input asp-for="AddProductForAdminDto.Product.Stock" class="form-control" type="number" />
+                        <span asp-validation-for="AddProductForAdminDto.Product.Stock" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="Product.DiscountPrice" class="form-label">İndirimli Fiyat</label>
-                        <input asp-for="Product.DiscountPrice" class="form-control" type="number" step="0.01" />
-                        <span asp-validation-for="Product.DiscountPrice" class="text-danger"></span>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label asp-for="Product.Stock" class="form-label">Stok</label>
-                        <input asp-for="Product.Stock" class="form-control" type="number" />
-                        <span asp-validation-for="Product.Stock" class="text-danger"></span>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label asp-for="Product.CategoryId" class="form-label">Kategori</label>
-                        <select asp-for="Product.CategoryId" class="form-select" id="category-select">
+                        <label asp-for="AddProductForAdminDto.Product.CategoryId" class="form-label">Kategori</label>
+                        <select asp-for="AddProductForAdminDto.Product.CategoryId" class="form-select" id="category-select">
                             <option value="">Kategori Seçin</option>
                             @foreach (var category in Model.Categories)
                             {
                                 <option value="@category.Id">@category.Name</option>
                             }
                         </select>
-                        <span asp-validation-for="Product.CategoryId" class="text-danger"></span>
+                        <span asp-validation-for="AddProductForAdminDto.Product.CategoryId" class="text-danger"></span>
                     </div>
 
 
                     <!-- Gizli alanlar -->
-                    <input type="hidden" asp-for="Product.SellerId" value="1" />
-                    <input type="hidden" asp-for="Product.BranName" value="morlido" />
+                    <input type="hidden" asp-for="AddProductForAdminDto.Product.SellerId" value="1" />
+                    <input type="hidden" asp-for="AddProductForAdminDto.Product.BranName" value="morlido" />
+                    <input type="hidden" asp-for="AddProductForAdminDto.Product.FirstPhotoUrl" value="https:test.com" />
+                    <input type="hidden" asp-for="AddProductForAdminDto.Product.Slug" value="test-product" />
 
                     <!-- Dinamik Alanlar -->
                     <div id="dynamic-attributes" class="col-12 mt-3"></div>
 
                     <div class="col-md-12">
-                        <label asp-for="Product.Description" class="form-label">Açıklama</label>
-                        <textarea asp-for="Product.Description" class="form-control" rows="3"></textarea>
-                        <span asp-validation-for="Product.Description" class="text-danger"></span>
+                        <label asp-for="AddProductForAdminDto.Product.Description" class="form-label">Açıklama</label>
+                        <textarea asp-for="AddProductForAdminDto.Product.Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="AddProductForAdminDto.Product.Description" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6 form-check ms-3">
-                        <input asp-for="Product.IsActive" class="form-check-input" type="checkbox" />
-                        <label class="form-check-label" asp-for="Product.IsActive">Ürün Aktif</label>
+                        <input asp-for="AddProductForAdminDto.Product.IsActive" class="form-check-input" type="checkbox" />
+                        <label class="form-check-label" asp-for="AddProductForAdminDto.Product.IsActive">Ürün Aktif</label>
                     </div>
 
                     <div class="col-md-6 form-check ms-3">
-                        <input asp-for="Product.IsShippingFree" class="form-check-input" type="checkbox" />
-                        <label class="form-check-label" asp-for="Product.IsShippingFree">Kargo Ücretsiz</label>
+                        <input asp-for="AddProductForAdminDto.Product.IsShippingFree" class="form-check-input" type="checkbox" />
+                        <label class="form-check-label" asp-for="AddProductForAdminDto.Product.IsShippingFree">Kargo Ücretsiz</label>
                     </div>
                 </div>
 
                 <div class="modal-footer mt-3">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
-                    <button type="submit" class="btn btn-primary">EKLE</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal Et</button>
+                    <button type="submit" class="btn btn-primary">Satışa Ekle</button>
                 </div>
             </form>
         </div>
@@ -238,7 +237,7 @@
                                 switch (attr.type) {
                                     case 'Text':
                                         if (attr.name.toLowerCase() === "ölçü") {
-                                            html = `<textarea name="ProductAttributeDto.SizeOptionsRaw"
+                                            html = `<textarea name="ProductAttribute.SizeOptionsRaw"
                                                              class="form-control" rows="2"
                                                              placeholder="Örn: 100x140, 100x160, 100x180"></textarea>`;
                                         } else {
