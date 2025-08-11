@@ -2,6 +2,7 @@
 using App.Core.Interfaces;
 using App.Core.Interfaces.Services.Attributes;
 using App.Core.Interfaces.UnitOfWork;
+using System.Threading.Tasks;
 
 namespace App.Services.Services.Attributes
 {
@@ -39,6 +40,13 @@ namespace App.Services.Services.Attributes
         public Task UpdateProductAttributeValueAsync(ProductAttributeValue productAttributeValue)
         {
             throw new NotImplementedException();
+        }
+
+        public async Task<IQueryable<ProductAttributeValue>> GetProductAttributeValueQueryableAsync()
+        {
+            var result = await  _productAttributeValueRepository.GetQueryable();
+
+            return result;
         }
     }
 }

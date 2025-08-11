@@ -1,76 +1,96 @@
+using App.Core.Entities.ProductManagment;
+using App.Core.Interfaces.Services.Attributes;
+using App.Core.Interfaces.Services.ProductManagement;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+using System.Threading.Tasks;
 
 namespace App.RazorPages.Pages.Urun
 {
     public class ProductDetailModel : PageModel
     {
+
+        private readonly IProductService productService;
+        private readonly IProductAttributeValue productAttributeValue;
+        private readonly IProductAttributeOption productAttributeOption;
+        private readonly ICategoryService categoryService;
+
+        public ProductDetailModel(IProductService productService, IProductAttributeValue productAttributeValue, IProductAttributeOption productAttributeOption, ICategoryService categoryService)
+        {
+            this.productService = productService;
+            this.productAttributeValue = productAttributeValue;
+            this.productAttributeOption = productAttributeOption;
+            this.categoryService = categoryService;
+        }
+
         public Product Product { get; set; }
-        public List<Product> RelatedProducts { get; set; }
+        public string CategoryName { get; set; } = default!;
+        public List<string> ProductSizes { get; set; }
+
 
         public async Task<IActionResult> OnGetAsync(int id)
         {
-            // Bu kýsýmda normalde veritabanýndan ürün bilgilerini çekersiniz
-            Product = GetProductById(id);
+            await GetProduct(id);
 
-            if (Product == null)
-            {
-                return NotFound();
-            }
-
-            RelatedProducts = GetRelatedProducts(Product.CategoryId, Product.Id);
 
             return Page();
         }
 
-        private Product GetProductById(int id)
+
+
+        public async Task GetProduct(int productId)
         {
-            // Demo data - gerçek uygulamada veritabanýndan çekilecek
-            return new Product
+            var product = await productService.GetProductByIdAsync(productId);
+
+            if (product == null)
             {
-                Id = id,
-                Name = "Þeffaf Masa Örtüsü",
-                ShortDescription = "Interdum a elit vestibulum in potenti urna cursus eu suspendisse adipiscing adipiscing quam ullamcorper a diam nam euismod adipiscing eleifend adipiscing odio.",
-                FullDescription = "<p>Elegantly designed white shoes collection that combines comfort with style. Made from premium materials, these shoes are perfect for both casual and formal occasions.</p><p>Features include:</p><ul><li>Premium leather construction</li><li>Comfortable cushioned sole</li><li>Breathable lining</li><li>Durable rubber outsole</li><li>Available in multiple sizes</li></ul>",
-                MainImage = "https://cdn.dsmcdn.com/mnresize/170/247/ty408/product/media/images/20220426/9/98163712/459195352/1/1_org_zoom.jpg",
-                Images = new List<string>
-                {
-                    "https://cdn.dsmcdn.com/mnresize/170/247/ty408/product/media/images/20220426/9/98163712/459195352/1/1_org_zoom.jpg",
-                    "https://woodmart.xtemos.com/wp-content/uploads/2017/04/minimalism-product6_2.jpg",
-                    "https://cdn.dsmcdn.com/mnresize/1200/1800/ty408/product/media/images/20220426/9/98163712/459195352/1/1_org_zoom.jpg",
-                    "https://woodmart.xtemos.com/wp-content/uploads/2017/04/minimalism-product6.jpg"
-                },
-                OriginalPrice = 159.00m,
-                SalePrice = 139.00m,
-                IsOnSale = false,
-                CategoryId = 1,
-                CategoryName = "Minimalism",
-                CategorySlug = "minimalism",
-                SKU = "SWC-001",
-                StockQuantity = 50,
-                Rating = 4,
-                ReviewCount = 23,
-                HasVariants = true,
-                Sizes = new List<string> { "100x140", "100x120", "100x180", "60x80", "90x90", "90x120", "120x60", "70x70" },
-                Colors = new List<ProductColor>
-                {
-                    new ProductColor { Name = "White", Value = "#FFFFFF" },
-                    new ProductColor { Name = "Black", Value = "#000000" },
-                    new ProductColor { Name = "Gray", Value = "#808080" }
-                },
-                Tags = new List<string> { "shoes", "minimalist", "comfortable", "premium" },
-                Specifications = new Dictionary<string, string>
-                {
-                    { "Material", "Premium Leather" },
-                    { "Sole", "Rubber" },
-                    { "Lining", "Breathable Fabric" },
-                    { "Weight", "350g" },
-                    { "Origin", "Made in Italy" },
-                    { "Care Instructions", "Clean with damp cloth" }
-                }
-            };
+                throw new Exception("Böyle bir ürün bulunamadý!");
+            }
+
+            Product = product;
+
+            await GetProductSizeAttribute(product.Id);
+
+            var category = await categoryService.GetCategoryByIdAsync(product.CategoryId);
+
+            CategoryName = category.Name;
         }
 
+
+
+        public async Task GetProductSizeAttribute(int productId)
+        {
+            ProductSizes = new List<string>();
+
+            var productAttributeValueQuery = await productAttributeValue
+                .GetProductAttributeValueQueryableAsync();
+
+            var productAttributeValues = productAttributeValueQuery
+                .Where(x => x.ProductId == productId)
+                .Include(x => x.ProductAttributeOption)
+                .ToList();
+
+            var values = productAttributeValues
+                .Select(x => x.ProductAttributeOption.Value)
+                .ToList();
+
+            foreach (var value in values)
+            {
+                ProductSizes.Add(value);
+            }
+        }
+
+
+
+
+        /*
+        private Product GetProductById(int id)
+        {
+        }
+        */
+
+        /*
         private List<Product> GetRelatedProducts(int categoryId, int currentProductId)
         {
             // Demo data - gerçek uygulamada veritabanýndan çekilecek
@@ -152,8 +172,12 @@ namespace App.RazorPages.Pages.Urun
                 }
             };
         }
+
+        */
     }
 
+
+    /*
     public class Product
     {
         public int Id { get; set; }
@@ -184,4 +208,6 @@ namespace App.RazorPages.Pages.Urun
         public string Name { get; set; }
         public string Value { get; set; }
     }
+
+    */
 }

@@ -15,18 +15,7 @@
         </div>
     </nav>
 
-    <!-- Product Navigation -->
-    <div class="container mt-3">
-        <div class="row">
-            <div class="col-12">
-                <div class="d-flex justify-content-between align-items-center">
-                    <a href="/" class="btn btn-outline-secondary btn-sm">
-                        <i class="fas fa-chevron-left me-1"></i> Alışverişe Devam Et
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
+
 
     <!-- Main Product Section -->
     <div class="container mt-4">
@@ -37,7 +26,7 @@
                     <!-- Main Image -->
                     <div class="main-image mb-3 position-relative">
                         <img id="mainProductImage"
-                             src="@Model.Product.MainImage"
+                             src="@Model.Product.FirstPhotoUrl"
                              alt="@Model.Product.Name"
                              class="img-fluid w-100 rounded shadow-sm"
                              style="height: 500px; object-fit: cover;">
@@ -50,10 +39,10 @@
                         </button>
 
                         <!-- Sale Badge -->
-                        @if (Model.Product.IsOnSale)
+                        @if (Model.Product.IsActive)
                         {
                             <span class="badge bg-danger position-absolute top-0 start-0 m-3 fs-6">
-                                SALE
+                                Satışta
                             </span>
                         }
                     </div>
@@ -61,7 +50,7 @@
                     <!-- Thumbnail Images -->
                     <div class="thumbnail-images">
                         <div class="row g-2">
-                            @foreach (var image in Model.Product.Images)
+                            @foreach (var image in Model.Product.FirstPhotoUrl)
                             {
                                 <div class="col-3">
                                     <img src="@image"
@@ -87,77 +76,46 @@
                         <div class="stars me-2">
                             @for (int i = 1; i <= 5; i++)
                             {
-                                @if (i <= Model.Product.Rating)
-                                {
-                                    <i class="fas fa-star text-warning"></i>
-                                }
-                                else
-                                {
-                                    <i class="far fa-star text-warning"></i>
-                                }
                             }
                         </div>
-                        <span class="text-muted">(@Model.Product.ReviewCount reviews)</span>
                     </div>
                      -->
 
                     <!-- Price -->
                     <div class="price-section mb-4">
-                        @if (Model.Product.IsOnSale)
+                        @if (Model.Product.IsActive)
                         {
                             <div class="d-flex align-items-baseline">
-                                <span class="h3 text-danger fw-bold me-3">@Model.Product.SalePrice.ToString("F2") TL</span>
-                                <span class="h5 text-muted text-decoration-line-through">@Model.Product.OriginalPrice.ToString("F2") TL</span>
+                                <span class="h3 text-danger fw-bold me-3">@Model.Product.DiscountPrice.ToString("F2") TL</span>
+                                <span class="h5 text-muted text-decoration-line-through">@Model.Product.RegularPrice.ToString("F2") TL</span>
                             </div>
                         }
                         else
                         {
-                            <span class="h3 text-primary fw-bold">@Model.Product.OriginalPrice.ToString("F2") TL</span>
+                            <span class="h3 text-primary fw-bold">@Model.Product.RegularPrice.ToString("F2") TL</span>
                         }
                     </div>
 
                     <!-- Product Description -->
                     <div class="description mb-4">
-                        <p class="text-muted">@Model.Product.ShortDescription</p>
+                        <p class="text-muted">@Model.Product.Description</p>
                     </div>
 
                     <!-- Product Options -->
-                    @if (Model.Product.HasVariants)
+                    @if (Model.CategoryName == "Tekstil")
                     {
                         <div class="product-options mb-4">
                             <!-- Size Selection -->
-                            @if (Model.Product.Sizes.Any())
-                            {
-                                <div class="mb-3">
-                                    <label class="form-label fw-semibold">Ölçü</label>
-                                    <div class="size-options">
-                                        @foreach (var size in Model.Product.Sizes)
-                                        {
-                                            <input type="radio" class="btn-check" name="size" id="size_@size" value="@size">
-                                            <label class="btn btn-outline-secondary me-2 mb-2" for="size_@size">@size</label>
-                                        }
-                                    </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Ölçü</label>
+                                <div class="size-options">
+                                    @foreach (var size in Model.ProductSizes)
+                                    {
+                                        <input type="radio" class="btn-check" name="size" id="size_@size" value="@size">
+                                        <label class="btn btn-outline-secondary me-2 mb-2" for="size_@size">@size</label>
+                                    }
                                 </div>
-                            }
-
-                            <!-- Color Selection -->
-                            @if (Model.Product.Colors.Any())
-                            {
-                                <div class="mb-3">
-                                    <label class="form-label fw-semibold">Renk</label>
-                                    <div class="color-options">
-                                        @foreach (var color in Model.Product.Colors)
-                                        {
-                                            <input type="radio" class="btn-check" name="color" id="color_@color.Value" value="@color.Value">
-                                            <label class="btn btn-outline-secondary me-2 mb-2" for="color_@color.Value">
-                                                <span class="color-swatch d-inline-block me-1"
-                                                      style="width: 15px; height: 15px; background-color: @color.Value; border-radius: 50%;"></span>
-                                                @color.Name
-                                            </label>
-                                        }
-                                    </div>
-                                </div>
-                            }
+                            </div>
                         </div>
                     }
 
@@ -171,7 +129,7 @@
                                         <button class="btn btn-outline-secondary" type="button" onclick="decreaseQuantity()">
                                             <i class="fas fa-minus"></i>
                                         </button>
-                                        <input type="number" class="form-control text-center" id="quantity" value="1" min="1" max="@Model.Product.StockQuantity">
+                                        <input type="number" class="form-control text-center" id="quantity" value="1" min="1" max="@Model.Product.Stock">
                                         <button class="btn btn-outline-secondary" type="button" onclick="increaseQuantity()">
                                             <i class="fas fa-plus"></i>
                                         </button>
@@ -206,24 +164,14 @@
                             <div class="col-12">
                                 <div class="meta-item mb-2">
                                     <span class="fw-semibold">Category:</span>
-                                    <a href="/category/@Model.Product.CategorySlug" class="text-decoration-none ms-2">
-                                        @Model.Product.CategoryName
+                                    <a href="/category/@Model.Product.Slug" class="text-decoration-none ms-2">
+                                        @Model.Product.Category
                                     </a>
                                 </div>
                                 <div class="meta-item mb-2">
                                     <span class="fw-semibold">SKU:</span>
-                                    <span class="ms-2 text-muted">@Model.Product.SKU</span>
+                                    <span class="ms-2 text-muted">3134</span>
                                 </div>
-                                @if (Model.Product.Tags.Any())
-                                {
-                                    <div class="meta-item mb-2">
-                                        <span class="fw-semibold">Tags:</span>
-                                        @foreach (var tag in Model.Product.Tags)
-                                        {
-                                            <span class="badge bg-light text-dark ms-1">@tag</span>
-                                        }
-                                    </div>
-                                }
                                 <div class="meta-item mb-3">
                                     <span class="fw-semibold">Share:</span>
                                     <div class="social-share d-inline-block ms-2">
@@ -262,36 +210,16 @@
                         </button>
                     </li>
 
-                    <!-- 
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">
-                            Reviews (@Model.Product.ReviewCount)
-                        </button>
-                    </li>
-                    -->
+
 
                 </ul>
                 <div class="tab-content mt-4" id="productTabsContent">
                     <div class="tab-pane fade show active" id="description" role="tabpanel">
                         <div class="p-4">
-                            @Html.Raw(Model.Product.FullDescription)
+                            @Html.Raw(Model.Product.Description)
                         </div>
                     </div>
-                    <div class="tab-pane fade" id="specifications" role="tabpanel">
-                        <div class="p-4">
-                            <div class="table-responsive">
-                                <table class="table table-striped">
-                                    @foreach (var spec in Model.Product.Specifications)
-                                    {
-                                        <tr>
-                                            <th scope="row" class="w-25">@spec.Key</th>
-                                            <td>@spec.Value</td>
-                                        </tr>
-                                    }
-                                </table>
-                            </div>
-                        </div>
-                    </div>
+                    
                     <div class="tab-pane fade" id="reviews" role="tabpanel">
                         <div class="p-4">
                             <!-- Reviews will be loaded here -->
@@ -308,57 +236,7 @@
         </div>
     </div>
 
-    <!-- Related Products -->
-    <div class="container mt-5">
-        <div class="row">
-            <div class="col-12">
-                <h3 class="mb-4">Related Products</h3>
-                <div class="row">
-                    @foreach (var relatedProduct in Model.RelatedProducts)
-                    {
-                        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-                            <div class="card h-100 border-0 shadow-sm">
-                                <div class="position-relative">
-                                    <img src="@relatedProduct.MainImage" class="card-img-top" alt="@relatedProduct.Name" style="height: 200px; object-fit: cover;">
-                                    @if (relatedProduct.IsOnSale)
-                                    {
-                                        <span class="badge bg-danger position-absolute top-0 start-0 m-2">SALE</span>
-                                    }
-                                    <div class="position-absolute top-0 end-0 m-2">
-                                        <button class="btn btn-sm btn-light rounded-circle" onclick="addToWishlist(@relatedProduct.Id)">
-                                            <i class="far fa-heart"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="card-body text-center">
-                                    <h6 class="card-title">
-                                        <a href="/product/@relatedProduct.Id" class="text-decoration-none text-dark">
-                                            @relatedProduct.Name
-                                        </a>
-                                    </h6>
-                                    <p class="card-text text-muted small">@relatedProduct.CategoryName</p>
-                                    <div class="price mb-2">
-                                        @if (relatedProduct.IsOnSale)
-                                        {
-                                            <span class="text-danger fw-bold">$@relatedProduct.SalePrice.ToString("F2")</span>
-                                            <span class="text-muted text-decoration-line-through ms-1">$@relatedProduct.OriginalPrice.ToString("F2")</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="text-primary fw-bold">$@relatedProduct.OriginalPrice.ToString("F2")</span>
-                                        }
-                                    </div>
-                                    <button class="btn btn-sm btn-primary" onclick="addToCart(@relatedProduct.Id)">
-                                        Add to Cart
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    }
-                </div>
-            </div>
-        </div>
-    </div>
+
 </div>
 
 <!-- Image Modal -->
@@ -370,7 +248,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-center">
-                <img id="modalImage" src="@Model.Product.MainImage" alt="@Model.Product.Name" class="img-fluid">
+                <img id="modalImage" src="@Model.Product.FirstPhotoUrl" alt="@Model.Product.Name" class="img-fluid">
             </div>
         </div>
     </div>
@@ -510,7 +388,7 @@
 
     function shareOnPinterest() {
         const url = encodeURIComponent(window.location.href);
-        const media = encodeURIComponent('@Model.Product.MainImage');
+        const media = encodeURIComponent('@Model.Product.FirstPhotoUrl');
         const description = encodeURIComponent('@Model.Product.Name');
         window.open(`https://pinterest.com/pin/create/button/?url=${url}&media=${media}&description=${description}`, '_blank');
     }
