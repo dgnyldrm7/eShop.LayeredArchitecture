@@ -4,7 +4,6 @@ using App.Core.Interfaces.Services.ProductManagement;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
-using System.Threading.Tasks;
 
 namespace App.RazorPages.Pages.Urun
 {
@@ -27,11 +26,22 @@ namespace App.RazorPages.Pages.Urun
         public Product Product { get; set; }
         public string CategoryName { get; set; } = default!;
         public List<string> ProductSizes { get; set; }
+        public List<string> ProductPhotos { get; set; }
 
 
         public async Task<IActionResult> OnGetAsync(int id)
         {
             await GetProduct(id);
+
+            var productQuery = await productService.GetQueryableProductAsync();
+
+            var urls = await productQuery!
+                .Where(p => p.Id == id)
+                .SelectMany(p => p.ProductPhotos!.Select(photo => photo.Url))
+                .ToListAsync();
+
+            ProductPhotos = urls;
+
 
 
             return Page();
@@ -41,14 +51,24 @@ namespace App.RazorPages.Pages.Urun
 
         public async Task GetProduct(int productId)
         {
-            var product = await productService.GetProductByIdAsync(productId);
+            var product = await productService.GetProductByIdAsync(productId);                 
 
             if (product == null)
             {
                 throw new Exception("Böyle bir ürün bulunamadý!");
             }
 
-            Product = product;
+            var productQuery = await productService.GetQueryableProductAsync();
+
+            var urls = await productQuery!
+                .Where(p => p.Id == productId)
+                .SelectMany(p => p.ProductPhotos!.Select(photo => photo.Url))
+                .ToListAsync();
+
+
+            Product = product!;
+
+            ProductPhotos = urls; //BURASI ÝYÝLEÞTÝRÝLEBÝLÝR!
 
             await GetProductSizeAttribute(product.Id);
 
@@ -80,134 +100,5 @@ namespace App.RazorPages.Pages.Urun
                 ProductSizes.Add(value);
             }
         }
-
-
-
-
-        /*
-        private Product GetProductById(int id)
-        {
-        }
-        */
-
-        /*
-        private List<Product> GetRelatedProducts(int categoryId, int currentProductId)
-        {
-            // Demo data - gerçek uygulamada veritabanýndan çekilecek
-            return new List<Product>
-            {
-                new Product
-                {
-                    Id = 2,
-                    Name = "Slatea suspendisse",
-                    MainImage = "https://woodmart.xtemos.com/wp-content/uploads/2017/04/minimalism-product1.jpg",
-                    OriginalPrice = 429.00m,
-                    SalePrice = 389.00m,
-                    IsOnSale = true,
-                    CategoryName = "Lighting"
-                },
-                new Product
-                {
-                    Id = 3,
-                    Name = "Dolor ad hac torquent",
-                    MainImage = "https://woodmart.xtemos.com/wp-content/uploads/2017/04/minimalism-product2.jpg",
-                    OriginalPrice = 225.00m,
-                    IsOnSale = false,
-                    CategoryName = "Clocks"
-                },
-                new Product
-                {
-                    Id = 4,
-                    Name = "Hanging lamp berlingo",
-                    MainImage = "https://woodmart.xtemos.com/wp-content/uploads/2017/04/minimalism-product3.jpg",
-                    OriginalPrice = 250.00m,
-                    SalePrice = 199.00m,
-                    IsOnSale = true,
-                    CategoryName = "Lighting"
-                },
-                new Product
-                {
-                    Id = 5,
-                    Name = "Minimalist Brown Back",
-                    MainImage = "https://woodmart.xtemos.com/wp-content/uploads/2017/04/minimalism-product4.jpg",
-                    OriginalPrice = 159.00m,
-                    IsOnSale = false,
-                    CategoryName = "Minimalism"
-                },
-                new Product
-                {
-                    Id = 6,
-                    Name = "Black Money Holder 2017",
-                    MainImage = "https://woodmart.xtemos.com/wp-content/uploads/2017/04/minimalism-product5.jpg",
-                    OriginalPrice = 159.00m,
-                    IsOnSale = false,
-                    CategoryName = "Minimalism"
-                },
-                new Product
-                {
-                    Id = 7,
-                    Name = "One Plus 3 Premium",
-                    MainImage = "https://woodmart.xtemos.com/wp-content/uploads/2017/04/minimalism-product7.jpg",
-                    OriginalPrice = 159.00m,
-                    IsOnSale = false,
-                    CategoryName = "Minimalism"
-                },
-                new Product
-                {
-                    Id = 8,
-                    Name = "White iPhone 7 Case",
-                    MainImage = "https://woodmart.xtemos.com/wp-content/uploads/2017/04/minimalism-product8.jpg",
-                    OriginalPrice = 159.00m,
-                    IsOnSale = false,
-                    CategoryName = "Minimalism"
-                },
-                new Product
-                {
-                    Id = 9,
-                    Name = "Stylish Brand Watches",
-                    MainImage = "https://woodmart.xtemos.com/wp-content/uploads/2017/04/minimalism-product9.jpg",
-                    OriginalPrice = 159.00m,
-                    IsOnSale = false,
-                    CategoryName = "Minimalism"
-                }
-            };
-        }
-
-        */
     }
-
-
-    /*
-    public class Product
-    {
-        public int Id { get; set; }
-        public string Name { get; set; }
-        public string ShortDescription { get; set; }
-        public string FullDescription { get; set; }
-        public string MainImage { get; set; }
-        public List<string> Images { get; set; } = new List<string>();
-        public decimal OriginalPrice { get; set; }
-        public decimal SalePrice { get; set; }
-        public bool IsOnSale { get; set; }
-        public int CategoryId { get; set; }
-        public string CategoryName { get; set; }
-        public string CategorySlug { get; set; }
-        public string SKU { get; set; }
-        public int StockQuantity { get; set; }
-        public int Rating { get; set; }
-        public int ReviewCount { get; set; }
-        public bool HasVariants { get; set; }
-        public List<string> Sizes { get; set; } = new List<string>();
-        public List<ProductColor> Colors { get; set; } = new List<ProductColor>();
-        public List<string> Tags { get; set; } = new List<string>();
-        public Dictionary<string, string> Specifications { get; set; } = new Dictionary<string, string>();
-    }
-
-    public class ProductColor
-    {
-        public string Name { get; set; }
-        public string Value { get; set; }
-    }
-
-    */
 }

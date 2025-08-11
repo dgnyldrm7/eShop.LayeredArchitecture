@@ -38,19 +38,12 @@
                             <i class="fas fa-search-plus"></i>
                         </button>
 
-                        <!-- Sale Badge -->
-                        @if (Model.Product.IsActive)
-                        {
-                            <span class="badge bg-danger position-absolute top-0 start-0 m-3 fs-6">
-                                Satışta
-                            </span>
-                        }
                     </div>
 
                     <!-- Thumbnail Images -->
                     <div class="thumbnail-images">
                         <div class="row g-2">
-                            @foreach (var image in Model.Product.FirstPhotoUrl)
+                            @foreach (var image in Model.ProductPhotos)
                             {
                                 <div class="col-3">
                                     <img src="@image"
@@ -62,6 +55,7 @@
                             }
                         </div>
                     </div>
+
                 </div>
             </div>
 
@@ -70,16 +64,6 @@
                 <div class="product-info">
                     <!-- Product Title -->
                     <h1 class="display-5 fw-bold mb-3">@Model.Product.Name</h1>
-
-                    <!-- Product Rating
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="stars me-2">
-                            @for (int i = 1; i <= 5; i++)
-                            {
-                            }
-                        </div>
-                    </div>
-                     -->
 
                     <!-- Price -->
                     <div class="price-section mb-4">
@@ -105,19 +89,19 @@
                     @if (Model.CategoryName == "Tekstil")
                     {
                         <div class="product-options mb-4">
-                            <!-- Size Selection -->
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold">Ölçü</label>
-                                <div class="size-options">
-                                    @foreach (var size in Model.ProductSizes)
-                                    {
-                                        <input type="radio" class="btn-check" name="size" id="size_@size" value="@size">
-                                        <label class="btn btn-outline-secondary me-2 mb-2" for="size_@size">@size</label>
-                                    }
-                                </div>
+                            <select class="form-select form-select-lg stylish-select" id="sizeSelect" name="size">
+                                <option selected disabled value="">Ölçü Seçin</option>
+                                @foreach (var size in Model.ProductSizes)
+                                {
+                                    <option value="@size">@size</option>
+                                }
+                            </select>
+                            <div id="sizeWarning" class="text-danger mt-2" style="display:none;">
+                                Sipariş vermek ya da favoriye eklemek için lütfen önce ölçü seçiniz.
                             </div>
                         </div>
                     }
+
 
                     <!-- Quantity and Add to Cart -->
                     <div class="purchase-section mb-4">
@@ -138,7 +122,7 @@
                             </div>
                             <div class="col-md-8">
                                 <label class="form-label fw-semibold">&nbsp;</label>
-                                <button class="btn btn-dark btn-lg w-100" onclick="addToCart()">
+                                <button class="btn btn-dark btn-lg w-100" id="btnAddToCart" onclick="addToCart()">
                                     <i class="fas fa-shopping-cart me-2"></i>
                                     Sepete Ekle
                                 </button>
@@ -150,7 +134,7 @@
                     <div class="action-buttons mb-4">
                         <div class="row g-2">
                             <div class="col-6">
-                                <button class="btn btn-outline-danger w-100" onclick="addToWishlist(@Model.Product.Id)">
+                                <button class="btn btn-outline-danger w-100" id="btnAddToWishlist" onclick="addToWishlist(@Model.Product.Id)">
                                     <i class="far fa-heart me-2"></i>
                                     Favorilere Ekle
                                 </button>
@@ -163,17 +147,17 @@
                         <div class="row">
                             <div class="col-12">
                                 <div class="meta-item mb-2">
-                                    <span class="fw-semibold">Category:</span>
+                                    <span class="fw-semibold">Kategori:</span>
                                     <a href="/category/@Model.Product.Slug" class="text-decoration-none ms-2">
-                                        @Model.Product.Category
+                                        @Model.Product.Category.Name
                                     </a>
                                 </div>
                                 <div class="meta-item mb-2">
-                                    <span class="fw-semibold">SKU:</span>
+                                    <span class="fw-semibold">Ürün Kodu:</span>
                                     <span class="ms-2 text-muted">3134</span>
                                 </div>
                                 <div class="meta-item mb-3">
-                                    <span class="fw-semibold">Share:</span>
+                                    <span class="fw-semibold">Diğerleriyle Paylaş:</span>
                                     <div class="social-share d-inline-block ms-2">
                                         <a href="#" class="btn btn-sm btn-outline-primary me-1" onclick="shareOnFacebook()">
                                             <i class="fab fa-facebook-f"></i>
@@ -415,4 +399,90 @@
         document.getElementById('reviewForm').reset();
         bootstrap.Modal.getInstance(document.getElementById('reviewModal')).hide();
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+        document.addEventListener('DOMContentLoaded', function () {
+        const categoryIsTekstil = '@Model.CategoryName' === 'Tekstil';
+
+        if (categoryIsTekstil) {
+            const sizeSelect = document.getElementById('sizeSelect');
+            const btnAddToCart = document.getElementById('btnAddToCart');
+            const btnAddToWishlist = document.getElementById('btnAddToWishlist');
+            const sizeWarning = document.getElementById('sizeWarning');
+
+            // Başlangıçta butonlar kapalı ve uyarı gizli (zaten disabled ve display:none)
+            // Ama ekstra güvenlik için kontrol yapalım:
+            if (!sizeSelect.value) {
+                btnAddToCart.disabled = true;
+                btnAddToWishlist.disabled = true;
+                sizeWarning.style.display = 'block';
+            }
+
+            sizeSelect.addEventListener('change', function () {
+                if (sizeSelect.value) {
+                    btnAddToCart.disabled = false;
+                    btnAddToWishlist.disabled = false;
+                    sizeWarning.style.display = 'none';
+                } else {
+                    btnAddToCart.disabled = true;
+                    btnAddToWishlist.disabled = true;
+                    sizeWarning.style.display = 'block';
+                }
+            });
+        } else {
+            // Tekstil değilse butonlar aktif olsun
+            const btnAddToCart = document.getElementById('btnAddToCart');
+            const btnAddToWishlist = document.getElementById('btnAddToWishlist');
+            if (btnAddToCart) btnAddToCart.disabled = false;
+            if (btnAddToWishlist) btnAddToWishlist.disabled = false;
+        }
+    });
+
+    // addToCart fonksiyonunda ölçü kontrolü yapalım
+    function addToCart(productId = @Model.Product.Id) {
+        const categoryIsTekstil = '@Model.CategoryName' === 'Tekstil';
+        if (categoryIsTekstil) {
+            const selectedSize = document.getElementById('sizeSelect').value;
+            if (!selectedSize) {
+                alert('Sipariş vermek ya da favoriye eklemek için lütfen önce ölçünüzü seçiniz.');
+                return;
+            }
+        }
+
+        const quantity = document.getElementById('quantity')?.value || 1;
+
+        console.log('Adding to cart:', {
+            productId: productId,
+            quantity: quantity,
+            size: categoryIsTekstil ? document.getElementById('sizeSelect').value : null,
+        });
+
+        alert('Ürün sepete eklendi!');
+    }
+
+    function addToWishlist(productId) {
+        const categoryIsTekstil = '@Model.CategoryName' === 'Tekstil';
+        if (categoryIsTekstil) {
+            const selectedSize = document.getElementById('sizeSelect').value;
+            if (!selectedSize) {
+                alert('Sipariş vermek ya da favoriye eklemek için lütfen önce ölçünüzü seçiniz.');
+                return;
+            }
+        }
+
+        console.log('Adding to wishlist:', productId);
+        alert('Ürün favorilere eklendi!');
+    }
+
 </script>

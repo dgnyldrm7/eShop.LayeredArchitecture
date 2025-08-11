@@ -118,10 +118,18 @@
 
                     <div class="col-md-6">
                         <label for="photos" class="form-label fw-semibold">Diğer Fotoğraflar</label>
-                        <input type="file" asp-for="AddProductForAdminDto.Photos" id="photos"
-                               class="form-control" accept="image/*" multiple />
-                        <div class="form-text">Birden fazla fotoğraf seçebilirsiniz</div>
+                        <input type="file"
+                               asp-for="AddProductForAdminDto.Photos"
+                               id="photos"
+                               class="form-control"
+                               accept="image/*"
+                               multiple
+                               title="Birden fazla fotoğraf seçmek için Ctrl (veya Mac'te Command) tuşunu basılı tutarak seçim yapabilirsiniz." />
+                        <div class="form-text text-primary fw-semibold">
+                            Birden fazla fotoğraf seçebilirsiniz. (Ctrl veya Shift tuşuyla çoklu seçim yapın)
+                        </div>
                     </div>
+
 
 
                     <div class="col-md-6">
@@ -142,7 +150,7 @@
                         <span asp-validation-for="AddProductForAdminDto.Product.Stock" class="text-danger"></span>
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-12">
                         <label asp-for="AddProductForAdminDto.Product.CategoryId" class="form-label">Kategori</label>
                         <select asp-for="AddProductForAdminDto.Product.CategoryId" class="form-select" id="category-select">
                             <option value="">Kategori Seçin</option>
@@ -154,8 +162,6 @@
                         <span asp-validation-for="AddProductForAdminDto.Product.CategoryId" class="text-danger"></span>
                     </div>
 
-
-                    <!-- Gizli alanlar -->
                     <input type="hidden" asp-for="AddProductForAdminDto.Product.SellerId" value="1" />
                     <input type="hidden" asp-for="AddProductForAdminDto.Product.BranName" value="morlido" />
                     <input type="hidden" asp-for="AddProductForAdminDto.Product.FirstPhotoUrl" value="https:test.com" />
@@ -166,7 +172,7 @@
 
                     <div class="col-md-12">
                         <label asp-for="AddProductForAdminDto.Product.Description" class="form-label">Açıklama</label>
-                        <textarea asp-for="AddProductForAdminDto.Product.Description" class="form-control" rows="3"></textarea>
+                        <textarea placeholder="Minimum 10 karakterli, maks 100 karakterli ürünü öne çıkarıcak ve müşteriye detaylı açıklayacak ifade girmeniz gerekmektedir." asp-for="AddProductForAdminDto.Product.Description" class="form-control" rows="3"></textarea>
                         <span asp-validation-for="AddProductForAdminDto.Product.Description" class="text-danger"></span>
                     </div>
 
@@ -237,7 +243,7 @@
                                 switch (attr.type) {
                                     case 'Text':
                                         if (attr.name.toLowerCase() === "ölçü") {
-                                            html = `<textarea name="ProductAttribute.SizeOptionsRaw"
+                                            html = `<textarea name="AddProductForAdminDto.ProductAttribute.SizeOptionsRaw"
                                                              class="form-control" rows="2"
                                                              placeholder="Örn: 100x140, 100x160, 100x180"></textarea>`;
                                         } else {

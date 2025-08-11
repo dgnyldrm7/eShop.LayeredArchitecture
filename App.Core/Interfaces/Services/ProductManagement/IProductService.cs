@@ -4,6 +4,7 @@ using App.Core.Entities.ProductManagment;
 namespace App.Core.Interfaces.Services.ProductManagement;
 public interface IProductService
 {
+    Task<IQueryable<Product>> GetQueryableProductAsync();
     Task<IEnumerable<Product>> GetAllProductsAsync();
     Task<Product?> GetProductByIdAsync(int id);
     Task UpdateProductAsync(Product product);

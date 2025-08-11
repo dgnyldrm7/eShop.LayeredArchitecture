@@ -4,6 +4,7 @@ using App.Core.Interfaces.Services.ProductManagement;
 using App.Core.Interfaces.UnitOfWork;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using _Product = App.Core.Entities.ProductManagment.Product;
 
 namespace App.Services.Services.Product
 {
@@ -94,6 +95,13 @@ namespace App.Services.Services.Product
             _productRepository.Add(product);
 
             await _unitOfWork.SaveChangesAsync();
+        }
+
+        public Task<IQueryable<_Product>> GetQueryableProductAsync()
+        {
+            var result = _productRepository.GetQueryable();
+
+            return result;
         }
     }
 }
