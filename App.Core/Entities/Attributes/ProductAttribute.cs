@@ -8,7 +8,7 @@ namespace App.Core.Entities.Attributes
     {
         public int CategoryId { get; set; }
         public string Name { get; set; } = default!;
-        public AttributeType Type { get; set; } // Enum: Text, Number, Select, MultiSelect, etc.
+        public AttributeType Type { get; set; }
 
         public Category? Category { get; set; }
         public List<ProductAttributeOption>? Options { get; set; }
