@@ -42,7 +42,7 @@
 
                     <!-- Thumbnail Images -->
                     <div class="thumbnail-images">
-                        <div class="row g-2">
+                        <div class="row g-2" id="thumbnailContainer" data-thumbnails='@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.ProductPhotos))'>
                             @foreach (var image in Model.ProductPhotos)
                             {
                                 <div class="col-3">
@@ -50,11 +50,12 @@
                                          alt="@Model.Product.Name"
                                          class="img-fluid w-100 rounded cursor-pointer thumbnail-img"
                                          style="height: 80px; object-fit: cover;"
-                                         onclick="changeMainImage('@image')">
+                                         onclick="swapWithMainImage('@image')">
                                 </div>
                             }
                         </div>
                     </div>
+
 
                 </div>
             </div>
@@ -80,10 +81,6 @@
                         }
                     </div>
 
-                    <!-- Product Description -->
-                    <div class="description mb-4">
-                        <p class="text-muted">@Model.Product.Description</p>
-                    </div>
 
                     <!-- Product Options -->
                     @if (Model.CategoryName == "Tekstil")
@@ -484,5 +481,77 @@
         console.log('Adding to wishlist:', productId);
         alert('Ürün favorilere eklendi!');
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        document.addEventListener('DOMContentLoaded', function () {
+        // Ana resmi ve thumbnail listesini başlat
+        let mainImageSrc = document.getElementById('mainProductImage').src;
+
+        // thumbnailContainer'dan JSON olarak thumbnail array'ini al
+        let thumbnailContainer = document.getElementById('thumbnailContainer');
+        let thumbnails = JSON.parse(thumbnailContainer.getAttribute('data-thumbnails'));
+
+        // thumbnail listesinde ana resim de varsa yerini değiştir
+        if (!thumbnails.includes(mainImageSrc)) {
+            thumbnails.unshift(mainImageSrc); // yoksa ekle başa
+        }
+
+        // Thumbnail listesini DOM'a çiz
+        function renderThumbnails() {
+            let html = '';
+            thumbnails.forEach(imgSrc => {
+                html += `
+                    <div class="col-3">
+                        <img src="${imgSrc}"
+                             alt="@Model.Product.Name"
+                             class="img-fluid w-100 rounded cursor-pointer thumbnail-img"
+                             style="height: 80px; object-fit: cover;"
+                             onclick="swapWithMainImage('${imgSrc}')">
+                    </div>`;
+            });
+            thumbnailContainer.innerHTML = html;
+        }
+
+        // Main image ve thumbnails yer değiştirme fonksiyonu
+        window.swapWithMainImage = function (clickedSrc) {
+            if (clickedSrc === mainImageSrc) return; // Aynı resme tıklanırsa yapma
+
+            // Main ve tıklanan thumbnail indexleri
+            const mainIndex = thumbnails.indexOf(mainImageSrc);
+            const clickedIndex = thumbnails.indexOf(clickedSrc);
+
+            // Yer değiştir
+            thumbnails[mainIndex] = clickedSrc;
+            thumbnails[clickedIndex] = mainImageSrc;
+
+            // Ana resmi değiştir
+            mainImageSrc = clickedSrc;
+            document.getElementById('mainProductImage').src = mainImageSrc;
+            document.getElementById('modalImage').src = mainImageSrc;
+
+            // Thumbnailları yeniden çiz
+            renderThumbnails();
+        };
+
+        renderThumbnails();
+    });
 
 </script>

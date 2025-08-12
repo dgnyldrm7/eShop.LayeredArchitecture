@@ -42,6 +42,7 @@ namespace App.RazorPages.Pages
         public async Task<IActionResult> OnGet(string couponCode)
         {
             var data = await _cartItemService.GetAllCartItemsAsync();
+            
             Items = data.ToList();
 
             if (!string.IsNullOrWhiteSpace(couponCode))

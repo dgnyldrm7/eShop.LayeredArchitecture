@@ -59,22 +59,22 @@
                             <tbody>
                                 @foreach (var item in Model.Items)
                                 {
-                                    <tr>
-                                        <td class="cart__product__item">
-                                            <img src="https://cdn.dsmcdn.com/mnresize/1200/1800/ty408/product/media/images/20220426/9/98163712/459195352/1/1_org_zoom.jpg" style="width: 90px; height: 90px;" alt="Ürün görseli" />
-                                            <div class="cart__product__item__title">
-                                                <h6>@item.Product!.Name</h6>
+                                     <tr class="align-middle hover-highlight">
+                                        <td class="cart__product__item d-flex align-items-center gap-3 ps-4">
+                                            <img src="@item.Product.FirstPhotoUrl" alt="Ürün görseli" class="rounded shadow-sm" style="width: 90px; height: 90px; object-fit: cover;" />
+                                            <div class="cart__product__item__title fw-semibold fs-6 text-truncate" style="max-width: 350px;">
+                                                @item.Product!.Name
                                             </div>
                                         </td>
-                                        <td class="cart__price">@item.Product.RegularPrice TL</td>
+                                        <td class="cart__price fw-semibold fs-6 text-black">@item.Product.RegularPrice.ToString("0.00") TL</td>
                                         <td class="cart__quantity">
-                                            <div class="pro-qty">
-                                                <input type="text" value="@item.Quantity" />
+                                            <div class="pro-qty d-inline-block" style="width:70px;">
+                                                <input type="text" value="@item.Quantity" class="form-control form-control-sm text-center" />
                                             </div>
                                         </td>
-                                        <td class="cart__total">@item.TotalPrice TL</td>
-                                        <td class="cart__close">
-                                            <span class="icon_close text-danger delete-cart-item" style="cursor:pointer" data-id="@item.Id"></span>
+                                        <td class="cart__total fw-semibold fs-6 text-black">@item.TotalPrice.ToString("0.00") TL</td>
+                                        <td class="cart__close text-center">
+                                            <span class="icon_close text-danger delete-cart-item fs-5" style="cursor:pointer;" data-id="@item.Id" title="Ürünü kaldır"></span>
                                         </td>
                                     </tr>
                                 }

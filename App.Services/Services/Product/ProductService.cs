@@ -28,7 +28,7 @@ namespace App.Services.Services.Product
         {
             var products = await _productRepository.GetAllAsync();
 
-            return products.OrderByDescending(x => x.Id); //Son eklenen ürün, yukarı çıkar!
+            return products.OrderByDescending(x => x.Id);
         }
 
         public async Task<Core.Entities.ProductManagment.Product?> GetProductByIdAsync(int id)
