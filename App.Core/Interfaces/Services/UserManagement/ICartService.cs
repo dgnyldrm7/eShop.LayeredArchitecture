@@ -7,6 +7,7 @@ namespace App.Core.Interfaces.Services.UserManagement
         Task<IEnumerable<Cart>> GetAllCartsAsync();
         Task<IQueryable<Cart>> GetQueryableCartsAsync();
         Task<Cart?> GetCartByIdAsync(int id);
+        Task<Cart?> GetCartByUserIdAsync(string userId);
         Task AddCartAsync(int productId);
         Task UpdateCartAsync(Cart cart);
         Task DeleteCartAsync(string userId);

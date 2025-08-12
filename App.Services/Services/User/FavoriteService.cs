@@ -98,7 +98,7 @@ namespace App.Services.Services.User
         }
 
 
-
+        //Favoriyi Update etmek!
         public async Task UpdateFavoriteAsync(Favorite favorite)
         {
             _favoriteRepository.Update(favorite);
@@ -151,6 +151,13 @@ namespace App.Services.Services.User
                 .Where(f => f.User!.Id == user.Id).Count();
 
             return favoriteCount;
+        }
+
+
+        //Favori kýsmýný queryable olarak ele alýyoruz!
+        public async Task<IQueryable<Favorite>> GetFavoritesQueryableAsync()
+        {
+            return await _favoriteRepository.GetQueryable();
         }
     }
 }

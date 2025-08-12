@@ -63,7 +63,8 @@
                                         <td class="cart__product__item d-flex align-items-center gap-3 ps-4">
                                             <img src="@item.Product.FirstPhotoUrl" alt="Ürün görseli" class="rounded shadow-sm" style="width: 90px; height: 90px; object-fit: cover;" />
                                             <div class="cart__product__item__title fw-semibold fs-6 text-truncate" style="max-width: 350px;">
-                                                @item.Product!.Name
+                                                @item.Product!.Name @item.SelectedVariant
+
                                             </div>
                                         </td>
                                         <td class="cart__price fw-semibold fs-6 text-black">@item.Product.RegularPrice.ToString("0.00") TL</td>

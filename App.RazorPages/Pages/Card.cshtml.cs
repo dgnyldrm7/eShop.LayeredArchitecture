@@ -6,6 +6,7 @@ using App.Services.Services.User;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 
 namespace App.RazorPages.Pages
@@ -42,8 +43,13 @@ namespace App.RazorPages.Pages
         public async Task<IActionResult> OnGet(string couponCode)
         {
             var data = await _cartItemService.GetAllCartItemsAsync();
-            
-            Items = data.ToList();
+
+            var test = await _cartItemService.GetQueryableCartItemsAsync();
+
+            var test2 = test.Include(c => c.Product.Category).ToList();
+
+            //Items = data.ToList();
+            Items = test2.ToList();
 
             if (!string.IsNullOrWhiteSpace(couponCode))
             {

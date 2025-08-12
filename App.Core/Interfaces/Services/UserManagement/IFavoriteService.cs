@@ -5,6 +5,7 @@ namespace App.Core.Interfaces.Services.UserManagement
     public interface IFavoriteService
     {
         Task<IEnumerable<Favorite>> GetAllFavoritesAsync();
+        Task<IQueryable<Favorite>> GetFavoritesQueryableAsync();
         Task<Favorite?> GetFavoriteByIdAsync(int id);
         Task<bool> AddFavoriteAsync(int productId);
         Task UpdateFavoriteAsync(Favorite favorite);

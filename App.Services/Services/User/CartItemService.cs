@@ -74,6 +74,7 @@ namespace App.Services.Services.User
         public async Task<CartItem?> GetCartItemByIdAsync(int id)
         {
             var query = await _cartItemRepository.GetQueryable();
+
             
             return await query
                 .Include(c => c.Product)

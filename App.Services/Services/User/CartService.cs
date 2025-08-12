@@ -186,5 +186,14 @@ namespace App.Services.Services.User
             return _cartRepository.GetQueryable();
         }
 
+        //Ýlgili kullanýcýnýn ýd'sine göre cartýný getirir!
+        public async Task<Cart?> GetCartByUserIdAsync(string userId)
+        {
+            var query = await GetQueryableCartsAsync();
+
+            var usersCart = await query.Where(x => x.UserId == userId).FirstOrDefaultAsync();
+
+            return usersCart;
+        }
     }
 }
