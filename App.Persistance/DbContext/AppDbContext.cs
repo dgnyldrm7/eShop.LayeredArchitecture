@@ -54,6 +54,7 @@ namespace App.Persistance.DbContext
         public DbSet<ProductAttribute> ProductAttributes { get; set; }
         public DbSet<ProductAttributeOption> ProductAttributeOptions { get; set; }
         public DbSet<ProductAttributeValue> ProductAttributeValues { get; set; }
+        public DbSet<ProductAttributePrice> ProductAttributePrices { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder builder)

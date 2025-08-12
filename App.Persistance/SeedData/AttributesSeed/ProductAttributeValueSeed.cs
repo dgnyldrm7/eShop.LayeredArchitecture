@@ -10,7 +10,7 @@ namespace App.Persistance.SeedData.AttributesSeed
         {
             builder.HasData(
                 new ProductAttributeValue { Id = 1, ProductId = 1, ProductAttributeId = 2, ProductAttributeOptionId = 5 },
-                new ProductAttributeValue { Id = 2, ProductId = 1, ProductAttributeId = 1, ProductAttributeOptionId = 3 }
+                new ProductAttributeValue { Id = 2, ProductId = 1, ProductAttributeId = 2, ProductAttributeOptionId = 6 }
                 );
         }
     }

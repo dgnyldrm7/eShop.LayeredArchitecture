@@ -30,4 +30,6 @@ public class Product : EntityBase<int>
     public List<Favorite>? Favorites { get; set; }
     public Category? Category { get; set; }
     public List<ProductAttributeValue>? AttributeValues { get; set; }
+    public ICollection<ProductAttributePrice> AttributePrices { get; set; } = new List<ProductAttributePrice>();
+
 }

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace App.Persistance.Migrations
 {
     /// <inheritdoc />
-    public partial class AddProductAttributesStructure : Migration
+    public partial class AddProductAttributePrice : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -502,6 +502,7 @@ namespace App.Persistance.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     CartId = table.Column<int>(type: "int", nullable: false),
                     ProductId = table.Column<int>(type: "int", nullable: false),
+                    SelectedVariant = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Quantity = table.Column<int>(type: "int", nullable: false),
                     TotalPrice = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
@@ -695,6 +696,34 @@ namespace App.Persistance.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ProductAttributePrices",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ProductId = table.Column<int>(type: "int", nullable: false),
+                    ProductAttributeOptionId = table.Column<int>(type: "int", nullable: false),
+                    Price = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ProductAttributePrices", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ProductAttributePrices_ProductAttributeOptions_ProductAttributeOptionId",
+                        column: x => x.ProductAttributeOptionId,
+                        principalTable: "ProductAttributeOptions",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ProductAttributePrices_Products_ProductId",
+                        column: x => x.ProductId,
+                        principalTable: "Products",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "ProductAttributeValues",
                 columns: table => new
                 {
@@ -803,12 +832,16 @@ namespace App.Persistance.Migrations
             migrationBuilder.InsertData(
                 table: "AspNetUsers",
                 columns: new[] { "Id", "AccessFailedCount", "Address", "BirthDate", "City", "ConcurrencyStamp", "CreatedDate", "District", "Email", "EmailConfirmed", "FirstName", "Gender", "IsActive", "LastLoginDate", "LastName", "LockoutEnabled", "LockoutEnd", "NormalizedEmail", "NormalizedUserName", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "PostalCode", "ProfileImageUrl", "SecurityStamp", "TwoFactorEnabled", "UserName" },
-                values: new object[] { "1", 0, null, null, null, "057da478-020f-42de-a9a0-284f74c380e6", new DateTime(2025, 8, 2, 5, 43, 36, 176, DateTimeKind.Utc).AddTicks(1612), null, "test@example.com", true, "Test", null, true, null, "User", false, null, "TEST@EXAMPLE.COM", "TESTUSER", "AQAAAAEAACcQAAAAEC4tNDZ4Q3kuvHQGgXV6mkzUayYGuXl0f3kRU6dPFE0Uj6gYX4ZmuCN6PMIqP6ZxDQ==", "+905551112233", true, null, null, "4ee93f52-31c7-4130-9862-1612465aaa47", false, "testuser" });
+                values: new object[] { "1", 0, null, null, null, "a7299bbe-73e4-4eb4-b2c8-79445d63e52a", new DateTime(2025, 8, 12, 17, 24, 52, 72, DateTimeKind.Utc).AddTicks(1306), null, "test@example.com", true, "Test", null, true, null, "User", false, null, "TEST@EXAMPLE.COM", "TESTUSER", "AQAAAAEAACcQAAAAEC4tNDZ4Q3kuvHQGgXV6mkzUayYGuXl0f3kRU6dPFE0Uj6gYX4ZmuCN6PMIqP6ZxDQ==", "+905551112233", true, null, null, "ae6c665d-b8bc-40ce-a1ff-0bb3a95dfec7", false, "testuser" });
 
             migrationBuilder.InsertData(
                 table: "Categories",
                 columns: new[] { "Id", "CreatedAt", "Name", "Slug" },
-                values: new object[] { 1, new DateTime(2025, 8, 2, 5, 43, 36, 160, DateTimeKind.Utc).AddTicks(3337), "Tekstil", "tekstil" });
+                values: new object[,]
+                {
+                    { 1, new DateTime(2025, 8, 12, 17, 24, 52, 59, DateTimeKind.Utc).AddTicks(2368), "Tekstil", "tekstil" },
+                    { 2, new DateTime(2025, 8, 12, 17, 24, 52, 59, DateTimeKind.Utc).AddTicks(3164), "Oda Kokusu", "oda-kokusu" }
+                });
 
             migrationBuilder.InsertData(
                 table: "Contacts",
@@ -818,136 +851,145 @@ namespace App.Persistance.Migrations
             migrationBuilder.InsertData(
                 table: "Moderators",
                 columns: new[] { "Id", "CreatedAt", "Email", "Name", "Password", "PhoneNumber", "Surname", "UserName" },
-                values: new object[] { 1, new DateTime(2025, 8, 2, 5, 43, 36, 170, DateTimeKind.Utc).AddTicks(1284), "hasanali@gmail.com", "Hasan", "password123", "1234567890", "Ali", "hasan" });
+                values: new object[] { 1, new DateTime(2025, 8, 12, 17, 24, 52, 66, DateTimeKind.Utc).AddTicks(3122), "hasanali@gmail.com", "Hasan", "password123", "1234567890", "Ali", "hasan" });
 
             migrationBuilder.InsertData(
                 table: "Sellers",
                 columns: new[] { "Id", "Address", "BannerUrl", "CreatedAt", "Email", "FirstName", "LastName", "LogoUrl", "Password", "Phone", "UserName" },
-                values: new object[] { 1, "123 Main St, City, Country", "https://example.com/banner.jpg", new DateTime(2025, 8, 2, 5, 43, 36, 171, DateTimeKind.Utc).AddTicks(274), "test@gmail.com", "John", "Doe", "https://example.com/logo.jpg", "password123", "1234567890", "johndoe" });
+                values: new object[] { 1, "123 Main St, City, Country", "https://example.com/banner.jpg", new DateTime(2025, 8, 12, 17, 24, 52, 67, DateTimeKind.Utc).AddTicks(481), "test@gmail.com", "John", "Doe", "https://example.com/logo.jpg", "password123", "1234567890", "johndoe" });
 
             migrationBuilder.InsertData(
                 table: "Shippings",
                 columns: new[] { "Id", "Address", "City", "CompanyName", "CreatedAt", "DeliveryDate", "OrderId", "ShippingDate", "State", "TrackingNumber", "ZipCode" },
-                values: new object[] { 1, "123 Main St, Springfield, IL", "Springfield", "MNG CARGO", new DateTime(2025, 8, 2, 5, 43, 36, 157, DateTimeKind.Utc).AddTicks(9771), new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "IL", "TRACK123456", "62701" });
+                values: new object[] { 1, "123 Main St, Springfield, IL", "Springfield", "MNG CARGO", new DateTime(2025, 8, 12, 17, 24, 52, 56, DateTimeKind.Utc).AddTicks(9308), new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "IL", "TRACK123456", "62701" });
 
             migrationBuilder.InsertData(
                 table: "Transactions",
                 columns: new[] { "Id", "Amount", "CreatedAt", "PaymentId", "Status", "TransactionDate" },
-                values: new object[] { 1, 150.00m, new DateTime(2025, 8, 2, 5, 43, 36, 159, DateTimeKind.Utc).AddTicks(1324), 1, 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) });
+                values: new object[] { 1, 150.00m, new DateTime(2025, 8, 12, 17, 24, 52, 57, DateTimeKind.Utc).AddTicks(8665), 1, 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified) });
 
             migrationBuilder.InsertData(
                 table: "Addresses",
                 columns: new[] { "Id", "City", "CreatedAt", "District", "IsDefault", "PhoneNumber", "ReceiverName", "Street", "Title", "UserId", "ZipCode" },
-                values: new object[] { 1, "New York", new DateTime(2025, 8, 2, 5, 43, 36, 172, DateTimeKind.Utc).AddTicks(207), "Manhattan", true, "123-456-7890", "John Doe", "5th Avenue", "Ev Adresim", "1", "10001" });
+                values: new object[] { 1, "New York", new DateTime(2025, 8, 12, 17, 24, 52, 68, DateTimeKind.Utc).AddTicks(1042), "Manhattan", true, "123-456-7890", "John Doe", "5th Avenue", "Ev Adresim", "1", "10001" });
 
             migrationBuilder.InsertData(
                 table: "Carts",
                 columns: new[] { "Id", "CreatedAt", "UserId" },
-                values: new object[] { 1, new DateTime(2025, 8, 2, 5, 43, 36, 177, DateTimeKind.Utc).AddTicks(6286), "1" });
+                values: new object[] { 1, new DateTime(2025, 8, 12, 17, 24, 52, 73, DateTimeKind.Utc).AddTicks(6202), "1" });
 
             migrationBuilder.InsertData(
                 table: "Coupons",
                 columns: new[] { "Id", "Code", "CreatedAt", "Description", "DiscountAmount", "DiscountType", "EndDate", "IsActive", "MinimumOrderAmount", "SellerId", "StartDate", "Title", "UsageLimit", "UsedCount" },
                 values: new object[,]
                 {
-                    { 1, "COUPON100", new DateTime(2025, 8, 2, 5, 43, 36, 167, DateTimeKind.Utc).AddTicks(2984), null, 100m, "Amount", new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), true, null, 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), null, 10, 0 },
-                    { 2, "dogan50", new DateTime(2025, 8, 2, 5, 43, 36, 167, DateTimeKind.Utc).AddTicks(5743), null, 50m, "Amount", new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), true, null, 1, new DateTime(2025, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), null, 4, 0 },
-                    { 3, "test20", new DateTime(2025, 8, 2, 5, 43, 36, 167, DateTimeKind.Utc).AddTicks(5748), null, 20m, "Amount", new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), true, null, 1, new DateTime(2025, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), null, 1, 0 }
+                    { 1, "COUPON100", new DateTime(2025, 8, 12, 17, 24, 52, 63, DateTimeKind.Utc).AddTicks(9777), null, 100m, "Amount", new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), true, null, 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), null, 10, 0 },
+                    { 2, "dogan50", new DateTime(2025, 8, 12, 17, 24, 52, 64, DateTimeKind.Utc).AddTicks(3141), null, 50m, "Amount", new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), true, null, 1, new DateTime(2025, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), null, 4, 0 },
+                    { 3, "test20", new DateTime(2025, 8, 12, 17, 24, 52, 64, DateTimeKind.Utc).AddTicks(3148), null, 20m, "Amount", new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), true, null, 1, new DateTime(2025, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), null, 1, 0 }
                 });
 
             migrationBuilder.InsertData(
                 table: "Payments",
                 columns: new[] { "Id", "CreatedAt", "OrderId", "PaymentDate", "PaymentMethod", "Status", "TransactionId" },
-                values: new object[] { 1, new DateTime(2025, 8, 2, 5, 43, 36, 157, DateTimeKind.Utc).AddTicks(446), 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 0, 5, 1 });
+                values: new object[] { 1, new DateTime(2025, 8, 12, 17, 24, 52, 55, DateTimeKind.Utc).AddTicks(9187), 1, new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 0, 5, 1 });
 
             migrationBuilder.InsertData(
                 table: "ProductAttributes",
                 columns: new[] { "Id", "CategoryId", "CreatedAt", "Name", "Type" },
                 values: new object[,]
                 {
-                    { 1, 1, new DateTime(2025, 8, 2, 5, 43, 36, 152, DateTimeKind.Utc).AddTicks(9805), "Renk", 0 },
-                    { 2, 1, new DateTime(2025, 8, 2, 5, 43, 36, 153, DateTimeKind.Utc).AddTicks(547), "Ölçü", 0 },
-                    { 3, 1, new DateTime(2025, 8, 2, 5, 43, 36, 153, DateTimeKind.Utc).AddTicks(549), "Cins", 0 },
-                    { 4, 1, new DateTime(2025, 8, 2, 5, 43, 36, 153, DateTimeKind.Utc).AddTicks(597), "Alkol Durumu", 0 },
-                    { 5, 1, new DateTime(2025, 8, 2, 5, 43, 36, 153, DateTimeKind.Utc).AddTicks(599), "Desen", 0 },
-                    { 6, 1, new DateTime(2025, 8, 2, 5, 43, 36, 153, DateTimeKind.Utc).AddTicks(600), "Kumaş Tipi", 0 }
+                    { 1, 2, new DateTime(2025, 8, 12, 17, 24, 52, 51, DateTimeKind.Utc).AddTicks(8379), "Renk", 0 },
+                    { 2, 1, new DateTime(2025, 8, 12, 17, 24, 52, 52, DateTimeKind.Utc).AddTicks(506), "Ölçü", 0 },
+                    { 3, 2, new DateTime(2025, 8, 12, 17, 24, 52, 52, DateTimeKind.Utc).AddTicks(511), "Cins", 0 },
+                    { 4, 2, new DateTime(2025, 8, 12, 17, 24, 52, 52, DateTimeKind.Utc).AddTicks(514), "Alkol Durumu", 0 },
+                    { 5, 2, new DateTime(2025, 8, 12, 17, 24, 52, 52, DateTimeKind.Utc).AddTicks(605), "Desen", 0 },
+                    { 6, 2, new DateTime(2025, 8, 12, 17, 24, 52, 52, DateTimeKind.Utc).AddTicks(607), "Kumaş Tipi", 0 }
                 });
 
             migrationBuilder.InsertData(
                 table: "Products",
                 columns: new[] { "Id", "BranName", "CategoryId", "CreatedAt", "Description", "DiscountPrice", "FirstPhotoUrl", "IsActive", "IsShippingFree", "Name", "RegularPrice", "SellerId", "Slug", "Stock" },
-                values: new object[] { 1, "Brand A", 1, new DateTime(2025, 8, 2, 5, 43, 36, 162, DateTimeKind.Utc).AddTicks(2356), "Description for Product 1", 19.99m, "https://example.com/product1.jpg", true, false, "Product 1", 29.99m, 1, "product-1", 100 });
+                values: new object[] { 1, "Brand A", 1, new DateTime(2025, 8, 12, 17, 24, 52, 61, DateTimeKind.Utc).AddTicks(2366), "Description for Product 1", 19.99m, "https://example.com/product1.jpg", true, false, "Product 1", 29.99m, 1, "product-1", 100 });
 
             migrationBuilder.InsertData(
                 table: "CartItems",
-                columns: new[] { "Id", "CartId", "CreatedAt", "ProductId", "Quantity", "TotalPrice" },
-                values: new object[] { 1, 1, new DateTime(2025, 8, 2, 5, 43, 36, 176, DateTimeKind.Utc).AddTicks(9442), 1, 2, 300m });
+                columns: new[] { "Id", "CartId", "CreatedAt", "ProductId", "Quantity", "SelectedVariant", "TotalPrice" },
+                values: new object[] { 1, 1, new DateTime(2025, 8, 12, 17, 24, 52, 72, DateTimeKind.Utc).AddTicks(9518), 1, 2, null, 300m });
 
             migrationBuilder.InsertData(
                 table: "Comments",
                 columns: new[] { "Id", "CreatedAt", "Message", "ProductId", "UserId" },
-                values: new object[] { 1, new DateTime(2025, 8, 2, 5, 43, 36, 160, DateTimeKind.Utc).AddTicks(9095), "Bu ürün çok güzel, tavsiye ederim.", 1, "1" });
+                values: new object[] { 1, new DateTime(2025, 8, 12, 17, 24, 52, 59, DateTimeKind.Utc).AddTicks(8380), "Bu ürün çok güzel, tavsiye ederim.", 1, "1" });
 
             migrationBuilder.InsertData(
                 table: "Favorites",
                 columns: new[] { "Id", "CreatedAt", "ProductId", "UserId" },
-                values: new object[] { 1, new DateTime(2025, 8, 2, 5, 43, 36, 178, DateTimeKind.Utc).AddTicks(1931), 1, "1" });
+                values: new object[] { 1, new DateTime(2025, 8, 12, 17, 24, 52, 74, DateTimeKind.Utc).AddTicks(1474), 1, "1" });
 
             migrationBuilder.InsertData(
                 table: "Orders",
                 columns: new[] { "Id", "CreatedAt", "OrderDate", "PaymentId", "ShippingId", "Status", "TotalAmount", "UserId" },
-                values: new object[] { 1, new DateTime(2025, 8, 2, 5, 43, 36, 156, DateTimeKind.Utc).AddTicks(1088), new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, 1, 1, 100.00m, "1" });
+                values: new object[] { 1, new DateTime(2025, 8, 12, 17, 24, 52, 54, DateTimeKind.Utc).AddTicks(8526), new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), 1, 1, 1, 100.00m, "1" });
 
             migrationBuilder.InsertData(
                 table: "ProductAttributeOptions",
                 columns: new[] { "Id", "CreatedAt", "ProductAttributeId", "Value" },
                 values: new object[,]
                 {
-                    { 1, new DateTime(2025, 8, 2, 5, 43, 36, 151, DateTimeKind.Utc).AddTicks(321), 4, "Alkollü" },
-                    { 2, new DateTime(2025, 8, 2, 5, 43, 36, 151, DateTimeKind.Utc).AddTicks(2172), 4, "Alkolsüz" },
-                    { 3, new DateTime(2025, 8, 2, 5, 43, 36, 151, DateTimeKind.Utc).AddTicks(2175), 1, "Kırmızı" },
-                    { 4, new DateTime(2025, 8, 2, 5, 43, 36, 151, DateTimeKind.Utc).AddTicks(2176), 1, "Mavi" },
-                    { 5, new DateTime(2025, 8, 2, 5, 43, 36, 151, DateTimeKind.Utc).AddTicks(2178), 2, "100x200" },
-                    { 6, new DateTime(2025, 8, 2, 5, 43, 36, 151, DateTimeKind.Utc).AddTicks(2179), 2, "150x250" }
+                    { 1, new DateTime(2025, 8, 12, 17, 24, 52, 47, DateTimeKind.Utc).AddTicks(6937), 4, "Alkollü" },
+                    { 2, new DateTime(2025, 8, 12, 17, 24, 52, 48, DateTimeKind.Utc).AddTicks(329), 4, "Alkolsüz" },
+                    { 3, new DateTime(2025, 8, 12, 17, 24, 52, 48, DateTimeKind.Utc).AddTicks(333), 1, "Kırmızı" },
+                    { 4, new DateTime(2025, 8, 12, 17, 24, 52, 48, DateTimeKind.Utc).AddTicks(335), 1, "Mavi" },
+                    { 5, new DateTime(2025, 8, 12, 17, 24, 52, 48, DateTimeKind.Utc).AddTicks(337), 2, "100x120" },
+                    { 6, new DateTime(2025, 8, 12, 17, 24, 52, 48, DateTimeKind.Utc).AddTicks(342), 2, "50x120" }
                 });
 
             migrationBuilder.InsertData(
                 table: "ProductPhotos",
                 columns: new[] { "Id", "CreatedAt", "ProductId", "Url" },
-                values: new object[] { 1, new DateTime(2025, 8, 2, 5, 43, 36, 161, DateTimeKind.Utc).AddTicks(5547), 1, "https://example.com/photo1.jpg" });
+                values: new object[] { 1, new DateTime(2025, 8, 12, 17, 24, 52, 60, DateTimeKind.Utc).AddTicks(4645), 1, "https://example.com/photo1.jpg" });
 
             migrationBuilder.InsertData(
                 table: "Questions",
                 columns: new[] { "Id", "AnswerId", "CreatedAt", "IsAnswered", "Message", "ProductId", "UserId" },
-                values: new object[] { 1, 1, new DateTime(2025, 8, 2, 5, 43, 36, 163, DateTimeKind.Utc).AddTicks(2358), true, "Bu ürün orijinal mi?", 1, "1" });
+                values: new object[] { 1, 1, new DateTime(2025, 8, 12, 17, 24, 52, 62, DateTimeKind.Utc).AddTicks(2313), true, "Bu ürün orijinal mi?", 1, "1" });
 
             migrationBuilder.InsertData(
                 table: "Ratings",
                 columns: new[] { "Id", "CreatedAt", "ProductId", "Score", "UserId" },
-                values: new object[] { 1, new DateTime(2025, 8, 2, 5, 43, 36, 166, DateTimeKind.Utc).AddTicks(2607), 1, 5, "1" });
+                values: new object[] { 1, new DateTime(2025, 8, 12, 17, 24, 52, 62, DateTimeKind.Utc).AddTicks(9219), 1, 5, "1" });
 
             migrationBuilder.InsertData(
                 table: "UserCoupons",
                 columns: new[] { "Id", "AssignedDate", "CouponId", "CreatedAt", "IsUsed", "UsedDate", "UserId" },
-                values: new object[] { 1, new DateTime(2025, 8, 2, 5, 43, 36, 168, DateTimeKind.Utc).AddTicks(3866), 1, new DateTime(2025, 8, 2, 5, 43, 36, 168, DateTimeKind.Utc).AddTicks(2849), false, null, "1" });
+                values: new object[] { 1, new DateTime(2025, 8, 12, 17, 24, 52, 64, DateTimeKind.Utc).AddTicks(9820), 1, new DateTime(2025, 8, 12, 17, 24, 52, 64, DateTimeKind.Utc).AddTicks(8667), false, null, "1" });
 
             migrationBuilder.InsertData(
                 table: "Answers",
                 columns: new[] { "Id", "CreatedAt", "Message", "QuestionId", "SellerId" },
-                values: new object[] { 1, new DateTime(2025, 8, 2, 5, 43, 36, 159, DateTimeKind.Utc).AddTicks(7964), "Evet, bu ürün yeşil renklidir efendim !!", 1, 1 });
+                values: new object[] { 1, new DateTime(2025, 8, 12, 17, 24, 52, 58, DateTimeKind.Utc).AddTicks(5705), "Evet, bu ürün yeşil renklidir efendim !!", 1, 1 });
 
             migrationBuilder.InsertData(
                 table: "OrderItems",
                 columns: new[] { "Id", "CreatedAt", "OrderId", "ProductId", "ProductPrice", "Quantity" },
-                values: new object[] { 1, new DateTime(2025, 8, 2, 5, 43, 36, 155, DateTimeKind.Utc).AddTicks(1215), 1, 1, 50.00m, 2 });
+                values: new object[] { 1, new DateTime(2025, 8, 12, 17, 24, 52, 53, DateTimeKind.Utc).AddTicks(8238), 1, 1, 50.00m, 2 });
+
+            migrationBuilder.InsertData(
+                table: "ProductAttributePrices",
+                columns: new[] { "Id", "CreatedAt", "Price", "ProductAttributeOptionId", "ProductId" },
+                values: new object[,]
+                {
+                    { 1, new DateTime(2025, 8, 12, 17, 24, 52, 50, DateTimeKind.Utc).AddTicks(5772), 100.00m, 5, 1 },
+                    { 2, new DateTime(2025, 8, 12, 17, 24, 52, 50, DateTimeKind.Utc).AddTicks(7683), 50.00m, 6, 1 }
+                });
 
             migrationBuilder.InsertData(
                 table: "ProductAttributeValues",
                 columns: new[] { "Id", "CreatedAt", "ProductAttributeId", "ProductAttributeId1", "ProductAttributeOptionId", "ProductId" },
                 values: new object[,]
                 {
-                    { 1, new DateTime(2025, 8, 2, 5, 43, 36, 153, DateTimeKind.Utc).AddTicks(7933), 2, null, 5, 1 },
-                    { 2, new DateTime(2025, 8, 2, 5, 43, 36, 153, DateTimeKind.Utc).AddTicks(9233), 1, null, 3, 1 }
+                    { 1, new DateTime(2025, 8, 12, 17, 24, 52, 52, DateTimeKind.Utc).AddTicks(9919), 2, null, 5, 1 },
+                    { 2, new DateTime(2025, 8, 12, 17, 24, 52, 53, DateTimeKind.Utc).AddTicks(1411), 2, null, 6, 1 }
                 });
 
             migrationBuilder.CreateIndex(
@@ -1086,6 +1128,16 @@ namespace App.Persistance.Migrations
                 column: "ProductAttributeId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ProductAttributePrices_ProductAttributeOptionId",
+                table: "ProductAttributePrices",
+                column: "ProductAttributeOptionId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProductAttributePrices_ProductId",
+                table: "ProductAttributePrices",
+                column: "ProductId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ProductAttributes_CategoryId",
                 table: "ProductAttributes",
                 column: "CategoryId");
@@ -1197,6 +1249,9 @@ namespace App.Persistance.Migrations
 
             migrationBuilder.DropTable(
                 name: "OrderItems");
+
+            migrationBuilder.DropTable(
+                name: "ProductAttributePrices");
 
             migrationBuilder.DropTable(
                 name: "ProductAttributeValues");

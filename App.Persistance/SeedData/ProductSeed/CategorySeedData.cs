@@ -14,6 +14,12 @@ namespace App.Persistance.SeedData.ProductSeed
                 Id = 1,
                 Name = "Tekstil",
                 Slug = "tekstil"
+            },
+            new Category
+            {
+                Id = 2,
+                Name = "Oda Kokusu",
+                Slug = "oda-kokusu"
             }
         );
         }

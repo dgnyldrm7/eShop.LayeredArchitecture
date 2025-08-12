@@ -48,6 +48,7 @@ namespace App.Services.Extensions
             builder.Services.AddScoped<IProductAttributeOption, ProductAttributeOptionService>();
             builder.Services.AddScoped<IProductAttribute, ProductAttributeService>();
             builder.Services.AddScoped<IProductAttributeValue, ProductAttributeValueService>();
+            builder.Services.AddScoped<IProductPriceService, ProductPriceService>();
 
 
             // Email Service
