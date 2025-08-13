@@ -2,7 +2,17 @@
 {
     public class ProductAttributeDto
     {
+        public List<ProductSizePriceDto> SizePrice { get; set; } = new();
+
+    }
+
+
+
+    public class ProductSizePriceDto
+    {
         public string SizeOptionsRaw { get; set; } = string.Empty;
+
+        public decimal Price { get; set; }
 
         public IEnumerable<string> SizeOptions =>
             SizeOptionsRaw?

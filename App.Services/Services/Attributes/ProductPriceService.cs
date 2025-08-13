@@ -16,7 +16,8 @@ namespace App.Services.Services.Attributes
             this.unitOfWork = unitOfWork;
             _productAttributePriceRepository = productAttributePriceRepository;
         }
-        public async Task<decimal?> GetPriceAsync(int productId, int optionId)
+
+        public async Task<decimal?> GetPriceAsync(int productId, int? optionId)
         {
             var productAttributePricesQuery = await _productAttributePriceRepository.GetQueryable();
 
@@ -26,6 +27,17 @@ namespace App.Services.Services.Attributes
                 .FirstOrDefaultAsync();
 
             return price;                
+        }
+
+        public Task<IQueryable<ProductAttributePrice>> GetProductPriceQueryableAsync()
+        {
+            throw new NotImplementedException();
+        }
+
+
+        public async Task AddProductPriceAsync(ProductAttributePrice productAttributePrice)
+        {
+            _productAttributePriceRepository.Add(productAttributePrice);
         }
     }
 }

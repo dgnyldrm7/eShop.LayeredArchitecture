@@ -1,5 +1,6 @@
-using App.Core.Entities.UserManagment;
+ï»¿using App.Core.Entities.UserManagment;
 using App.Core.Interfaces;
+using App.Core.Interfaces.Services.Attributes;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Infrastructure.User;
@@ -12,25 +13,28 @@ namespace App.Services.Services.User
     {
         private readonly ILogger<CartService> _logger;
         private readonly IGenericRepository<Cart> _cartRepository;
-        private readonly IGenericRepository<App.Core.Entities.ProductManagment.Product> _productRepository; // Ürünleri almak için repository
+        private readonly IGenericRepository<App.Core.Entities.ProductManagment.Product> _productRepository; // ÃœrÃ¼nleri almak iÃ§in repository
         private readonly IUnitOfWork _unitOfWork;
         private readonly UserService userService;
+        private readonly IProductPriceService productPriceService;
 
         public CartService(
             IGenericRepository<Cart> cartRepository,
             ILogger<CartService> logger,
             IUnitOfWork unitOfWork,
             UserService userService,
-            IGenericRepository<Core.Entities.ProductManagment.Product> productRepository)
+            IGenericRepository<Core.Entities.ProductManagment.Product> productRepository,
+            IProductPriceService productPriceService)
         {
             _cartRepository = cartRepository;
             _logger = logger;
             _unitOfWork = unitOfWork;
             this.userService = userService;
             _productRepository = productRepository;
+            this.productPriceService = productPriceService;
         }
 
-        //Kullanıcının kartını getirir.
+        //KullanÄ±cÄ±nÄ±n kartÄ±nÄ± getirir.
         public async Task<IEnumerable<Cart>> GetAllCartsAsync()
         {
             var query = await _cartRepository.GetQueryable();
@@ -47,7 +51,7 @@ namespace App.Services.Services.User
 
             if (user == null)
             {
-                throw new UnauthorizedAccessException("Kullanıcı bulunamadı.");
+                throw new UnauthorizedAccessException("KullanÄ±cÄ± bulunamadÄ±.");
             }
 
             var cartQuery = await _cartRepository.GetQueryable();
@@ -75,7 +79,7 @@ namespace App.Services.Services.User
 
             if (existingItem == null)
             {
-                throw new UnauthorizedAccessException("Kullanıcı bulunamadı.");
+                throw new UnauthorizedAccessException("KullanÄ±cÄ± bulunamadÄ±.");
             }
 
 
@@ -86,32 +90,27 @@ namespace App.Services.Services.User
         }
 
         /// <summary>
-        /// Sepete ürün ekler. Eğer kullanıcı giriş yapmamışsa UnauthorizedAccessException fırlatır. ProductId ile belirtilen ürün sepete eklenir. Eğer sepet yoksa yeni bir sepet oluşturulur.
+        /// Sepete Ã¼rÃ¼n ekler. EÄŸer kullanÄ±cÄ± giriÅŸ yapmamÄ±ÅŸsa UnauthorizedAccessException fÄ±rlatÄ±r. ProductId ile belirtilen Ã¼rÃ¼n sepete eklenir. EÄŸer sepet yoksa yeni bir sepet oluÅŸturulur.
         /// </summary>
         /// <param name="productId"></param>
         /// <returns></returns>
         /// <exception cref="UnauthorizedAccessException"></exception>
         /// <exception cref="Exception"></exception>
-        public async Task AddCartAsync(int productId)
+        public async Task AddCartAsync(int productId, int? optionId = null, decimal? price = null)
         {
             var user = await userService.GetCurrentUserAsync();
-
             if (user == null)
-            {
-                _logger.LogError("Kullanıcı bulunamadı.");
-                throw new UnauthorizedAccessException("Kullanıcı giriş yapmamış.");
-            }
+                throw new UnauthorizedAccessException("KullanÄ±cÄ± giriÅŸ yapmamÄ±ÅŸ.");
 
             var cartQuery = await _cartRepository.GetQueryable();
-
             var cart = await cartQuery
                 .Include(c => c.AppUser)
                 .Include(c => c.CartItems)!
-                .ThenInclude(ci => ci.Product)
+                    .ThenInclude(ci => ci.Product)
+                        .ThenInclude(p => p.Category)
                 .FirstOrDefaultAsync(c => c.AppUser!.Id == user.Id);
 
             var isNewCart = false;
-
             if (cart == null)
             {
                 cart = new Cart
@@ -120,42 +119,56 @@ namespace App.Services.Services.User
                     CreatedAt = DateTime.UtcNow,
                     CartItems = new List<CartItem>()
                 };
-
-                _cartRepository.Add(cart); // Yeni cart'ı ekledik
+                _cartRepository.Add(cart);
                 isNewCart = true;
             }
 
+            var product = await _productRepository.GetByIdAsync(productId);
+            if (product == null)
+                throw new Exception("ÃœrÃ¼n bulunamadÄ±.");
+
             var existingItem = cart.CartItems!
-                .FirstOrDefault(ci => ci.ProductId == productId);
+                .FirstOrDefault(ci => ci.ProductId == productId && ci.ProductAttributeOptionId == optionId);
+
+            decimal unitPrice;
+
+            // 1ï¸- EÄŸer optionId varsa her zaman productPriceService kullan
+            if (optionId.HasValue)
+            {
+                var productAttributePrice = await productPriceService.GetPriceAsync(productId, optionId.Value);
+                unitPrice = productAttributePrice ?? product.RegularPrice;
+            }
+            else
+            {
+                // 2ï¸- OptionId yoksa RegularPrice kullan
+                unitPrice = product.RegularPrice;
+            }
 
             if (existingItem != null)
             {
                 existingItem.Quantity += 1;
-                existingItem.TotalPrice = existingItem.Quantity * existingItem.Product!.RegularPrice;
+                existingItem.UnitPrice = unitPrice;
+                existingItem.TotalPrice = existingItem.Quantity * unitPrice;
             }
             else
             {
-                var product = await _productRepository.GetByIdAsync(productId);
-
-                if (product == null)
-                    throw new Exception("Ürün bulunamadı.");
-
                 cart.CartItems!.Add(new CartItem
                 {
                     ProductId = productId,
+                    ProductAttributeOptionId = optionId,
                     Quantity = 1,
-                    TotalPrice = product.RegularPrice,
+                    UnitPrice = unitPrice,
+                    TotalPrice = unitPrice
                 });
             }
 
-            // Sadece var olan cart'larda update yapılmalı
             if (!isNewCart)
-            {
                 _cartRepository.Update(cart);
-            }
 
             await _unitOfWork.SaveChangesAsync();
         }
+
+
 
         public async Task UpdateCartAsync(Cart cart)
         {
@@ -163,7 +176,7 @@ namespace App.Services.Services.User
             await _unitOfWork.SaveChangesAsync();
         }
 
-        //Müşterinin sepetini/cart'ını komple siler. CartItemler de direkt silinir!
+        //MÃ¼ÅŸterinin sepetini/cart'Ä±nÄ± komple siler. CartItemler de direkt silinir!
         public async Task DeleteCartAsync(string userId)
         {
             var user = await userService.GetCurrentUserAsync();
@@ -186,7 +199,7 @@ namespace App.Services.Services.User
             return _cartRepository.GetQueryable();
         }
 
-        //İlgili kullanıcının ıd'sine göre cartını getirir!
+        //Ä°lgili kullanÄ±cÄ±nÄ±n Ä±d'sine gÃ¶re cartÄ±nÄ± getirir!
         public async Task<Cart?> GetCartByUserIdAsync(string userId)
         {
             var query = await GetQueryableCartsAsync();

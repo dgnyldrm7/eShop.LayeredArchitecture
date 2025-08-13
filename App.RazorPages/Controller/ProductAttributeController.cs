@@ -37,6 +37,7 @@ namespace App.RazorPages.Controller
         }
 
 
+        //İlgili product/attribute'un price'ını çekebiliyoruz!
         [HttpGet("get-price")]
         public async Task<IActionResult> GetPrice(int productId, int optionId)
         {

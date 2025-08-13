@@ -81,8 +81,7 @@ namespace App.RazorPages.Pages
                     Name = fav.Product!.Name,
                     Description = fav.Product!.Description,
                     Price = fav.Product!.RegularPrice,
-                    ImageUrl = fav.Product.FirstPhotoUrl,
-                    SelectedVariant = matchingCartItem?.SelectedVariant ?? string.Empty
+                    ImageUrl = fav.Product.FirstPhotoUrl
                 };
             }).ToList();
 

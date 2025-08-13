@@ -1,4 +1,5 @@
-﻿using App.Core.DTOs.Product;
+﻿using App.Core.DTOs.Attributes;
+using App.Core.DTOs.Product;
 using App.Core.Entities.Attributes;
 using App.Core.Entities.ProductManagment;
 using App.Core.Interfaces.Services.Attributes;
@@ -18,8 +19,9 @@ namespace App.Services.Services.Seller
         private readonly ICategoryService categoryService;
         private readonly IUnitOfWork unitOfWork;
         private readonly IProductPhotoService photoService;
+        private readonly IProductPriceService productPriceService;
 
-        public AddProductService(IProductService productService, IProductAttribute productAttribute, IProductAttributeOption productAttributeOption, IProductAttributeValue productAttributeValue, IUnitOfWork unitOfWork, ICategoryService categoryService, IProductPhotoService photoService)
+        public AddProductService(IProductService productService, IProductAttribute productAttribute, IProductAttributeOption productAttributeOption, IProductAttributeValue productAttributeValue, IUnitOfWork unitOfWork, ICategoryService categoryService, IProductPhotoService photoService, IProductPriceService productPriceService)
         {
             this.productService = productService;
             _productAttribute = productAttribute;
@@ -28,28 +30,46 @@ namespace App.Services.Services.Seller
             this.unitOfWork = unitOfWork;
             this.categoryService = categoryService;
             this.photoService = photoService;
+            this.productPriceService = productPriceService;
         }
 
         //Attribute ekleme sistemi!
-        public async Task AddAttributeForProduct(_Product product, IEnumerable<string>? sizes)
+        public async Task AddAttributeForProduct(_Product product, IEnumerable<ProductSizePriceDto> sizePriceList)
         {
-            var productAttributeOption = new ProductAttributeOption
+            foreach (var sp in sizePriceList)
             {
-                ProductAttributeId = 2,
-                Value = string.Join(", ", sizes!)
-            };
-            await _productAttributeOption.AddProductAttributeOptionAsync(productAttributeOption);
-            await unitOfWork.SaveChangesAsync();
+                foreach (var size in sp.SizeOptions)
+                {
+                    // 1) Her ölçü için ProductAttributeOption ekle
+                    var productAttributeOption = new ProductAttributeOption
+                    {
+                        ProductAttributeId = 2,
+                        Value = size
+                    };
+                    await _productAttributeOption.AddProductAttributeOptionAsync(productAttributeOption);
+                    await unitOfWork.SaveChangesAsync();
 
-            var productAttributeValue = new ProductAttributeValue
-            {
-                ProductId = product.Id,
-                ProductAttributeId = 2,
-                ProductAttributeOptionId = productAttributeOption.Id
-            };
-            await _productAttributeValue.AddProductAttributeValueAsync(productAttributeValue);
+                    // 2) ProductAttributeValue ile ilişkilendir
+                    var productAttributeValue = new ProductAttributeValue
+                    {
+                        ProductId = product.Id,
+                        ProductAttributeId = 2,
+                        ProductAttributeOptionId = productAttributeOption.Id
+                    };
+                    await _productAttributeValue.AddProductAttributeValueAsync(productAttributeValue);
 
+                    // 3) Her ölçüye fiyat ekle
+                    var attributePrice = new ProductAttributePrice
+                    {
+                        ProductId = product.Id,
+                        ProductAttributeOptionId = productAttributeOption.Id,
+                        Price = sp.Price
+                    };
+                    await productPriceService.AddProductPriceAsync(attributePrice);
+                }
+            }
         }
+
 
         //Ürün için görsel kaydetme yolu!
         public async Task<string> SaveImageAsync(IFormFile file)
@@ -94,6 +114,7 @@ namespace App.Services.Services.Seller
 
                 await productService.AddProductAsync(dto.Product);
 
+                //Gelen ProductPhoro, birden fazla ifadeleri eklendi!
                 foreach(var photo in dto.Photos)
                 {
                     var photoUrl = await SaveImageAsync(photo);
@@ -114,18 +135,16 @@ namespace App.Services.Services.Seller
                 if(category!.Name == "Tekstil")
                 {
 
-                    foreach(var size in dto.ProductAttribute.SizeOptions)
-                    {
-                        await AddAttributeForProduct(dto.Product, new List<string> { size });
-                    }
+                    await AddAttributeForProduct(dto.Product, dto.ProductAttribute.SizePrice);
 
                     await unitOfWork.SaveChangesAsync();
                 }
                 else
                 {
                     string oneSize = "Farklı bir özellik";
+                    decimal test = 5;
 
-                    await AddAttributeForProduct(dto.Product, new List<string> { oneSize });
+                    await AddAttributeForProduct(dto.Product, dto.ProductAttribute.SizePrice);
 
                     await unitOfWork.SaveChangesAsync();
                 }

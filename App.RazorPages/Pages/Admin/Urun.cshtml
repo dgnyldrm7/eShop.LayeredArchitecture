@@ -243,9 +243,19 @@
                                 switch (attr.type) {
                                     case 'Text':
                                         if (attr.name.toLowerCase() === "ölçü") {
-                                            html = `<textarea name="AddProductForAdminDto.ProductAttribute.SizeOptionsRaw"
-                                                             class="form-control" rows="2"
-                                                             placeholder="Örn: 100x140, 100x160, 100x180"></textarea>`;
+                                             html = `
+                                                <div id="sizePriceContainer">
+                                                    <div class="input-group mb-2 size-price-row">
+                                                        <input type="text" name="AddProductForAdminDto.ProductAttribute.SizePrice[0].SizeOptionsRaw"
+                                                               class="form-control" placeholder="Örn: 100x140" />
+                                                        <input type="number" name="AddProductForAdminDto.ProductAttribute.SizePrice[0].Price"
+                                                               class="form-control" placeholder="Fiyat (TL)" step="0.01" />
+                                                        <button type="button" class="btn btn-success add-size-price">
+                                                            <i class="bi bi-plus"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            `;
                                         } else {
                                             html = `<input type="text" name="Attributes[${attr.id}]" class="form-control" />`;
                                         }
@@ -276,6 +286,63 @@
                 });
             }
         });
+
+
+
+
+
+
+
+
+
+
+
+
+
+        //Dinamik ekleme silme/Fiyatları!
+                document.addEventListener("click", function (e) {
+            if (e.target.closest(".add-size-price")) {
+                const container = document.getElementById("sizePriceContainer");
+                const index = container.querySelectorAll(".size-price-row").length;
+
+                const exampleSize = container.dataset.exampleSize || "100x140";
+                const examplePrice = container.dataset.examplePrice || "250.00";
+
+                const row = document.createElement("div");
+                row.classList.add("input-group", "mb-2", "size-price-row");
+                row.innerHTML = `
+                    <input type="text"
+                           name="AddProductForAdminDto.ProductAttribute.SizePrice[${index}].SizeOptionsRaw"
+                           class="form-control"
+                           placeholder="Örn: ${exampleSize}" />
+                    <input type="number"
+                           name="AddProductForAdminDto.ProductAttribute.SizePrice[${index}].Price"
+                           class="form-control"
+                           placeholder="Fiyat (Örn: ${examplePrice} TL)"
+                           step="0.01" />
+                    <button type="button" class="btn btn-danger remove-size-price">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                `;
+                container.appendChild(row);
+            }
+
+            if (e.target.closest(".remove-size-price")) {
+                const row = e.target.closest(".size-price-row");
+                row.remove();
+
+                const rows = document.querySelectorAll("#sizePriceContainer .size-price-row");
+                rows.forEach((r, i) => {
+                    r.querySelectorAll("input").forEach(input => {
+                        input.name = input.name.replace(/\[\d+\]/, `[${i}]`);
+                    });
+                });
+            }
+        });
+
+
+
+
     </script>
 }
 

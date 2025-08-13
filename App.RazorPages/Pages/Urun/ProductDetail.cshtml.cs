@@ -1,6 +1,8 @@
+using App.Core.DTOs.Attributes;
 using App.Core.Entities.ProductManagment;
 using App.Core.Interfaces.Services.Attributes;
 using App.Core.Interfaces.Services.ProductManagement;
+using App.Core.Interfaces.Services.UserManagement;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -14,18 +16,20 @@ namespace App.RazorPages.Pages.Urun
         private readonly IProductAttributeValue productAttributeValue;
         private readonly IProductAttributeOption productAttributeOption;
         private readonly ICategoryService categoryService;
+        private readonly ICartService cartService;
 
-        public ProductDetailModel(IProductService productService, IProductAttributeValue productAttributeValue, IProductAttributeOption productAttributeOption, ICategoryService categoryService)
+        public ProductDetailModel(IProductService productService, IProductAttributeValue productAttributeValue, IProductAttributeOption productAttributeOption, ICategoryService categoryService, ICartService cartService)
         {
             this.productService = productService;
             this.productAttributeValue = productAttributeValue;
             this.productAttributeOption = productAttributeOption;
             this.categoryService = categoryService;
+            this.cartService = cartService;
         }
 
         public Product Product { get; set; }
         public string CategoryName { get; set; } = default!;
-        public List<string> ProductSizes { get; set; }
+        public List<ProductSizeDto> ProductSizes { get; set; } = new();
         public List<string> ProductPhotos { get; set; }
 
 
@@ -43,6 +47,14 @@ namespace App.RazorPages.Pages.Urun
             ProductPhotos = urls;
 
 
+
+            return Page();
+        }
+
+
+        //Sepete ekleme modülünü eklicez!
+        public async Task<IActionResult> OnPostAsync()
+        {
 
             return Page();
         }
@@ -81,24 +93,23 @@ namespace App.RazorPages.Pages.Urun
 
         public async Task GetProductSizeAttribute(int productId)
         {
-            ProductSizes = new List<string>();
-
-            var productAttributeValueQuery = await productAttributeValue
-                .GetProductAttributeValueQueryableAsync();
+            var productAttributeValueQuery = await productAttributeValue.GetProductAttributeValueQueryableAsync();
 
             var productAttributeValues = productAttributeValueQuery
                 .Where(x => x.ProductId == productId)
                 .Include(x => x.ProductAttributeOption)
                 .ToList();
 
-            var values = productAttributeValues
-                .Select(x => x.ProductAttributeOption.Value)
+            ProductSizes = productAttributeValues
+                .Select(x => new ProductSizeDto
+                {
+                    Id = x.ProductAttributeOption.Id,
+                    Value = x.ProductAttributeOption.Value
+                })
                 .ToList();
-
-            foreach (var value in values)
-            {
-                ProductSizes.Add(value);
-            }
         }
+
+
+
     }
 }

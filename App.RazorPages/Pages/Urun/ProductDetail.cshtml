@@ -88,9 +88,9 @@
                         <div class="product-options mb-4">
                             <select class="form-select form-select-lg stylish-select" id="sizeSelect" name="size">
                                 <option selected disabled value="">Ölçü Seçin</option>
-                                @foreach (var size in Model.ProductSizes)
+                                @foreach (var attr in Model.ProductSizes)
                                 {
-                                    <option value="@size">@size</option>
+                                    <option value="@attr.Id">@attr.Value</option> <!-- Id gönderiyoruz -->
                                 }
                             </select>
                             <div id="sizeWarning" class="text-danger mt-2" style="display:none;">
@@ -327,22 +327,6 @@
         }
     }
 
-    function addToCart(productId = @Model.Product.Id) {
-        const quantity = document.getElementById('quantity')?.value || 1;
-        const selectedSize = document.querySelector('input[name="size"]:checked')?.value;
-        const selectedColor = document.querySelector('input[name="color"]:checked')?.value;
-
-        // Add to cart logic here
-        console.log('Adding to cart:', {
-            productId: productId,
-            quantity: quantity,
-            size: selectedSize,
-            color: selectedColor
-        });
-
-        // Show success message
-        alert('Product added to cart!');
-    }
 
     function addToWishlist(productId) {
         // Add to wishlist logic here
@@ -553,5 +537,59 @@
 
         renderThumbnails();
     });
+
+
+
+
+
+
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const sizeSelect = document.getElementById("sizeSelect");
+        const priceSection = document.querySelector(".price-section .h3");
+
+        sizeSelect.addEventListener("change", async function() {
+            const optionId = this.value;
+            const productId = @Model.Product.Id;
+
+            if(!optionId) return;
+
+            try {
+                const response = await fetch(`/api/attributes/get-price?productId=${productId}&optionId=${optionId}`);
+                if(!response.ok) throw new Error("Fiyat alınamadı");
+
+                const data = await response.json();
+                priceSection.textContent = data.price.toFixed(2) + " TL";
+            } catch(err) {
+                console.error(err);
+            }
+        });
+    });
+
+
+
+
+
+
+    function addToCart() {
+    const productId = @Model.Product.Id;
+    const quantity = parseInt(document.getElementById('quantity').value) || 1;
+    
+    let optionId = null;
+    const sizeSelect = document.getElementById("sizeSelect");
+    if(sizeSelect) {
+        optionId = parseInt(sizeSelect.value) || null;
+    }
+
+    fetch("/api/basketmanager/product/add-basket", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId, optionId })
+    })
+    .then(res => res.ok ? alert("Ürün sepete eklendi!") : alert("Hata oluştu"));
+}
+
+
+
 
 </script>

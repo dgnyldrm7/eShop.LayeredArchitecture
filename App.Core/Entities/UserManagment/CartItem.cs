@@ -7,7 +7,11 @@ namespace App.Core.Entities.UserManagment
     {
         public int CartId { get; set; }
         public int ProductId { get; set; }
-        public string? SelectedVariant { get; set; } //90x90 İlgili masa örtüsü için seçilir!
+
+        //Masa örtüsü için özel bir alan!
+        public int? ProductAttributeOptionId { get; set; } // nullable çünkü bazı ürünlerde olmayacak
+        public decimal UnitPrice { get; set; }
+
         public int Quantity { get; set; }
         public decimal TotalPrice { get; set; }
         public Product? Product { get; set; }

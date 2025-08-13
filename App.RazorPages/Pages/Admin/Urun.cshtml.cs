@@ -17,6 +17,7 @@ public class UrunModel : PageModel
     private readonly IAddProductService addProductService;
 
 
+
     public UrunModel(IProductService productService, ICategoryService categoryService, IAddProductService addProductService)
     {
         this.productService = productService;
