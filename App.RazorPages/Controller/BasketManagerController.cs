@@ -39,7 +39,7 @@ namespace App.RazorPages.Controller
                 price = await productPriceService.GetPriceAsync(dto.ProductId, dto.OptionId.Value);
             }
 
-            await _cartService.AddCartAsync(dto.ProductId, dto.OptionId, price);
+            await _cartService.AddCartAsync(dto.ProductId, dto.OptionId, price, dto.Quantity);
 
             return Ok();
         }
@@ -49,6 +49,7 @@ namespace App.RazorPages.Controller
         {
             public int ProductId { get; set; }
             public int? OptionId { get; set; }
+            public int Quantity { get; set; } = default!;
         }
     }
 }

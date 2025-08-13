@@ -70,6 +70,7 @@
                         <div class="price-section mb-4">
                             @if (Model.CategoryName == "Tekstil")
                             {
+
                                 <div class="d-flex align-items-baseline">
                                     <span class="h3 text-danger fw-bold me-3">@ViewData["StartingPrice"] TL</span>
                                 </div>
@@ -295,6 +296,73 @@
         </div>
     </div>
 </div>
+
+
+
+
+
+
+<!-- Frequently Asked Questions (FAQ) -->
+<div class="container mt-5">
+    <div class="accordion" id="faqAccordion">
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="faqHeading1">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse1" aria-expanded="true" aria-controls="faqCollapse1">
+                    Ürünün teslimat süresi ne kadar?
+                </button>
+            </h2>
+            <div id="faqCollapse1" class="accordion-collapse collapse" aria-labelledby="faqHeading1" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Siparişiniz 1-2 iş günü içinde kargoya verilmektedir.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="faqHeading2">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse2" aria-expanded="false" aria-controls="faqCollapse2">
+                    Ürün iade edilebilir mi?
+                </button>
+            </h2>
+            <div id="faqCollapse2" class="accordion-collapse collapse" aria-labelledby="faqHeading2" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Evet, ürün teslim tarihinden itibaren 14 gün içerisinde iade edilebilir. Detaylar iade politikamızda bulunmaktadır.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="faqHeading3">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse3" aria-expanded="false" aria-controls="faqCollapse3">
+                    Ürünün renk ve ölçü seçenekleri nelerdir?
+                </button>
+            </h2>
+            <div id="faqCollapse3" class="accordion-collapse collapse" aria-labelledby="faqHeading3" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Ürün, mevcut stok durumuna göre farklı renk ve ölçü seçenekleriyle sunulmaktadır. Detaylar ürün sayfasındaki seçeneklerden seçilebilir.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="faqHeading4">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse4" aria-expanded="false" aria-controls="faqCollapse4">
+                    Ödeme seçenekleri nelerdir?
+                </button>
+            </h2>
+            <div id="faqCollapse4" class="accordion-collapse collapse" aria-labelledby="faqHeading4" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Kredi kartı, havale/EFT seçenekleri mevcuttur.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
 
 <style>
     .cursor-pointer {
@@ -593,23 +661,34 @@
 
 
 
-    function addToCart() {
-    const productId = @Model.Product.Id;
-    const quantity = parseInt(document.getElementById('quantity').value) || 1;
-    
-    let optionId = null;
-    const sizeSelect = document.getElementById("sizeSelect");
-    if(sizeSelect) {
-        optionId = parseInt(sizeSelect.value) || null;
+        function addToCart() {
+        const productId = @Model.Product.Id;
+        const quantity = parseInt(document.getElementById('quantity').value) || 1; // Quantity alıyoruz
+
+        let optionId = null;
+        const sizeSelect = document.getElementById("sizeSelect");
+        if(sizeSelect) {
+            optionId = parseInt(sizeSelect.value) || null;
+            if (!optionId) {
+                // Eğer optionId yoksa uyarı göster
+                const warning = document.getElementById("sizeWarning");
+                if (warning) warning.style.display = "block";
+                return; // Sepete ekleme işlemini durdur
+            } else {
+                const warning = document.getElementById("sizeWarning");
+                if (warning) warning.style.display = "none";
+            }
+        }
+
+        fetch("/api/basketmanager/product/add-basket", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ productId, optionId, quantity }) // Quantity ekledik
+        })
+        .then(res => res.ok ? alert("Ürün sepete eklendi!") : alert("Hata oluştu"))
+        .catch(err => console.error(err));
     }
 
-    fetch("/api/basketmanager/product/add-basket", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId, optionId })
-    })
-    .then(res => res.ok ? alert("Ürün sepete eklendi!") : alert("Hata oluştu"));
-}
 
 
 

@@ -96,7 +96,7 @@ namespace App.Services.Services.User
         /// <returns></returns>
         /// <exception cref="UnauthorizedAccessException"></exception>
         /// <exception cref="Exception"></exception>
-        public async Task AddCartAsync(int productId, int? optionId = null, decimal? price = null)
+        public async Task AddCartAsync(int productId, int? optionId = null, decimal? price = null, int quantity = 1)
         {
             var user = await userService.GetCurrentUserAsync();
             if (user == null)
@@ -146,7 +146,7 @@ namespace App.Services.Services.User
 
             if (existingItem != null)
             {
-                existingItem.Quantity += 1;
+                existingItem.Quantity += quantity;
                 existingItem.UnitPrice = unitPrice;
                 existingItem.TotalPrice = existingItem.Quantity * unitPrice;
             }
@@ -156,9 +156,9 @@ namespace App.Services.Services.User
                 {
                     ProductId = productId,
                     ProductAttributeOptionId = optionId,
-                    Quantity = 1,
+                    Quantity = quantity,
                     UnitPrice = unitPrice,
-                    TotalPrice = unitPrice
+                    TotalPrice = unitPrice * quantity
                 });
             }
 
