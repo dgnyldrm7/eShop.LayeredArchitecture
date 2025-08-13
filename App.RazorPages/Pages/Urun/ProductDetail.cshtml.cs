@@ -13,24 +13,27 @@ namespace App.RazorPages.Pages.Urun
     {
 
         private readonly IProductService productService;
+        private readonly IProductPriceService productPriceService;
         private readonly IProductAttributeValue productAttributeValue;
         private readonly IProductAttributeOption productAttributeOption;
         private readonly ICategoryService categoryService;
         private readonly ICartService cartService;
 
-        public ProductDetailModel(IProductService productService, IProductAttributeValue productAttributeValue, IProductAttributeOption productAttributeOption, ICategoryService categoryService, ICartService cartService)
+        public ProductDetailModel(IProductService productService, IProductAttributeValue productAttributeValue, IProductAttributeOption productAttributeOption, ICategoryService categoryService, ICartService cartService, IProductPriceService productPriceService)
         {
             this.productService = productService;
             this.productAttributeValue = productAttributeValue;
             this.productAttributeOption = productAttributeOption;
             this.categoryService = categoryService;
             this.cartService = cartService;
+            this.productPriceService = productPriceService;
         }
 
         public Product Product { get; set; }
         public string CategoryName { get; set; } = default!;
         public List<ProductSizeDto> ProductSizes { get; set; } = new();
         public List<string> ProductPhotos { get; set; }
+        public decimal MinProductFiyat { get; set; }
 
 
         public async Task<IActionResult> OnGetAsync(int id)
@@ -82,32 +85,48 @@ namespace App.RazorPages.Pages.Urun
 
             ProductPhotos = urls; //BURASI ÝYÝLEÞTÝRÝLEBÝLÝR!
 
-            await GetProductSizeAttribute(product.Id);
-
             var category = await categoryService.GetCategoryByIdAsync(product.CategoryId);
 
             CategoryName = category.Name;
+
+            await GetProductSizeAttribute(product.Id);
         }
 
 
 
         public async Task GetProductSizeAttribute(int productId)
         {
-            var productAttributeValueQuery = await productAttributeValue.GetProductAttributeValueQueryableAsync();
+            if (CategoryName != "Tekstil") return;
 
-            var productAttributeValues = productAttributeValueQuery
+            // Ürüne baðlý attribute deðerleri + ölçü bilgisi
+            var productAttributeValues = await (await productAttributeValue.GetProductAttributeValueQueryableAsync())
                 .Where(x => x.ProductId == productId)
                 .Include(x => x.ProductAttributeOption)
-                .ToList();
+                .ToListAsync();
 
+            // Fiyat bilgileri
+            var attributePrices = await (await productPriceService.GetProductPriceQueryableAsync())
+                .Where(x => x.ProductId == productId)
+                .ToListAsync();
+
+            // Listeyi oluþtur
             ProductSizes = productAttributeValues
-                .Select(x => new ProductSizeDto
+                .Where(v => v.ProductAttributeOption != null) // güvenlik
+                .Select(v => new ProductSizeDto
                 {
-                    Id = x.ProductAttributeOption.Id,
-                    Value = x.ProductAttributeOption.Value
+                    Id = v.ProductAttributeOption.Id,
+                    Value = v.ProductAttributeOption.Value,
+                    Price = attributePrices
+                        .FirstOrDefault(p => p.ProductAttributeOptionId == v.ProductAttributeOption.Id)?.Price ?? 0m
                 })
                 .ToList();
+
+            // Etiket fiyatý
+            ViewData["StartingPrice"] = ProductSizes.Any()
+                ? ProductSizes.Min(x => x.Price)
+                : Product.RegularPrice;
         }
+
 
 
 

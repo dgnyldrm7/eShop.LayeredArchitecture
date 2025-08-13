@@ -1,8 +1,8 @@
 using App.Core.Entities.UserManagment;
 using App.Core.Enums;
+using App.Core.Interfaces.Services.Attributes;
 using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.UserManagement;
-using App.Services.Services.User;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -16,11 +16,15 @@ namespace App.RazorPages.Pages
     {
         private readonly ICartItemService _cartItemService;
         private readonly ICouponService _couponService;
+        private readonly IProductPriceService productPriceService;
+        private readonly IProductAttributeOption productAttributeOption;
 
-        public CardModel(ICartItemService cartItemService, ICouponService couponService)
+        public CardModel(ICartItemService cartItemService, ICouponService couponService, IProductPriceService productPriceService, IProductAttributeOption productAttributeOption)
         {
             _cartItemService = cartItemService;
             _couponService = couponService;
+            this.productPriceService = productPriceService;
+            this.productAttributeOption = productAttributeOption;
         }
         public List<CartItem> Items { get; set; } = new();
 
@@ -32,6 +36,8 @@ namespace App.RazorPages.Pages
         public string CouponMessage { get; set; } = string.Empty;
         public decimal DiscountPercentage { get; set; }
         public string discountType { get; set; } = string.Empty;
+        public Dictionary<int, string> SelectedSizeAttributes { get; set; } = new();
+
 
 
 
@@ -42,11 +48,29 @@ namespace App.RazorPages.Pages
         //Sepet içeriðini görüntülemeve kupon kodunu uygulamak için
         public async Task<IActionResult> OnGet(string couponCode)
         {
-            var data = await _cartItemService.GetAllCartItemsAsync();
-
             var test = await _cartItemService.GetQueryableCartItemsAsync();
 
-            var test2 = test.Include(c => c.Product.Category).ToList();
+            var test2 = test
+                .Include(c => c.Product.Category)
+                .ToList();
+
+            foreach(var item in test2)
+            {
+                if (item.Product.Category.Name == "Tekstil" && item.ProductAttributeOptionId.HasValue)
+                {
+                    var option = await productAttributeOption
+                        .GetAttributeOptionQueryableAsync();
+
+                    var result = option.FirstOrDefault(x => x.Id == item.ProductAttributeOptionId);
+
+                    if (result != null)
+                        SelectedSizeAttributes[item.Id] = result.Value;
+                }
+            }
+
+
+
+
 
             //Items = data.ToList();
             Items = test2.ToList();

@@ -4,6 +4,7 @@ namespace App.Core.Interfaces.Services.Attributes
 {
     public interface IProductAttributeOption
     {
+        Task<IQueryable<ProductAttributeOption>> GetAttributeOptionQueryableAsync();
         Task<IEnumerable<ProductAttributeOption>> GetAllProductAttributeOptionsAsync();
         Task<ProductAttributeOption?> GetProductAttributeOptionByIdAsync(int id);
         Task AddProductAttributeOptionAsync(ProductAttributeOption productAttributeOption);

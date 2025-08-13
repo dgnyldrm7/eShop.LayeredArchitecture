@@ -29,9 +29,9 @@ namespace App.Services.Services.Attributes
             return price;                
         }
 
-        public Task<IQueryable<ProductAttributePrice>> GetProductPriceQueryableAsync()
+        public async Task<IQueryable<ProductAttributePrice>> GetProductPriceQueryableAsync()
         {
-            throw new NotImplementedException();
+            return await _productAttributePriceRepository.GetQueryable();
         }
 
 

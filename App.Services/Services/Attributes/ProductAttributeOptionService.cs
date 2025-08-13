@@ -33,6 +33,11 @@ namespace App.Services.Services.Attributes
             return result;
         }
 
+        public async Task<IQueryable<ProductAttributeOption>> GetAttributeOptionQueryableAsync()
+        {
+            return await _productAttributeOptionRepository.GetQueryable();
+        }
+
         public Task<ProductAttributeOption?> GetProductAttributeOptionByIdAsync(int id)
         {
             throw new NotImplementedException();

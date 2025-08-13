@@ -67,30 +67,43 @@
                     <h1 class="display-5 fw-bold mb-3">@Model.Product.Name</h1>
 
                     <!-- Price -->
-                    <div class="price-section mb-4">
-                        @if (Model.Product.IsActive)
-                        {
-                            <div class="d-flex align-items-baseline">
-                                <span class="h3 text-danger fw-bold me-3">@Model.Product.DiscountPrice.ToString("F2") TL</span>
-                                <span class="h5 text-muted text-decoration-line-through">@Model.Product.RegularPrice.ToString("F2") TL</span>
-                            </div>
-                        }
-                        else
-                        {
-                            <span class="h3 text-primary fw-bold">@Model.Product.RegularPrice.ToString("F2") TL</span>
-                        }
-                    </div>
+                        <div class="price-section mb-4">
+                            @if (Model.CategoryName == "Tekstil")
+                            {
+                                <div class="d-flex align-items-baseline">
+                                    <span class="h3 text-danger fw-bold me-3">@ViewData["StartingPrice"] TL</span>
+                                </div>
+                            }
+                            else if (Model.Product.IsActive)
+                            {
+                                <div class="d-flex align-items-baseline">
+                                    <span class="h3 text-danger fw-bold me-3">@Model.Product.RegularPrice.ToString("F2") TL</span>
+                                    <span class="h5 text-muted text-decoration-line-through">@Model.Product.DiscountPrice.ToString("F2") TL</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="h3 text-primary fw-bold">@Model.Product.RegularPrice.ToString("F2") TL</span>
+                            }
+                        </div>
+
 
 
                     <!-- Product Options -->
                     @if (Model.CategoryName == "Tekstil")
                     {
+                        var minPriceSizeId = Model.ProductSizes
+                        .OrderBy(x => x.Price)
+                        .FirstOrDefault()?.Id;
+
                         <div class="product-options mb-4">
                             <select class="form-select form-select-lg stylish-select" id="sizeSelect" name="size">
-                                <option selected disabled value="">Ölçü Seçin</option>
+                                <option disabled value="">Ölçü Seçin</option>
                                 @foreach (var attr in Model.ProductSizes)
                                 {
-                                    <option value="@attr.Id">@attr.Value</option> <!-- Id gönderiyoruz -->
+                                    <option value="@attr.Id" selected="@(attr.Id == minPriceSizeId)">
+                                        @attr.Value  (@attr.Price.ToString("F2") TL)
+                                    </option>
                                 }
                             </select>
                             <div id="sizeWarning" class="text-danger mt-2" style="display:none;">
@@ -98,6 +111,7 @@
                             </div>
                         </div>
                     }
+
 
 
                     <!-- Quantity and Add to Cart -->
@@ -145,16 +159,14 @@
                             <div class="col-12">
                                 <div class="meta-item mb-2">
                                     <span class="fw-semibold">Kategori:</span>
-                                    <a href="/category/@Model.Product.Slug" class="text-decoration-none ms-2">
-                                        @Model.Product.Category.Name
-                                    </a>
+                                    @Model.Product.Category.Name
                                 </div>
                                 <div class="meta-item mb-2">
                                     <span class="fw-semibold">Ürün Kodu:</span>
                                     <span class="ms-2 text-muted">3134</span>
                                 </div>
                                 <div class="meta-item mb-3">
-                                    <span class="fw-semibold">Diğerleriyle Paylaş:</span>
+                                    <span class="fw-semibold">Paylaş:</span>
                                     <div class="social-share d-inline-block ms-2">
                                         <a href="#" class="btn btn-sm btn-outline-primary me-1" onclick="shareOnFacebook()">
                                             <i class="fab fa-facebook-f"></i>
@@ -200,18 +212,28 @@
                             @Html.Raw(Model.Product.Description)
                         </div>
                     </div>
-                    
-                    <div class="tab-pane fade" id="reviews" role="tabpanel">
+
+                    <div class="tab-pane fade" id="specifications" role="tabpanel">
                         <div class="p-4">
-                            <!-- Reviews will be loaded here -->
-                            <div id="reviewsContainer">
-                                <!-- Review items -->
-                            </div>
-                            <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#reviewModal">
-                                Write a Review
-                            </button>
+                            @if (Model.CategoryName == "Tekstil")
+                            {
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item"><strong>Malzeme:</strong> %100 Pamuk</li>
+                                    <li class="list-group-item"><strong>Ölçüler:</strong> 140x220 cm</li>
+                                    <li class="list-group-item"><strong>Renk:</strong> Kırmızı</li>
+                                    <li class="list-group-item"><strong>Yıkama Talimatı:</strong> 30°C’de makinede yıkanabilir</li>
+                                    <li class="list-group-item"><strong>Kullanım:</strong> Yemek masası için uygundur</li>
+                                </ul>
+                            }
+                            else
+                            {
+                                <p>Ürün özellikleri bulunmamaktadır.</p>
+                            }
                         </div>
                     </div>
+
+                    
+
                 </div>
             </div>
         </div>
