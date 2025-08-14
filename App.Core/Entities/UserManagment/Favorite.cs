@@ -7,6 +7,7 @@ namespace App.Core.Entities.UserManagment
     {
         public int ProductId { get; set; }
         public string? UserId { get; set; }
+        public int? ProductAttributeOptionId { get; set; }
         public Product? Product { get; set; }
         public AppUser? User { get; set; }
     }

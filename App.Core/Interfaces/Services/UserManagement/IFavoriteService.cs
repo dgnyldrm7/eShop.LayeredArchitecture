@@ -7,7 +7,7 @@ namespace App.Core.Interfaces.Services.UserManagement
         Task<IEnumerable<Favorite>> GetAllFavoritesAsync();
         Task<IQueryable<Favorite>> GetFavoritesQueryableAsync();
         Task<Favorite?> GetFavoriteByIdAsync(int id);
-        Task<bool> AddFavoriteAsync(int productId);
+        Task<bool> AddFavoriteAsync(int productId, int? optionId = null);
         Task UpdateFavoriteAsync(Favorite favorite);
         Task<bool> DeleteFavoriteAsync(int productId);
         Task<int> GetCountByUserAsync();

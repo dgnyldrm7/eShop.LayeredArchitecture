@@ -64,7 +64,7 @@ namespace App.Services.Services.User
 
 
         //Kullanýcý sisteme giriþ yapmýþsa, favori ekleyebilir ve productId ile favori ekler.
-        public async Task<bool> AddFavoriteAsync(int productId)
+        public async Task<bool> AddFavoriteAsync(int productId, int? optionId)
         {
             var user = await userService.GetCurrentUserAsync();
 
@@ -84,7 +84,8 @@ namespace App.Services.Services.User
                 {
                     ProductId = productId,
                     UserId = user.Id,
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    ProductAttributeOptionId = optionId,
                 };
 
                 _favoriteRepository.Add(favorite);

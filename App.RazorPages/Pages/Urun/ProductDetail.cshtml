@@ -1,5 +1,7 @@
 ﻿@page "{id:int}"
 @model App.RazorPages.Pages.Urun.ProductDetailModel
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+
 @{
     ViewData["Title"] = Model.Product.Name;
 }
@@ -67,13 +69,18 @@
                     <h1 class="display-5 fw-bold mb-3">@Model.Product.Name</h1>
 
                     <!-- Price -->
-                        <div class="price-section mb-4">
+                    <div class="price-section mb-4 d-flex align-items-baseline justify-content-between">
+
+
+                         <!--Hem favoriye eklemek, hemde attribute'a göre eklemek!-->
+                        <form method="post" id="wishlistForm">
+                            <input type="hidden" name="productId" value="@Model.Product.Id" />
+                            <input type="hidden" id="optionIdInput" name="optionId" value="@Model.ProductSizes.OrderBy(x => x.Price).FirstOrDefault()?.Id" />
+                            <input name="__RequestVerificationToken" type="hidden" value='@Antiforgery.GetAndStoreTokens(HttpContext).RequestToken' />
+
                             @if (Model.CategoryName == "Tekstil")
                             {
-
-                                <div class="d-flex align-items-baseline">
-                                    <span class="h3 text-danger fw-bold me-3">@ViewData["StartingPrice"] TL</span>
-                                </div>
+                                <span class="h3 text-danger fw-bold">@ViewData["StartingPrice"] TL</span>
                             }
                             else if (Model.Product.IsActive)
                             {
@@ -86,38 +93,56 @@
                             {
                                 <span class="h3 text-primary fw-bold">@Model.Product.RegularPrice.ToString("F2") TL</span>
                             }
-                        </div>
+
+                            <!-- Wishlist Icon -->
+                            <button type="button" class="wishlist-btn" id="btnAddToWishlist">
+                                <i class="far fa-heart"></i>
+                            </button>
+                    
+                        </form>
+
+
+                    </div>
 
 
 
-                    <!-- Product Options -->
-                    @if (Model.CategoryName == "Tekstil")
-                    {
-                        var minPriceSizeId = Model.ProductSizes
-                        .OrderBy(x => x.Price)
-                        .FirstOrDefault()?.Id;
 
-                        <div class="product-options mb-4">
-                            <select class="form-select form-select-lg stylish-select" id="sizeSelect" name="size">
-                                <option disabled value="">Ölçü Seçin</option>
-                                @foreach (var attr in Model.ProductSizes)
-                                {
-                                    <option value="@attr.Id" selected="@(attr.Id == minPriceSizeId)">
-                                        @attr.Value  (@attr.Price.ToString("F2") TL)
-                                    </option>
-                                }
-                            </select>
-                            <div id="sizeWarning" class="text-danger mt-2" style="display:none;">
-                                Sipariş vermek ya da favoriye eklemek için lütfen önce ölçü seçiniz.
+                        <!-- Product Options -->
+                        @if (Model.CategoryName == "Tekstil")
+                        {
+                            var minPriceSizeId = Model.ProductSizes
+                            .OrderBy(x => x.Price)
+                            .FirstOrDefault()?.Id;
+
+                            <div class="product-options mb-4">
+                                <select class="form-select form-select-lg stylish-select" id="sizeSelect">
+                                    <option disabled value="">Ölçü Seçin</option>
+                                    @foreach (var attr in Model.ProductSizes)
+                                    {
+                                        if (attr.Id == minPriceSizeId)
+                                        {
+                                            <option value="@attr.Id" selected>@attr.Value</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@attr.Id">@attr.Value</option>
+                                        }
+                                    }
+                                </select>
+                                <div id="sizeWarning" class="text-danger mt-2" style="display:none;">
+                                    Sipariş vermek ya da favoriye eklemek için lütfen önce ölçü seçiniz.
+                                </div>
                             </div>
-                        </div>
-                    }
+                        }
+
+
 
 
 
                     <!-- Quantity and Add to Cart -->
                     <div class="purchase-section mb-4">
-                        <div class="row g-3">
+                        <div class="row g-3 align-items-end">
+                            <!-- Quantity Selector -->
                             <div class="col-md-4">
                                 <div class="quantity-selector">
                                     <label class="form-label fw-semibold">Adet</label>
@@ -132,27 +157,19 @@
                                     </div>
                                 </div>
                             </div>
+
+                            <!-- Add to Cart Button -->
                             <div class="col-md-8">
-                                <label class="form-label fw-semibold">&nbsp;</label>
-                                <button class="btn btn-dark btn-lg w-100" id="btnAddToCart" onclick="addToCart()">
-                                    <i class="fas fa-shopping-cart me-2"></i>
+                                <button class="btn btn-lg w-100" id="btnAddToCart" onclick="addToCart()"
+                                        style="background-color: #FF6600; color: white; border: none; font-weight: 600; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-shopping-cart me-2 text-white"></i>
                                     Sepete Ekle
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Action Buttons -->
-                    <div class="action-buttons mb-4">
-                        <div class="row g-2">
-                            <div class="col-6">
-                                <button class="btn btn-outline-danger w-100" id="btnAddToWishlist" onclick="addToWishlist(@Model.Product.Id)">
-                                    <i class="far fa-heart me-2"></i>
-                                    Favorilere Ekle
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+
 
                     <!-- Product Meta -->
                     <div class="product-meta">
@@ -258,45 +275,6 @@
     </div>
 </div>
 
-<!-- Review Modal -->
-<div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="reviewModalLabel">Write a Review</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <form id="reviewForm">
-                    <div class="mb-3">
-                        <label for="reviewerName" class="form-label">Name</label>
-                        <input type="text" class="form-control" id="reviewerName" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="reviewRating" class="form-label">Rating</label>
-                        <select class="form-select" id="reviewRating" required>
-                            <option value="">Select Rating</option>
-                            <option value="5">5 Stars</option>
-                            <option value="4">4 Stars</option>
-                            <option value="3">3 Stars</option>
-                            <option value="2">2 Stars</option>
-                            <option value="1">1 Star</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="reviewComment" class="form-label">Review</label>
-                        <textarea class="form-control" id="reviewComment" rows="4" required></textarea>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" onclick="submitReview()">Submit Review</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 
 
 
@@ -392,6 +370,40 @@
         transform: translateY(-2px);
         transition: transform 0.2s ease;
     }
+
+
+
+
+
+
+    .wishlist-btn {
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        transition: background-color 0.3s;
+    }
+
+    .wishlist-btn i {
+        color: grey;
+        transition: color 0.3s;
+    }
+
+    .wishlist-btn:hover {
+        background-color: #e65c00; /* hover rengi bir tık koyu */
+    }
+
+    .wishlist-btn:hover i {
+        color: white; /* ikon her zaman beyaz */
+    }
+
+
+
+
+
 </style>
 
 <script>
@@ -542,20 +554,6 @@
         alert('Ürün sepete eklendi!');
     }
 
-    function addToWishlist(productId) {
-        const categoryIsTekstil = '@Model.CategoryName' === 'Tekstil';
-        if (categoryIsTekstil) {
-            const selectedSize = document.getElementById('sizeSelect').value;
-            if (!selectedSize) {
-                alert('Sipariş vermek ya da favoriye eklemek için lütfen önce ölçünüzü seçiniz.');
-                return;
-            }
-        }
-
-        console.log('Adding to wishlist:', productId);
-        alert('Ürün favorilere eklendi!');
-    }
-
 
 
 
@@ -688,6 +686,75 @@
         .then(res => res.ok ? alert("Ürün sepete eklendi!") : alert("Hata oluştu"))
         .catch(err => console.error(err));
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        //FAVORİYE EKLEME MEKANİZMASI
+       // Sayfa yüklenince çalışsın
+        document.addEventListener("DOMContentLoaded", function () {
+            const categoryName = "@Model.Product.Category.Name"; // backend'den kategori adı
+            const sizeSelect = document.getElementById("sizeSelect");
+            const optionIdInput = document.getElementById("optionIdInput");
+
+            // Sadece Tekstil kategorisinde bu işlemler çalışsın
+            if (categoryName.toLowerCase() === "tekstil") {
+                if (sizeSelect) {
+                    sizeSelect.addEventListener("change", function () {
+                        optionIdInput.value = this.value; // Hidden input güncelle
+                    });
+                }
+            }
+
+            document.getElementById("btnAddToWishlist").addEventListener("click", async function () {
+                const productId = @Model.Product.Id;
+                let optionId = optionIdInput ? optionIdInput.value : null;
+
+                // Tekstil ise ve ölçü seçilmemişse uyarı ver
+                if (categoryName.toLowerCase() === "tekstil" && !optionId) {
+                    document.getElementById("sizeWarning").style.display = "block";
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append("productId", productId);
+                if (optionId) formData.append("optionId", optionId);
+
+                const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                formData.append("__RequestVerificationToken", token);
+
+                try {
+                    const response = await fetch("/api/favoritemanager/product/add-favorite", {
+                        method: "POST",
+                        body: formData
+                    });
+
+                    const result = await response.text();
+                    alert(result);
+                } catch (err) {
+                    console.error(err);
+                    alert("Favorilere ekleme sırasında bir hata oluştu!");
+                }
+            });
+        });
+
+
+
+
+
+
 
 
 

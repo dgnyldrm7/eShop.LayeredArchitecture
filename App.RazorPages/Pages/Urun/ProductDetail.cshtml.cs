@@ -18,8 +18,9 @@ namespace App.RazorPages.Pages.Urun
         private readonly IProductAttributeOption productAttributeOption;
         private readonly ICategoryService categoryService;
         private readonly ICartService cartService;
+        private readonly IFavoriteService favoriteService;
 
-        public ProductDetailModel(IProductService productService, IProductAttributeValue productAttributeValue, IProductAttributeOption productAttributeOption, ICategoryService categoryService, ICartService cartService, IProductPriceService productPriceService)
+        public ProductDetailModel(IProductService productService, IProductAttributeValue productAttributeValue, IProductAttributeOption productAttributeOption, ICategoryService categoryService, ICartService cartService, IProductPriceService productPriceService, IFavoriteService favoriteService)
         {
             this.productService = productService;
             this.productAttributeValue = productAttributeValue;
@@ -27,6 +28,7 @@ namespace App.RazorPages.Pages.Urun
             this.categoryService = categoryService;
             this.cartService = cartService;
             this.productPriceService = productPriceService;
+            this.favoriteService = favoriteService;
         }
 
         public Product Product { get; set; }
@@ -55,7 +57,6 @@ namespace App.RazorPages.Pages.Urun
         }
 
 
-        //Sepete ekleme modülünü eklicez!
         public async Task<IActionResult> OnPostAsync()
         {
 

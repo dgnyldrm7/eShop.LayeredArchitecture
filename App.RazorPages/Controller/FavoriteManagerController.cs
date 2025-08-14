@@ -20,7 +20,7 @@ namespace App.RazorPages.Controller
 
         [HttpPost]
         [Route("product/add-favorite")]
-        public async Task<IActionResult> AddFavoriteOnce([FromForm] int productId)
+        public async Task<IActionResult> AddFavoriteOnce([FromForm] int productId, [FromForm] int? optionId)
         {
             var product = await  _productService.GetProductByIdAsync(productId);
 
@@ -39,7 +39,7 @@ namespace App.RazorPages.Controller
                 return Ok("Product favorilerden çıkarıldı.");
             }
 
-            var favoriteService = await _favoriteService.AddFavoriteAsync(product.Id);
+            var favoriteService = await _favoriteService.AddFavoriteAsync(product.Id, optionId);
 
             return Ok("Product, favorilere eklendi!");
         }
