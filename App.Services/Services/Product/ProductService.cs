@@ -103,5 +103,15 @@ namespace App.Services.Services.Product
 
             return result;
         }
+
+        //Slug'a göre product getirme işlemi!
+        public async Task<_Product?> GetProductBySlugAsync(string slug)
+        {
+            var productQuery = await GetQueryableProductAsync();
+
+            var product = await productQuery.FirstOrDefaultAsync(x => x.Slug == slug);
+
+            return product;
+        }
     }
 }

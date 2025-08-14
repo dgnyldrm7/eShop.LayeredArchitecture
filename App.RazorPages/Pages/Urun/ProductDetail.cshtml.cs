@@ -38,14 +38,14 @@ namespace App.RazorPages.Pages.Urun
         public decimal MinProductFiyat { get; set; }
 
 
-        public async Task<IActionResult> OnGetAsync(int id)
+        public async Task<IActionResult> OnGetAsync(string slug)
         {
-            await GetProduct(id);
+            await GetProduct(slug);
 
             var productQuery = await productService.GetQueryableProductAsync();
 
             var urls = await productQuery!
-                .Where(p => p.Id == id)
+                .Where(p => p.Slug == slug)
                 .SelectMany(p => p.ProductPhotos!.Select(photo => photo.Url))
                 .ToListAsync();
 
@@ -65,9 +65,9 @@ namespace App.RazorPages.Pages.Urun
 
 
 
-        public async Task GetProduct(int productId)
+        public async Task GetProduct(string slug)
         {
-            var product = await productService.GetProductByIdAsync(productId);                 
+            var product = await productService.GetProductBySlugAsync(slug);                
 
             if (product == null)
             {
@@ -77,7 +77,7 @@ namespace App.RazorPages.Pages.Urun
             var productQuery = await productService.GetQueryableProductAsync();
 
             var urls = await productQuery!
-                .Where(p => p.Id == productId)
+                .Where(p => p.Slug == slug)
                 .SelectMany(p => p.ProductPhotos!.Select(photo => photo.Url))
                 .ToListAsync();
 

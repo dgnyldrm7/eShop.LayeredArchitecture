@@ -1,10 +1,39 @@
-﻿@page "{id:int}"
+﻿@page "/{slug}"
 @model App.RazorPages.Pages.Urun.ProductDetailModel
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 
 @{
     ViewData["Title"] = Model.Product.Name;
 }
+
+
+
+
+
+<!-- FAVORİ TOAST -->
+<div class="position-fixed top-0 end-0 p-3" style="z-index: 1100;">
+    <div id="favoriteToast" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+
+<!-- SEPET TOAST -->
+<div class="position-fixed top-0 end-0 p-3" style="z-index: 1100;">
+    <div id="addToCartToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">Sepete eklendi</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+
+
+
 
 <div class="container-fluid px-0">
     <!-- Navigation Breadcrumb -->
@@ -69,15 +98,9 @@
                     <h1 class="display-5 fw-bold mb-3">@Model.Product.Name</h1>
 
                     <!-- Price -->
-                    <div class="price-section mb-4 d-flex align-items-baseline justify-content-between">
-
-
-                         <!--Hem favoriye eklemek, hemde attribute'a göre eklemek!-->
-                        <form method="post" id="wishlistForm">
-                            <input type="hidden" name="productId" value="@Model.Product.Id" />
-                            <input type="hidden" id="optionIdInput" name="optionId" value="@Model.ProductSizes.OrderBy(x => x.Price).FirstOrDefault()?.Id" />
-                            <input name="__RequestVerificationToken" type="hidden" value='@Antiforgery.GetAndStoreTokens(HttpContext).RequestToken' />
-
+                    <div class="price-section mb-4 d-flex align-items-center justify-content-between flex-wrap">
+                        <!-- Fiyatlar -->
+                        <div class="price-wrapper d-flex align-items-baseline flex-wrap">
                             @if (Model.CategoryName == "Tekstil")
                             {
                                 <span class="h3 text-danger fw-bold">@ViewData["StartingPrice"] TL</span>
@@ -93,16 +116,22 @@
                             {
                                 <span class="h3 text-primary fw-bold">@Model.Product.RegularPrice.ToString("F2") TL</span>
                             }
+                        </div>
 
-                            <!-- Wishlist Icon -->
-                            <button type="button" class="wishlist-btn" id="btnAddToWishlist">
-                                <i class="far fa-heart"></i>
+                        <!-- Wishlist Form -->
+                        <form method="post" id="wishlistForm" class="m-0">
+                            <input type="hidden" name="productId" value="@Model.Product.Id" />
+                            <input type="hidden" id="optionIdInput" name="optionId"
+                                   value="@Model.ProductSizes.OrderBy(x => x.Price).FirstOrDefault()?.Id" />
+                            <input name="__RequestVerificationToken" type="hidden"
+                                   value='@Antiforgery.GetAndStoreTokens(HttpContext).RequestToken' />
+
+                            <button type="button" class="wishlist-btn btn p-0" id="btnAddToWishlist">
+                                <i class="far fa-heart fs-4"></i>
                             </button>
-                    
                         </form>
-
-
                     </div>
+
 
 
 
@@ -659,33 +688,68 @@
 
 
 
-        function addToCart() {
-        const productId = @Model.Product.Id;
-        const quantity = parseInt(document.getElementById('quantity').value) || 1; // Quantity alıyoruz
+               function addToCart() {
+                    const btn = document.getElementById("btnAddToCart");
+                    const originalHTML = btn.innerHTML;
 
-        let optionId = null;
-        const sizeSelect = document.getElementById("sizeSelect");
-        if(sizeSelect) {
-            optionId = parseInt(sizeSelect.value) || null;
-            if (!optionId) {
-                // Eğer optionId yoksa uyarı göster
-                const warning = document.getElementById("sizeWarning");
-                if (warning) warning.style.display = "block";
-                return; // Sepete ekleme işlemini durdur
-            } else {
-                const warning = document.getElementById("sizeWarning");
-                if (warning) warning.style.display = "none";
-            }
-        }
+                    // 🎬 Butonu loading moduna al
+                    btn.disabled = true;
+                    btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span> Sepete Ekleniyor...`;
 
-        fetch("/api/basketmanager/product/add-basket", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ productId, optionId, quantity }) // Quantity ekledik
-        })
-        .then(res => res.ok ? alert("Ürün sepete eklendi!") : alert("Hata oluştu"))
-        .catch(err => console.error(err));
-    }
+                    const productId = @Model.Product.Id;
+                    const quantity = parseInt(document.getElementById('quantity').value) || 1;
+
+                    let optionId = null;
+                    const sizeSelect = document.getElementById("sizeSelect");
+                    if (sizeSelect) {
+                        optionId = parseInt(sizeSelect.value) || null;
+                        if (!optionId) {
+                            const warning = document.getElementById("sizeWarning");
+                            if (warning) warning.style.display = "block";
+                            btn.disabled = false;
+                            btn.innerHTML = originalHTML;
+                            return;
+                        } else {
+                            const warning = document.getElementById("sizeWarning");
+                            if (warning) warning.style.display = "none";
+                        }
+                    }
+
+                    fetch("/api/basketmanager/product/add-basket", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ productId, optionId, quantity })
+                    })
+                    .then(res => {
+                        if (res.ok) {
+                            // ✅ Toast'ı göster
+                            const toastEl = document.getElementById("addToCartToast");
+                            new bootstrap.Toast(toastEl).show();
+
+                            // 🎯 Başarılı animasyon
+                            btn.innerHTML = `<i class="fas fa-check me-2"></i> Sepete Eklendi!`;
+                            btn.style.backgroundColor = "#28a745"; // yeşil
+
+                            setTimeout(() => {
+                                btn.disabled = false;
+                                btn.style.backgroundColor = "#FF6600"; // eski rengine dön
+                                btn.innerHTML = originalHTML;
+                            }, 1500);
+                        } else {
+                            btn.disabled = false;
+                            btn.innerHTML = originalHTML;
+                            alert("Hata oluştu");
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        btn.disabled = false;
+                        btn.innerHTML = originalHTML;
+                        alert("Hata oluştu");
+                    });
+                }
+
+
 
 
 
@@ -704,25 +768,12 @@
 
         //FAVORİYE EKLEME MEKANİZMASI
        // Sayfa yüklenince çalışsın
-        document.addEventListener("DOMContentLoaded", function () {
-            const categoryName = "@Model.Product.Category.Name"; // backend'den kategori adı
-            const sizeSelect = document.getElementById("sizeSelect");
-            const optionIdInput = document.getElementById("optionIdInput");
-
-            // Sadece Tekstil kategorisinde bu işlemler çalışsın
-            if (categoryName.toLowerCase() === "tekstil") {
-                if (sizeSelect) {
-                    sizeSelect.addEventListener("change", function () {
-                        optionIdInput.value = this.value; // Hidden input güncelle
-                    });
-                }
-            }
-
             document.getElementById("btnAddToWishlist").addEventListener("click", async function () {
                 const productId = @Model.Product.Id;
+                const optionIdInput = document.getElementById("optionIdInput");
                 let optionId = optionIdInput ? optionIdInput.value : null;
 
-                // Tekstil ise ve ölçü seçilmemişse uyarı ver
+                const categoryName = "@Model.Product.Category.Name";
                 if (categoryName.toLowerCase() === "tekstil" && !optionId) {
                     document.getElementById("sizeWarning").style.display = "block";
                     return;
@@ -741,14 +792,19 @@
                         body: formData
                     });
 
-                    const result = await response.text();
-                    alert(result);
+                    if (response.ok) {
+                        // ✅ Toast'ı göster
+                        const toastEl = document.getElementById("favoriteToast");
+                        new bootstrap.Toast(toastEl).show();
+                    } else {
+                        alert("Favorilere ekleme sırasında hata oluştu!");
+                    }
                 } catch (err) {
                     console.error(err);
                     alert("Favorilere ekleme sırasında bir hata oluştu!");
                 }
             });
-        });
+
 
 
 

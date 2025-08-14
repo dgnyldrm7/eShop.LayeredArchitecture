@@ -7,6 +7,7 @@ public interface IProductService
     Task<IQueryable<Product>> GetQueryableProductAsync();
     Task<IEnumerable<Product>> GetAllProductsAsync();
     Task<Product?> GetProductByIdAsync(int id);
+    Task<Product?> GetProductBySlugAsync(string slug);
     Task UpdateProductAsync(Product product);
     Task AddProductAsync(Product product);
     Task DeleteProductAsync(int id);

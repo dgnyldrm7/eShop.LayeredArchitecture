@@ -31,7 +31,8 @@ public class HotDealProductsViewComponent : ViewComponent
             Rating = p.AverageRating,
             ProductUrl = $"/Urun/{p.Slug}",
             Category = "All", // Default category since we don't need specific category for hot deals
-            DiscountPercentage = CalculateDiscountPercentage(p.RegularPrice, p.DiscountPrice)
+            DiscountPercentage = CalculateDiscountPercentage(p.RegularPrice, p.DiscountPrice),
+            Slug = p.Slug
         }).ToList();
 
         var model = new ProductListViewModel

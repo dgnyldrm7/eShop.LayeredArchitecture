@@ -92,6 +92,8 @@ namespace App.RazorPages.Viewmodels
                 return filledStars + emptyStars;
             }
         }
+
+        public string Slug { get; set; }
     }
 
     /// <summary>
