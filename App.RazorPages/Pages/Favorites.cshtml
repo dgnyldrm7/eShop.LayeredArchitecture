@@ -295,15 +295,26 @@
                             <img src="@item.ImageUrl" alt="@item.Name" class="product-image" loading="lazy" />
 
                             <div class="favorite-details">
-                                <div class="product-title" title="@item.Name">@item.Name @item.SelectedVariant</div>
+
+                                <div class="product-title" title="@item.Name">
+                                    @item.Name
+                                    @if (!string.IsNullOrWhiteSpace(item.SelectedVariant))
+                                    {
+                                        <span> - @item.SelectedVariant</span>
+                                    }
+                                </div>
                                 <div class="product-description" title="@item.Description">
                                     @(string.IsNullOrWhiteSpace(item.Description) ? "-" : (item.Description.Length > 130 ? item.Description.Substring(0, 130) + "..." : item.Description))
                                 </div>
-                                <div class="product-price">@item.Price.ToString("C")</div>
+
+                                <div class="product-price">
+                                    @(item.SelectedVarianPrice.HasValue ? item.SelectedVarianPrice.Value.ToString("C") : item.Price.ToString("C"))
+                                </div>
 
                                 <div class="actions">
                                     <form asp-page-handler="AddToCart" method="post" class="d-inline-flex flex-grow-1" role="form" aria-label="@item.Name sepete ekle">
                                         <input type="hidden" name="productId" value="@item.Id" />
+                                        <input type="hidden" name="optionId" value="@item.SelectedVariantOptionId" />
                                         <button type="submit" class="btn btn-add btn-action" aria-describedby="addToCartBtnHelp">
                                             <i class="bi bi-cart-plus me-2"></i> Sepete Ekle
                                         </button>
