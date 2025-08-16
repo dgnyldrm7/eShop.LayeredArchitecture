@@ -73,7 +73,7 @@
 .header__menu ul li a {
   font-size: 15px;
   text-transform: uppercase;
-  color: #111111;
+  color: #A78D4B;
   font-weight: 500;
   display: block;
   padding: 2px 0;
@@ -85,7 +85,7 @@
   bottom: 0;
   width: 100%;
   height: 2px;
-  background: #ca1515;
+  background: #A78D4B;
   content: "";
   transition: all 0.5s ease;
   -webkit-transition: all 0.5s ease;

@@ -8,6 +8,17 @@
 
 
 
+<!-- Kupon Cart -->
+<div id="coupon-cart">
+    <div class="coupon-content">
+        <span class="coupon-label">Kupon Kullanabilirsin!</span>
+        <p>Bu üründe kullanabileceğin <strong>50 TL kuponun</strong> var!</p>
+        <p>Kupon kodu: <strong>morlido</strong></p>
+        <button id="close-coupon">&times;</button>
+    </div>
+</div>
+
+
 
 
 <!-- FAVORİ TOAST -->
@@ -554,6 +565,70 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+/* Genel pozisyon ve animasyon */
+#coupon-cart {
+    position: fixed;
+    top: 20%;
+    left: -300px; /* başlangıçta görünmez */
+    width: 280px;
+    background: #fff5e6;
+    border: 2px dashed #ffa500; /* kesikli çizgi */
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    transition: left 0.5s ease;
+    z-index: 1000;
+    font-family: 'Arial', sans-serif;
+}
+
+/* İçerik */
+.coupon-content {
+    padding: 20px;
+    position: relative;
+}
+
+.coupon-label {
+    display: inline-block;
+    background-color: #ff9800;
+    color: white;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+
+/* Close butonu */
+#close-coupon {
+    position: absolute;
+    top: 5px;
+    right: 8px;
+    border: none;
+    background: none;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* Responsive */
+@@media (max-width: 768px) {
+    #coupon-cart {
+        width: 90%;
+        left: -100%;
+        top: 10%;
+    }
+}
+
+
 </style>
 
 <script>
@@ -976,7 +1051,18 @@ document.getElementById("btnAddToWishlist").addEventListener("click", async func
 
 
 
+// Sayfa yüklendiğinde slide-in
+window.addEventListener('load', () => {
+    const cart = document.getElementById('coupon-cart');
+    setTimeout(() => {
+        cart.style.left = '20px'; // sol taraftan çıkış
+    }, 500); // 0.5 saniye gecikme
 
+    // Kapatma
+    document.getElementById('close-coupon').addEventListener('click', () => {
+        cart.style.left = '-300px';
+    });
+});
 
 
 

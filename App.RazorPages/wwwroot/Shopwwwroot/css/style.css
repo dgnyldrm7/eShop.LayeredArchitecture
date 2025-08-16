@@ -128,7 +128,7 @@ ol {
 	bottom: -4px;
 	height: 2px;
 	width: 70px;
-	background: #ca1515;
+	background: #A78D4B;
 	content: "";
 }
 
@@ -165,13 +165,13 @@ ol {
 	font-weight: 600;
 	padding: 12px 30px 10px;
 	color: #ffffff;
-	background: #ca1515;
+	background: #A78D4B;
 }
 
 .site-btn {
 	font-size: 14px;
 	color: #ffffff;
-	background: #ca1515;
+	background: #A78D4B;
 	font-weight: 600;
 	border: none;
 	text-transform: uppercase;
@@ -427,7 +427,7 @@ ol {
 	bottom: 0;
 	width: 100%;
 	height: 2px;
-	background: #ca1515;
+	background: #A78D4B;
 	content: "";
 	-webkit-transition: all, 0.5s;
 	-o-transition: all, 0.5s;
@@ -528,7 +528,7 @@ ol {
 
 .banner__text span {
 	font-size: 18px;
-	color: #ca1515;
+	color: #A78D4B;
 	text-transform: uppercase;
 }
 
@@ -555,7 +555,7 @@ ol {
 	bottom: 0;
 	height: 2px;
 	width: 100%;
-	background: #ca1515;
+	background: #A78D4B;
 	content: "";
 }
 
@@ -581,7 +581,7 @@ ol {
 }
 
 .banner__slider.owl-carousel .owl-dots button.active {
-	background: #ca1515;
+	background: #A78D4B;
 }
 
 .banner__slider.owl-carousel .owl-dots button:last-child {
@@ -717,7 +717,7 @@ ol {
 
 .discount__text__title h2 {
 	font-size: 60px;
-	color: #ca1515;
+	color: #A78D4B;
 	font-family: "Cookie", cursive;
 	line-height: 46px;
 	margin-bottom: 10px;
@@ -1739,7 +1739,7 @@ ol {
 .product__details__price {
 	font-size: 30px;
 	font-weight: 600;
-	color: #ca1515;
+	color: #A78D4B;
 	margin-bottom: 30px;
 }
 
