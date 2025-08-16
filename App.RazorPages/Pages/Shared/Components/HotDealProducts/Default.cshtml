@@ -188,6 +188,7 @@
                             <small class="d-block text-center text-muted mt-2">
                                 ✅ Güvenli alışveriş | 💳 Kolay ödeme seçenekleri
                             </small>
+
                         </div>
                     </div>
                 </div>
@@ -243,16 +244,15 @@
 
 
 <script>
-
     document.addEventListener("DOMContentLoaded", function () {
         const quickViewButtons = document.querySelectorAll(".btn-quick-view");
 
         const modal = new bootstrap.Modal(document.getElementById('productQuickViewModal'));
 
+
         quickViewButtons.forEach(button => {
             button.addEventListener("click", function (e) {
                 e.preventDefault();
-
                 const card = button.closest(".product-card");
                 const image = card.querySelector(".product-image").src;
                 const name = card.querySelector(".product-title a").textContent;
@@ -273,18 +273,24 @@
             });
         });
 
+
+
         // Adet arttır/azalt işlemleri
         document.getElementById("increaseQty").addEventListener("click", function () {
             const qtyInput = document.getElementById("productQuantity");
             qtyInput.value = parseInt(qtyInput.value) + 1;
         });
 
+
+        // 31 - 54
         document.getElementById("decreaseQty").addEventListener("click", function () {
             const qtyInput = document.getElementById("productQuantity");
             if (parseInt(qtyInput.value) > 1) {
                 qtyInput.value = parseInt(qtyInput.value) - 1;
             }
         });
+
+
 
         // Sepete Ekle Butonu
         document.getElementById("addToCartBtn").addEventListener("click", function () {
@@ -294,6 +300,9 @@
             alert(`${qty} adet "${name}" ürünü sepete eklendi!`);
             modal.hide();
         });
+
+
+
     });
 </script>
 

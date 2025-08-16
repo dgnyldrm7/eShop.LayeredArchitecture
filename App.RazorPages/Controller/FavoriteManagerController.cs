@@ -26,7 +26,7 @@ namespace App.RazorPages.Controller
 
             if (product == null)
             {
-                return BadRequest("Product, bulunamadı!");
+                return BadRequest("Ürün, bulunamadı!");
             }
 
             var favoriteList = await _favoriteService.GetAllFavoritesAsync();
@@ -36,12 +36,12 @@ namespace App.RazorPages.Controller
             if(hasFavoriteQuery != null)
             {
                 await _favoriteService.DeleteFavoriteAsync(product.Id);
-                return Ok("Product favorilerden çıkarıldı.");
+                return Ok("Ürün, favorilerden çıkarıldı.");
             }
 
             var favoriteService = await _favoriteService.AddFavoriteAsync(product.Id, optionId);
 
-            return Ok("Product, favorilere eklendi!");
+            return Ok("Ürün, favorilere eklendi!");
         }
     }
 }
