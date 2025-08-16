@@ -61,19 +61,29 @@
                                     {
                                         <tr class="align-middle hover-highlight">
                                             <td class="cart__product__item d-flex align-items-center gap-3 ps-4">
-                                                <img src="@item.Product.FirstPhotoUrl" alt="Ürün görseli" class="rounded shadow-sm" style="width: 90px; height: 90px; object-fit: cover;" />
-                                                <div class="cart__product__item__title fw-semibold fs-6 text-truncate" style="max-width: 350px;">
-                                                    @item.Product!.Name 
+                                                <a href="/@item.Product.Slug" 
+                                                   class="d-flex align-items-center gap-3 text-decoration-none text-dark">
 
-                                                    @if (Model.SelectedSizeAttributes.ContainsKey(item.Id))
-                                                    {
-                                                          <span class="premium-badge">@Model.SelectedSizeAttributes[item.Id]</span>
-                                                          <input type="hidden" name="SelectedSizeAttributes[@item.Id]" value="@Model.SelectedSizeAttributes[item.Id]" />
+                                                    <img src="@item.Product.FirstPhotoUrl" 
+                                                         alt="@item.Product.Name" 
+                                                         class="rounded shadow-sm" 
+                                                         style="width: 90px; height: 90px; object-fit: cover;" />
 
-                                                    }
+                                                    <div class="cart__product__item__title fw-semibold fs-6 text-truncate" 
+                                                         style="max-width: 350px;">
+                                                        @item.Product!.Name 
 
-                                            </div>
+                                                        @if (Model.SelectedSizeAttributes.ContainsKey(item.Id))
+                                                        {
+                                                            <span class="premium-badge">@Model.SelectedSizeAttributes[item.Id]</span>
+                                                            <input type="hidden" 
+                                                                   name="SelectedSizeAttributes[@item.Id]" 
+                                                                   value="@Model.SelectedSizeAttributes[item.Id]" />
+                                                        }
+                                                    </div>
+                                                </a>
                                             </td>
+
 
                                             <td class="cart__price fw-semibold fs-6 text-black">
                                                 @if (item.Product?.Category?.Name == "Tekstil")
@@ -190,7 +200,10 @@
                                 }
                             </ul>
                             <form method="post" asp-page-handler="Checkout">
-                                <button type="submit" class="btn btn-primary">Ödeme Yap</button>
+                                 <button type="submit" 
+                                        class="custom-gold-btn">
+                                    Ödeme Yap
+                                </button>
                             </form>
 
                         </div>
@@ -401,6 +414,46 @@
 .premium-badge:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+}
+
+
+
+
+.cart__product__item img {
+    transition: transform 0.3s ease; /* yumuşak geçiş */
+}
+
+.cart__product__item a:hover img {
+    transform: scale(1.1); /* %10 büyüt */
+}
+
+
+
+
+
+
+.custom-gold-btn {
+    background-color: rgb(167, 141, 75);      /* soft gold */
+    border: 1px solid rgb(150, 127, 68);     /* biraz koyu ton border */
+    color: #fff;                              /* yazı rengi beyaz */
+    padding: 10px 25px;                       /* dolgun görünüm */
+    font-size: 1rem;                          /* okunabilir yazı */
+    font-weight: 600;                         /* biraz kalın */
+    border-radius: 8px;                       /* yuvarlatılmış köşeler */
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);   /* hafif gölge */
+    transition: all 0.3s ease;                /* hover animasyonu */
+    cursor: pointer;
+}
+
+.custom-gold-btn:hover {
+    background-color: rgb(157, 133, 70);      /* hoverda biraz koyulaşır */
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15); /* hafif yükselme efekti */
+    transform: translateY(-2px);              /* hoverda hafif yukarı kayma */
+}
+
+.custom-gold-btn:active {
+    transform: translateY(0);                 /* tıklayınca eski konuma dön */
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);   /* gölge eski haline döner */
 }
 
 
