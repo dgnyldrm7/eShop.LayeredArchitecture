@@ -12,7 +12,7 @@
 
 <link rel="stylesheet" href="~/css/product-cards.css?v=@DateTime.Now.Ticks" />
 
-<section id="tum-urunler" class="hot-deals-section">
+<section id="tum-urunler" class="hot-deals-section arka-plan">
     <div class="container">
         <div class="section-header mb-5">
             <h2 class="section-title">@Model.SectionTitle</h2>
@@ -483,4 +483,20 @@
 .product-card:has(.badge-out-of-stock) .product-image {
     filter: grayscale(50%);
 }
+
+
+.arka-plan {
+    /* Canlı turuncu degrade (satın almaya teşvik eden) */
+    background: linear-gradient(135deg, #ff7e5f 0%, #ff9a44 50%, #ffb347 100%);
+    
+    /* Kenarları yumuşat */
+    border-radius: 20px;
+
+    /* Ön plana çıkaracak gölge */
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+
+}
+
+
+
 </style>

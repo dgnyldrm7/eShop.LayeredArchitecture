@@ -9,12 +9,20 @@
 
 <div class="hero-slider-container">
     @await Component.InvokeAsync("HeroSlider")
+
+
+
+    <div id="top-banner" class="my-3">
+        <a class="top-banner-container" href="https://www.orneksite.com">
+            <img class="top-banner-image"
+                 alt="Kampanya Banner"
+                 src="/Shopwwwroot/morlidoBanner.jpg">
+        </a>
+    </div>
+
     @await Component.InvokeAsync("PopularItems")
     @await Component.InvokeAsync("HotDealProducts")
     @await Component.InvokeAsync("CampaignBanner")
-
-
-
 
 
 

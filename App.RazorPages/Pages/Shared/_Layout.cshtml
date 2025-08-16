@@ -34,6 +34,9 @@
     <!-- Animate.css for smooth animations -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
 
+
+
+
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
@@ -146,6 +149,63 @@
 
 
 <style>
+
+    /* Banner kapsayıcı */
+    #top-banner {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* Link (arka planlı kısım) */
+    .top-banner-container {
+        display: block;
+        width: 100%;
+        max-width: 1200px; /* istersen sınır koyabilirsin */
+        border-radius: 8px;
+        overflow: hidden;
+        text-align: center;
+        background: linear-gradient( to right, rgb(255, 123, 36) 0%, rgb(255, 50, 131) 100% );
+    }
+
+    /* Banner görseli */
+    .top-banner-image {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    /* Küçük ekran uyumu */
+    @@media (max-width: 768px) {
+        .top-banner-container
+
+    {
+        border-radius: 0; /* mobile’da tam genişlik */
+    }
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     #scrollToTopBtn {
         display: none;
         position: fixed;
