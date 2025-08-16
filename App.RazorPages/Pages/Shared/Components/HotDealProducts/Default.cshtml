@@ -2,7 +2,6 @@
 @model ProductListViewModel
 
 @{
-    // Include CSS and JS for product cards with cache busting
     ViewData["AdditionalCSS"] = "/css/product-cards.css?v=" + DateTime.Now.Ticks;
     ViewData["AdditionalJS"] = "/js/product-cards.js?v=" + DateTime.Now.Ticks;
 }
@@ -18,23 +17,7 @@
         <div class="section-header mb-5">
             <h2 class="section-title">@Model.SectionTitle</h2>
         </div>
-        
-        <!-- Category Filter Buttons 
-        <div class="category-filter-container">
-            <div class="category-buttons">
-                <button class="category-btn active" data-category="All">All Products</button>
-                <button class="category-btn" data-category="Furniture">Furniture</button>
-                <button class="category-btn" data-category="Electronics">Electronics</button>
-                <button class="category-btn" data-category="Clothing">Clothing</button>
-                <button class="category-btn" data-category="Lighting">Lighting</button>
-                <button class="category-btn" data-category="Office">Office</button>
-                <button class="category-btn" data-category="Storage">Storage</button>
-                <button class="category-btn" data-category="Decoration">Decoration</button>
-            </div>
-        </div>
-        -->
 
-        
         <div class="products-grid">            
             @foreach (var product in Model.Products)
             {
@@ -42,13 +25,14 @@
                      data-aos="fade-up" 
                      data-aos-duration="600" 
                      data-aos-delay="@((Model.Products.IndexOf(product) * 100))">
+                     
                     <!-- Product Image with Badges -->
                     <div class="product-image-container">
                         <a href="/@product.Slug">
                             <img src="@product.ImageUrl" alt="@product.Name" class="product-image" loading="lazy" style="cursor: pointer;">
                         </a>
                         
-                        <!-- Badges Overlay -->
+                        <!-- Badges Overlay - SOL ÜST KÖŞE -->
                         <div class="product-badges">
                             @if (product.IsOutOfStock)
                             {
@@ -67,33 +51,24 @@
                                     {
                                         <span class="badge badge-discount">-@product.DiscountPercentage%</span>
                                     }
-                                }                        }
+                                }                        
+                            }
                         </div>
-                          <!-- Action Buttons Container -->
-                        <div class="action-buttons-container">
+
+                        <!-- Favorite Button - SAĞ ÜST KÖŞE -->
+                        <div class="favorite-button-container">
                             <button class="btn-favorite" data-product-id="@product.Id" title="Favoriye Ekle">
                                 <i class="far fa-heart"></i>
                             </button>
-
-                            <a href="javascript:void(0);" class="btn-quick-view" data-product-id="@product.Id" title="Hızlı Ürün Detayı">
-                                <i class="fas fa-search-plus"></i>
-                            </a>
-
-
-
-                            <button class="btn-fullscreen" data-product-id="@product.Id" data-image-url="@product.ImageUrl" title="Yakın Görsel">
-                                <i class="fas fa-expand"></i>
-                            </button>
                         </div>
-
                     </div>
-                      <!-- Product Info -->
+
+                    <!-- Product Info -->
                     <div class="product-info">
                         <div class="product-content">
                             <h3 class="product-title">
-                                <a href="@product.ProductUrl">@product.Name</a>
+                                <a href="/@product.Slug">@product.Name</a>
                             </h3>
-                            
 
                             <div class="product-rating">
                                 <span class="stars" title="@product.Rating out of 5 stars">@product.StarRatingDisplay</span>
@@ -112,22 +87,6 @@
                                 }
                             </div>
                         </div>
-                        
-                        <div class="product-actions">
-                            <!-- Add to Cart Button -->
-                            @if (!product.IsOutOfStock)
-                            {
-                                <button class="btn-add-to-cart" data-product-id="@product.Id">
-                                    Sepete Ekle
-                                </button>
-                            }
-                            else
-                            {
-                                <button class="btn-notify-me" data-product-id="@product.Id">
-                                    Geldiğinde Bildir
-                                </button>
-                            }
-                        </div>
                     </div>
                 </div>
             }
@@ -135,179 +94,386 @@
     </div>
 </section>
 
-
-
-<!-- Product Quick View Modal -->
-<!-- Modal -->
-<div class="modal fade" id="productQuickViewModal" tabindex="-1" aria-labelledby="productQuickViewModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
-        <div class="modal-content shadow-lg rounded-4 border-0">
-            <div class="modal-header border-0 pb-0 d-flex justify-content-between align-items-center">
-                <div>
-                    <h4 id="modalProductName" class="fw-bold mb-1"></h4>
-                    <div id="modalProductRating" class="text-warning mb-2" style="font-size: 1.1rem; display:none;">
-                        <!-- Yıldızlar JS ile gelecek -->
-                    </div>
-                </div>
-                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat" style="color: black; font-size: 1.8rem; opacity: 1;"></button>
-
-
-            </div>
-
-            <div class="modal-body pt-0 overflow-auto" style="max-height: 75vh;">
-                <div class="row gx-4">
-                    <div class="col-md-6 d-flex justify-content-center align-items-center">
-                        <img id="modalProductImage" src="" alt="" class="img-fluid rounded-3 border border-light" style="max-height: 450px; object-fit: contain; background: #fff;">
-                    </div>
-
-                    <div class="col-md-6 d-flex flex-column justify-content-between">
-                        <div>
-                            <div class="mb-3">
-                                <span id="modalProductOldPrice" class="text-muted text-decoration-line-through fs-5 me-3"></span>
-                                <span id="modalProductPrice" class="fw-bold fs-3 text-success"></span>
-                            </div>
-
-                            <p id="modalProductDescription" class="text-secondary fs-6 lh-lg" style="min-height: 120px;">Ürün açıklaması burada yer alacak.</p>
-
-                            <div class="mb-3 d-flex align-items-center gap-3">
-                                <label for="productQuantity" class="fw-semibold mb-0">Adet</label>
-                                <div class="input-group" style="width: 130px;">
-                                    <button class="btn btn-secondary" type="button" id="decreaseQty">−</button>
-                                    <input type="number" class="form-control text-center fs-5" id="productQuantity" value="1" min="1" aria-label="Ürün Adedi">
-                                    <button class="btn btn-secondary" type="button" id="increaseQty">+</button>
-                                </div>
-                                <div id="modalStockInfo" class="fw-semibold ms-auto"></div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <button class="btn btn-lg btn-primary w-100 fw-bold shadow-sm" id="addToCartBtn" style="font-size:1.25rem; letter-spacing: 0.05em;">
-                                Sepete Ekle
-                            </button>
-
-                            <small class="d-block text-center text-muted mt-2">
-                                ✅ Güvenli alışveriş | 💳 Kolay ödeme seçenekleri
-                            </small>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-
-
 <style>
-    #modalProductImage {
-        width: 100%;
-        height: 400px;
-        object-fit: contain; /* or 'cover' */
-        border: 1px solid #e0e0e0;
-        background-color: #f9f9f9;
-    }
+/* Container ve Grid Yapısı */
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
 
-    /* Modal body'ye scroll ve sabit yükseklik */
-    .modal-body-scrollable {
-        max-height: 70vh;
-        overflow-y: auto;
-    }
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 30px;
+    padding: 20px 0;
+}
 
-    /* Sepete Ekle butonunun sabit kalması */
-    .sticky-add-to-cart {
-        position: sticky;
-        bottom: 0;
-        background: white;
-        padding-top: 1rem;
-        padding-bottom: 1rem;
-        z-index: 10;
-        border-top: 1px solid #eee;
-    }
+/* Product Card Temel Stiller */
+.product-card {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
 
-    /* Küçük ekranlarda modal gövdesinin rahatça görünmesi */
-    @@media (max-width: 768px) {
-        .modal-body-scrollable
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
 
-    {
-        max-height: 60vh;
-    }
+/* Product Image Container */
+.product-image-container {
+    position: relative;
+    padding-top: 100%; /* 1:1 Aspect Ratio */
+    overflow: hidden;
+    background: #f8f9fa;
+    border-radius: 12px 12px 0 0;
+}
 
-    #modalProductImage {
-        height: 250px;
-    }
+.product-image {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    height: 90%;
+    object-fit: contain;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 10px;
+}
 
+.product-card:hover .product-image {
+    transform: translate(-50%, -50%) scale(1.08);
+}
+
+/* Badges - SOL ÜST KÖŞE */
+.product-badges {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 2;
+}
+
+.badge {
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-radius: 6px;
+    display: inline-block;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.badge-new {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.badge-sale {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+.badge-discount {
+    background: #ff4757;
+    color: white;
+}
+
+.badge-out-of-stock {
+    background: #2c3e50;
+    color: white;
+}
+
+/* Favorite Button - SAĞ ÜST KÖŞE */
+.favorite-button-container {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 3;
+}
+
+.btn-favorite {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(10px);
+}
+
+.btn-favorite i {
+    font-size: 18px;
+    color: #2c3e50;
+    transition: all 0.3s ease;
+}
+
+.btn-favorite:hover {
+    background: #ff4757;
+    border-color: #ff4757;
+    transform: scale(1.15);
+    box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4);
+}
+
+.btn-favorite:hover i {
+    color: white;
+    transform: scale(1.1);
+}
+
+.btn-favorite.active {
+    background: #ff4757;
+    border-color: #ff4757;
+}
+
+.btn-favorite.active i {
+    color: white;
+    font-weight: 900;
+}
+
+.btn-favorite:active {
+    transform: scale(0.95);
+}
+
+/* Product Info */
+.product-info {
+    padding: 20px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.product-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Product Title */
+.product-title {
+    margin-bottom: 10px;
+    min-height: 48px;
+}
+
+.product-title a {
+    font-size: 16px;
+    font-weight: 500;
+    color: #2c3e50;
+    text-decoration: none;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.5;
+    transition: all 0.3s ease;
+}
+
+.product-card:hover .product-title a {
+    color: #ff4757;
+    text-decoration: underline;
+    text-decoration-color: #ff4757;
+    text-underline-offset: 3px;
+}
+
+/* Product Rating */
+.product-rating {
+    margin-bottom: 12px;
+}
+
+.stars {
+    color: #ffc107;
+    font-size: 14px;
+}
+
+/* Product Price */
+.product-price {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.price-current {
+    font-size: 20px;
+    font-weight: 700;
+    color: #ff4757;
+}
+
+.price-old {
+    font-size: 16px;
+    color: #95a5a6;
+    text-decoration: line-through;
+}
+
+/* Section Header */
+.section-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.section-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #2c3e50;
+    position: relative;
+    display: inline-block;
+}
+
+.section-title:after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, #ff4757, #ff6b7a);
+    border-radius: 2px;
+}
+
+/* Responsive Design */
+@@media (max-width: 1200px) {
+    .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 25px;
     }
+}
+
+@@media (max-width: 992px) {
+    .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 20px;
+    }
+    
+    .section-title {
+        font-size: 28px;
+    }
+}
+
+@@media (max-width: 768px) {
+    .products-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+    
+    .product-info {
+        padding: 15px;
+    }
+    
+    .product-title a {
+        font-size: 14px;
+    }
+    
+    .price-current {
+        font-size: 18px;
+    }
+    
+    .price-old {
+        font-size: 14px;
+    }
+    
+    .section-title {
+        font-size: 24px;
+    }
+    
+    .btn-favorite {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .btn-favorite i {
+        font-size: 16px;
+    }
+}
+
+@@media (max-width: 480px) {
+    .products-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .container {
+        padding: 0 10px;
+    }
+    
+    .badge {
+        font-size: 10px;
+        padding: 4px 8px;
+    }
+    
+    .btn-favorite {
+        width: 36px;
+        height: 36px;
+    }
+    
+    .btn-favorite i {
+        font-size: 14px;
+    }
+    
+    .product-badges {
+        top: 10px;
+        left: 10px;
+    }
+    
+    .favorite-button-container {
+        top: 10px;
+        right: 10px;
+    }
+}
+
+/* Animasyonlar */
+@@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.product-card {
+    animation: fadeIn 0.6s ease forwards;
+}
+
+/* Hover efektleri */
+.product-card:hover .product-price span {
+    text-decoration: none;
+}
+
+/* Stok tükendi durumu için kart opacity */
+.product-card:has(.badge-out-of-stock) {
+    opacity: 0.9;
+}
+
+.product-card:has(.badge-out-of-stock) .product-image {
+    filter: grayscale(50%);
+}
+
+/* Favori butonu hover animasyonu */
+@@keyframes heartPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+.btn-favorite:hover i {
+    animation: heartPulse 0.6s ease-in-out;
+}
 </style>
-
-
-
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const quickViewButtons = document.querySelectorAll(".btn-quick-view");
-
-        const modal = new bootstrap.Modal(document.getElementById('productQuickViewModal'));
-
-
-        quickViewButtons.forEach(button => {
-            button.addEventListener("click", function (e) {
-                e.preventDefault();
-                const card = button.closest(".product-card");
-                const image = card.querySelector(".product-image").src;
-                const name = card.querySelector(".product-title a").textContent;
-                const price = card.querySelector(".price-current").textContent;
-                const description = card.querySelector(".product-title a").getAttribute("title") || "Bu ürün hakkında henüz açıklama bulunmamaktadır.";
-
-                // Modal verilerini doldur
-                document.getElementById("modalProductImage").src = image;
-                document.getElementById("modalProductName").textContent = name;
-                document.getElementById("modalProductPrice").textContent = price;
-                document.getElementById("modalProductDescription").textContent = description;
-
-                // Adeti sıfırla
-                document.getElementById("productQuantity").value = 1;
-
-                // Modal'ı aç
-                modal.show();
-            });
-        });
-
-
-
-        // Adet arttır/azalt işlemleri
-        document.getElementById("increaseQty").addEventListener("click", function () {
-            const qtyInput = document.getElementById("productQuantity");
-            qtyInput.value = parseInt(qtyInput.value) + 1;
-        });
-
-
-        // 31 - 54
-        document.getElementById("decreaseQty").addEventListener("click", function () {
-            const qtyInput = document.getElementById("productQuantity");
-            if (parseInt(qtyInput.value) > 1) {
-                qtyInput.value = parseInt(qtyInput.value) - 1;
-            }
-        });
-
-
-
-        // Sepete Ekle Butonu
-        document.getElementById("addToCartBtn").addEventListener("click", function () {
-            const qty = document.getElementById("productQuantity").value;
-            const name = document.getElementById("modalProductName").textContent;
-
-            alert(`${qty} adet "${name}" ürünü sepete eklendi!`);
-            modal.hide();
-        });
-
-
-
-    });
-</script>
-
-
-
-
-
-<script src="~/js/product-cards.js"></script>
