@@ -1,7 +1,4 @@
 ﻿<!-- Footer Section Begin -->
-
-
-
 <footer class="footer">
     <div class="container">
         <div class="row">
@@ -11,7 +8,6 @@
                         <a href="./index.html">
                             <img src="/siteimage/morlido-logotype-gold@4x.png" alt="footer logo" width="150">
                         </a>
-
                     </div>
                     <p>
                         Morlido, stil sahibi kadınlar için seçkin ve özgün ürünleriyle 
@@ -56,17 +52,19 @@
                     <h6>Ayrıcalık</h6>
                     <form action="#" style="display: flex; align-items: stretch; max-width: 400px;">
                         <input type="text" placeholder="Email" style="
-                                  border: 1px solid #ccc;
+                                  border: 1px solid #444;
                                   border-right: none;
                                   padding: 10px 15px;
                                   border-top-left-radius: 30px;
                                   border-bottom-left-radius: 30px;
                                   outline: none;
                                   flex: 1;
+                                  background: #111;
+                                  color: #fff;
                               ">
-                                                    <button type="submit" style="
-                                  background: linear-gradient(to right, #3a7bd5, #3a53d5);
-                                  color: white;
+                        <button type="submit" style="
+                                  background: #fff;
+                                  color: #111;
                                   border: none;
                                   padding: 10px 20px;
                                   border-top-right-radius: 30px;
@@ -77,25 +75,99 @@
                         </button>
                     </form>
 
-
-
                     <div class="footer__social">
-                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
                         <a href="#"><i class="fab fa-twitter"></i></a>
                         <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
                     </div>
                 </div>
             </div>
         </div>
         <div class="row">
             <div class="col-lg-12">
-                <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
                 <div class="footer__copyright__text">
-                    <p>Copyright &copy; <script>document.write(new Date().getFullYear());</script> Tüm hakları saklıdır. | This template is made with <i class="fa fa-heart" aria-hidden="true"></i> by <a href="https://morlido.com" target="_blank">Morlido</a></p>
+                    <p>Copyright &copy; <script>document.write(new Date().getFullYear());</script> Tüm hakları saklıdır. | Bu site <i class="fa fa-heart" aria-hidden="true"></i> ile yapıldı - <a href="https://morlido.com" target="_blank">Morlido</a></p>
                 </div>
-                <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
             </div>
         </div>
     </div>
 </footer>
 <!-- Footer Section End -->
+
+<style>
+.footer {
+    background: #111;
+    color: #fff;
+    padding: 60px 0;
+    font-family: 'Arial', sans-serif;
+    font-size: 14px;
+}
+.footer a {
+    color: #fff;
+    text-decoration: none;
+}
+.footer a:hover {
+    color: #ccc;
+}
+.footer h6 {
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 20px;
+}
+.footer__about p {
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.8;
+}
+.footer__payment a img {
+    margin-right: 8px;
+    margin-top: 10px;
+    max-height: 30px;
+}
+.footer__social {
+    margin-top: 20px;
+}
+.footer__social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    margin-right: 10px;
+    border-radius: 50%;
+    background: #222;
+    color: #fff;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+.footer__social a:hover {
+    background: #fff;
+    color: #111;
+}
+.footer__copyright__text {
+    border-top: 1px solid #333;
+    margin-top: 40px;
+    padding-top: 20px;
+    text-align: center;
+    color: #aaa;
+}
+@@media (max-width: 991px) {
+    .footer {
+        text-align: center;
+    }
+    .footer__about, .footer__widget, .footer__newslatter {
+        margin-bottom: 30px;
+    }
+    .footer__newslatter form {
+        flex-direction: column;
+    }
+    .footer__newslatter input, .footer__newslatter button {
+        border-radius: 30px;
+        margin-bottom: 10px;
+    }
+    .footer__social a {
+        margin-bottom: 10px;
+    }
+}
+</style>
