@@ -12,7 +12,7 @@
 <div id="coupon-cart">
     <div class="coupon-content">
         <span class="coupon-label">Kupon Kullanabilirsin!</span>
-        <p>Bu üründe kullanabileceğin <strong>50 TL kuponun</strong> var!</p>
+        <p>Bu üründe kullanabileceğin <br> <strong>50 TL kuponun</strong> var!</p>
         <p>Kupon kodu: <strong>morlido</strong></p>
         <button id="close-coupon">&times;</button>
     </div>
@@ -386,62 +386,6 @@
 
 
 
-<!-- Frequently Asked Questions (FAQ) -->
-<div class="container mt-5">
-    <div class="accordion" id="faqAccordion">
-        <div class="accordion-item">
-            <h2 class="accordion-header" id="faqHeading1">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse1" aria-expanded="true" aria-controls="faqCollapse1">
-                    Ürünün teslimat süresi ne kadar?
-                </button>
-            </h2>
-            <div id="faqCollapse1" class="accordion-collapse collapse" aria-labelledby="faqHeading1" data-bs-parent="#faqAccordion">
-                <div class="accordion-body">
-                    Siparişiniz 1-2 iş günü içinde kargoya verilmektedir.
-                </div>
-            </div>
-        </div>
-
-        <div class="accordion-item">
-            <h2 class="accordion-header" id="faqHeading2">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse2" aria-expanded="false" aria-controls="faqCollapse2">
-                    Ürün iade edilebilir mi?
-                </button>
-            </h2>
-            <div id="faqCollapse2" class="accordion-collapse collapse" aria-labelledby="faqHeading2" data-bs-parent="#faqAccordion">
-                <div class="accordion-body">
-                    Evet, ürün teslim tarihinden itibaren 14 gün içerisinde iade edilebilir. Detaylar iade politikamızda bulunmaktadır.
-                </div>
-            </div>
-        </div>
-
-        <div class="accordion-item">
-            <h2 class="accordion-header" id="faqHeading3">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse3" aria-expanded="false" aria-controls="faqCollapse3">
-                    Ürünün renk ve ölçü seçenekleri nelerdir?
-                </button>
-            </h2>
-            <div id="faqCollapse3" class="accordion-collapse collapse" aria-labelledby="faqHeading3" data-bs-parent="#faqAccordion">
-                <div class="accordion-body">
-                    Ürün, mevcut stok durumuna göre farklı renk ve ölçü seçenekleriyle sunulmaktadır. Detaylar ürün sayfasındaki seçeneklerden seçilebilir.
-                </div>
-            </div>
-        </div>
-
-        <div class="accordion-item">
-            <h2 class="accordion-header" id="faqHeading4">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse4" aria-expanded="false" aria-controls="faqCollapse4">
-                    Ödeme seçenekleri nelerdir?
-                </button>
-            </h2>
-            <div id="faqCollapse4" class="accordion-collapse collapse" aria-labelledby="faqHeading4" data-bs-parent="#faqAccordion">
-                <div class="accordion-body">
-                    Kredi kartı, havale/EFT seçenekleri mevcuttur.
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
 
 
 
@@ -1054,13 +998,18 @@ document.getElementById("btnAddToWishlist").addEventListener("click", async func
 // Sayfa yüklendiğinde slide-in
 window.addEventListener('load', () => {
     const cart = document.getElementById('coupon-cart');
+
     setTimeout(() => {
-        cart.style.left = '20px'; // sol taraftan çıkış
-    }, 500); // 0.5 saniye gecikme
+        cart.style.left = window.innerWidth <= 768 ? '5%' : '20px'; // mobilde %5 boşluk
+    }, 500);
 
     // Kapatma
     document.getElementById('close-coupon').addEventListener('click', () => {
-        cart.style.left = '-300px';
+        if (window.innerWidth <= 768) {
+            cart.style.left = '-100%'; // mobilde tamamen sola kaydır
+        } else {
+            cart.style.left = '-300px'; // masaüstünde 300px dışarı çıkar
+        }
     });
 });
 

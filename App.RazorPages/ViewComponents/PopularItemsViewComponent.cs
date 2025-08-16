@@ -13,33 +13,33 @@ namespace App.RazorPages.ViewComponents
                     new PopularItem
                     {
                         Id = 1,
-                        Name = "Glasses",
-                        ImageUrl = "https://images.unsplash.com/photo-1511499767150-a48a237f0083?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
-                        ShopUrl = "/shop",
+                        Name = "Oda Kokusu",
+                        ImageUrl = "https://cdn.dsmcdn.com/seller-store/uploads/339080/eb10fe3a-0428-4a05-a31e-e4210efa1c1a.jpeg",
+                        ShopUrl = "/oda-kokusu",
                         AosDelay = "100"
                     },
                     new PopularItem
                     {
                         Id = 2,
-                        Name = "Watches",
-                        ImageUrl = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
-                        ShopUrl = "/shop",
+                        Name = "Masa Örtüsü",
+                        ImageUrl = "https://cdn.dsmcdn.com/seller-store/uploads/339080/1e080495-1fc0-4552-8f9a-e4aed6d19a6f.jpeg",
+                        ShopUrl = "/masa-ortusu",
                         AosDelay = "200"
                     },
                     new PopularItem
                     {
                         Id = 3,
-                        Name = "Jackets",
-                        ImageUrl = "https://images.unsplash.com/photo-1551028719-00167b16eac5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
+                        Name = "Dekoratif Mum",
+                        ImageUrl = "https://cdn.dsmcdn.com/seller-store/uploads/339080/10569309-c15d-4d8f-833b-5e0090b759f5.jpeg",
                         ShopUrl = "/shop",
                         AosDelay = "300"
                     },
                     new PopularItem
                     {
                         Id = 4,
-                        Name = "Clothes",
-                        ImageUrl = "https://images.unsplash.com/photo-1445205170230-053b83016050?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
-                        ShopUrl = "/shop",
+                        Name = "Þeffaf Koruyucu",
+                        ImageUrl = "https://cdn.dsmcdn.com/seller-store/uploads/339080/9b041b24-ec6e-4887-bfce-b1804cf6b2e5.jpeg",
+                        ShopUrl = "/masa-ortusu",
                         AosDelay = "400"
                     }
                 }

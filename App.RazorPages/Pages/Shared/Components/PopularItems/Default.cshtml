@@ -1,21 +1,24 @@
 @using App.RazorPages.Viewmodels
 @model PopularItemsViewModel
-
 <div class="popular-items">
     <div class="container-fluid">
-        <div class="row">            @foreach (var item in Model.Items)
+        <div class="row g-4">
+            @foreach (var item in Model.Items)
             {
-                <div class="col-4-grid">
-                    <div class="single-popular-items mb-50 text-center" 
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="single-popular-items text-center" 
                          data-aos="fade-up" 
                          data-aos-duration="1000" 
                          data-aos-delay="@item.AosDelay">
-                        <div class="popular-img" style="background-image: url('@item.ImageUrl');">
+                        <div class="popular-img-wrapper">
+                            <div class="skeleton"></div>
+                            <img src="@item.ImageUrl" alt="@item.Name" class="popular-img" 
+                                 onload="this.previousElementSibling.style.display='none';" />
                             <div class="img-cap">
                                 <span>@item.Name</span>
                             </div>
                             <div class="favorit-items">
-                                <a href="@item.ShopUrl" class="btn">Alışverişe Başla</a>
+                                <a href="@item.ShopUrl" class="btn btn-primary">Alışverişe Başla</a>
                             </div>
                         </div>
                     </div>
