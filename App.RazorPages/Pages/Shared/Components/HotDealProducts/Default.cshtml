@@ -71,8 +71,14 @@
                             </h3>
 
                             <div class="product-rating">
-                                <span class="stars" title="@product.Rating out of 5 stars">@product.StarRatingDisplay</span>
+                                <span class="stars" title="5 out of 5 stars">
+                                    @for (int i = 0; i < 5; i++)
+                                    {
+                                        <i class="fas fa-star"></i>
+                                    }
+                                </span>
                             </div>
+
                             
                             <!-- Price -->
                             <div class="product-price">
@@ -175,23 +181,23 @@
 }
 
 .badge-new {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+    color: #fff;
 }
 
 .badge-sale {
-    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-    color: white;
+    background: linear-gradient(135deg, #ff7e00 0%, #ff3f3f 100%);
+    color: #fff;
 }
 
 .badge-discount {
-    background: #ff4757;
-    color: white;
+    background: #ff3f3f;
+    color: #fff;
 }
 
 .badge-out-of-stock {
-    background: #2c3e50;
-    color: white;
+    background: #7f8c8d;
+    color: #fff;
 }
 
 /* Favorite Button - SAĞ ÜST KÖŞE */
@@ -224,20 +230,21 @@
 }
 
 .btn-favorite:hover {
-    background: #ff4757;
-    border-color: #ff4757;
+    background: #ff7e00;
+    border-color: #ff7e00;
     transform: scale(1.15);
-    box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4);
+    box-shadow: 0 6px 20px rgba(255, 126, 0, 0.4);
 }
 
 .btn-favorite:hover i {
     color: white;
     transform: scale(1.1);
+    animation: heartPulse 0.6s ease-in-out;
 }
 
 .btn-favorite.active {
-    background: #ff4757;
-    border-color: #ff4757;
+    background: #ff3f3f;
+    border-color: #ff3f3f;
 }
 
 .btn-favorite.active i {
@@ -272,7 +279,7 @@
 .product-title a {
     font-size: 16px;
     font-weight: 500;
-    color: #2c3e50;
+    color: #2c2c2c;
     text-decoration: none;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -283,9 +290,8 @@
 }
 
 .product-card:hover .product-title a {
-    color: #ff4757;
+    color: #ff6a00;
     text-decoration: underline;
-    text-decoration-color: #ff4757;
     text-underline-offset: 3px;
 }
 
@@ -308,16 +314,23 @@
     flex-wrap: wrap;
 }
 
-.price-current {
-    font-size: 20px;
-    font-weight: 700;
-    color: #ff4757;
+/* Fiyatlar her zaman siyah */
+.price-current,
+.price-old {
+    color: #000 !important;
 }
 
-.price-old {
-    font-size: 16px;
-    color: #95a5a6;
+/* Hover’da sadece current price kırmızı */
+.product-card:hover .product-price .price-current {
+    color: #ff3f3f;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+/* price-old hover’da çizgi ve siyah sabit */
+.product-card:hover .product-price .price-old {
     text-decoration: line-through;
+    color: #000;
 }
 
 /* Section Header */
@@ -329,7 +342,7 @@
 .section-title {
     font-size: 32px;
     font-weight: 700;
-    color: #2c3e50;
+    color: #2c2c2c;
     position: relative;
     display: inline-block;
 }
@@ -342,7 +355,7 @@
     transform: translateX(-50%);
     width: 60px;
     height: 3px;
-    background: linear-gradient(90deg, #ff4757, #ff6b7a);
+    background: linear-gradient(90deg, #ff6a00, #ff3f3f);
     border-radius: 2px;
 }
 
@@ -452,9 +465,14 @@
     animation: fadeIn 0.6s ease forwards;
 }
 
-/* Hover efektleri */
-.product-card:hover .product-price span {
-    text-decoration: none;
+@@keyframes heartPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+.btn-favorite:hover i {
+    animation: heartPulse 0.6s ease-in-out;
 }
 
 /* Stok tükendi durumu için kart opacity */
@@ -464,16 +482,5 @@
 
 .product-card:has(.badge-out-of-stock) .product-image {
     filter: grayscale(50%);
-}
-
-/* Favori butonu hover animasyonu */
-@@keyframes heartPulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.2); }
-    100% { transform: scale(1); }
-}
-
-.btn-favorite:hover i {
-    animation: heartPulse 0.6s ease-in-out;
 }
 </style>

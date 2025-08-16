@@ -7,14 +7,16 @@
 <!-- Include Product Cards CSS -->
 <link rel="stylesheet" href="~/css/product-cards.css" />
 
-
-
-
 <div class="hero-slider-container">
     @await Component.InvokeAsync("HeroSlider")
     @await Component.InvokeAsync("PopularItems")
     @await Component.InvokeAsync("HotDealProducts")
     @await Component.InvokeAsync("CampaignBanner")
+
+
+
+
+
 
     <!-- Services Section Begin -->
     <section class="services-section py-5" style="background: linear-gradient(to right, #f8f9fa, #ffffff);">
@@ -138,6 +140,11 @@
         padding: 1vw; /* Tüm yönlerden eşit */
     }
 }
+
+
+
+
+
 </style>
 
 @section Scripts {
