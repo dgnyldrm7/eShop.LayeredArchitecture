@@ -37,15 +37,15 @@ else if (Model.Products != null && Model.Products.Any())
 {
     <section id="tum-urunler" class="hot-deals-section">
         <div class="container">
-            <div class="row">
+            <div class="row align-items-stretch">
                 <!-- Sol filtre alanı -->
-                <aside class="col-lg-3 mb-4">
+                <aside class="col-lg-3">
                     <div class="p-3 border rounded shadow-sm bg-white" style="top: 80px;">
                         <h5 class="mb-3">Filtrele</h5>
                         <hr />
 
                         <!-- Kategoriler (Gizli) -->
-                        <div class="mb-4 d-none">
+                        <div class="d-none">
                             <h6>Kategoriler</h6>
                             <div>
                                 <input type="checkbox" id="categoryAll" class="filter-category" checked />
@@ -62,7 +62,7 @@ else if (Model.Products != null && Model.Products.Any())
                         </div>
 
                         <!-- Fiyat aralığı -->
-                        <div class="mb-4">
+                        <div>
                             <h6>Fiyat Aralığı (TL)</h6>
                             <div class="d-flex gap-2">
                                 <input type="number" class="form-control" id="priceMin" placeholder="Min" min="0" />
@@ -71,7 +71,7 @@ else if (Model.Products != null && Model.Products.Any())
                         </div>
 
                         <!-- Stok durumu -->
-                        <div class="mb-4">
+                        <div>
                             <h6>Stok Durumu</h6>
                             <div>
                                 <input type="checkbox" id="stockIn" class="filter-stock" checked />
@@ -100,11 +100,13 @@ else if (Model.Products != null && Model.Products.Any())
                                  data-aos-duration="600"
                                  data-aos-delay="@(Model.Products.IndexOf(product) * 100)">
                                 <div class="product-image-container">
-                                    <a href="/Urun/ProductDetail/@product.Id">
-                                        <img src="https://cdn.dsmcdn.com/mnresize/1200/1800/ty408/product/media/images/20220426/9/98163712/459195352/1/1_org_zoom.jpg" alt="@product.Name" class="product-image" loading="lazy" style="cursor: pointer;" />
+                                    <a href="/@product.Slug">
+                                        <img src="@product.ProductUrl" alt="@product.Name" class="product-image" loading="lazy" style="cursor: pointer;" />
                                     </a>
+
+                                     <!-- Badges Overlay - SOL ÜST KÖŞE -->
                                     <div class="product-badges">
-                                        @if (product.Stock <= 0)
+                                        @if (product.IsOutOfStock)
                                         {
                                             <span class="badge badge-out-of-stock">STOK TÜKENDİ</span>
                                         }
@@ -121,20 +123,18 @@ else if (Model.Products != null && Model.Products.Any())
                                                 {
                                                     <span class="badge badge-discount">-@product.DiscountPercentage%</span>
                                                 }
-                                            }
+                                            }                        
                                         }
                                     </div>
-                                    <div class="action-buttons-container">
+
+                                    <!-- Favorite Button - SAĞ ÜST KÖŞE -->
+                                    <div class="favorite-button-container">
                                         <button class="btn-favorite" data-product-id="@product.Id" title="Favoriye Ekle">
                                             <i class="far fa-heart"></i>
                                         </button>
-                                        <a href="javascript:void(0);" class="btn-quick-view" data-product-id="@product.Id" title="Hızlı Ürün Detayı">
-                                            <i class="fas fa-search-plus"></i>
-                                        </a>
-                                        <button class="btn-fullscreen" data-product-id="@product.Id" data-image-url="@product.ImageUrl" title="Yakın Görsel">
-                                            <i class="fas fa-expand"></i>
-                                        </button>
                                     </div>
+
+
                                 </div>
                                 <div class="product-info">
                                     <div class="product-content">
@@ -152,20 +152,6 @@ else if (Model.Products != null && Model.Products.Any())
                                                 <span class="price-current">@product.Price.ToString("F2") TL</span>
                                             }
                                         </div>
-                                    </div>
-                                    <div class="product-actions">
-                                        @if (product.Stock > 0)
-                                        {
-                                            <button class="btn-add-to-cart" data-product-id="@product.Id">
-                                                Sepete Ekle
-                                            </button>
-                                        }
-                                        else
-                                        {
-                                            <button class="btn-notify-me" data-product-id="@product.Id">
-                                                Geldiğinde Bildir
-                                            </button>
-                                        }
                                     </div>
                                 </div>
                             </div>

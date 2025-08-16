@@ -39,6 +39,7 @@ namespace App.RazorPages.Pages.OdaKokusu
                     Name = product.Name,
                     ProductUrl = product.FirstPhotoUrl,
                     OldPrice = product.RegularPrice,
+                    Slug = product.Slug,
                     Price = product.DiscountPrice,
                     IsOutOfStock = product.Stock <= 0,
                     IsNew = product.CreatedAt.HasValue && (DateTime.UtcNow - product.CreatedAt.Value).TotalDays <= 30,

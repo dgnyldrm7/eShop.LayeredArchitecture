@@ -38,6 +38,7 @@ namespace App.RazorPages.Pages.MasaOrtusu
                     Id = product.Id,
                     Name = product.Name,
                     ProductUrl = product.FirstPhotoUrl,
+                    Slug = product.Slug,
                     OldPrice = product.RegularPrice,
                     Price = product.DiscountPrice,
                     IsOutOfStock = product.Stock <= 0,
