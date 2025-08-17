@@ -105,9 +105,9 @@
                                     <span class="top__text__right">Toplam</span>
                                 </li>
 
-                                @foreach (var data in Model.CartItems)
+                                @foreach (var data in Model.Items)
                                 {
-                                    <li>@data.Product!.Name <span>@(data.Quantity * data.Product.RegularPrice) TL</span></li>
+                                    <li>@data.Name <span>@(data.TotalPrice) TL</span></li>
                                 }
                             </ul>
                         </div>
@@ -115,10 +115,14 @@
                             <ul>
                                 @if (Model.TotalPrice > 0)
                                 {
-                                    <li>Ödeme Tutarı: <span>@Model.TotalPrice.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span></li>
+                                    <li>
+                                        Ödeme Tutarı:
+                                        <span>@Model.TotalPrice.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span>
+                                    </li>
                                 }
                             </ul>
                         </div>
+
 
                         <div class="checkout__order__widget">
                             @foreach (PaymentMethod method in Enum.GetValues(typeof(PaymentMethod)))

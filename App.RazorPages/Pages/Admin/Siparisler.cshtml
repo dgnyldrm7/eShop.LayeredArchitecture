@@ -57,45 +57,45 @@
     <div class="row" id="orderList">
         @foreach (var order in Model.Orders)
         {
-            <div class="col-md-6 mb-4 order-card" data-status="@order.Status">
-                <div class="card border-0 shadow-lg rounded-4 h-100">
-                    <div class="card-body">
-                        <h5 class="card-title text-secondary-emphasis mb-3">🧾 Sipariş #@order.Id</h5>
-                        <ul class="list-unstyled mb-3">
-                            <li><strong>👤 Müşteri:</strong> @order.UserId</li>
-                            <li><strong>📅 Tarih:</strong> @order.CreatedAt</li>
-                            <li><strong>💰 Tutar:</strong> ₺@order.TotalAmount.ToString("N2")</li>
-                            <li>
-                                <strong>📌 Durum:</strong>
-                                <span class="badge @GetBadgeClass(order.Status) px-3 py-2 rounded-pill">
-                                    @GetStatusText(order.Status)
-                                </span>
-                            </li>
-                        </ul>
+                <div class="col-md-6 mb-4 order-card" data-status="@order.Status">
+                    <div class="card border-0 shadow-lg rounded-4 h-100">
+                        <div class="card-body">
+                            <h5 class="card-title text-secondary-emphasis mb-3">🧾 Sipariş #@order.Id</h5>
+                            <ul class="list-unstyled mb-3">
+                                <li><strong>👤 Müşteri:</strong> @order.UserId</li>
+                                <li><strong>📅 Tarih:</strong> @order.CreatedAt</li>
+                                <li><strong>💰 Tutar:</strong> ₺@order.TotalAmount.ToString("N2")</li>
+                                <li>
+                                    <strong>📌 Durum:</strong>
+                                    <span class="badge @GetBadgeClass(order.Status) px-3 py-2 rounded-pill">
+                                        @GetStatusText(order.Status)
+                                    </span>
+                                </li>
+                            </ul>
 
-                        <!-- Durumu Değiştir -->
-                        <form method="post" asp-page-handler="UpdateStatus" class="d-flex align-items-center gap-2">
-                            <input type="hidden" name="orderId" value="@order.Id" />
+                            <!-- Durumu Değiştir -->
+                            <form method="post" asp-page-handler="UpdateStatus" class="d-flex align-items-center gap-2">
+                                <input type="hidden" name="orderId" value="@order.Id" />
 
-                            <select class="form-select form-select-sm" name="newStatus">
-                                @foreach (OrderStatus status in Enum.GetValues(typeof(OrderStatus)))
-                                {
-                                    <option value="@status" selected="@(status == order.Status ? "selected" : null)">
-                                        @GetStatusText(status)
-                                    </option>
-                                }
-                            </select>
+                                <select class="form-select form-select-sm" name="newStatus">
+                                    @foreach (OrderStatus status in Enum.GetValues(typeof(OrderStatus)))
+                                    {
+                                        <option value="@status" selected="@(status == order.Status ? "selected" : null)">
+                                            @GetStatusText(status)
+                                        </option>
+                                    }
+                                </select>
 
 
-                            <button type="submit" class="btn btn-sm btn-gradient-primary">Güncelle</button>
-                        </form>
+                                <button type="submit" class="btn btn-sm btn-gradient-primary">Güncelle</button>
+                            </form>
 
-                        <button class="btn btn-outline-secondary mt-3" data-bs-toggle="modal" data-bs-target="#orderItemsModal-@order.Id">
-                            🛒 Sipariş İçeriğini Görüntüle
-                        </button>
+                            <button class="btn btn-outline-secondary mt-3" data-bs-toggle="modal" data-bs-target="#orderItemsModal-@order.Id">
+                                🛒 Sipariş İçeriğini Görüntüle
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
 
 
 
@@ -115,6 +115,7 @@
                                     <thead class="table-light">
                                         <tr>
                                             <th>Görseli</th>
+
                                             <th>Ürün Adı</th>
                                             <th>Adet</th>
                                             <th>Birim Fiyat</th>

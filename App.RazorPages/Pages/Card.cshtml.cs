@@ -1,8 +1,12 @@
+using App.Core.DTOs.Coupon;
+using App.Core.DTOs.Order;
 using App.Core.Entities.UserManagment;
 using App.Core.Enums;
 using App.Core.Interfaces.Services.Attributes;
+using App.Core.Interfaces.Services.OrderManagement;
 using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.UserManagement;
+using App.Services.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -18,15 +22,17 @@ namespace App.RazorPages.Pages
         private readonly ICouponService _couponService;
         private readonly IProductPriceService productPriceService;
         private readonly IProductAttributeOption productAttributeOption;
+        private readonly IOrderSummary orderSummary;
 
-        public CardModel(ICartItemService cartItemService, ICouponService couponService, IProductPriceService productPriceService, IProductAttributeOption productAttributeOption)
+        public CardModel(ICartItemService cartItemService, ICouponService couponService, IProductPriceService productPriceService, IProductAttributeOption productAttributeOption, IOrderSummary orderSummary)
         {
             _cartItemService = cartItemService;
             _couponService = couponService;
             this.productPriceService = productPriceService;
             this.productAttributeOption = productAttributeOption;
+            this.orderSummary = orderSummary;
         }
-        public List<CartItem> Items { get; set; } = new();
+        public List<OrderSummaryDto> Items { get; set; } = new();
 
         [BindProperty]
         public int CartItemId { get; set; }
@@ -38,62 +44,19 @@ namespace App.RazorPages.Pages
         public string discountType { get; set; } = string.Empty;
         public Dictionary<int, string> SelectedSizeAttributes { get; set; } = new();
 
-
-
-
-
         [BindProperty]
         public string CouponCode { get; set; } = string.Empty;
+
+
+
 
         //Sepet içeriðini görüntülemeve kupon kodunu uygulamak için
         public async Task<IActionResult> OnGet(string couponCode)
         {
-            var test = await _cartItemService.GetQueryableCartItemsAsync();
+            Items = await orderSummary.GetOrderSummaryAsync();
 
-            var test2 = test
-                .Include(c => c.Product.Category)
-                .ToList();
+            await ApplyCouponIfProvided(couponCode);
 
-            foreach(var item in test2)
-            {
-                if (item.Product.Category.Name == "Tekstil" && item.ProductAttributeOptionId.HasValue)
-                {
-                    var option = await productAttributeOption
-                        .GetAttributeOptionQueryableAsync();
-
-                    var result = option.FirstOrDefault(x => x.Id == item.ProductAttributeOptionId);
-
-                    if (result != null)
-                        SelectedSizeAttributes[item.Id] = result.Value;
-                }
-            }
-
-
-
-
-
-            //Items = data.ToList();
-            Items = test2.ToList();
-
-            if (!string.IsNullOrWhiteSpace(couponCode))
-            {
-                var coupon = await _couponService.ApplyCouponByCodeAsync(couponCode);
-
-                if (coupon != null)
-                {
-                    DiscountAmount = coupon.DiscountAmount;
-                    IsCouponValid = true;
-                    CouponMessage = "Kupon baþarýyla uygulandý.";
-                    CouponCode = couponCode;
-                    discountType = coupon.DiscountType; // <-- EKLENDÝ
-                }
-
-                else
-                {
-                    IsCouponValid = false;
-                    CouponMessage = "Kupon kodu geçersiz veya kullanýlmýþ.";
-                }
-            }
             return Page();
         }
 
@@ -108,46 +71,8 @@ namespace App.RazorPages.Pages
         //Kupon kodunu uygulamak için
         public async Task<IActionResult> OnPostApplyCouponAsync()
         {
-            var carItems = await _cartItemService.GetAllCartItemsAsync();
-            Items = carItems.ToList();
-
-            if (string.IsNullOrEmpty(CouponCode))
-            {
-                CouponMessage = "Kupon kodu boþ olamaz.";
-                IsCouponValid = false;
-                return Page();
-            }
-
-            var coupon = await _couponService.ApplyCouponByCodeAsync(CouponCode);
-
-            if (coupon != null)
-            {
-                var totalAmount = Items.Sum(item => item.TotalPrice * item.Quantity);
-
-                if (coupon.DiscountType == DiscountType.Amount.ToString())
-                {
-                    DiscountAmount = coupon.DiscountAmount;
-                    DiscountPercentage = totalAmount > 0 ? (coupon.DiscountAmount / totalAmount) * 100 : 0;
-                    discountType = DiscountType.Amount.ToString();                    
-                }
-                else if (coupon.DiscountType == DiscountType.Percentage.ToString())
-                {
-                    DiscountAmount = (totalAmount * coupon.DiscountAmount) / 100;
-                    DiscountPercentage = coupon.DiscountAmount;
-                    discountType = DiscountType.Percentage.ToString();
-                }
-
-                return RedirectToPage("/Card", new { couponCode = CouponCode });
-            }
-
-
-
-            CouponMessage = "Kupon kodu geçersiz veya kullanýlmýþ.";
-            IsCouponValid = false;
-
-            var data = await _cartItemService.GetAllCartItemsAsync();
-            Items = data.ToList();
-
+            Items = await orderSummary.GetOrderSummaryAsync();
+            await ApplyCouponIfProvided(CouponCode);
             return Page();
         }
 
@@ -171,5 +96,65 @@ namespace App.RazorPages.Pages
             return RedirectToPage("/Checkout", new { id = checkoutId });
         }
 
+
+
+        // Helper: kupon kontrol ve uygulama
+        private async Task ApplyCouponIfProvided(string couponCode)
+        {
+            if (string.IsNullOrWhiteSpace(couponCode))
+                return;
+
+            var coupon = await _couponService.ApplyCouponByCodeAsync(couponCode);
+            if (coupon != null)
+            {
+                var totalAmount = Items.Sum(i => i.TotalPrice);
+                decimal discount = 0;
+                decimal discountPercentage = 0;
+
+                if (coupon.DiscountType == DiscountType.Amount.ToString())
+                {
+                    discount = coupon.DiscountAmount;
+                    discountPercentage = totalAmount > 0 ? (coupon.DiscountAmount / totalAmount) * 100 : 0;
+                }
+                else if (coupon.DiscountType == DiscountType.Percentage.ToString())
+                {
+                    discount = (totalAmount * coupon.DiscountAmount) / 100;
+                    discountPercentage = coupon.DiscountAmount;
+                }
+
+                var CouponResult = new CouponResultDto
+                {
+                    CouponCode = couponCode,
+                    DiscountAmount = discount,
+                    DiscountPercentage = discountPercentage,
+                    DiscountType = coupon.DiscountType,
+                    IsValid = true,
+                    Message = "Kupon baþarýyla uygulandý."
+                };
+            }
+            else
+            {
+                var CouponResult = new CouponResultDto
+                {
+                    IsValid = false,
+                    Message = "Kupon kodu geçersiz veya kullanýlmýþ."
+                };
+            }
+        }
+
+
+
+
+    }
+
+
+    public class CouponResultDto
+    {
+        public string CouponCode { get; set; } = string.Empty;
+        public decimal DiscountAmount { get; set; }
+        public decimal DiscountPercentage { get; set; }
+        public string DiscountType { get; set; } = string.Empty;
+        public bool IsValid { get; set; }
+        public string Message { get; set; } = string.Empty;
     }
 }

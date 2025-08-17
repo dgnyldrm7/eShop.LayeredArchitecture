@@ -7,17 +7,23 @@
             <div class="swiper-slide">
                 <img src="@slide.ImageUrl" alt="@slide.Title" class="hero-slider__image">
                 <div class="hero-slider__overlay"></div>
-                <div class="hero-slider__content">
-                    <div class="hero-slider__text">
-                        <h1 class="hero-slider__title">@slide.Title</h1>
-                        <p class="hero-slider__subtitle">@slide.Subtitle</p>
-                        <a href="@slide.ButtonUrl" class="hero-slider__cta">
-                            @slide.ButtonText
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
+
+                @if(slide.ShowContent)
+                {
+                    <div class="hero-slider__content">
+                        <div class="hero-slider__text">
+                            <h1 class="hero-slider__title">@slide.Title</h1>
+                            <p class="hero-slider__subtitle">@slide.Subtitle</p>
+                            <a href="@slide.ButtonUrl" class="hero-slider__cta">
+                                @slide.ButtonText
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
+
+
         }    </div>
     
     <!-- Pagination -->

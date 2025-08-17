@@ -84,7 +84,9 @@
 
                         </div>                          
                         <ul class="header__right__widget">
-                            <li><i class="fas fa-search search-switch"></i></li>
+
+                            <li><i class="fas fa-search search-switch" onclick="openSearchOverlay()"></i></li>
+
                        
                             <li>
                             <a href="/favoriler">
@@ -233,7 +235,132 @@
     </div>    <!-- Mobile Menu Background Overlay -->
     <div class="wd-close-side" id="mobile-menu-bg-overlay"></div>
 
+
+
+
+
+
+
+
+
+
+
+
+
+    <!-- Full Screen Search Overlay -->
+<div id="searchOverlay" class="search-overlay">
+    <span class="closebtn" onclick="closeSearchOverlay()" title="Kapat">&times;</span>
+    <div class="overlay-content">
+        <form method="get" action="/arama">
+            <input type="text" placeholder="Aramak istediğiniz ürün..." name="q" id="searchInput">
+            <button type="submit"><i class="fas fa-search"></i></button>
+        </form>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+<style>
+/* Full screen search overlay */
+.search-overlay {
+    height: 0;
+    width: 100%;
+    position: fixed;
+    z-index: 9999;
+    top: 0;
+    left: 0;
+    background-color: rgba(0,0,0,0.95);
+    overflow-y: hidden;
+    transition: 0.5s;
+}
+
+.search-overlay .closebtn {
+    position: absolute;
+    top: 20px;
+    right: 45px;
+    font-size: 60px;
+    color: #fff;
+    cursor: pointer;
+}
+
+.search-overlay .overlay-content {
+    position: relative;
+    top: 50%;
+    width: 100%;
+    text-align: center;
+    transform: translateY(-50%);
+}
+
+.search-overlay input[type=text] {
+    padding: 15px;
+    font-size: 25px;
+    border: none;
+    width: 60%;
+    max-width: 600px;
+    border-radius: 5px 0 0 5px;
+}
+
+.search-overlay button {
+    padding: 15px;
+    font-size: 25px;
+    border: none;
+    background: #f39c12;
+    color: white;
+    cursor: pointer;
+    border-radius: 0 5px 5px 0;
+}
+
+.search-overlay button:hover {
+    background: #e67e22;
+}
+
+@@media screen and (max-width: 768px) {
+    .search-overlay input[type=text] {
+        width: 80%;
+        font-size: 20px;
+    }
+
+    .search-overlay button {
+        font-size: 20px;
+        padding: 12px;
+    }
+}
+
+</style>
+
+
 <script>
+
+
+function openSearchOverlay() {
+    document.getElementById("searchOverlay").style.height = "100%";
+    document.getElementById("searchInput").focus();
+}
+
+function closeSearchOverlay() {
+    document.getElementById("searchOverlay").style.height = "0%";
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // Simple dropdown functionality - Works 100%
     function toggleUserDropdown(event) {
         event.preventDefault();

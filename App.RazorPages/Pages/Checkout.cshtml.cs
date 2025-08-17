@@ -1,4 +1,6 @@
 using App.Core.DTOs;
+using App.Core.DTOs.Order;
+using App.Core.Interfaces.Services.OrderManagement;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Infrastructure.Iyzico;
 using App.Infrastructure.User;
@@ -15,20 +17,23 @@ namespace App.RazorPages.Pages
         private readonly GeneralPayment _generalPayment;
         private readonly ICartService _cartService;
         private readonly UserService _userService;
+        private readonly IOrderSummary orderSummary;
 
         public CheckoutModel(
             IyzicoService iyzicoService,
             GeneralPayment generalPayment,
             ICartService cartService,
-            UserService userService)
+            UserService userService,
+            IOrderSummary orderSummary)
         {
             _iyzicoService = iyzicoService;
             _generalPayment = generalPayment;
             _cartService = cartService;
             _userService = userService;
+            this.orderSummary = orderSummary;
         }
 
-        public List<CartItemModel> CartItems { get; set; } = new();
+        public List<OrderSummaryDto> Items { get; set; } = new(); // <-- CartItems yerine
         public decimal TotalPrice { get; set; }
 
         [BindProperty]
@@ -45,33 +50,16 @@ namespace App.RazorPages.Pages
                 TempData["PaymentError"] = "Kullanýcý bulunamadý.";
                 return RedirectToPage("/Account/Login");
             }
+            // Sepet verilerini artýk OrderSummary üzerinden alýyoruz
+            Items = await orderSummary.GetOrderSummaryAsync();
 
-            var cartQuery = await _cartService.GetQueryableCartsAsync();
-
-            var cart = await cartQuery
-                .Include(c => c.CartItems)
-                .ThenInclude(ci => ci.Product) // eðer ürün bilgisine de ihtiyaç varsa
-                .FirstOrDefaultAsync(x => x.UserId == user.Id);
-
-            if (cart == null || cart.CartItems == null || !cart.CartItems.Any())
+            if (Items == null || !Items.Any())
             {
                 TempData["PaymentError"] = "Sepetiniz boþ.";
                 return RedirectToPage("/Card");
             }
 
-            CartItems = cart.CartItems
-                .Select(ci => new CartItemModel
-                {
-                    Product = new ProductModel
-                    {
-                        Name = ci.Product?.Name ?? "",
-                        RegularPrice = ci.Product?.RegularPrice ?? 0
-                    },
-                    Quantity = ci.Quantity
-                })
-                .ToList();
-
-            TotalPrice = CartItems.Sum(x => x.Product.RegularPrice * x.Quantity);
+            TotalPrice = Items.Sum(x => x.TotalPrice);
 
             return Page();
         }

@@ -11,6 +11,9 @@ public class HeroSliderViewComponent : ViewComponent
         public string Subtitle { get; set; } = string.Empty;
         public string ButtonText { get; set; } = "Shop Now";
         public string ButtonUrl { get; set; } = "/Products";
+
+        // Yeni property: yazıyı göster/gizle
+        public bool ShowContent { get; set; } = true;
     }
 
     public class HeroSliderViewModel
@@ -27,7 +30,12 @@ public class HeroSliderViewComponent : ViewComponent
             {
                 new HeroSlide
                 {
-                    ImageUrl = "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
+                    ImageUrl = "/Shopwwwroot/baharBanner3.jpg",
+                    ShowContent = false // sadece görsel olacak
+                },
+                new HeroSlide
+                {
+                    ImageUrl = "/Shopwwwroot/tekstilBanner2.jpg",
                     Title = "Luxurious Living Spaces",
                     Subtitle = "Transform your living room with premium furniture that combines comfort, style, and functionality for the modern home.",
                     ButtonText = "Explore Collection",
@@ -35,7 +43,7 @@ public class HeroSliderViewComponent : ViewComponent
                 },
                 new HeroSlide
                 {
-                    ImageUrl = "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
+                    ImageUrl = "/Shopwwwroot/morlidoBanner.jpg",
                     Title = "Elegant Bedroom Collections",
                     Subtitle = "Create your perfect sanctuary with our elegant bedroom collections featuring minimalist designs and quality craftsmanship.",
                     ButtonText = "Shop Bedrooms",

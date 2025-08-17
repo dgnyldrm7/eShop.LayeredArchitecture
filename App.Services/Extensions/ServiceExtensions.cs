@@ -20,6 +20,7 @@ using Microsoft.Extensions.DependencyInjection;
 using App.Infrastructure.User;
 using App.Core.Interfaces.Services.Attributes;
 using App.Services.Services.Attributes;
+using App.Services.Services;
 
 namespace App.Services.Extensions
 {
@@ -61,6 +62,7 @@ namespace App.Services.Extensions
             builder.Services.AddScoped<IOrderItemService, OrderItemService>();
             builder.Services.AddScoped<IShippingService, ShippingService>();
             builder.Services.AddScoped<ITransactionService, TransactionService>();
+            builder.Services.AddScoped<IOrderSummary, OrderSummary>(); //Order Summary
 
             // SelerManagement
             builder.Services.AddScoped<IContactService, ContactService>();            // UnitOfWork
