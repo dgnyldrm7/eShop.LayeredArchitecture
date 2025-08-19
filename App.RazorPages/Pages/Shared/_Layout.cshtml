@@ -49,6 +49,63 @@
     </main>
 
 
+
+
+    <!-- WhatsApp Butonu -->
+    <a href="https://wa.me/905393597536?text=Merhaba,%20Morlido.com'dan%20geliyorum.%20Bilgi%20almak%20istiyorum."
+       target="_blank"
+       style="
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: #25D366;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        text-decoration: none;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        transition: all 0.3s ease;
+        z-index: 1000;
+        text-align: center;
+   "
+       onmouseover="this.style.transform='scale(1.1)';"
+       onmouseout="this.style.transform='scale(1)';">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"
+             alt="WhatsApp"
+             style="width:24px; height:24px; margin-bottom:4px;">
+        <span>WhatsApp'tan</span>
+        <span>İletişime Geç</span>
+    </a>
+
+
+
+    <!-- Responsive İçin Küçük Ekranlarda Metni Gizleme -->
+    <style>
+        @@media (max-width: 480px) {
+            a [style] span
+
+        {
+            display: none; /* Metni gizler sadece ikon görünür */
+        }
+
+        }
+    </style>
+
+
+
+
+
+
+
+
+
+
+
 <a id="scrollToTopBtn" title="Yukarı Çık">
     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="scroll-icon" viewBox="0 0 16 16">
         <path fill-rule="evenodd" d="M8 12a.5.5 0 0 1-.5-.5V4.707L4.354 8.854a.5.5 0 1 1-.708-.708l4-4a.5.5 0 0 1 .708 0l4 4a.5.5 0 0 1-.708.708L8.5 4.707V11.5A.5.5 0 0 1 8 12z" />
