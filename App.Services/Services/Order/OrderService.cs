@@ -53,13 +53,14 @@ namespace App.Services.Services.Order
         {
             var queryable = await _orderRepository.GetQueryable();
 
-            return await queryable
+            return queryable
                 .Where(o => o.UserId == userId)
                 .Include(o => o.Shipping)
                 .Include(o => o.Payment)
                 .Include(o => o.OrderItems)
                     .ThenInclude(oi => oi.Product)
-                .ToListAsync();
+                .OrderByDescending(x => x.Id)
+                .ToList();
         }
     }
 }
