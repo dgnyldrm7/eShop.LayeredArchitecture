@@ -118,24 +118,25 @@
 
 
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const scrollToTopBtn = document.getElementById("scrollToTopBtn");
+        const scrollBtn = document.getElementById("scrollToTopBtn");
 
-            window.addEventListener("scroll", function () {
-                if (window.scrollY > 300) {
-                    scrollToTopBtn.style.display = "flex";
-                } else {
-                    scrollToTopBtn.style.display = "none";
-                }
-            });
+        // Başlangıçta gizle
+        scrollBtn.style.display = "none";
 
-            scrollToTopBtn.addEventListener("click", function () {
-                window.scrollTo({
-                    top: 0,
-                    behavior: "smooth"
-                });
-            });
-        });    </script>
+        window.addEventListener("scroll", () => {
+            // Eğer sayfa 300px aşağı kaydıysa göster
+            if (window.scrollY > 300) {
+                scrollBtn.style.display = "flex"; // görünür
+            } else {
+                scrollBtn.style.display = "none"; // gizle
+            }
+        });
+
+        scrollBtn.addEventListener("click", () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+    </script>
 
     <!-- User Auth JavaScript -->
     <script src="~/js/user-auth.js" asp-append-version="true"></script>
