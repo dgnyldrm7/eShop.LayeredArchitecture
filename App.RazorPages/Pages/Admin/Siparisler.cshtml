@@ -62,9 +62,9 @@
                         <div class="card-body">
                             <h5 class="card-title text-secondary-emphasis mb-3">🧾 Sipariş #@order.Id</h5>
                             <ul class="list-unstyled mb-3">
-                                <li><strong>👤 Müşteri:</strong> @order.UserId</li>
-                                <li><strong>📅 Tarih:</strong> @order.CreatedAt</li>
-                                <li><strong>💰 Tutar:</strong> ₺@order.TotalAmount.ToString("N2")</li>
+                                <li><strong>👤 Müşteri:</strong> @order.AppUser!.Email</li>
+                                <li><strong>📅 Sipariş Tarihi:</strong> @order.CreatedAt</li>
+                                <li><strong>💰 Sipariş Tutarı:</strong> ₺@order.TotalAmount.ToString("N2")</li>
                                 <li>
                                     <strong>📌 Durum:</strong>
                                     <span class="badge @GetBadgeClass(order.Status) px-3 py-2 rounded-pill">
@@ -75,20 +75,20 @@
 
                             <!-- Durumu Değiştir -->
                             <form method="post" asp-page-handler="UpdateStatus" class="d-flex align-items-center gap-2">
-                                <input type="hidden" name="orderId" value="@order.Id" />
+                                <input type="hidden" asp-for="OrderId" value="@order.Id" />
 
-                                <select class="form-select form-select-sm" name="newStatus">
+                                <select class="form-select form-select-sm" asp-for="NewStatus">
                                     @foreach (OrderStatus status in Enum.GetValues(typeof(OrderStatus)))
                                     {
-                                        <option value="@status" selected="@(status == order.Status ? "selected" : null)">
+                                        <option value="@status" selected="@(status == order.Status)">
                                             @GetStatusText(status)
                                         </option>
                                     }
                                 </select>
 
-
                                 <button type="submit" class="btn btn-sm btn-gradient-primary">Güncelle</button>
                             </form>
+
 
                             <button class="btn btn-outline-secondary mt-3" data-bs-toggle="modal" data-bs-target="#orderItemsModal-@order.Id">
                                 🛒 Sipariş İçeriğini Görüntüle
@@ -111,11 +111,10 @@
                         <div class="modal-body">
                             @if (Model.OrderItemsByOrderId.TryGetValue(order.Id, out var items) && items.Any())
                             {
-                                <table class="table table-striped table-bordered align-middle">
+                               <table class="table table-striped table-bordered align-middle">
                                     <thead class="table-light">
                                         <tr>
                                             <th>Görseli</th>
-
                                             <th>Ürün Adı</th>
                                             <th>Adet</th>
                                             <th>Birim Fiyat</th>
@@ -129,7 +128,22 @@
                                                 <td>
                                                     <img src="@item.Product.FirstPhotoUrl" alt="@item.Product!.Name" style="width: 60px; height: auto; object-fit: contain;" />
                                                 </td>
-                                                <td>@item.Product!.Name</td>
+                                                <td>
+                                                    @item.Product!.Name
+                                                    @if (Model.ProductAttributesByOrderItemId.TryGetValue(order.Id, out var productAttrs) &&
+                                                        productAttrs.TryGetValue(item.Id, out var attrs) &&
+                                                        attrs.Any())
+                                                    {
+                                                        <ul class="list-unstyled small text-muted mt-1 mb-0">
+                                                            @foreach (var attr in attrs)
+                                                            {
+                                                                <li class="badge badge-danger" >@attr</li>
+                                                            }
+                                                        </ul>
+                                                    }
+
+
+                                                </td>
                                                 <td>@item.Quantity</td>
                                                 <td>₺@item.ProductPrice.ToString("N2")</td>
                                                 <td>₺@(item.Quantity * item.ProductPrice) TL</td>
@@ -137,6 +151,7 @@
                                         }
                                     </tbody>
                                 </table>
+
                             }
                             else
                             {

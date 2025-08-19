@@ -11,6 +11,8 @@ namespace App.Core.Entities.OrderManagment
         public Product? Product { get; set; }
         public decimal ProductPrice { get; set; }
         public int Quantity { get; set; }
-        //public decimal TotalPrice => Quantity * ProductPrice;
+
+        // Sipariş sırasında seçilen attribute option id’leri
+        public int? SelectedProductAttributeOptionId { get; set; } = new();
     }
 }    

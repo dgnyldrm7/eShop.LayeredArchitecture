@@ -54,7 +54,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             CategoryId = 2,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 32, DateTimeKind.Utc).AddTicks(9487),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 608, DateTimeKind.Utc).AddTicks(9663),
                             Name = "Renk",
                             Type = 0
                         },
@@ -62,7 +62,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 2,
                             CategoryId = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 33, DateTimeKind.Utc).AddTicks(611),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 609, DateTimeKind.Utc).AddTicks(339),
                             Name = "Ölçü",
                             Type = 0
                         },
@@ -70,7 +70,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 3,
                             CategoryId = 2,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 33, DateTimeKind.Utc).AddTicks(614),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 609, DateTimeKind.Utc).AddTicks(341),
                             Name = "Cins",
                             Type = 0
                         },
@@ -78,7 +78,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 4,
                             CategoryId = 2,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 33, DateTimeKind.Utc).AddTicks(615),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 609, DateTimeKind.Utc).AddTicks(343),
                             Name = "Alkol Durumu",
                             Type = 0
                         },
@@ -86,7 +86,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 5,
                             CategoryId = 2,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 33, DateTimeKind.Utc).AddTicks(616),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 609, DateTimeKind.Utc).AddTicks(344),
                             Name = "Desen",
                             Type = 0
                         },
@@ -94,7 +94,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 6,
                             CategoryId = 2,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 33, DateTimeKind.Utc).AddTicks(617),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 609, DateTimeKind.Utc).AddTicks(345),
                             Name = "Kumaş Tipi",
                             Type = 0
                         });
@@ -128,42 +128,42 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 29, DateTimeKind.Utc).AddTicks(5303),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 606, DateTimeKind.Utc).AddTicks(2117),
                             ProductAttributeId = 4,
                             Value = "Alkollü"
                         },
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 30, DateTimeKind.Utc).AddTicks(1448),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 606, DateTimeKind.Utc).AddTicks(3899),
                             ProductAttributeId = 4,
                             Value = "Alkolsüz"
                         },
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 30, DateTimeKind.Utc).AddTicks(1452),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 606, DateTimeKind.Utc).AddTicks(3901),
                             ProductAttributeId = 1,
                             Value = "Kırmızı"
                         },
                         new
                         {
                             Id = 4,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 30, DateTimeKind.Utc).AddTicks(1453),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 606, DateTimeKind.Utc).AddTicks(3902),
                             ProductAttributeId = 1,
                             Value = "Mavi"
                         },
                         new
                         {
                             Id = 5,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 30, DateTimeKind.Utc).AddTicks(1455),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 606, DateTimeKind.Utc).AddTicks(3904),
                             ProductAttributeId = 2,
                             Value = "100x120"
                         },
                         new
                         {
                             Id = 6,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 30, DateTimeKind.Utc).AddTicks(1456),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 606, DateTimeKind.Utc).AddTicks(3905),
                             ProductAttributeId = 2,
                             Value = "50x120"
                         });
@@ -201,7 +201,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 32, DateTimeKind.Utc).AddTicks(1441),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 608, DateTimeKind.Utc).AddTicks(2688),
                             Price = 100.00m,
                             ProductAttributeOptionId = 5,
                             ProductId = 1
@@ -209,7 +209,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 32, DateTimeKind.Utc).AddTicks(3298),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 608, DateTimeKind.Utc).AddTicks(3970),
                             Price = 50.00m,
                             ProductAttributeOptionId = 6,
                             ProductId = 1
@@ -255,7 +255,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 33, DateTimeKind.Utc).AddTicks(5663),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 609, DateTimeKind.Utc).AddTicks(4729),
                             ProductAttributeId = 2,
                             ProductAttributeOptionId = 5,
                             ProductId = 1
@@ -263,7 +263,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 33, DateTimeKind.Utc).AddTicks(7375),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 609, DateTimeKind.Utc).AddTicks(5659),
                             ProductAttributeId = 2,
                             ProductAttributeOptionId = 6,
                             ProductId = 1
@@ -318,7 +318,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 36, DateTimeKind.Utc).AddTicks(1051),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 611, DateTimeKind.Utc).AddTicks(5),
                             OrderDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             PaymentId = 1,
                             ShippingId = 1,
@@ -351,6 +351,9 @@ namespace App.Persistance.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
+                    b.Property<int?>("SelectedProductAttributeOptionId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("OrderId");
@@ -363,11 +366,12 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 34, DateTimeKind.Utc).AddTicks(3606),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 610, DateTimeKind.Utc).AddTicks(2219),
                             OrderId = 1,
                             ProductId = 1,
                             ProductPrice = 50.00m,
-                            Quantity = 2
+                            Quantity = 2,
+                            SelectedProductAttributeOptionId = 0
                         });
                 });
 
@@ -408,7 +412,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 37, DateTimeKind.Utc).AddTicks(2441),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 611, DateTimeKind.Utc).AddTicks(9726),
                             OrderId = 1,
                             PaymentDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             PaymentMethod = 0,
@@ -472,7 +476,7 @@ namespace App.Persistance.Migrations
                             Address = "123 Main St, Springfield, IL",
                             City = "Springfield",
                             CompanyName = "MNG CARGO",
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 38, DateTimeKind.Utc).AddTicks(2666),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 612, DateTimeKind.Utc).AddTicks(7693),
                             DeliveryDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             OrderId = 1,
                             ShippingDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -514,7 +518,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             Amount = 150.00m,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 39, DateTimeKind.Utc).AddTicks(5053),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 613, DateTimeKind.Utc).AddTicks(5247),
                             PaymentId = 1,
                             Status = 1,
                             TransactionDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
@@ -555,7 +559,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 40, DateTimeKind.Utc).AddTicks(5327),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 614, DateTimeKind.Utc).AddTicks(1180),
                             Message = "Evet, bu ürün yeşil renklidir efendim !!",
                             QuestionId = 1,
                             SellerId = 1
@@ -587,14 +591,14 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 41, DateTimeKind.Utc).AddTicks(2131),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 614, DateTimeKind.Utc).AddTicks(6679),
                             Name = "Tekstil",
                             Slug = "tekstil"
                         },
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 41, DateTimeKind.Utc).AddTicks(3241),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 614, DateTimeKind.Utc).AddTicks(7349),
                             Name = "Oda Kokusu",
                             Slug = "oda-kokusu"
                         });
@@ -634,7 +638,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 41, DateTimeKind.Utc).AddTicks(7909),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 615, DateTimeKind.Utc).AddTicks(1389),
                             Message = "Bu ürün çok güzel, tavsiye ederim.",
                             ProductId = 1,
                             UserId = "1"
@@ -709,7 +713,7 @@ namespace App.Persistance.Migrations
                             Id = 1,
                             BranName = "Brand A",
                             CategoryId = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 43, DateTimeKind.Utc).AddTicks(1439),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 616, DateTimeKind.Utc).AddTicks(2579),
                             Description = "Description for Product 1",
                             DiscountPrice = 19.99m,
                             FirstPhotoUrl = "https://example.com/product1.jpg",
@@ -751,7 +755,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 42, DateTimeKind.Utc).AddTicks(4109),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 615, DateTimeKind.Utc).AddTicks(6279),
                             ProductId = 1,
                             Url = "https://example.com/photo1.jpg"
                         });
@@ -798,7 +802,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             AnswerId = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 44, DateTimeKind.Utc).AddTicks(2154),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 617, DateTimeKind.Utc).AddTicks(1966),
                             IsAnswered = true,
                             Message = "Bu ürün orijinal mi?",
                             ProductId = 1,
@@ -839,7 +843,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 45, DateTimeKind.Utc).AddTicks(3186),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 617, DateTimeKind.Utc).AddTicks(9627),
                             ProductId = 1,
                             Score = 5,
                             UserId = "1"
@@ -905,7 +909,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             Code = "COUPON100",
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 46, DateTimeKind.Utc).AddTicks(2318),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 618, DateTimeKind.Utc).AddTicks(7337),
                             DiscountAmount = 100m,
                             DiscountType = "Amount",
                             EndDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -919,7 +923,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 2,
                             Code = "dogan50",
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 46, DateTimeKind.Utc).AddTicks(6758),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 618, DateTimeKind.Utc).AddTicks(9962),
                             DiscountAmount = 50m,
                             DiscountType = "Amount",
                             EndDate = new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -933,7 +937,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 3,
                             Code = "test20",
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 46, DateTimeKind.Utc).AddTicks(6764),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 618, DateTimeKind.Utc).AddTicks(9967),
                             DiscountAmount = 20m,
                             DiscountType = "Amount",
                             EndDate = new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -983,9 +987,9 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            AssignedDate = new DateTime(2025, 8, 14, 13, 11, 53, 47, DateTimeKind.Utc).AddTicks(3541),
+                            AssignedDate = new DateTime(2025, 8, 19, 17, 8, 24, 619, DateTimeKind.Utc).AddTicks(6262),
                             CouponId = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 47, DateTimeKind.Utc).AddTicks(1919),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 619, DateTimeKind.Utc).AddTicks(5304),
                             IsUsed = false,
                             UserId = "1"
                         });
@@ -1066,7 +1070,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 48, DateTimeKind.Utc).AddTicks(7733),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 620, DateTimeKind.Utc).AddTicks(7425),
                             Email = "hasanali@gmail.com",
                             Name = "Hasan",
                             Password = "password123",
@@ -1124,7 +1128,7 @@ namespace App.Persistance.Migrations
                             Id = 1,
                             Address = "123 Main St, City, Country",
                             BannerUrl = "https://example.com/banner.jpg",
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 49, DateTimeKind.Utc).AddTicks(5981),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 621, DateTimeKind.Utc).AddTicks(3574),
                             Email = "test@gmail.com",
                             FirstName = "John",
                             LastName = "Doe",
@@ -1184,7 +1188,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             City = "New York",
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 50, DateTimeKind.Utc).AddTicks(9612),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 622, DateTimeKind.Utc).AddTicks(1513),
                             District = "Manhattan",
                             IsDefault = true,
                             PhoneNumber = "123-456-7890",
@@ -1347,8 +1351,8 @@ namespace App.Persistance.Migrations
                         {
                             Id = "1",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "2814b0a3-9b13-474a-a1a1-29462f5d5f3c",
-                            CreatedDate = new DateTime(2025, 8, 14, 13, 11, 53, 53, DateTimeKind.Utc).AddTicks(6171),
+                            ConcurrencyStamp = "c5f3ae1b-0c61-4a3d-913f-7b05614ea778",
+                            CreatedDate = new DateTime(2025, 8, 19, 17, 8, 24, 625, DateTimeKind.Utc).AddTicks(9883),
                             Email = "test@example.com",
                             EmailConfirmed = true,
                             FirstName = "Test",
@@ -1360,7 +1364,7 @@ namespace App.Persistance.Migrations
                             PasswordHash = "AQAAAAEAACcQAAAAEC4tNDZ4Q3kuvHQGgXV6mkzUayYGuXl0f3kRU6dPFE0Uj6gYX4ZmuCN6PMIqP6ZxDQ==",
                             PhoneNumber = "+905551112233",
                             PhoneNumberConfirmed = true,
-                            SecurityStamp = "a0feea7c-a4ee-45df-9faf-e6cd05db1d9b",
+                            SecurityStamp = "45f647b1-974c-406d-8ccb-453e191830ae",
                             TwoFactorEnabled = false,
                             UserName = "testuser"
                         });
@@ -1390,7 +1394,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 55, DateTimeKind.Utc).AddTicks(3543),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 627, DateTimeKind.Utc).AddTicks(3392),
                             UserId = "1"
                         });
                 });
@@ -1438,7 +1442,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             CartId = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 54, DateTimeKind.Utc).AddTicks(5388),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 626, DateTimeKind.Utc).AddTicks(7609),
                             ProductId = 1,
                             Quantity = 2,
                             TotalPrice = 300m,
@@ -1478,7 +1482,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 8, 14, 13, 11, 53, 55, DateTimeKind.Utc).AddTicks(9771),
+                            CreatedAt = new DateTime(2025, 8, 19, 17, 8, 24, 627, DateTimeKind.Utc).AddTicks(7593),
                             ProductId = 1,
                             UserId = "1"
                         });

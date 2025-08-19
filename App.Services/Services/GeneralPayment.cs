@@ -96,6 +96,7 @@ namespace App.Services.Services
 
                 await unitOfWork.SaveChangesAsync();
 
+
                 // 2. Sipariş kalemlerini ekle
                 foreach (var item in customersCartItems)
                 {
@@ -105,7 +106,8 @@ namespace App.Services.Services
                         ProductId = item.Product!.Id,
                         Quantity = item.Quantity,
                         ProductPrice = item.UnitPrice,
-                        CreatedAt = DateTime.UtcNow.AddHours(3)
+                        CreatedAt = DateTime.UtcNow.AddHours(3),
+                        SelectedProductAttributeOptionId = item.ProductAttributeOptionId
                     };
 
                     await _orderItemService.AddOrderItemAsync(orderItem);
@@ -183,14 +185,13 @@ namespace App.Services.Services
                         </thead>
                         <tbody>";
 
-                var totalPriceForOrder = customersCartItems.Sum(x => x.TotalPrice);
 
                 foreach (var item in customersCartItems)
                 {
                     var productName = item.Product!.Name;
                     var quantity = item.Quantity;
                     var unitPrice = item.UnitPrice;
-                    var totalPrice = totalPriceForOrder;
+                    var totalPrice = item.TotalPrice;
                     var imageUrl = item.Product.FirstPhotoUrl ?? "https://via.placeholder.com/60";
 
                     orderDetailsHtml += $@"
@@ -216,6 +217,7 @@ namespace App.Services.Services
                     totalAmount: order.TotalAmount,
                     orderDetailsHtml: orderDetailsHtml
                 );
+
 
                 await transaction.CommitAsync();
 

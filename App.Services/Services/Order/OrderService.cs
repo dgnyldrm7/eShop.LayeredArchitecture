@@ -62,5 +62,10 @@ namespace App.Services.Services.Order
                 .OrderByDescending(x => x.Id)
                 .ToList();
         }
+
+        public async Task<IQueryable<OrderEntity>> GetOrderQueryAsync()
+        {
+            return await _orderRepository.GetQueryable();
+        }
     }
 }
