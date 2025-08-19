@@ -179,20 +179,17 @@ namespace App.Services.Services.User
         //Müşterinin sepetini/cart'ını komple siler. CartItemler de direkt silinir!
         public async Task DeleteCartAsync(string userId)
         {
-            var user = await userService.GetCurrentUserAsync();
+            var cartQuery = await GetQueryableCartsAsync();
+            var cart = await cartQuery
+                .FirstOrDefaultAsync(c => c.UserId == userId);
 
-            if (user != null)
+            if (cart != null)
             {
-                var cartQuery = await GetQueryableCartsAsync();
-
-                var cart = await cartQuery.Where(x => x.UserId == user.Id).FirstOrDefaultAsync();
-
-                if(cart != null)
-                {
-                    _cartRepository.Delete(cart.Id);
-                }
+                _cartRepository.Delete(cart.Id); // sadece cart entity'si siliniyor
+                await _unitOfWork.SaveChangesAsync();
             }
         }
+
 
         public Task<IQueryable<Cart>> GetQueryableCartsAsync()
         {

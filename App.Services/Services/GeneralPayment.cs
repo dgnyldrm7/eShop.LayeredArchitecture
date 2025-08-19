@@ -57,20 +57,25 @@ namespace App.Services.Services
             var user = await _userService.GetCurrentUserAsync();
             if (user == null) return false;
 
+            //queries
             var cartQuery = await _cartService.GetQueryableCartsAsync();
+            var cartItemQuery = await _cartItemService.GetQueryableCartItemsAsync();
 
-            var cartItems = await cartQuery
-                .Where(c => c.UserId == user.Id)
-                .SelectMany(c => c.CartItems!.Select(ci => new
-                {
-                    ci.Quantity,
-                    Product = ci.Product!
-                }))
+            //customer's cart
+            var customersCart = await cartQuery
+                .Include(x => x.CartItems)
+                .FirstOrDefaultAsync(x => x.UserId == user.Id);
+
+            if (customersCart == null) return false;
+
+            var customersCartItems = await cartItemQuery
+                .Where(x => x.CartId == customersCart!.Id)
+                .Include(x => x.Product)
                 .ToListAsync();
 
-            if (!cartItems.Any()) return false;
+            if (!customersCartItems.Any()) return false;
 
-            var totalAmount = cartItems.Sum(cI => cI.Quantity * cI.Product.RegularPrice);
+            var totalAmount = customersCartItems.Sum(cI => cI.TotalPrice);
 
             await using var transaction = await unitOfWork.BeginTransactionAsync();
             try
@@ -92,14 +97,14 @@ namespace App.Services.Services
                 await unitOfWork.SaveChangesAsync();
 
                 // 2. Sipariş kalemlerini ekle
-                foreach (var item in cartItems)
+                foreach (var item in customersCartItems)
                 {
                     var orderItem = new OrderItem
                     {
                         OrderId = order.Id,
-                        ProductId = item.Product.Id,
+                        ProductId = item.Product!.Id,
                         Quantity = item.Quantity,
-                        ProductPrice = item.Product.RegularPrice,
+                        ProductPrice = item.UnitPrice,
                         CreatedAt = DateTime.UtcNow.AddHours(3)
                     };
 
@@ -178,12 +183,14 @@ namespace App.Services.Services
                         </thead>
                         <tbody>";
 
-                foreach (var item in cartItems)
+                var totalPriceForOrder = customersCartItems.Sum(x => x.TotalPrice);
+
+                foreach (var item in customersCartItems)
                 {
-                    var productName = item.Product.Name;
+                    var productName = item.Product!.Name;
                     var quantity = item.Quantity;
-                    var unitPrice = item.Product.RegularPrice;
-                    var totalPrice = quantity * unitPrice;
+                    var unitPrice = item.UnitPrice;
+                    var totalPrice = totalPriceForOrder;
                     var imageUrl = item.Product.FirstPhotoUrl ?? "https://via.placeholder.com/60";
 
                     orderDetailsHtml += $@"
@@ -210,11 +217,18 @@ namespace App.Services.Services
                     orderDetailsHtml: orderDetailsHtml
                 );
 
+                await transaction.CommitAsync();
+
+                //Müşterinin cartItemlerini silelim
+                foreach (var item in customersCartItems)
+                {
+                    await _cartItemService.DeleteCartItemAsync(item.Id);
+                }
+
+                //Müşterinin cart'ı da silelim
                 await _cartService.DeleteCartAsync(user.Id);
 
                 await unitOfWork.SaveChangesAsync();
-
-                await transaction.CommitAsync();
 
                 return true;
             }

@@ -35,19 +35,16 @@ namespace App.Services.Services.Order
         public async Task AddTransactionAsync(TransactionEntity transaction)
         {
             _transactionRepository.Add(transaction);
-            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task UpdateTransactionAsync(TransactionEntity transaction)
         {
             _transactionRepository.Update(transaction);
-            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task DeleteTransactionAsync(int id)
         {
             _transactionRepository.Delete(id);
-            await _unitOfWork.SaveChangesAsync();
         }
     }
 }
