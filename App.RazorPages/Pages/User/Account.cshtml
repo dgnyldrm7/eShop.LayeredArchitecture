@@ -316,27 +316,17 @@
                                         <div class="order-items mb-3">
                                     @if (order.OrderItems != null && order.OrderItems.Any())
                                             {
-                                                var maxDisplay = 3; // maksimum kaç ürün gösterilecek
-                                                var itemsToShow = order.OrderItems.Take(maxDisplay);
-                                                int hiddenCount = order.OrderItems.Count - maxDisplay;
-
-                                                foreach (var item in itemsToShow)
+                                                foreach (var item in order.OrderItems) // tüm ürünler gösteriliyor
                                                 {
                                                     <div class="d-flex align-items-center mb-2">
-                                                        <img src="https://cdn.dsmcdn.com/mnresize/1200/1800/ty408/product/media/images/20220426/9/98163712/459195352/1/1_org_zoom.jpg"
-                                                             alt="@item.Product?.Name"
+                                                        <img src="@item.Product!.FirstPhotoUrl"
+                                                             alt="@item.Product!.Name"
                                                              class="img-thumbnail me-3 rounded"
                                                              style="width: 60px; height: 60px; object-fit: cover;" />
                                                         <div>
                                                             <strong>@item.Product?.Name</strong><br />
                                                             <small>@item.Quantity adet × @item.ProductPrice.ToString("N2") ₺</small>
                                                         </div>
-                                                    </div>
-                                                }
-                                                @if (hiddenCount > 0)
-                                                {
-                                                    <div class="text-muted small fst-italic">
-                                                        +@hiddenCount diğer ürün...
                                                     </div>
                                                 }
                                             }
