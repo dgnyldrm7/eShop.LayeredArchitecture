@@ -68,6 +68,7 @@ namespace App.Services.Extensions
             builder.Services.AddScoped<IContactService, ContactService>();            // UnitOfWork
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();            // FluentValidation
             builder.Services.AddValidatorsFromAssemblyContaining<LoginDtoValidator>();
+            builder.Services.AddScoped<StatisticsService>();
 
             //PromotionManagement
             builder.Services.AddScoped<ICouponService, PromotionService>();
@@ -75,6 +76,8 @@ namespace App.Services.Extensions
             //UserService
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddScoped<UserService>();
+
+
         }
     }
 }

@@ -56,6 +56,21 @@ namespace App.Services.Services.User
         }
 
 
+        //Sisteme giriþ yapmýþ kullanýcýlarýn favorilerini getirir.
+        public async Task<IEnumerable<Favorite>> GetAllFavoritesForAdminAsync()
+        {
+            var existingFavoriteQuery = await _favoriteRepository.GetQueryable();
+
+            var favorites = await existingFavoriteQuery
+                .Include(f => f.User)
+                .Include(f => f.Product)
+                .ToListAsync();
+
+            return favorites;
+        }
+
+
+
 
         public async Task<Favorite?> GetFavoriteByIdAsync(int id)
         {
