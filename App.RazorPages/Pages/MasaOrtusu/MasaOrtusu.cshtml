@@ -18,6 +18,24 @@
 
 <link rel="stylesheet" href="~/css/product-cards.css?v=@DateTime.Now.Ticks" />
 
+
+
+<div class="category-banner-wrapper">
+    <div class="category-banner">
+        <img src="https://www.sephora.com.tr/on/demandware.static/-/Sites-siteCatalog_Sephora_TR/tr_TR/dw2516b9b1/category_banners/Parfum/En_Cok_Satanlar.jpg" alt="Parfüm">
+        <div class="category-banner-info">
+            <div class="category-banner-info-title">
+                <h1>Parfüm</h1>
+            </div>
+            <div class="category-banner-info-text">
+                Parfüm bir kokudan çok daha fazlası! Ruh halinizi yansıtan, arzularınızı çağrıştıran, kişiliğinizi ifade eden parfümlere Sephora’nın zengin parfüm koleksiyonu ile sahip olabilirsiniz.
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
 @if (TempData["NotProducts"]?.ToString() == "true")
 {
     <div class="container">
@@ -238,3 +256,80 @@ else if (Model.Products != null && Model.Products.Any())
         });
     </script>
 }
+
+
+
+
+
+<style>
+
+    /* Bannerın genel kapsayıcısı sayfa ortasında */
+    .category-banner-wrapper {
+        display: flex;
+        justify-content: center; /* ortala */
+        padding: 20px; /* dış boşluk */
+    }
+
+    /* Banner görseli ve içeriği */
+    .category-banner {
+        position: relative;
+        max-width: 1200px; /* maksimum genişlik */
+        width: 100%;
+        border: 5px solid #000; /* siyah kalın çerçeve */
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+        /* Görsel */
+        .category-banner img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+        }
+
+    /* Yazılar overlay */
+    .category-banner-info {
+        position: absolute;
+        top: 50%;
+        left: 5%;
+        transform: translateY(-50%);
+        color: #fff;
+        max-width: 600px;
+    }
+
+    .category-banner-info-title h1 {
+        font-size: 3rem;
+        margin: 0 0 10px 0;
+        font-weight: bold;
+        text-shadow: 2px 2px 5px rgba(0,0,0,0.7);
+    }
+
+    .category-banner-info-text {
+        font-size: 1.2rem;
+        line-height: 1.5;
+        text-shadow: 1px 1px 4px rgba(0,0,0,0.7);
+    }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .category-banner-info
+
+    {
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+    }
+
+    .category-banner-info-title h1 {
+        font-size: 2rem;
+    }
+
+    .category-banner-info-text {
+        font-size: 1rem;
+    }
+
+    }
+
+</style>

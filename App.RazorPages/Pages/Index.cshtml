@@ -7,10 +7,13 @@
 <!-- Include Product Cards CSS -->
 <link rel="stylesheet" href="~/css/product-cards.css" />
 
+
+@await Component.InvokeAsync("HeroSlider")
+
+
+
+
 <div class="hero-slider-container">
-    @await Component.InvokeAsync("HeroSlider")
-
-
 
     <div id="top-banner" class="my-3">
         <a class="top-banner-container" href="https://www.orneksite.com">
@@ -20,9 +23,79 @@
         </a>
     </div>
 
-    @await Component.InvokeAsync("PopularItems")
+
+
+
+
+    <div class="container my-4">
+        <div class="row g-3">
+            <!-- Kart 1 -->
+            <div class="col-12 col-md-6">
+                <div class="promo-card d-flex flex-column flex-md-row">
+                    <!-- Sol taraf resim -->
+                    <div class="promo-img">
+                        <img src="https://www.sephora.com.tr/on/demandware.static/-/Library-Sites-SephoraV2/tr_TR/dwd057b930/home-page/underbanner/TR-UB1-PROMO-MULTI-SEPHORACOLLECTION-YAZASKI-W34-684x456.png" alt="Sephora">
+                    </div>
+
+                    <!-- Sağ taraf yazılar -->
+                    <div class="promo-content d-flex flex-column justify-content-center">
+                        <h5 class="fw-bold">YAZ AŞKI</h5>
+                        <p>
+                            Tüm Sephora Collection <br>
+                            Alışverişlerinde <b>%30 İNDİRİM!</b>
+                        </p>
+                        <a href="#" class="promo-btn text-center">KEŞFET</a>
+                        <small>
+                            * 15 - 24 Ağustos tarihleri arasında 200TL ve üzeri alışverişlerde geçerlidir.
+                            Ürünler stoklarla sınırlıdır.
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kart 2 -->
+            <div class="col-12 col-md-6">
+                <div class="promo-card d-flex flex-column flex-md-row">
+                    <!-- Sol taraf resim -->
+                    <div class="promo-img">
+                        <img src="https://www.sephora.com.tr/on/demandware.static/-/Library-Sites-SephoraV2/tr_TR/dwa9a0c93e/home-page/underbanner/TR-UB2-BRAND-MUP-NARS-THEMULTIPLE-W34-684x456.jpg" alt="NARS">
+                    </div>
+
+                    <!-- Sağ taraf yazılar -->
+                    <div class="promo-content d-flex flex-column justify-content-center">
+                        <h5 class="fw-bold">NARS</h5>
+                        <p>
+                            Monokrom. Minimalist. <br>
+                            Yanaklar, dudaklar ve gözler için.
+                        </p>
+                        <a href="#" class="promo-btn text-center">KEŞFET</a>
+                        <small>
+                            * 15 - 24 Ağustos tarihleri arasında 200TL ve üzeri alışverişlerde geçerlidir.
+                            Ürünler stoklarla sınırlıdır.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+
+
+
+
+
+
+
     @await Component.InvokeAsync("HotDealProducts")
-    @await Component.InvokeAsync("CampaignBanner")
+
+
+
+    @await Component.InvokeAsync("BannerAndProducts")
+
 
 
 
@@ -75,10 +148,7 @@
         </div>
     </section>
     <!-- Services Section End -->
-
-
-
-
+    @await Component.InvokeAsync("PopularItems")
 
 
 
@@ -155,6 +225,10 @@
 
 
 
+@await Component.InvokeAsync("Footer")
+
+
+
 <!-- Popular Items Section -->
 
 <style>
@@ -226,11 +300,109 @@
 
 
 
-</style>
+
+
+
+
+
+    .promo-card {
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    /* Sol taraf resim */
+    .promo-img {
+        flex: 1;
+        min-width: 50%;
+    }
+
+        .promo-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* resmi kutuya tam oturtur */
+            display: block;
+        }
+
+    /* Sağ taraf içerik */
+    .promo-content {
+        flex: 1;
+        padding: 20px;
+    }
+
+        .promo-content h5 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .promo-content p {
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .promo-content small {
+            display: block;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #555;
+        }
+
+    /* Keşfet butonu */
+    .promo-btn {
+        display: inline-block;
+        padding: 10px 25px;
+        border: 1px solid #000;
+        text-decoration: none;
+        color: #000;
+        border-radius: 5px;
+        transition: background 0.3s ease;
+        margin-bottom: 10px;
+    }
+
+        .promo-btn:hover {
+            background: rgba(0,0,0,0.08);
+        }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .promo-card
+
+    {
+        flex-direction: column;
+    }
+
+    .promo-img {
+        min-width: 100%;
+    }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 @section Scripts {
     <!-- Include Product Cards JavaScript -->
     <script src="~/js/product-cards.js"></script>
+
+
+
 }
 
 

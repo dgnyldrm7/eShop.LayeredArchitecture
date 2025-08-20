@@ -37,7 +37,7 @@ public class HotDealProductsViewComponent : ViewComponent
 
         var model = new ProductListViewModel
         {
-            SectionTitle = "Avantajlı Ürünler",
+            SectionTitle = "Kaçırılmayacak Fırsatlar",
             Products = productViewModels
         };
 
