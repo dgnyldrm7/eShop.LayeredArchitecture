@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] | Morlido.com</title>
 
+
+
+
+
+
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="/siteimage/morlido-favicon.png" />
 
@@ -40,11 +45,13 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-        <div id="navbar-container">
-            @await Component.InvokeAsync("Navbar")
-        </div>
 
-    <main role="main">
+
+    <div id="navbar-container">
+        @await Component.InvokeAsync("Navbar")
+    </div>
+
+    <main role="main" class="mt-5">
         @RenderBody()
     </main>
 
