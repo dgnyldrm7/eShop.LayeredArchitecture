@@ -136,43 +136,46 @@
 
 
     <!-- Services Section Begin -->
-    <section class="services-section py-5" style="background-color: #f9f9f9;">
-        <div class="container">
+    <section class="services-section">
+        <div class="container-custom">
             <div class="row g-4 text-center">
-                <div class="col-lg-3 col-md-6">
-                    <div class=" h-100 border-0 shadow-sm p-4 service-card" style="background-color: #ffffff;">
-                        <div class="icon-wrapper mb-3 fa-bold" style="font-size: 2rem; color: #0d6efd;">
-                            <i class="fa fa-truck"></i>
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="service-card h-100">
+                        <div class="icon-wrapper">
+                            <span class="service-icon icon-truck"></span>
                         </div>
-                        <h5 class="fw-semibold mb-2">Ücretsiz Kargo</h5>
-                        <p class="text-muted small mb-0">99₺ üzeri tüm siparişlerde geçerlidir.</p>
+                        <h3 class="service-title">Ücretsiz Kargo</h3>
+                        <p class="service-description">99₺ üzeri siparişlerde ücretsiz teslimat</p>
                     </div>
                 </div>
-                <div class="col-lg-3 col-md-6">
-                    <div class=" h-100 border-0 shadow-sm p-4 service-card" style="background-color: #ffffff;">
-                        <div class="icon-wrapper mb-3" style="font-size: 2rem; color: #198754;">
-                            <i class="fa fa-credit-card"></i>
+
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="service-card h-100">
+                        <div class="icon-wrapper">
+                            <span class="service-icon icon-shield"></span>
                         </div>
-                        <h5 class="fw-semibold mb-2">Para İade Garantisi</h5>
-                        <p class="text-muted small mb-0">Memnun kalmazsanız koşulsuz iade.</p>
+                        <h3 class="service-title">İade Garantisi</h3>
+                        <p class="service-description">30 gün içinde koşulsuz iade hakkı</p>
                     </div>
                 </div>
-                <div class="col-lg-3 col-md-6">
-                    <div class=" h-100 border-0 shadow-sm p-4 service-card" style="background-color: #ffffff;">
-                        <div class="icon-wrapper mb-3" style="font-size: 2rem; color: #ffc107;">
-                            <i class="fa fa-headset"></i>
+
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="service-card h-100">
+                        <div class="icon-wrapper">
+                            <span class="service-icon icon-chat"></span>
                         </div>
-                        <h5 class="fw-semibold mb-2">7/24 Canlı Destek</h5>
-                        <p class="text-muted small mb-0">Size bir telefon kadar yakınız.</p>
+                        <h3 class="service-title">Canlı Destek</h3>
+                        <p class="service-description">7/24 profesyonel müşteri hizmetleri</p>
                     </div>
                 </div>
-                <div class="col-lg-3 col-md-6">
-                    <div class=" h-100 border-0 shadow-sm p-4 service-card" style="background-color: #ffffff;">
-                        <div class="icon-wrapper mb-3" style="font-size: 2rem; color: #dc3545;">
-                            <i class="fa fa-lock"></i>
+
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="service-card h-100">
+                        <div class="icon-wrapper">
+                            <span class="service-icon icon-lock"></span>
                         </div>
-                        <h5 class="fw-semibold mb-2">Güvenli Ödeme</h5>
-                        <p class="text-muted small mb-0">%100 güvenli SSL korumalı alışveriş.</p>
+                        <h3 class="service-title">Güvenli Ödeme</h3>
+                        <p class="service-description">SSL sertifikalı güvenli ödeme sistemi</p>
                     </div>
                 </div>
             </div>
@@ -180,14 +183,7 @@
     </section>
 
 
-
-
-
 </div>
-
-
-
-@await Component.InvokeAsync("Footer")
 
 
 
@@ -350,6 +346,112 @@
 
 
 
+    .service-card {
+        padding: 40px 20px;
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .service-card:hover {
+            border-color: #000000;
+            transform: translateY(-2px);
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #000000;
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+
+    .icon-wrapper {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #000000;
+        color: #ffffff;
+        font-size: 20px;
+        font-weight: 300;
+    }
+
+    .service-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #000000;
+        margin-bottom: 12px;
+        letter-spacing: -0.5px;
+    }
+
+    .service-description {
+        font-size: 14px;
+        color: #6c757d;
+        line-height: 1.5;
+        font-weight: 400;
+    }
+
+    .container-custom {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    @@media (max-width: 768px) {
+        .services-section {
+            padding: 60px 0;
+        }
+
+        .service-card {
+            padding: 30px 20px;
+            margin-bottom: 20px;
+        }
+    }
+
+    /* Minimalist Icons */
+    .icon-truck::before {
+        content: "🚚";
+    }
+
+    .icon-shield::before {
+        content: "🛡️";
+    }
+
+    .icon-chat::before {
+        content: "💬";
+    }
+
+    .icon-lock::before {
+        content: "🔒";
+    }
+
+    .service-icon {
+        font-style: normal;
+        font-size: 20px;
+    }
+
+</style>
+
+
+
+
+
+
+
+
 
 
 
@@ -359,9 +461,27 @@
 @section Scripts {
     <!-- Include Product Cards JavaScript -->
     <script src="~/js/product-cards.js"></script>
-
-
-       
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
