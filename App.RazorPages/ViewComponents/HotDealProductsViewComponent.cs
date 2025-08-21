@@ -1,7 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using App.Core.Interfaces.Services.ProductManagement;
 using App.RazorPages.Viewmodels;
-using App.Core.Interfaces.Services.ProductManagement;
-using App.Core.DTOs.Product;
+using Microsoft.AspNetCore.Mvc;
 
 namespace App.RazorPages.ViewComponents;
 

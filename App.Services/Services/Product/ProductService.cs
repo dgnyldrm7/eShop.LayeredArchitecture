@@ -85,6 +85,38 @@ namespace App.Services.Services.Product
             return hotDealProducts;
         }
 
+
+
+        public async Task<IEnumerable<AllProductDto>> GetAllProductsForViewComponentAsync(int take = 4)
+        {
+            var querayble = await _productRepository.GetQueryable();
+
+            var products = await querayble
+                .Where(x => x.IsActive)
+                .OrderBy(x => Guid.NewGuid())
+                .Take(take)
+                .ToListAsync();
+
+            var allProducts = products.Select(p => new AllProductDto
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Slug = p.Slug,
+                FirstPhotoUrl = p.FirstPhotoUrl,
+                RegularPrice = p.RegularPrice,
+                DiscountPrice = p.DiscountPrice,
+                Stock = p.Stock,
+                IsActive = p.IsActive,
+                CreatedDate = p.CreatedAt ?? DateTime.UtcNow
+            }).ToList();
+
+            return allProducts;
+        }
+
+
+
+
+
         public async Task AddProductAsync(Core.Entities.ProductManagment.Product product)
         {
             if (product == null)
@@ -113,5 +145,7 @@ namespace App.Services.Services.Product
 
             return product;
         }
+
+        
     }
 }

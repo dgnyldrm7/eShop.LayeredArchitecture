@@ -12,4 +12,5 @@ public interface IProductService
     Task AddProductAsync(Product product);
     Task DeleteProductAsync(int id);
     Task<IEnumerable<HotDealProductDto>> GetHotDealProductsAsync(int take = 20);
+    Task<IEnumerable<AllProductDto>> GetAllProductsForViewComponentAsync(int take = 4);
 }

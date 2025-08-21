@@ -53,16 +53,6 @@
 
 
 <div class="container-fluid px-0">
-    <!-- Navigation Breadcrumb -->
-    <nav aria-label="breadcrumb" class="bg-light py-2">
-        <div class="container">
-            <ol class="breadcrumb mb-0 mt-3">
-                <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Ana Sayfa</a></li>
-                <li class="breadcrumb-item active" aria-current="page">@Model.Product.Name</li>
-            </ol>
-        </div>
-    </nav>
-
 
 
 
@@ -364,6 +354,10 @@
     </div>
 
 
+
+    @await Component.InvokeAsync("AllProductsForSite")
+
+
 </div>
 
 <!-- Image Modal -->
@@ -385,67 +379,7 @@
 
 
 
-
-
-
-        <!-- Frequently Asked Questions (FAQ) -->
-<div class="container my-5">
-    <div class="accordion" id="faqAccordion">
-        <div class="accordion-item">
-            <h2 class="accordion-header" id="faqHeading1">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse1" aria-expanded="true" aria-controls="faqCollapse1">
-                    Ürünün teslimat süresi ne kadar?
-                </button>
-            </h2>
-            <div id="faqCollapse1" class="accordion-collapse collapse" aria-labelledby="faqHeading1" data-bs-parent="#faqAccordion">
-                <div class="accordion-body">
-                    Siparişiniz 1-2 iş günü içinde kargoya verilmektedir.
-                </div>
-            </div>
-        </div>
-
-        <div class="accordion-item">
-            <h2 class="accordion-header" id="faqHeading2">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse2" aria-expanded="false" aria-controls="faqCollapse2">
-                    Ürün iade edilebilir mi?
-                </button>
-            </h2>
-            <div id="faqCollapse2" class="accordion-collapse collapse" aria-labelledby="faqHeading2" data-bs-parent="#faqAccordion">
-                <div class="accordion-body">
-                    Evet, ürün teslim tarihinden itibaren 14 gün içerisinde iade edilebilir. Detaylar iade politikamızda bulunmaktadır.
-                </div>
-            </div>
-        </div>
-
-        <div class="accordion-item">
-            <h2 class="accordion-header" id="faqHeading3">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse3" aria-expanded="false" aria-controls="faqCollapse3">
-                    Ürünün renk ve ölçü seçenekleri nelerdir?
-                </button>
-            </h2>
-            <div id="faqCollapse3" class="accordion-collapse collapse" aria-labelledby="faqHeading3" data-bs-parent="#faqAccordion">
-                <div class="accordion-body">
-                    Ürün, mevcut stok durumuna göre farklı renk ve ölçü seçenekleriyle sunulmaktadır. Detaylar ürün sayfasındaki seçeneklerden seçilebilir.
-                </div>
-            </div>
-        </div>
-
-        <div class="accordion-item">
-            <h2 class="accordion-header" id="faqHeading4">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse4" aria-expanded="false" aria-controls="faqCollapse4">
-                    Ödeme seçenekleri nelerdir?
-                </button>
-            </h2>
-            <div id="faqCollapse4" class="accordion-collapse collapse" aria-labelledby="faqHeading4" data-bs-parent="#faqAccordion">
-                <div class="accordion-body">
-                    Kredi kartı, havale/EFT seçenekleri mevcuttur.
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
+    
 
 
 
@@ -456,6 +390,8 @@
 
 
 <style>
+
+
     .cursor-pointer {
         cursor: pointer;
     }
