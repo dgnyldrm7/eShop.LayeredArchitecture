@@ -40,18 +40,15 @@ namespace App.RazorPages.Pages.Urun
 
         public async Task<IActionResult> OnGetAsync(string slug)
         {
-            await GetProduct(slug);
+            var product = await GetProduct(slug);
 
-            var productQuery = await productService.GetQueryableProductAsync();
-
-            var urls = await productQuery!
-                .Where(p => p.Slug == slug)
-                .SelectMany(p => p.ProductPhotos!.Select(photo => photo.Url))
-                .ToListAsync();
-
-            ProductPhotos = urls;
-
-
+            if (product == null)
+            {
+                // ürün bulunamadý -> 404 döner
+                return NotFound();
+                // veya custom sayfaya yönlendirme:
+                // return Redirect("/404");
+            }
 
             return Page();
         }
@@ -65,13 +62,13 @@ namespace App.RazorPages.Pages.Urun
 
 
 
-        public async Task GetProduct(string slug)
+        private async Task<Product?> GetProduct(string slug)
         {
-            var product = await productService.GetProductBySlugAsync(slug);                
+            var product = await productService.GetProductBySlugAsync(slug);
 
             if (product == null)
             {
-                throw new Exception("Böyle bir ürün bulunamadý!");
+                return null; // exception yok -> kontrolü OnGetAsync yapacak
             }
 
             var productQuery = await productService.GetQueryableProductAsync();
@@ -91,6 +88,8 @@ namespace App.RazorPages.Pages.Urun
             CategoryName = category.Name;
 
             await GetProductSizeAttribute(product.Id);
+
+            return product;
         }
 
 

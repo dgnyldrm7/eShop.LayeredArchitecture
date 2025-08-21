@@ -1,6 +1,7 @@
 using App.Infrastructure.Iyzico;
 using App.Persistance.Extensions;
 using App.Persistance.Options;
+using App.RazorPages.Middlewares;
 using App.Services.Extensions;
 using App.Services.Services;
 using FluentValidation.AspNetCore;
@@ -113,6 +114,8 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
+
+app.UseMiddleware<NotFoundMiddleware>();
 
 app.UseSession();
 
