@@ -174,5 +174,34 @@ namespace App.Services.Services.Product
 
             return product;
         }
+
+
+
+
+
+
+
+
+        public async Task<IEnumerable<AllProductDto>> SearchProductsAsync(string keyword)
+        {
+            var queryable = await _productRepository.GetQueryable();
+
+            return await queryable
+                .Where(x => x.IsActive && x.Name.Contains(keyword))
+                .Select(x => new AllProductDto
+                {
+                    Id = x.Id,
+                    Name = x.Name,
+                    CreatedDate = (DateTime)x.CreatedAt!,
+                    DiscountPrice = x.DiscountPrice,
+                    FirstPhotoUrl = x.FirstPhotoUrl,
+                    IsActive = x.IsActive,
+                    RegularPrice = x.RegularPrice,
+                    Slug = x.Slug,
+                    Stock = x.Stock                    
+                })
+                .ToListAsync();
+        }
+
     }
 }

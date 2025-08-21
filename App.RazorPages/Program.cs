@@ -1,3 +1,4 @@
+using App.Persistance.BackgroundServices;
 using App.Infrastructure.Iyzico;
 using App.Persistance.Extensions;
 using App.Persistance.Options;
@@ -30,6 +31,10 @@ builder.AddInfrastructureServices();
 builder.AddPersistanceDIContainer();
 
 builder.AddServiceDIContainer();
+
+builder.Services.AddHttpClient();
+
+builder.Services.AddHostedService<PingService>();
 
 //Ödeme işlemleri oluşturma DI
 builder.Services.AddScoped<GeneralPayment>();
@@ -105,6 +110,9 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
+
+
 
 
 

@@ -14,4 +14,5 @@ public interface IProductService
     Task<IEnumerable<HotDealProductDto>> GetHotDealProductsAsync(int take = 20);
     Task<IEnumerable<AllProductDto>> GetAllProductsForViewComponentAsync(int take = 4);
     Task<IEnumerable<AllProductDto>> GetFourProductForBannerViewComponent(int take = 4);
+    Task<IEnumerable<AllProductDto>> SearchProductsAsync(string keyword);
 }
