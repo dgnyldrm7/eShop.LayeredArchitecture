@@ -115,6 +115,35 @@ namespace App.Services.Services.Product
 
 
 
+        public async Task<IEnumerable<AllProductDto>> GetFourProductForBannerViewComponent(int take = 4)
+        {
+            var querayble = await _productRepository.GetQueryable();
+
+            var fourProducts = await querayble
+                .Include(x => x.Category)
+                .Where(x => x.IsActive && x.Category!.Name == "Oda Kokusu")
+                .OrderBy(x => Guid.NewGuid())
+                .Take(take)
+                .ToListAsync();
+
+            var result = fourProducts.Select(p => new AllProductDto
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Slug = p.Slug,
+                FirstPhotoUrl = p.FirstPhotoUrl,
+                RegularPrice = p.RegularPrice,
+                DiscountPrice = p.DiscountPrice,
+                Stock = p.Stock,
+                IsActive = p.IsActive,
+                CreatedDate = p.CreatedAt ?? DateTime.UtcNow
+            }).ToList();
+
+            return result;
+        }
+
+
+
 
 
         public async Task AddProductAsync(Core.Entities.ProductManagment.Product product)
@@ -145,7 +174,5 @@ namespace App.Services.Services.Product
 
             return product;
         }
-
-        
     }
 }

@@ -16,8 +16,8 @@
             @foreach (var product in Model.Products)
             {
                 var delay = Model.Products.IndexOf(product) * 100; // AOS delay
-                                                                   <div class="product-card" data-category="@product.Category"
-                                                                        data-aos="fade-up" data-aos-duration="600" data-aos-delay="@delay">
+                <div class="product-card" data-category="@product.Category"
+                    data-aos="fade-up" data-aos-duration="600" data-aos-delay="@delay">
 
                     <!-- Product Image with Badges -->
                     <div class="product-image-container">

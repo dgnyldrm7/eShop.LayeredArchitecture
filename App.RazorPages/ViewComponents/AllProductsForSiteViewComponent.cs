@@ -32,7 +32,7 @@ namespace App.RazorPages.ViewComponents
                 Category = "All", // Default category since we don't need specific category for hot deals
                 DiscountPercentage = CalculateDiscountPercentage(p.RegularPrice, p.DiscountPrice),
                 Slug = p.Slug
-            }).Take(4).ToList();
+            }).ToList();
 
             var model = new ProductListViewModel
             {

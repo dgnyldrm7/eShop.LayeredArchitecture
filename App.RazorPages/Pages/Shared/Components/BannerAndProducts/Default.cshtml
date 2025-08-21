@@ -1,6 +1,5 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@using App.RazorPages.Viewmodels
+@model ProductListViewModel
 
 
 @{
@@ -35,93 +34,46 @@
         <div class="carousel-container p-5">
             <button class="carousel-btn prev">&#10094;</button>
             <div class="carousel-track">
-                <!-- Ürün Kartları -->
-                <div class="product-card">
-                    <div class="product-image-container">
-                        <a href="/urun-1">
-                            <img src="https://img-lcwaikiki.mncdn.com/mnpadding/1020/1360/ffffff/pim/productimages/20202/7372812/v1/l_20202-w4eb41z8-swj_a.jpg" alt="Ürün 1" class="product-image" />
-                        </a>
-                        <div class="product-badges">
-                            <span class="badge badge-sale">İNDİRİM</span>
-                            <span class="badge badge-discount">-30%</span>
-                        </div>
-                        <div class="favorite-button-container">
-                            <button class="btn-favorite" data-product-id="1" title="Favoriye Ekle">
-                                <i class="far fa-heart"></i>
-                            </button>
-                        </div>
-                    </div>
 
+                @foreach (var product in Model.Products)
+                {
+                    <!-- Ürün Kartları -->
+                    <div class="product-card">
+                        <div class="product-image-container">
+                            <a href="@product.Slug">
+                                <img src="@product.ImageUrl" alt="Ürün 1" class="product-image" />
+                            </a>
+                            <div class="product-badges">
+                                <span class="badge badge-sale">İNDİRİM</span>
+                                <span class="badge badge-discount">-30%</span>
+                            </div>
 
-                    <div class="product-info">
-                        <h3 class="product-title"><a href="/urun-1">SEPHORA COLLECTION</a></h3>
-
-                        <div class="product-rating">
-                            <span class="stars" title="5 out of 5 stars">
-                                @for (int i = 0; i < 5; i++)
-                                {
-                                    <i class="fas fa-star"></i>
-                                }
-                            </span>
+                            <div class="favorite-button-container">
+                                <button class="btn-favorite" data-product-id="@product.Id" title="Favoriye Ekle">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                            </div>
                         </div>
 
+                        <div class="product-info">
+                            <h3 class="product-title"><a href="@product.Slug">@product.Name</a></h3>
 
-                        <div class="product-price">
-                            <span class="price-old">₺799,00</span>
-                            <span class="price-current">₺599,00</span>
-                        </div>
-                    </div>
-
-
-                </div>
-
-                <div class="product-card">
-                    <div class="product-image-container">
-                        <a href="/urun-2">
-                            <img src="https://img-lcwaikiki.mncdn.com/mnpadding/1020/1360/ffffff/pim/productimages/20202/7372812/v1/l_20202-w4eb41z8-swj_a.jpg" alt="Ürün 2" class="product-image" />
-                        </a>
-                        <div class="product-badges">
-                            <span class="badge badge-new">YENİ ÜRÜN</span>
-                        </div>
-                        <div class="favorite-button-container">
-                            <button class="btn-favorite" data-product-id="2" title="Favoriye Ekle">
-                                <i class="far fa-heart"></i>
-                            </button>
+                            <div class="product-rating">
+                                <span class="stars" title="5 out of 5 stars">
+                                    @for (int i = 0; i < 5; i++)
+                                    {
+                                        <i class="fas fa-star"></i>
+                                    }
+                                </span>
+                            </div>
+                            <div class="product-price">
+                                <span class="price-old">₺799,00</span>
+                                <span class="price-current">₺599,00</span>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="product-info">
-                        <h3 class="product-title"><a href="/urun-1">SEPHORA COLLECTION</a></h3>
-
-                        <div class="product-rating">
-                            <span class="stars" title="5 out of 5 stars">
-                                @for (int i = 0; i < 5; i++)
-                                {
-                                    <i class="fas fa-star"></i>
-                                }
-                            </span>
-                        </div>
-
-
-                        <div class="product-price">
-                            <span class="price-old">₺799,00</span>
-                            <span class="price-current">₺599,00</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="product-card">
-                    <img src="https://img-lcwaikiki.mncdn.com/mnpadding/1020/1360/ffffff/pim/productimages/20202/7372812/v1/l_20202-w4eb41z8-swj_a.jpg" alt="Ürün 3" class="product-image" />
-                    <h3 class="product-title"><a href="/urun-3">Ürün 3</a></h3>
-                    <div class="product-price"><span class="price-current">₺899,00</span></div>
-                </div>
-
-                <div class="product-card">
-                    <img src="https://img-lcwaikiki.mncdn.com/mnpadding/1020/1360/ffffff/pim/productimages/20202/7372812/v1/l_20202-w4eb41z8-swj_a.jpg" alt="Ürün 4" class="product-image" />
-                    <h3 class="product-title"><a href="/urun-4">Ürün 4</a></h3>
-                    <div class="product-price"><span class="price-current">₺1299,00</span></div>
-                </div>
-
+                }
             </div>
             <button class="carousel-btn next">&#10095;</button>
         </div>
