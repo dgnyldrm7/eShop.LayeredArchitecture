@@ -7,8 +7,11 @@
 <!-- Include Product Cards CSS -->
 <link rel="stylesheet" href="~/css/product-cards.css" />
 
+<div style="margin-top: -50px;">
+    @await Component.InvokeAsync("HeroSlider")
+</div>
 
-@await Component.InvokeAsync("HeroSlider")
+
 
 
 
@@ -86,6 +89,12 @@
 
 
 
+    @await Component.InvokeAsync("AllProductsForSite")
+
+
+
+
+
 
 
 
@@ -100,215 +109,8 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    <div class="simple-carousel-container">
-        <button class="simple-carousel-btn prev">&#10094;</button>
-        <div class="simple-carousel-track">
-
-            <!-- Ürün Kartları (Birebir senin verdiğin product-card) -->
-            <div class="simple-product-card">
-                <div class="product-image-container">
-                    <a href="/urun-1">
-                        <img src="https://img-lcwaikiki.mncdn.com/mnpadding/1020/1360/ffffff/pim/productimages/20202/7372812/v1/l_20202-w4eb41z8-swj_a.jpg" alt="Ürün 1" class="product-image" />
-                    </a>
-                    <div class="product-badges">
-                        <span class="badge badge-sale">İNDİRİM</span>
-                        <span class="badge badge-discount">-30%</span>
-                    </div>
-                    <div class="favorite-button-container">
-                        <button class="btn-favorite" data-product-id="1" title="Favoriye Ekle">
-                            <i class="far fa-heart"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="product-info">
-                    <h3 class="product-title"><a href="/urun-1">SEPHORA COLLECTION</a></h3>
-                    <div class="product-rating">
-                        <span class="stars" title="5 out of 5 stars">
-                            @for (int i = 0; i < 5; i++)
-                            {
-                                <i class="fas fa-star"></i>
-                            }
-                        </span>
-                    </div>
-                    <div class="product-price">
-                        <span class="price-old">₺799,00</span>
-                        <span class="price-current">₺599,00</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="simple-product-card">
-                <div class="product-image-container">
-                    <a href="/urun-1">
-                        <img src="https://img-lcwaikiki.mncdn.com/mnpadding/1020/1360/ffffff/pim/productimages/20202/7372812/v1/l_20202-w4eb41z8-swj_a.jpg" alt="Ürün 1" class="product-image" />
-                    </a>
-                    <div class="product-badges">
-                        <span class="badge badge-sale">İNDİRİM</span>
-                        <span class="badge badge-discount">-30%</span>
-                    </div>
-                    <div class="favorite-button-container">
-                        <button class="btn-favorite" data-product-id="1" title="Favoriye Ekle">
-                            <i class="far fa-heart"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="product-info">
-                    <h3 class="product-title"><a href="/urun-1">SEPHORA COLLECTION</a></h3>
-                    <div class="product-rating">
-                        <span class="stars" title="5 out of 5 stars">
-                            @for (int i = 0; i < 5; i++)
-                            {
-                                <i class="fas fa-star"></i>
-                            }
-                        </span>
-                    </div>
-                    <div class="product-price">
-                        <span class="price-old">₺799,00</span>
-                        <span class="price-current">₺599,00</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="simple-product-card">
-                <div class="product-image-container">
-                    <a href="/urun-1">
-                        <img src="https://img-lcwaikiki.mncdn.com/mnpadding/1020/1360/ffffff/pim/productimages/20202/7372812/v1/l_20202-w4eb41z8-swj_a.jpg" alt="Ürün 1" class="product-image" />
-                    </a>
-                    <div class="product-badges">
-                        <span class="badge badge-sale">İNDİRİM</span>
-                        <span class="badge badge-discount">-30%</span>
-                    </div>
-                    <div class="favorite-button-container">
-                        <button class="btn-favorite" data-product-id="1" title="Favoriye Ekle">
-                            <i class="far fa-heart"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="product-info">
-                    <h3 class="product-title"><a href="/urun-1">SEPHORA COLLECTION</a></h3>
-                    <div class="product-rating">
-                        <span class="stars" title="5 out of 5 stars">
-                            @for (int i = 0; i < 5; i++)
-                            {
-                                <i class="fas fa-star"></i>
-                            }
-                        </span>
-                    </div>
-                    <div class="product-price">
-                        <span class="price-old">₺799,00</span>
-                        <span class="price-current">₺599,00</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="simple-product-card">
-                <div class="product-image-container">
-                    <a href="/urun-1">
-                        <img src="https://img-lcwaikiki.mncdn.com/mnpadding/1020/1360/ffffff/pim/productimages/20202/7372812/v1/l_20202-w4eb41z8-swj_a.jpg" alt="Ürün 1" class="product-image" />
-                    </a>
-                    <div class="product-badges">
-                        <span class="badge badge-sale">İNDİRİM</span>
-                        <span class="badge badge-discount">-30%</span>
-                    </div>
-                    <div class="favorite-button-container">
-                        <button class="btn-favorite" data-product-id="1" title="Favoriye Ekle">
-                            <i class="far fa-heart"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="product-info">
-                    <h3 class="product-title"><a href="/urun-1">SEPHORA COLLECTION</a></h3>
-                    <div class="product-rating">
-                        <span class="stars" title="5 out of 5 stars">
-                            @for (int i = 0; i < 5; i++)
-                            {
-                                <i class="fas fa-star"></i>
-                            }
-                        </span>
-                    </div>
-                    <div class="product-price">
-                        <span class="price-old">₺799,00</span>
-                        <span class="price-current">₺599,00</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="simple-product-card">
-                <div class="product-image-container">
-                    <a href="/urun-1">
-                        <img src="https://img-lcwaikiki.mncdn.com/mnpadding/1020/1360/ffffff/pim/productimages/20202/7372812/v1/l_20202-w4eb41z8-swj_a.jpg" alt="Ürün 1" class="product-image" />
-                    </a>
-                    <div class="product-badges">
-                        <span class="badge badge-sale">İNDİRİM</span>
-                        <span class="badge badge-discount">-30%</span>
-                    </div>
-                    <div class="favorite-button-container">
-                        <button class="btn-favorite" data-product-id="1" title="Favoriye Ekle">
-                            <i class="far fa-heart"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="product-info">
-                    <h3 class="product-title"><a href="/urun-1">SEPHORA COLLECTION</a></h3>
-                    <div class="product-rating">
-                        <span class="stars" title="5 out of 5 stars">
-                            @for (int i = 0; i < 5; i++)
-                            {
-                                <i class="fas fa-star"></i>
-                            }
-                        </span>
-                    </div>
-                    <div class="product-price">
-                        <span class="price-old">₺799,00</span>
-                        <span class="price-current">₺599,00</span>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-        <button class="simple-carousel-btn next">&#10095;</button>
-    </div>
-
-
-
-
-
     <!-- Services Section End -->
     @await Component.InvokeAsync("PopularItems")
-
-
-
-
-
-
-
 
 
 
@@ -519,95 +321,6 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-    .simple-carousel-container {
-        position: relative;
-        overflow: hidden;
-        max-width: 1200px;
-        margin: auto;
-    }
-
-    .simple-carousel-track {
-        display: flex;
-        transition: transform 0.3s ease;
-    }
-
-    .simple-product-card {
-        flex: 0 0 20%; /* 5 ürün yan yana */
-        box-sizing: border-box;
-        padding: 10px;
-    }
-
-        .simple-product-card img {
-            width: 100%;
-            border-radius: 8px;
-        }
-
-    .simple-carousel-btn {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        background: black;
-        color: white;
-        border: none;
-        padding: 8px 12px;
-        cursor: pointer;
-        border-radius: 6px;
-        z-index: 2;
-    }
-
-        .simple-carousel-btn.prev {
-            left: 5px;
-        }
-
-        .simple-carousel-btn.next {
-            right: 5px;
-        }
-
-    /* Responsive */
-@@media (max-width: 1200px) {
-        .simple-product-card
-
-    {
-        flex: 0 0 25%;
-    }
-
-    }
-@@media (max-width: 992px) {
-        .simple-product-card
-
-    {
-        flex: 0 0 33.333%;
-    }
-
-    }
-@@media (max-width: 768px) {
-        .simple-product-card
-
-    {
-        flex: 0 0 50%;
-    }
-
-    }
-@@media (max-width: 480px) {
-        .simple-product-card
-
-    {
-        flex: 0 0 100%;
-    }
-
-    }
 
 
 
