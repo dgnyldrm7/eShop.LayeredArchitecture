@@ -145,6 +145,7 @@ namespace App.RazorPages.Pages.Urun
 
             RecommendedProducts = products
                 .Where(x => x.Id != product.Id)
+                .Take(4)
                 .Select(p => new ProductViewModel
                 {
                     Id = p.Id,
