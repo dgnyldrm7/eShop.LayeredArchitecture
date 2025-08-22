@@ -143,11 +143,14 @@
         
         <!-- Mobile Search -->
         <div class="mobile-search">
-            <form class="searchform">
-                <input type="text" placeholder="Arama yap" name="s">
-                <button type="submit"><i class="fa fa-search"></i></button>
+            <form class="searchform d-flex" method="get" action="/Srch">
+                <input type="text" placeholder="Arama yap" name="q" id="searchInput" class="flex-grow-1">
+                <button type="submit" class="btn btn-search">
+                    <i class="fa fa-search"></i>
+                </button>
             </form>
         </div>
+
 
         <!-- Mobile Menu Tabs -->
         <ul class="wd-nav wd-nav-mob-tab wd-style-underline">
@@ -177,18 +180,30 @@
                             Hesabım
                         </a>
                     </li>
+
                     <li class="mobile-user-links">
                     <a href="/favoriler" class="mobile-dropdown-item">
                             <i class="fas fa-heart me-2"></i>
                             Favorilerim
                         </a>
                     </li>
+
                     <li class="mobile-user-links">
                     <a href="/User/Account#orders" class="mobile-dropdown-item">
                             <i class="fas fa-shopping-bag me-2"></i>
                             Siparişlerim
                         </a>
                     </li>
+
+                    <li class="mobile-user-links">
+                        <a href="/sepet" class="mobile-dropdown-item">
+                            <i class="fas fa-shopping-cart me-2"></i>
+                            Sepetim
+                        </a>
+                    </li>
+
+
+
                     <li class="mobile-user-links">
                         <a href="/User/Logout" class="mobile-dropdown-item logout-item">
                             <i class="fas fa-sign-out-alt me-2"></i>
@@ -202,38 +217,17 @@
                     <li class="mobile-auth-item"><a href="/User/Register">Üye Ol</a></li>
                 }                
 
-                <li><a href="/">Home</a></li>
-                <li class="menu-item-has-children">
-                    <a href="#">Women's</a>
-                    <span class="wd-nav-opener"></span>
-                    <ul class="wd-sub-menu">
-                        <li><a href="#">Dresses</a></li>
-                        <li><a href="#">Tops</a></li>
-                        <li><a href="#">Shoes</a></li>
-                    </ul>
-                </li>
-                <li class="menu-item-has-children">
-                    <a href="#">Men's</a>
-                    <span class="wd-nav-opener"></span>
-                    <ul class="wd-sub-menu">
-                        <li><a href="#">Shirts</a></li>
-                        <li><a href="#">Pants</a></li>
-                        <li><a href="#">Shoes</a></li>
-                    </ul>
-                </li>
-                <li><a href="./shop.html">Shop</a></li>
-                <li class="menu-item-has-children">
-                    <a href="#">Pages</a>
-                    <span class="wd-nav-opener"></span>
-                    <ul class="wd-sub-menu">
-                        <li><a href="./product-details.html">Product Details</a></li>
-                        <li><a href="./shop-cart.html">Shop Cart</a></li>
-                        <li><a href="./checkout.html">Checkout</a></li>
-                        <li><a href="./blog-details.html">Blog Details</a></li>
-                    </ul>
-                </li>
-                <li><a href="./blog.html">Blog</a></li>
-                <li><a href="./contact.html">Contact</a></li>
+                <li><a href="/">Ana Sayfa</a></li>
+
+                <li><a href="/masa-ortusu">Masa Örtüsü</a></li>
+
+                <li><a href="/oda-kokusu">Oda Kokusu</a></li>
+
+                <li><a href="/mum">Mum</a></li>
+
+                <li><a href="/iletisim">İletişim</a></li>
+
+                <li><a href="/siparis-takibi">Sipariş Takibi</a></li>
             
 
             </ul>
@@ -337,7 +331,70 @@
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.searchform {
+    display: flex;
+    align-items: center;
+}
+
+.searchform input {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-right: none;
+    border-radius: 4px 0 0 4px;
+    outline: none;
+}
+
+.searchform .btn-search {
+    background: #fff; /* arka plan beyaz */
+    border: 1px solid #ccc;
+    border-left: none;
+    border-radius: 0 4px 4px 0;
+    padding: 8px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #333; /* ikonun rengi siyah veya gri */
+}
+
+.searchform .btn-search:hover {
+    background: #f0f0f0; /* hover'da hafif gri arka plan */
+    color: #000; /* ikon rengi netleşsin */
+}
+
+
+
 </style>
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 <script>

@@ -20,7 +20,7 @@ namespace App.Persistance.Extensions
             {
                 //var connectionString = configuration.GetSection(ConnectionStrings.Key).Get<ConnectionStrings>();
 
-                string connectionString = "Data Source=DESKTOP-5ESD6TM\\SQLEXPRESS;Initial Catalog=EcommerceDataBase;Integrated Security=True;Encrypt=True;TrustServerCertificate=True";
+                string connectionString = "server=78.142.210.82\\MSSQLSERVER2022;database=EcommerceDataBase;user=morlidoecom;password=61884063Aa*;TrustServerCertificate=True";
                 options.UseSqlServer(connectionString, sqlServerOptionsAction =>
                 {
                     sqlServerOptionsAction.MigrationsAssembly("App.Persistance");
