@@ -56,7 +56,7 @@ namespace App.RazorPages.Pages.Urun
                 // return Redirect("/404");
             }
 
-            await LoadRecommendedProducts(); // ← Listeyi yükledik
+            await LoadRecommendedProducts(product); // ← Listeyi yükledik
 
             return Page();
         }
@@ -139,28 +139,30 @@ namespace App.RazorPages.Pages.Urun
 
 
 
-        private async Task LoadRecommendedProducts()
+        private async Task LoadRecommendedProducts(Product product)
         {
             var products = await productService.GetAllProductsForViewComponentAsync();
 
-            RecommendedProducts = products.Select(p => new ProductViewModel
-            {
-                Id = p.Id,
-                Name = p.Name,
-                ImageUrl = p.FirstPhotoUrl,
-                Price = p.DiscountPrice,
-                OldPrice = p.RegularPrice > p.DiscountPrice ? p.RegularPrice : null,
-                IsNew = p.CreatedDate >= DateTime.UtcNow.AddDays(-30),
-                IsOnSale = p.DiscountPrice < p.RegularPrice,
-                IsOutOfStock = p.Stock <= 0,
-                Rating = 5,
-                ProductUrl = $"/{p.Slug}",
-                Category = "All",
-                DiscountPercentage = p.RegularPrice > p.DiscountPrice
-                    ? (int?)Math.Round(((p.RegularPrice - p.DiscountPrice) / p.RegularPrice) * 100)
-                    : null,
-                Slug = p.Slug
-            }).ToList();
+            RecommendedProducts = products
+                .Where(x => x.Id != product.Id)
+                .Select(p => new ProductViewModel
+                {
+                    Id = p.Id,
+                    Name = p.Name,
+                    ImageUrl = p.FirstPhotoUrl,
+                    Price = p.DiscountPrice,
+                    OldPrice = p.RegularPrice > p.DiscountPrice ? p.RegularPrice : null,
+                    IsNew = p.CreatedDate >= DateTime.UtcNow.AddDays(-30),
+                    IsOnSale = p.DiscountPrice < p.RegularPrice,
+                    IsOutOfStock = p.Stock <= 0,
+                    Rating = 5,
+                    ProductUrl = $"/{p.Slug}",
+                    Category = "All",
+                    DiscountPercentage = p.RegularPrice > p.DiscountPrice
+                        ? (int?)Math.Round(((p.RegularPrice - p.DiscountPrice) / p.RegularPrice) * 100)
+                        : null,
+                    Slug = p.Slug
+                }).ToList();
         }
 
 

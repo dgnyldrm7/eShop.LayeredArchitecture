@@ -51,6 +51,7 @@ namespace App.RazorPages.Pages
                 Description = p.Description,
                 Price = p.RegularPrice,
                 ImageUrl = p.FirstPhotoUrl,
+                Slug = p.Slug
             }).ToList();
 
             var user = await userService.GetCurrentUserAsync();
@@ -171,5 +172,6 @@ namespace App.RazorPages.Pages
         public string? SelectedVariant { get; set; }
         public decimal? SelectedVarianPrice { get; set; }
         public int? SelectedVariantOptionId { get; set; }
+        public string Slug { get; set; } = default!;
     }
 }

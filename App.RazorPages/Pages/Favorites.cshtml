@@ -341,18 +341,43 @@
             <div class="d-flex flex-column gap-3">
                 @foreach (var item in Model.SuggestedProducts)
                 {
-                    <div class="suggested-card" role="group" aria-label="@item.Name önerilen ürün">
-                        <img src="@item.ImageUrl" alt="@item.Name" loading="lazy" />
-                        <div class="suggested-info">
-                            <div class="suggested-title" title="@item.Name">@item.Name</div>
-                            <div class="suggested-price">@item.Price.ToString("C")</div>
-                            <div class="suggested-desc" title="@item.Description">
-                                @(string.IsNullOrWhiteSpace(item.Description) ? "-" : (item.Description.Length > 80 ? item.Description.Substring(0, 80) + "..." : item.Description))
+                    <a href="@item.Slug" class="suggested-card-link">
+                        <div class="suggested-card" role="group" aria-label="@item.Name önerilen ürün">
+                            <img src="@item.ImageUrl" alt="@item.Name" loading="lazy" />
+                            <div class="suggested-info">
+                                <div class="suggested-title" title="@item.Name">@item.Name</div>
+                                <div class="suggested-price">@item.Price.ToString("C")</div>
+                                <div class="suggested-desc" title="@item.Description">
+                                    @(string.IsNullOrWhiteSpace(item.Description)
+                                                                    ? "-"
+                                                                    : (item.Description.Length > 80
+                                                                    ? item.Description.Substring(0, 80) + "..."
+                                                                    : item.Description))
                             </div>
                         </div>
                     </div>
+                </a>
+
+                    
                 }
             </div>
         </div>
     </div>
 </div>
+
+
+
+
+
+<style>
+    .suggested-card-link {
+        text-decoration: none;
+        color: inherit;
+        display: block; /* tüm kartı kaplasın */
+    }
+
+    .suggested-card {
+        cursor: pointer;
+    }
+
+</style>
