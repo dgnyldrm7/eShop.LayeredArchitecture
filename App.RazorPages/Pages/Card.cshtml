@@ -477,4 +477,23 @@
 
 
 
+
+
+
+
+/* Genel durum: 50px yukarı */
+nav[aria-label="breadcrumb"] {
+    position: relative;
+    top: -50px;
+}
+
+/* 760px altı ekranlarda: 50px aşağı */
+@@media (max-width: 760px) {
+    nav[aria-label="breadcrumb"] {
+        top: 50px;
+    }
+}
+
+
+
 </style>
