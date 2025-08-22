@@ -76,9 +76,11 @@
                 <body>
                     <div class=""container"">
                         <div class=""image"">
-                            <img src=""https://cdn-icons-png.flaticon.com/512/4076/4076549.png"" alt=""404 Not Found"" />
+                            <img src=""https://morlido.com/siteimage/morlido-logotype-gold@4x.png"" alt=""404 Not Found"" />
                         </div>
-                        <h1>404</h1>
+                        <h1>- 404 -</h1>
+                        <br/>
+                        <h2>Sanırım yanlış bir arama yaptınız,</h2>
                         <p>Aradığınız sayfa bulunamadı.<br/>Ama binlerce ürün sizi bekliyor! 🛍️</p>
                         <a href=""/"">Ana Sayfaya Dön</a>
                     </div>

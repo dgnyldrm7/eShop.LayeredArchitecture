@@ -127,28 +127,30 @@ namespace App.Services.Services.User
         public async Task<bool> DeleteFavoriteAsync(int productId)
         {
             var user = await userService.GetCurrentUserAsync();
+            if (user == null) throw new UnauthorizedAccessException("User is not authenticated.");
 
-            if (user == null)
-            {
-                throw new UnauthorizedAccessException("User is not authenticated.");
-            }
-
-            var existingFavoriteQuery = await _favoriteRepository.GetQueryable();
-
-            var existingFavorite = await existingFavoriteQuery
+            // GetQueryable() zaten IQueryable döndürüyorsa await gereksiz
+            var existingFavorite = await (await _favoriteRepository.GetQueryable())
                 .FirstOrDefaultAsync(f => f.ProductId == productId && f.UserId == user.Id);
 
             if (existingFavorite == null)
+                return false; // Kayýt yok, hata çýkmaz
+
+            // EF Core tracking ile Remove
+            _favoriteRepository.Delete(existingFavorite.Id);
+
+            try
             {
+                await _unitOfWork.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // Baþka iþlem tarafýndan silinmiþ veya güncellenmiþ olabilir
                 return false;
             }
-
-
-            _favoriteRepository.Delete(existingFavorite.Id);
-            await _unitOfWork.SaveChangesAsync();
-
-            return true;
         }
+
 
         //Sisteme giriþ yapmýþ kullanýcýnýn kaç tane favorisinde ürün var onu döndürür!
         public async Task<int> GetCountByUserAsync()

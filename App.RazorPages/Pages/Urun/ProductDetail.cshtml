@@ -4,8 +4,11 @@
 
 @{
     ViewData["Title"] = Model.Product.Name;
+        ViewData["AdditionalCSS"] = "/css/product-cards.css?v=" + DateTime.Now.Ticks;
+    ViewData["AdditionalJS"] = "/js/product-cards.js?v=" + DateTime.Now.Ticks;
 }
 
+<link rel="stylesheet" href="~/css/product-cards.css?v=@DateTime.Now.Ticks" />
 
 
 <!-- Kupon Cart -->
@@ -355,7 +358,96 @@
 
 
 
-    @await Component.InvokeAsync("AllProductsForSite")
+
+
+
+
+
+
+
+
+
+
+    <section id="tum-urunler" class="hot-deals-section"
+         data-user-logged-in="@User.Identity.IsAuthenticated.ToString().ToLower()">
+        <div class="container">
+        <div class="products-grid">
+            @foreach (var product in Model.RecommendedProducts)
+            {
+                var delay = Model.RecommendedProducts.IndexOf(product) * 100;
+                <div class="product-card" data-category="@product.Category"
+                     data-aos="fade-up" data-aos-duration="600" data-aos-delay="@delay">
+
+                    <!-- Ürün Resmi -->
+                    <div class="product-image-container">
+                        <a href="@product.ProductUrl">
+                            <img src="@product.ImageUrl" alt="@product.Name" 
+                                 class="product-image" loading="lazy" style="cursor:pointer;" />
+                        </a>
+
+                        <!-- Badge Alanı -->
+                        <div class="product-badges">
+                            @if (product.IsNew)
+                            {
+                                <span class="badge badge-new">YENİ ÜRÜN</span>
+                            }
+                            @if (product.IsOnSale && product.DiscountPercentage.HasValue)
+                            {
+                                <span class="badge badge-sale">İNDİRİM</span>
+                                <span class="badge badge-discount">-@product.DiscountPercentage%</span>
+                            }
+                        </div>
+
+                        <!-- Favori Butonu -->
+                        <div class="favorite-button-container">
+                          <button class="btn-favorite" data-product-id="@product.Id">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <!-- Ürün Bilgisi -->
+                    <div class="product-info">
+                        <div class="product-content">
+                            <h3 class="product-title">
+                                <a href="@product.ProductUrl">@product.Name</a>
+                            </h3>
+
+                            <!-- Rating -->
+                            <div class="product-rating">
+                                <span class="stars" title="@product.Rating out of 5 stars">
+                                    @for (int i = 0; i < 5; i++)
+                                    {
+                                        <i class="@(i < product.Rating ? "fas fa-star" : "far fa-star")"></i>
+                                    }
+                                </span>
+                            </div>
+
+                            <!-- Fiyat -->
+                            <div class="product-price">
+                                @if (product.OldPrice.HasValue)
+                                {
+                                    <span class="price-old">@product.OldPrice.Value.ToString("0.00") TL</span>
+                                }
+                                <span class="price-current">@product.Price.ToString("0.00") TL</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    </section>
+
+
+
+
+
+
+
+
+
 
 
 </div>
@@ -1006,6 +1098,84 @@ document.getElementById("btnAddToWishlist").addEventListener("click", async func
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+// Çoğul ürünlerde favoriye ekleme / çıkarma işlemleri
+document.addEventListener("click", async function (e) {
+    const btn = e.target.closest(".btn-favorite");
+    if (!btn) return; // favori butonu değilse çık
+
+    const productId = btn.getAttribute("data-product-id");
+    const categoryName = btn.closest(".product-card")?.dataset.category || "";
+    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+    const icon = btn.querySelector("i");
+
+    const formData = new FormData();
+    formData.append("productId", productId);
+    if (token) formData.append("__RequestVerificationToken", token);
+
+    const toastEl = document.getElementById("favoriteToast");
+    const toastBody = document.getElementById("favoriteToastBody");
+
+    try {
+        const response = await fetch("/api/favoritemanager/product/add-favorite", {
+            method: "POST",
+            body: formData
+        });
+
+        if ([401, 403, 500].includes(response.status)) {
+            window.location.href = "/User/Login";
+            return;
+        }
+
+        const message = await response.text();
+
+        if (response.ok) {
+            toastBody.textContent = message;
+
+            if (message.includes("eklendi")) {
+                // Favoriye eklendi
+                icon.classList.remove("far");
+                icon.classList.add("fas", "text-danger");
+                toastEl.classList.remove("bg-danger");
+                toastEl.classList.add("bg-success");
+            } else if (message.includes("çıkarıldı")) {
+                // Favoriden çıkarıldı
+                icon.classList.remove("fas", "text-danger");
+                icon.classList.add("far");
+                toastEl.classList.remove("bg-success");
+                toastEl.classList.add("bg-danger");
+            }
+
+            // 🔄 UI güncellemeleri
+            if (typeof updateNavbarCounts === 'function') updateNavbarCounts();
+            if (typeof updateCartCount === 'function') updateCartCount();
+            if (typeof updateFavoriteCount === 'function') updateFavoriteCount();
+
+            new bootstrap.Toast(toastEl).show();
+        } else {
+            toastBody.textContent = "Favori işleminde hata oluştu!";
+            toastEl.classList.remove("bg-success");
+            toastEl.classList.add("bg-danger");
+            new bootstrap.Toast(toastEl).show();
+        }
+    } catch (err) {
+        console.error(err);
+        toastBody.textContent = "Beklenmeyen bir hata oluştu!";
+        toastEl.classList.remove("bg-success");
+        toastEl.classList.add("bg-danger");
+        new bootstrap.Toast(toastEl).show();
+    }
+});
 
 
 

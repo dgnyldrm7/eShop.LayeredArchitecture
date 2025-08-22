@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace App.RazorPages.Pages.Admin
 {
-    [Authorize(AuthenticationSchemes = "AdminScheme")]
+    [Authorize(AuthenticationSchemes = "AdminScheme", Roles = "Admin")]
     public class SiparislerModel : PageModel
     {
 

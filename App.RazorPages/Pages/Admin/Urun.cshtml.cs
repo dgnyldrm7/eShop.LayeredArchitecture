@@ -1,13 +1,13 @@
-using App.Core.DTOs.Attributes;
 using App.Core.DTOs.Product;
 using App.Core.Entities.ProductManagment;
 using App.Core.Interfaces.Services.ProductManagement;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace App.RazorPages.Pages.Admin;
 
+[Authorize(AuthenticationSchemes = "AdminScheme", Roles = "Admin")]
 public class UrunModel : PageModel
 {
     private readonly IProductService productService;

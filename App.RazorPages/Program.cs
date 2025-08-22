@@ -77,29 +77,31 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-// Authentication
-builder.Services.AddAuthentication(options =>
+
+builder.Services.AddAuthentication("AdminScheme")
+    .AddCookie("AdminScheme", options =>
+    {
+        options.Cookie.Name = "MorlidocomAdmin";
+        options.LoginPath = "/admin/login";
+        options.LogoutPath = "/admin/logout";
+        options.AccessDeniedPath = "/Admin/AccessDenied";
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
+        options.SlidingExpiration = true;
+    });
+
+
+builder.Services.ConfigureApplicationCookie(options =>
 {
-    options.DefaultScheme = "UserScheme";
-})
-.AddCookie("UserScheme", options =>
-{
-    options.Cookie.Name = "Morlidocom";
-    options.LoginPath = "/User/Login";
+    options.Cookie.Name = "Morlidocom"; // Tek cookie
+    options.LoginPath = "/User/Login";   // Default login sayfası
     options.LogoutPath = "/User/Logout";
     options.AccessDeniedPath = "/User/AccessDenied";
     options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
     options.SlidingExpiration = true;
-})
-.AddCookie("AdminScheme", options =>
-{
-    options.Cookie.Name = "MorlidocomAdmin";
-    options.LoginPath = "/admin/login";
-    options.LogoutPath = "/admin/logout";
-    options.AccessDeniedPath = "/User/AccessDenied";
-    options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
-    options.SlidingExpiration = true;
+    options.Cookie.SameSite = SameSiteMode.Strict;
 });
+
+
 
 var app = builder.Build();
 

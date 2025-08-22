@@ -1,8 +1,9 @@
-using App.Core.DTOs.Attributes;
+ï»¿using App.Core.DTOs.Attributes;
 using App.Core.Entities.ProductManagment;
 using App.Core.Interfaces.Services.Attributes;
 using App.Core.Interfaces.Services.ProductManagement;
 using App.Core.Interfaces.Services.UserManagement;
+using App.RazorPages.Viewmodels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -38,17 +39,24 @@ namespace App.RazorPages.Pages.Urun
         public decimal MinProductFiyat { get; set; }
 
 
+
+        public List<ProductViewModel> RecommendedProducts { get; set; } = new();
+
+
+
         public async Task<IActionResult> OnGetAsync(string slug)
         {
             var product = await GetProduct(slug);
 
             if (product == null)
             {
-                // ürün bulunamadý -> 404 döner
+                // Ã¼rÃ¼n bulunamadÄ± -> 404 dÃ¶ner
                 return NotFound();
-                // veya custom sayfaya yönlendirme:
+                // veya custom sayfaya yÃ¶nlendirme:
                 // return Redirect("/404");
             }
+
+            await LoadRecommendedProducts(); // â† Listeyi yÃ¼kledik
 
             return Page();
         }
@@ -68,7 +76,7 @@ namespace App.RazorPages.Pages.Urun
 
             if (product == null)
             {
-                return null; // exception yok -> kontrolü OnGetAsync yapacak
+                return null; // exception yok -> kontrolÃ¼ OnGetAsync yapacak
             }
 
             var productQuery = await productService.GetQueryableProductAsync();
@@ -81,7 +89,7 @@ namespace App.RazorPages.Pages.Urun
 
             Product = product!;
 
-            ProductPhotos = urls; //BURASI ÝYÝLEÞTÝRÝLEBÝLÝR!
+            ProductPhotos = urls; //BURASI Ä°YÄ°LEÅžTÄ°RÄ°LEBÄ°LÄ°R!
 
             var category = await categoryService.GetCategoryByIdAsync(product.CategoryId);
 
@@ -98,7 +106,7 @@ namespace App.RazorPages.Pages.Urun
         {
             if (CategoryName != "Tekstil") return;
 
-            // Ürüne baðlý attribute deðerleri + ölçü bilgisi
+            // ÃœrÃ¼ne baÄŸlÄ± attribute deÄŸerleri + Ã¶lÃ§Ã¼ bilgisi
             var productAttributeValues = await (await productAttributeValue.GetProductAttributeValueQueryableAsync())
                 .Where(x => x.ProductId == productId)
                 .Include(x => x.ProductAttributeOption)
@@ -109,9 +117,9 @@ namespace App.RazorPages.Pages.Urun
                 .Where(x => x.ProductId == productId)
                 .ToListAsync();
 
-            // Listeyi oluþtur
+            // Listeyi oluÅŸtur
             ProductSizes = productAttributeValues
-                .Where(v => v.ProductAttributeOption != null) // güvenlik
+                .Where(v => v.ProductAttributeOption != null) // gÃ¼venlik
                 .Select(v => new ProductSizeDto
                 {
                     Id = v.ProductAttributeOption.Id,
@@ -121,13 +129,39 @@ namespace App.RazorPages.Pages.Urun
                 })
                 .ToList();
 
-            // Etiket fiyatý
+            // Etiket fiyatÄ±
             ViewData["StartingPrice"] = ProductSizes.Any()
                 ? ProductSizes.Min(x => x.Price)
                 : Product.RegularPrice;
         }
 
 
+
+
+
+        private async Task LoadRecommendedProducts()
+        {
+            var products = await productService.GetAllProductsForViewComponentAsync();
+
+            RecommendedProducts = products.Select(p => new ProductViewModel
+            {
+                Id = p.Id,
+                Name = p.Name,
+                ImageUrl = p.FirstPhotoUrl,
+                Price = p.DiscountPrice,
+                OldPrice = p.RegularPrice > p.DiscountPrice ? p.RegularPrice : null,
+                IsNew = p.CreatedDate >= DateTime.UtcNow.AddDays(-30),
+                IsOnSale = p.DiscountPrice < p.RegularPrice,
+                IsOutOfStock = p.Stock <= 0,
+                Rating = 5,
+                ProductUrl = $"/{p.Slug}",
+                Category = "All",
+                DiscountPercentage = p.RegularPrice > p.DiscountPrice
+                    ? (int?)Math.Round(((p.RegularPrice - p.DiscountPrice) / p.RegularPrice) * 100)
+                    : null,
+                Slug = p.Slug
+            }).ToList();
+        }
 
 
     }

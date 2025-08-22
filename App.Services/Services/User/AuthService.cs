@@ -25,10 +25,10 @@ namespace App.Services.Services.User
             this.unitOfWork = unitOfWork;
             _emailService = emailService;
         }/// <summary>
-        /// 
-        /// Kullanıcı için geniş ölçekli bir login doğrulaması sağlar.
-        /// 
-        /// </summary>
+         /// 
+         /// Kullanıcı için geniş ölçekli bir login doğrulaması sağlar.
+         /// 
+         /// </summary>
         public async Task<ServiceResult> LoginAsync(LoginDto loginDto)
         {
             var user = await _userManager.FindByEmailAsync(loginDto.Email);
@@ -40,7 +40,9 @@ namespace App.Services.Services.User
 
             // Hesap kilitli mi?
             if (await _userManager.IsLockedOutAsync(user))
-                return ServiceResult.FailResult("Bu kullanıcı banlanmış.");            // Şifre doğru mu?
+                return ServiceResult.FailResult("Bu kullanıcı banlanmış.");
+
+            // Şifre doğru mu?
             if (await _userManager.CheckPasswordAsync(user, loginDto.Password))
             {
                 // Hatalı giriş sayısını sıfırla
@@ -54,6 +56,19 @@ namespace App.Services.Services.User
                     new System.Security.Claims.Claim("FullName", $"{user.FirstName} {user.LastName}")
                 };
 
+                // Kullanıcının rollerini al ve claim olarak ekle
+                var roles = await _userManager.GetRolesAsync(user);
+                foreach (var role in roles)
+                {
+                    claims.Add(new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, role));
+                }
+
+                // Eğer kullanıcıya DB’de rol atanmamışsa, default olarak Customer ekle
+                if (!roles.Any())
+                {
+                    claims.Add(new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, "Customer"));
+                }
+
                 // Claims ile giriş yaptır
                 await _signInManager.SignInWithClaimsAsync(user, isPersistent: loginDto.RememberMe, claims);
 
@@ -61,11 +76,12 @@ namespace App.Services.Services.User
             }
             else
             {
-                // Hatalı giriş sayısını artır (kilitlenme için) Birer birer arttırırız!
+                // Hatalı giriş sayısını artır
                 await _userManager.AccessFailedAsync(user);
                 return ServiceResult.FailResult("Hatalı giriş yapıldı.");
             }
         }
+
 
         /// <summary>
         /// İlgili yeni müşteri, sisteme kayıt olmak için RegisterDto'yu kullanır.
@@ -111,7 +127,10 @@ namespace App.Services.Services.User
                     return ServiceResult.FailResult(string.Join("; ", result.Errors.Select(e => e.Description)));
                 }
 
+                await _userManager.AddToRoleAsync(newUser, "Customer");
+
                 await unitOfWork.SaveChangesAsync();
+
                 await unitOfWork.CommitAsync(CancellationToken.None);
 
                 return ServiceResult.SuccessResult("Başarıyla kayıt oluşturuldu.", newUser);

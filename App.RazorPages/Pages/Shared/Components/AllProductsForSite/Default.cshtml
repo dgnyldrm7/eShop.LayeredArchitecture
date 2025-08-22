@@ -1,31 +1,29 @@
 ﻿@using App.RazorPages.Viewmodels
 @model ProductListViewModel
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 
 @{
     ViewData["AdditionalCSS"] = "/css/product-cards.css?v=" + DateTime.Now.Ticks;
     ViewData["AdditionalJS"] = "/js/product-cards.js?v=" + DateTime.Now.Ticks;
 }
 
-
 <link rel="stylesheet" href="~/css/product-cards.css?v=@DateTime.Now.Ticks" />
 
-<section id="tum-urunler" class="hot-deals-section">
+<section id="tum-urunler" class="hot-deals-section"
+         data-user-logged-in="@User.Identity.IsAuthenticated.ToString().ToLower()">
     <div class="container">
-
         <div class="products-grid">
             @foreach (var product in Model.Products)
             {
-                var delay = Model.Products.IndexOf(product) * 100; // AOS delay
+                var delay = Model.Products.IndexOf(product) * 100;
                 <div class="product-card" data-category="@product.Category"
-                    data-aos="fade-up" data-aos-duration="600" data-aos-delay="@delay">
+                     data-aos="fade-up" data-aos-duration="600" data-aos-delay="@delay">
 
-                    <!-- Product Image with Badges -->
                     <div class="product-image-container">
                         <a href="@product.ProductUrl">
                             <img src="@product.ImageUrl" alt="@product.Name" class="product-image" loading="lazy" style="cursor:pointer;" />
                         </a>
 
-                        <!-- Badges Overlay -->
                         <div class="product-badges">
                             @if (product.IsNew)
                             {
@@ -38,15 +36,15 @@
                             }
                         </div>
 
-                        <!-- Favorite Button -->
                         <div class="favorite-button-container">
-                            <button class="btn-favorite" data-product-id="@product.Id" title="Favoriye Ekle">
+                            <button class="btn-favorite"
+                                    data-product-id="@product.Id"
+                                    title="Favoriye Ekle">
                                 <i class="far fa-heart"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Product Info -->
                     <div class="product-info">
                         <div class="product-content">
                             <h3 class="product-title">
@@ -69,7 +67,6 @@
                                 </span>
                             </div>
 
-                            <!-- Price -->
                             <div class="product-price">
                                 @if (product.OldPrice.HasValue)
                                 {
