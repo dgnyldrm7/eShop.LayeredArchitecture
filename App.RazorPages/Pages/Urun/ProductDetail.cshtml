@@ -827,74 +827,85 @@
 
 
 
-        function addToCart() {
-            const btn = document.getElementById("btnAddToCart");
-            const originalHTML = btn.innerHTML;
+function addToCart() {
+    const btn = document.getElementById("btnAddToCart");
+    const originalHTML = btn.innerHTML;
 
-            // 🎬 Butonu loading moduna al
-            btn.disabled = true;
-            btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span> Sepete Ekleniyor...`;
+    // 🎬 Butonu loading moduna al
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span> Sepete Ekleniyor...`;
 
-            const productId = @Model.Product.Id;
-            const quantity = parseInt(document.getElementById('quantity').value) || 1;
+    const productId = @Model.Product.Id;
+    const quantity = parseInt(document.getElementById('quantity').value) || 1;
 
-            let optionId = null;
-            const sizeSelect = document.getElementById("sizeSelect");
-            if (sizeSelect) {
-                optionId = parseInt(sizeSelect.value) || null;
-                if (!optionId) {
-                    const warning = document.getElementById("sizeWarning");
-                    if (warning) warning.style.display = "block";
-                    btn.disabled = false;
-                    btn.innerHTML = originalHTML;
-                    return;
-                } else {
-                    const warning = document.getElementById("sizeWarning");
-                    if (warning) warning.style.display = "none";
-                }
-            }
-
-            fetch("/api/basketmanager/product/add-basket", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ productId, optionId, quantity })
-            })
-            .then(res => {
-                if (res.ok) {
-                    // ✅ Toast'ı göster
-                    const toastEl = document.getElementById("addToCartToast");
-                    new bootstrap.Toast(toastEl).show();
-
-                    // 🎯 Başarılı animasyon
-                    btn.innerHTML = `<i class="fas fa-check me-2"></i> Sepete Eklendi!`;
-                    btn.style.backgroundColor = "#28a745"; // yeşil
-
-                    if (typeof updateNavbarCounts === 'function') {
-                        updateNavbarCounts();
-                    } else if (typeof this.updateCartCount === 'function') {
-                        this.updateCartCount();
-                    } else {
-                        console.warn("Sepet güncelleme fonksiyonu bulunamadı.");
-                    }
-
-                    setTimeout(() => {
-                        btn.disabled = false;
-                        btn.style.backgroundColor = "#FF6600"; // eski rengine dön
-                        btn.innerHTML = originalHTML;
-                    }, 1500);
-                } else {
-                    btn.disabled = false;
-                    btn.innerHTML = originalHTML;
-                    alert("Hata oluştu");
-                }
-            })
-            .catch(err => {
-                console.error(err);
-                btn.disabled = false;
-                btn.innerHTML = originalHTML;
-                alert("Hata oluştu");
-            });
+    let optionId = null;
+    const sizeSelect = document.getElementById("sizeSelect");
+    if (sizeSelect) {
+        optionId = parseInt(sizeSelect.value) || null;
+        if (!optionId) {
+            const warning = document.getElementById("sizeWarning");
+            if (warning) warning.style.display = "block";
+            btn.disabled = false;
+            btn.innerHTML = originalHTML;
+            return;
+        } else {
+            const warning = document.getElementById("sizeWarning");
+            if (warning) warning.style.display = "none";
         }
+    }
+
+    fetch("/api/basketmanager/product/add-basket", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId, optionId, quantity })
+    })
+    .then(res => {
+        if (res.status === 401 || res.status === 403 || res.status === 500) {
+            window.location.href = "/User/Login";
+            throw new Error("Oturum açmanız gerekiyor.");
+        }
+
+        if (!res.ok) {
+            throw new Error("İstek başarısız.");
+        }
+
+        // response body boş mu kontrol et
+        const contentType = res.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+            return res.json();
+        } else {
+            return res.text(); // text olarak döndür
+        }
+    })
+    .then(() => {
+        const toastEl = document.getElementById("addToCartToast");
+        new bootstrap.Toast(toastEl).show();
+
+        btn.innerHTML = `<i class="fas fa-check me-2"></i> Sepete Eklendi!`;
+        btn.style.backgroundColor = "#28a745";
+
+        if (typeof updateNavbarCounts === 'function') {
+            updateNavbarCounts();
+        } else if (typeof this.updateCartCount === 'function') {
+            this.updateCartCount();
+        }
+
+        setTimeout(() => {
+            btn.disabled = false;
+            btn.style.backgroundColor = "#FF6600";
+            btn.innerHTML = originalHTML;
+        }, 1500);
+    })
+    .catch(err => {
+        if (err.message !== "Oturum açmanız gerekiyor.") {
+            console.error(err);
+            alert(err.message || "Hata oluştu");
+        }
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+    });
+
+}
 
 
 
@@ -940,6 +951,11 @@ document.getElementById("btnAddToWishlist").addEventListener("click", async func
             body: formData
         });
 
+        // Eğer 401, 403 veya 500 ise login sayfasına yönlendir
+        if ([401, 403, 500].includes(response.status)) {
+            window.location.href = "User/Login";
+            return;
+        }
 
         const message = await response.text(); // ✅ Backend’in döndürdüğü mesaj
 
@@ -991,26 +1007,6 @@ document.getElementById("btnAddToWishlist").addEventListener("click", async func
 
 
 
-
-
-
-// Sayfa yüklendiğinde slide-in
-window.addEventListener('load', () => {
-    const cart = document.getElementById('coupon-cart');
-
-    setTimeout(() => {
-        cart.style.left = window.innerWidth <= 768 ? '5%' : '20px'; // mobilde %5 boşluk
-    }, 500);
-
-    // Kapatma
-    document.getElementById('close-coupon').addEventListener('click', () => {
-        if (window.innerWidth <= 768) {
-            cart.style.left = '-100%'; // mobilde tamamen sola kaydır
-        } else {
-            cart.style.left = '-300px'; // masaüstünde 300px dışarı çıkar
-        }
-    });
-});
 
 
 
