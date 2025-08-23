@@ -4,7 +4,7 @@
 
 @{
     ViewData["Title"] = Model.Product.Name;
-        ViewData["AdditionalCSS"] = "/css/product-cards.css?v=" + DateTime.Now.Ticks;
+    ViewData["AdditionalCSS"] = "/css/product-cards.css?v=" + DateTime.Now.Ticks;
     ViewData["AdditionalJS"] = "/js/product-cards.js?v=" + DateTime.Now.Ticks;
 }
 
@@ -173,10 +173,10 @@
                             {
                                 <div class="d-flex align-items-baseline">
                                     <span style="color: #e65c00;" class="h3 fw-bold me-3">
-                                        @Model.Product.RegularPrice.ToString("F2") TL
+                                        @Model.Product.DiscountPrice.ToString("F2") TL
                                     </span>
                                     <span style="color: #e65c00;" class="h5 text-decoration-line-through">
-                                        @Model.Product.DiscountPrice.ToString("F2") TL
+                                        @Model.Product.RegularPrice.ToString("F2") TL
                                     </span>
                                 </div>
 

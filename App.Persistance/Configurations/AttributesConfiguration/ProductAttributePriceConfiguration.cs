@@ -28,5 +28,4 @@ namespace App.Persistance.Configurations.AttributesConfiguration
                 .IsRequired();
         }
     }
-
 }
