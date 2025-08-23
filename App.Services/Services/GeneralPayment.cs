@@ -7,6 +7,7 @@ using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Infrastructure.User;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace App.Services.Services
 {
@@ -24,6 +25,8 @@ namespace App.Services.Services
         private readonly ICouponService _couponService;
         private readonly IUnitOfWork unitOfWork;
 
+        private readonly ILogger<GeneralPayment> _logger;
+
         public GeneralPayment(
             UserService userService,
             ICartService cartService,
@@ -35,7 +38,8 @@ namespace App.Services.Services
             IUnitOfWork unitOfWork,
             ICartItemService cartItemService,
             IOrderItemService orderItemService,
-            OrderMail orderMail)
+            OrderMail orderMail,
+            ILogger<GeneralPayment> logger)
         {
             _userService = userService;
             _cartService = cartService;
@@ -48,6 +52,7 @@ namespace App.Services.Services
             _cartItemService = cartItemService;
             _orderItemService = orderItemService;
             this.orderMail = orderMail;
+            _logger = logger;
         }
 
         //Sipariş almaya hazır service!
@@ -191,7 +196,11 @@ namespace App.Services.Services
                     var quantity = item.Quantity;
                     var unitPrice = item.UnitPrice;
                     var totalPrice = item.TotalPrice;
-                    var imageUrl = item.Product.FirstPhotoUrl ?? "https://via.placeholder.com/60";
+                    var imageUrl = !string.IsNullOrEmpty(item.Product.FirstPhotoUrl)
+                        ? "/" + item.Product.FirstPhotoUrl.TrimStart('/')
+                        : "https://via.placeholder.com/60";
+
+
 
                     orderDetailsHtml += $@"
                                 <tr>
@@ -208,7 +217,10 @@ namespace App.Services.Services
                             </tbody>
                         </table>";
 
-                await orderMail.SendOrderInfoEmailAsync(
+
+
+
+                var mailState = await orderMail.SendOrderInfoEmailAsync(
                     toEmail: user.Email!,
                     userFullName: $"{user.FirstName} {user.LastName}",
                     orderNumber: order.Shipping!.TrackingNumber,
@@ -217,8 +229,17 @@ namespace App.Services.Services
                     orderDetailsHtml: orderDetailsHtml
                 );
 
+                if(mailState)
+                {
+                    _logger.LogInformation("Mail, gönderildi! - Methodun içersinde giriş yaptı!");
+                }
+                else
+                {
+                    _logger.LogInformation("Mail, gönderilemedi!");
+                }
 
-                await transaction.CommitAsync();
+
+                    await transaction.CommitAsync();
 
                 //Müşterinin cartItemlerini silelim
                 foreach (var item in customersCartItems)

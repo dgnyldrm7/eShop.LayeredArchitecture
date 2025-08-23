@@ -72,9 +72,13 @@
                                     <i class="bi bi-pencil-square"></i>
                                 </button>
 
-                                <button class="btn btn-sm btn-outline-danger">
-                                    <i class="bi bi-trash"></i>
-                                </button>
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@product.Id" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Bu ürünü silmek istediğinize emin misiniz?');">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+
                             </td>
                         </tr>
                     }
@@ -172,7 +176,7 @@
 
                     <div class="col-md-12">
                         <label asp-for="AddProductForAdminDto.Product.Description" class="form-label">Açıklama</label>
-                        <textarea placeholder="Minimum 10 karakterli, maks 100 karakterli ürünü öne çıkarıcak ve müşteriye detaylı açıklayacak ifade girmeniz gerekmektedir." asp-for="AddProductForAdminDto.Product.Description" class="form-control" rows="3"></textarea>
+                        <textarea placeholder="Minimum 10 karakterli, maks 100 karakterli ürünü öne çıkarıcak ve müşteriye detaylı açıklayacak ifade girmeniz gerekmektedir. (LÜTFEN SINIRI AŞMAYIN, HATA ALIRSINIZ, SONRASINDA KAPASİTE ARTTIRILACAKTIR)" asp-for="AddProductForAdminDto.Product.Description" class="form-control" rows="3"></textarea>
                         <span asp-validation-for="AddProductForAdminDto.Product.Description" class="text-danger"></span>
                     </div>
 
