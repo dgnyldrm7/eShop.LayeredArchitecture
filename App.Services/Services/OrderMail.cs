@@ -137,9 +137,9 @@ namespace App.Services.Services
                                 <p style='margin-top: 30px; color: #f0c75e;'>Herhangi bir sorunuz varsa <a href='mailto:destek@morlido.com'>destek@morlido.com</a> adresinden bize ulaşabilirsiniz.</p>
 
                                 <div class='social-icons' style='margin-top: 20px; text-align: center;'>
-                                    <a href='https://facebook.com/morlido'><img src='https://cdn-icons-png.flaticon.com/512/733/733547.png' alt='Facebook'></a>
-                                    <a href='https://twitter.com/morlido'><img src='https://cdn-icons-png.flaticon.com/512/733/733579.png' alt='Twitter'></a>
-                                    <a href='https://instagram.com/morlido'><img src='https://cdn-icons-png.flaticon.com/512/2111/2111463.png' alt='Instagram'></a>
+                                    <a href='https://facebook.com/morlidohome'><img src='https://cdn-icons-png.flaticon.com/512/733/733547.png' alt='Facebook'></a>
+                                    <a href='https://twitter.com/morlidohome'><img src='https://cdn-icons-png.flaticon.com/512/733/733579.png' alt='Twitter'></a>
+                                    <a href='https://instagram.com/morlidohome'><img src='https://cdn-icons-png.flaticon.com/512/2111/2111463.png' alt='Instagram'></a>
                                 </div>
                             </div>
                             <div class='email-footer'>
