@@ -2,180 +2,151 @@
 @model App.RazorPages.Pages.SrchModel
 
 @{
-}
-
-
-<div class="container">
-    <h2>"@Model.Query" için arama sonuçları</h2>
-</div>
-
-
-
-@{
     ViewData["Title"] = "Arama Sonuçları";
     ViewData["AdditionalCSS"] = "/css/product-cards.css?v=" + DateTime.Now.Ticks;
     ViewData["AdditionalJS"] = "/js/product-cards.js?v=" + DateTime.Now.Ticks;
 }
 
+<div class="container search-title-area">
+    <h2 class="search-title text-center">
+        @if (!string.IsNullOrWhiteSpace(Model.Query))
+        {
+            <text>"@Model.Query" için arama sonuçları</text>
+        }
+        else
+        {
+            <text>Arama Sonuçları</text>
+        }
+    </h2>
+</div>
 
-
-<script src="~/js/product-cards.js?v=@DateTime.Now.Ticks"></script>
 
 <link rel="stylesheet" href="~/css/product-cards.css?v=@DateTime.Now.Ticks" />
-
-
-
-@if (TempData["NotProducts"]?.ToString() == "true")
-{
-    <div class="container">
-        <div class="d-flex flex-column align-items-center justify-content-center mt-5 p-4 border rounded bg-light shadow-sm" style="min-height: 300px;">
-            <svg width="120" height="120" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity: 0.6;">
-                <path d="M20 40 h80 v60 h-80 z" fill="#d1d5db" stroke="#9ca3af" stroke-width="2" />
-                <path d="M20 40 l40 -25 l40 25" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2" />
-                <text x="60" y="80" text-anchor="middle" fill="#6b7280" font-size="12">404</text>
-            </svg>
-            <h4 class="mt-4 text-secondary">Bu kategoride ürün bulunmamaktadır</h4>
-            <p class="text-muted">Yeni ürünler eklendiğinde burada görünecek.</p>
-            <a href="/" class="btn btn-outline-primary mt-3">Anasayfaya Dön</a>
-        </div>
-    </div>
-}
-
-
+<script src="~/js/product-cards.js?v=@DateTime.Now.Ticks"></script>
 
 
 <div class="container">
     @if (Model.Results != null && Model.Results.Any())
-{
-    <section id="tum-urunler" class="hot-deals-section">
-        <div class="container">
-            <div class="row">
+    {
+        <section id="tum-urunler" class="hot-deals-section">
+            <div class="container">
+                <div class="row">
+                    <!-- Sol filtre alanı -->
+                    <aside class="col-lg-3 mb-4">
+                        <div class="p-3 border rounded shadow-sm bg-white" style="top: 80px;">
+                            <h5 class="mb-3">Filtrele</h5>
+                            <hr />
 
-
-                <!-- Sol filtre alanı -->
-                <aside class="col-lg-3 mb-4">
-                    <div class="p-3 border rounded shadow-sm bg-white" style="top: 80px;">
-                        <h5 class="mb-3">Filtrele</h5>
-                        <hr />
-
-                        <!-- Kategoriler (Gizli) -->
-                        <div class="mb-4 d-none">
-                            <h6>Kategoriler</h6>
-                            <div>
-                                <input type="checkbox" id="categoryAll" class="filter-category" checked />
-                                <label for="categoryAll" class="ms-1">Tümü</label>
-                            </div>
-
-
-                        </div>
-
-                        <!-- Fiyat aralığı -->
-                        <div class="mb-4">
-                            <h6>Fiyat Aralığı (TL)</h6>
-                            <div class="d-flex gap-2">
-                                <input type="number" class="form-control" id="priceMin" placeholder="Min" min="0" />
-                                <input type="number" class="form-control" id="priceMax" placeholder="Max" min="0" />
-                            </div>
-                        </div>
-
-                        <!-- Stok durumu -->
-                        <div class="mb-4">
-                            <h6>Stok Durumu</h6>
-                            <div>
-                                <input type="checkbox" id="stockIn" class="filter-stock" checked />
-                                <label for="stockIn" class="ms-1">Stokta Olanlar</label>
-                            </div>
-                            <div>
-                                <input type="checkbox" id="stockOut" class="filter-stock" checked />
-                                <label for="stockOut" class="ms-1">Stokta Olmayanlar</label>
-                            </div>
-                        </div>
-
-                        <button class="btn btn-primary w-100" id="applyFilters">Filtrele</button>
-                    </div>
-                </aside>
-
-                <!-- Ürünler grid alanı -->
-                <main class="col-lg-9">
-                    <div class="products-grid row g-4">
-                        @foreach (var product in Model.Results)
-                        {
-                            <div class="col-12 col-sm-6 col-md-4 col-lg-6 product-card"
-                                 data-category="@product.Name"
-                                 data-price="@product.RegularPrice"
-                                 data-stock="@product.Stock"
-                                 data-aos="fade-up"
-                                 data-aos-duration="600">
-
-                                <div class="product-image-container">
-                                    <a href="/@product.Slug">
-                                        <img src="@product.FirstPhotoUrl" alt="@product.Name" class="product-image" loading="lazy" style="cursor: pointer;" />
-                                    </a>
-             
-
-                                    <!-- Badges Overlay - SOL ÜST KÖŞE -->
-                                    <div class="product-badges">
-                                        @if (product.Stock < 1)
-                                        {
-                                            <span class="badge badge-out-of-stock">STOK TÜKENDİ</span>
-                                        }
-                                    </div>
-
-                                    <!-- Favorite Button - SAĞ ÜST KÖŞE -->
-                                    <div class="favorite-button-container">
-                                        <button class="btn-favorite" data-product-id="@product.Id" title="Favoriye Ekle">
-                                            <i class="far fa-heart"></i>
-                                        </button>
-                                    </div>
-
-
+                            <!-- Fiyat aralığı -->
+                            <div class="mb-4">
+                                <h6>Fiyat Aralığı (TL)</h6>
+                                <div class="d-flex gap-2">
+                                    <input type="number" class="form-control" id="priceMin" placeholder="Min" min="0" />
+                                    <input type="number" class="form-control" id="priceMax" placeholder="Max" min="0" />
                                 </div>
-                                <div class="product-info">
-                                    <div class="product-content">
-                                        <h3 class="product-title">
-                                            <a href="@product.FirstPhotoUrl">@product.Name</a>
-                                        </h3>
-                                        <div class="product-price">
-                                            @if (product.RegularPrice > 0)
+                            </div>
+
+                            <!-- Stok durumu -->
+                            <div class="mb-4">
+                                <h6>Stok Durumu</h6>
+                                <div>
+                                    <input type="checkbox" id="stockIn" class="filter-stock" checked />
+                                    <label for="stockIn" class="ms-1">Stokta Olanlar</label>
+                                </div>
+                                <div>
+                                    <input type="checkbox" id="stockOut" class="filter-stock" checked />
+                                    <label for="stockOut" class="ms-1">Stokta Olmayanlar</label>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-primary w-100" id="applyFilters">Filtrele</button>
+                        </div>
+                    </aside>
+
+                    <!-- Ürünler grid alanı -->
+                    <main class="col-lg-9">
+                        <div class="products-grid row g-4">
+                            @foreach (var product in Model.Results)
+                            {
+                                <div class="col-12 col-sm-6 col-md-4 col-lg-6 product-card"
+                                     data-category="@product.Name"
+                                     data-price="@product.RegularPrice"
+                                     data-stock="@product.Stock"
+                                     data-aos="fade-up"
+                                     data-aos-duration="600">
+
+                                    <div class="product-image-container">
+                                        <a href="/@product.Slug">
+                                            <img src="@product.FirstPhotoUrl" alt="@product.Name" class="product-image" loading="lazy" style="cursor: pointer;" />
+                                        </a>
+
+                                        <!-- Badges -->
+                                        <div class="product-badges">
+                                            @if (product.Stock < 1)
                                             {
-                                                <span class="price-old">@product.RegularPrice.ToString("F2") TL</span>
-                                                <span class="price-current">@product.RegularPrice.ToString("F2") TL</span>
+                                                <span class="badge badge-out-of-stock">STOK TÜKENDİ</span>
                                             }
-                                            else
-                                            {
+                                        </div>
+
+                                        <!-- Favorite Button -->
+                                        <div class="favorite-button-container">
+                                            <button class="btn-favorite" data-product-id="@product.Id" title="Favoriye Ekle">
+                                                <i class="far fa-heart"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="product-info">
+                                        <div class="product-content">
+                                            <h3 class="product-title">
+                                                <a href="/@product.Slug">@product.Name</a>
+                                            </h3>
+                                            <div class="product-price">
                                                 <span class="price-current">@product.RegularPrice.ToString("F2") TL</span>
-                                            }
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        }
-                    </div>
+                            }
+                        </div>
+                    </main>
+                </div>
+            </div>
+        </section>
+    }
+    else
+    {
+        <div class="d-flex flex-column align-items-center justify-content-center mt-5 p-5 border rounded-3 bg-white shadow-sm" style="min-height: 400px;">
+            <!-- İllüstrasyon / Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="color:#6c757d; opacity:0.8;">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                      d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
 
+            <!-- Başlık -->
+            <h3 class="mt-4 fw-bold text-dark">
+                @if (!string.IsNullOrWhiteSpace(Model.Query))
+                {
+                    <text>"@Model.Query" için sonuç bulunamadı</text>
+                }
+                else
+                {
+                    <text>Aramanızla eşleşen ürün bulunamadı</text>
+                }
+            </h3>
 
+            <!-- Açıklama -->
+            <p class="text-muted text-center mt-2" style="max-width: 420px;">
+                Aradığınız kriterlere uygun ürün bulunamadı. Yazımınızı kontrol edin veya farklı anahtar kelimeler deneyin.
+            </p>
 
-
-
-                </main>
+            <!-- Aksiyon Butonları -->
+            <div class="mt-4 d-flex gap-3">
+                <a href="/" class="btn btn-primary px-4">Anasayfa</a>
+                <a href="/masa-ortusu" class="btn btn-outline-secondary px-4">Tüm Ürünleri Gör</a>
             </div>
         </div>
-    </section>
-
-}
-else
-{
-    <!-- Ürün yoksa mesaj göster -->
-    <div class="d-flex flex-column align-items-center justify-content-center mt-5 p-4 border rounded bg-light shadow-sm" style="min-height: 300px;">
-        <svg width="120" height="120" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity: 0.6;">
-            <path d="M20 40 h80 v60 h-80 z" fill="#d1d5db" stroke="#9ca3af" stroke-width="2" />
-            <path d="M20 40 l40 -25 l40 25" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2" />
-            <text x="60" y="80" text-anchor="middle" fill="#6b7280" font-size="12">404</text>
-        </svg>
-        <h4 class="mt-4 text-secondary">Bu kategoride ürün bulunmamaktadır</h4>
-        <p class="text-muted">Yeni ürünler eklendiğinde burada görünecek.</p>
-        <a href="/" class="btn btn-outline-primary mt-3">Anasayfaya Dön</a>
-    </div>
-}
+    }
 
 </div>
 
@@ -311,4 +282,14 @@ else
 
 
 
+
+
+
+
+    @@media (max-width: 990px) {
+        .search-title-area 
+        {
+        margin-top: 80px;
+        }
+    }
 </style>

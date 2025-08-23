@@ -7,6 +7,38 @@
 
 <div class="user-auth-container">
     <div class="auth-card register-card">
+
+
+
+
+        <!-- Üye olmadan devam et (EN TEPEDE) -->
+        <div class="guest-checkout-top">
+            <a asp-page="/Order/GuestCheckout" class="btn btn-guest-top">
+                <i class="fas fa-shopping-bag"></i>
+                <span class="btn-text">Üye Olmadan Devam Et</span>
+            </a>
+           <small class="guest-note">Üyelik oluşturmadan hızlıca siparişinizi tamamlayabilirsiniz.</small>
+        </div>
+
+
+
+        <div class="auth-footer">
+            <div class="auth-divider">
+                <span>veya</span>
+            </div>
+
+            <div class="auth-register">
+                <p>Zaten hesabınız var mı?</p>
+                <a asp-page="/User/Login" class="btn btn-outline">
+                    <span class="btn-text">Giriş Yap</span>
+                    <div class="btn-ripple"></div>
+                </a>
+            </div>
+        </div>
+
+
+        <hr />
+
         <div class="auth-header">
             <h1 class="auth-title">Hesap Oluştur</h1>
             <p class="auth-subtitle">Alışveriş deneyiminizi kişiselleştirin</p>
@@ -112,19 +144,8 @@
             </button>
         </form>
 
-        <div class="auth-footer">
-            <div class="auth-divider">
-                <span>veya</span>
-            </div>
+        
 
-            <div class="auth-register">
-                <p>Zaten hesabınız var mı?</p>
-                <a asp-page="/User/Login" class="btn btn-outline">
-                    <span class="btn-text">Giriş Yap</span>
-                    <div class="btn-ripple"></div>
-                </a>
-            </div>
-        </div>
     </div>
 </div>
 
@@ -132,3 +153,64 @@
     <script src="~/js/user-auth.js"></script>
     <partial name="_ValidationScriptsPartial" />
 }
+
+
+
+
+<style>
+    .user-auth-container {
+        margin-top: 60px;
+        margin-bottom: -50px;
+    }
+
+    /* 990px üzeri ekranlarda yukarıya 50px yaklaştır */
+    @@media (min-width: 990px) {
+        .user-auth-container {
+            margin-top: -50px;
+            margin-bottom: -50px;
+        }
+    }
+
+
+
+
+    .guest-checkout-top {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .btn-guest-top {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f1f3f5;
+        color: #333;
+        border: 1px solid #ddd;
+        padding: 12px 22px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-guest-top i {
+            margin-right: 8px;
+            font-size: 15px;
+            color: #666;
+        }
+
+        .btn-guest-top:hover {
+            background-color: #fff;
+            border-color: #bbb;
+            color: #000;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+    .guest-note {
+        display: block;
+        margin-top: 8px;
+        font-size: 13px;
+        color: #888;
+    }
+
+
+</style>

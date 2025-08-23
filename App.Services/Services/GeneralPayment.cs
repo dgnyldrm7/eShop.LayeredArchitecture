@@ -6,7 +6,6 @@ using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Infrastructure.User;
-using App.Services.Services.Email;
 using Microsoft.EntityFrameworkCore;
 
 namespace App.Services.Services
