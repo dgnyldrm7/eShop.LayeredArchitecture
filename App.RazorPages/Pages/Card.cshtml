@@ -17,16 +17,9 @@
     </div>
 </nav>
 
-<section class="shop-cart spad">
+<section style="margin-top: -50px;" class="shop-cart spad">
     <div class="container">
         <div class="row">
-            @if (!string.IsNullOrEmpty(Model.CouponMessage))
-            {
-                <div class="alert @(Model.IsCouponValid ? "alert-success" : "alert-danger") alert-dismissible fade show mt-3" role="alert">
-                    @Model.CouponMessage
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            }
 
             @if (Model.Items == null || !Model.Items.Any())
             {
@@ -58,166 +51,81 @@
                             </thead>
                             <tbody>
                                 @foreach (var item in Model.Items)
-                                    {
-                                        <tr class="align-middle hover-highlight">
-                                            <td class="cart__product__item d-flex align-items-center gap-3 ps-4">
-                                                <a href="/@item.Slug" 
-                                                   class="d-flex align-items-center gap-3 text-decoration-none text-dark">
-
-                                                    <img src="@item.FirstPhotoUrl" 
-                                                         alt="@item.Name" 
-                                                         class="rounded shadow-sm" 
-                                                         style="width: 90px; height: 90px; object-fit: cover;" />
-
-                                                    <div class="cart__product__item__title fw-semibold fs-6 text-truncate" 
-                                                         style="max-width: 350px;">
-                                                        @item.Name 
-
-                                                        @if (!string.IsNullOrEmpty(item.AttributeOptionValue))
-                                                            {
-                                                                <span class="premium-badge">@item.AttributeOptionValue</span>
-                                                                <input type="hidden" 
-                                                                       name="AttributeOptionValue" 
-                                                                       value="@item.AttributeOptionValue" />
-                                                            }
-
-                                                    </div>
-                                                </a>
-                                            </td>
-
-
-                                            <td class="cart__price fw-semibold fs-6 text-black">
-                                                @if (item.CategoryName == "Tekstil")
-                                                {
-                                                    @item.UnitPrice.ToString("0.00") 
-                                                }
-                                                else
-                                                {
-                                                    @item.RegularPrice.ToString("0.00")
-                                                }
-                                            </td>
-
-                                            <td class="cart__quantity">
-                                                <div class="pro-qty d-inline-block" style="width:70px;">
-                                                    <input type="text" value="@item.Quantity" class="form-control form-control-sm text-center" />
+                                {
+                                    <tr class="align-middle hover-highlight">
+                                        <td class="cart__product__item d-flex align-items-center gap-3 ps-4">
+                                            <a href="/@item.Slug" class="d-flex align-items-center gap-3 text-decoration-none text-dark">
+                                                <img src="@item.FirstPhotoUrl" 
+                                                     alt="@item.Name" 
+                                                     class="rounded shadow-sm" 
+                                                     style="width: 90px; height: 90px; object-fit: cover;" />
+                                                <div class="cart__product__item__title fw-semibold fs-6 text-truncate" 
+                                                     style="max-width: 350px;">
+                                                    @item.Name
+                                                    @if (!string.IsNullOrEmpty(item.AttributeOptionValue))
+                                                    {
+                                                        <span class="premium-badge">@item.AttributeOptionValue</span>
+                                                    }
                                                 </div>
-                                            </td>
-
-                                            <td class="cart__total fw-semibold fs-6 text-black">@item.TotalPrice.ToString("0.00") TL</td>
-
-                                            <td class="cart__close text-center">
-                                                <span class="icon_close text-danger delete-cart-item fs-5" 
-                                                      style="cursor:pointer;" 
-                                                      data-id="@item.CartItemId" 
-                                                      title="Ürünü kaldır"></span>
-                                            </td>
-
-                                        </tr>
-                                    }
-
+                                            </a>
+                                        </td>
+                                        <td class="cart__price fw-semibold fs-6 text-black">
+                                            @if (item.CategoryName == "Tekstil")
+                                            {
+                                                @item.UnitPrice.ToString("0.00")
+                                            }
+                                            else
+                                            {
+                                                @item.RegularPrice.ToString("0.00")
+                                            }
+                                        </td>
+                                        <td class="cart__quantity">
+                                            <div class="pro-qty d-inline-block" style="width:70px;">
+                                                <input type="text" value="@item.Quantity" class="form-control form-control-sm text-center" />
+                                            </div>
+                                        </td>
+                                        <td class="cart__total fw-semibold fs-6 text-black">@item.TotalPrice.ToString("0.00") TL</td>
+                                        <td class="cart__close text-center">
+                                            <span class="icon_close text-danger delete-cart-item fs-5" 
+                                                  style="cursor:pointer;" 
+                                                  data-id="@item.CartItemId" 
+                                                  title="Ürünü kaldır"></span>
+                                        </td>
+                                    </tr>
+                                }
                             </tbody>
                         </table>
                     </div>
                 </div>
-
-                <div class="col-lg-6 col-md-6 col-sm-6 mt-3">
-                    <div class="cart__btn">
-                        <a href="/#tum-urunler">Alışverişe Devam Et</a>
-                    </div>
-                </div>
-
                 <div class="row mt-4">
-                    <div class="col-lg-6">
+                    <div class="col-lg-12 d-flex justify-content-between align-items-center">
 
-                        <div class="discount__content">
-                        <h6>Kupon Kullan</h6>
-                        @if (Model.IsCouponValid)
-                        {
-                            //Buraya sonradan müdahale edilecek!
-                            @if (Model.discountType == "Percentage")
-                            {
-                                <div class="alert alert-info mt-2">
-                                    Sepete <strong>%@Math.Round(Model.DiscountPercentage, 2)</strong> oranında indirim uygulandı.
-                                </div>
-                            }
+                        <!-- Alışverişe Devam Et -->
+                        <div>
+                            <a href="/#tum-urunler" class="btn btn-outline-primary">
+                                Alışverişe Devam Et
+                            </a>
+                        </div>
 
-                            <div class="coupon-overlay-box d-flex justify-content-between align-items-center" id="coupon-box">
-                                <span>Kupon <strong>@Model.CouponCode</strong> uygulandı.</span>
-
-                                <form method="post" asp-page-handler="RemoveCoupon" class="m-0 p-0 btn-close">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" title="Kuponu kaldır">×</button>
-                                </form>
-                            </div>
-
-                            <form method="post" asp-page-handler="ApplyCoupon" id="coupon-form" class="coupon-disabled">
+                        <!-- Ödeme Yap -->
+                        <div>
+                            <form method="post" asp-page-handler="Checkout" class="m-0">
                                 @Html.AntiForgeryToken()
-                                <input type="text" name="CouponCode" placeholder="Kupon kodunu gir" value="@Model.CouponCode" disabled />
-                                <button type="submit" class="site-btn" disabled>Uygula</button>
-                            </form>
-                        }
-
-                        else
-                        {
-                            <form method="post" asp-page-handler="ApplyCoupon" id="coupon-form">
-                                @Html.AntiForgeryToken()
-                                <input type="text" name="CouponCode" placeholder="Kupon kodunu gir" value="@Model.CouponCode" />
-                                <button type="submit" class="site-btn">Uygula</button>
-                            </form>
-                        }
-
-                    </div>
-
-                    </div>
-                    <div class="col-lg-4 offset-lg-2">
-                        <div class="card cart__total__procced">
-                            <h6>Sepet Toplam</h6>
-                            @{
-                                var subtotal = Model.Items.Sum(i => i.TotalPrice);
-                                var discount = Model.DiscountAmount;
-                                var total = subtotal - discount;
-                                var hasDiscount = discount > 0;
-                            }
-                            <ul>
-                                <li>
-                                    Ara Toplam
-                                    <span id="subtotal" class="@(hasDiscount ? "text-muted text-decoration-line-through" : "")">
-                                        @subtotal.ToString("0.00") TL
-                                    </span>
-                                </li>
-                                @if (hasDiscount)
-                                {
-                                    <li>
-                                        İndirim
-                                        <span id="discount" class="text-danger fw-bold">-@discount.ToString("0.00") TL</span>
-                                    </li>
-                                    <li>
-                                        Ödenecek Tutar
-                                        <span id="total" class="text-success fw-bold">@total.ToString("0.00") TL</span>
-                                    </li>
-                                }
-                                else
-                                {
-                                    <li>
-                                        Toplam
-                                        <span id="total">@total.ToString("0.00") TL</span>
-                                    </li>
-                                }
-                            </ul>
-                            <form method="post" asp-page-handler="Checkout">
-                                 <button type="submit" 
-                                        class="custom-gold-btn">
+                                <button type="submit" class="btn btn-outline-success">
                                     Ödeme Yap
                                 </button>
                             </form>
-
                         </div>
+
+
                     </div>
                 </div>
+
             }
         </div>
     </div>
 </section>
+
 
 @section Scripts {
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>

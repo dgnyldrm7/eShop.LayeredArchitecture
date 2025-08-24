@@ -1,13 +1,14 @@
 using App.Core.DTOs;
 using App.Core.DTOs.Order;
+using App.Core.Entities.PromotionManagment;
 using App.Core.Interfaces.Services.OrderManagement;
+using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Infrastructure.Iyzico;
 using App.Infrastructure.User;
 using App.Services.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 
 namespace App.RazorPages.Pages
 {
@@ -18,29 +19,40 @@ namespace App.RazorPages.Pages
         private readonly ICartService _cartService;
         private readonly UserService _userService;
         private readonly IOrderSummary orderSummary;
+        private readonly IAllCouponService allCouponService;
 
         public CheckoutModel(
             IyzicoService iyzicoService,
             GeneralPayment generalPayment,
             ICartService cartService,
             UserService userService,
-            IOrderSummary orderSummary)
+            IOrderSummary orderSummary,
+            IAllCouponService allCouponService)
         {
             _iyzicoService = iyzicoService;
             _generalPayment = generalPayment;
             _cartService = cartService;
             _userService = userService;
             this.orderSummary = orderSummary;
+            this.allCouponService = allCouponService;
         }
 
-        public List<OrderSummaryDto> Items { get; set; } = new(); // <-- CartItems yerine
+        public List<OrderSummaryDto> Items { get; set; } = new();
+        public decimal Subtotal { get; set; }
         public decimal TotalPrice { get; set; }
+        public decimal DiscountAmount { get; set; }
 
         [BindProperty]
         public PaymentResultModel PaymentResult { get; set; } = new();
 
         [BindProperty]
         public ShippingInputModelDto ShippingInfo { get; set; } = new();
+
+        [BindProperty]
+        public string? CouponCode { get; set; }
+
+        public bool IsCouponValid { get; set; }
+        public string? CouponMessage { get; set; }
 
         public async Task<IActionResult> OnGetAsync()
         {
@@ -50,16 +62,16 @@ namespace App.RazorPages.Pages
                 TempData["PaymentError"] = "Kullanýcý bulunamadý.";
                 return RedirectToPage("/Account/Login");
             }
-            // Sepet verilerini artýk OrderSummary üzerinden alýyoruz
-            Items = await orderSummary.GetOrderSummaryAsync();
 
+            Items = await orderSummary.GetOrderSummaryAsync();
             if (Items == null || !Items.Any())
             {
                 TempData["PaymentError"] = "Sepetiniz boþ.";
                 return RedirectToPage("/Card");
             }
 
-            TotalPrice = Items.Sum(x => x.TotalPrice);
+            Subtotal = Items.Sum(x => x.TotalPrice);
+            TotalPrice = Subtotal - DiscountAmount;
 
             return Page();
         }
@@ -81,29 +93,71 @@ namespace App.RazorPages.Pages
 
             if (result.Status == "success")
             {
-
-                // Sipariþ oluþtur, sepeti boþalt vs.
                 await _generalPayment.PaymentTransactionAsync(ShippingInfo);
-
-                TempData["OrderSuccess"] = "true"; // Tek seferlik veri
-
+                TempData["OrderSuccess"] = "true";
                 return RedirectToPage("OrderSuccess");
             }
 
             return RedirectToPage("Checkout");
         }
-    }
 
-    public class CartItemModel
-    {
-        public ProductModel Product { get; set; } = new();
-        public int Quantity { get; set; }
-    }
+        // Kupon uygula
+        public async Task<IActionResult> OnPostApplyCouponAsync()
+        {
+            Items = await orderSummary.GetOrderSummaryAsync();
+            Subtotal = Items.Sum(x => x.TotalPrice);
 
-    public class ProductModel
-    {
-        public string Name { get; set; } = string.Empty;
-        public decimal RegularPrice { get; set; }
+            if (string.IsNullOrWhiteSpace(CouponCode))
+            {
+                ModelState.AddModelError(nameof(CouponCode), "Kupon kodu zorunludur.");
+                TotalPrice = Subtotal;
+                return Page();
+            }
+
+            var result = await allCouponService.UseCouponForCustomer(CouponCode);
+
+            if (result != null && result.isSuccess)
+            {
+                var coupon = result.Data as Coupon; // <--- CAST ET!
+                if (coupon != null)
+                {
+                    IsCouponValid = true;
+                    CouponCode = coupon.Code;
+
+                    // burada kupon tipine göre indirimi hesapla
+                    if (coupon.DiscountAmount > 0)
+                        DiscountAmount = coupon.DiscountAmount;
+                    else if (coupon.DiscountAmount > 0)
+                        DiscountAmount = Subtotal * coupon.DiscountAmount / 100;
+
+                    CouponMessage = result.Message;
+                }
+            }
+            else
+            {
+                IsCouponValid = false;
+                DiscountAmount = 0;
+                CouponMessage = result?.Message ?? "Geçersiz kupon.";
+            }
+
+
+            TotalPrice = Subtotal - DiscountAmount;
+            return Page();
+        }
+
+        // Kupon kaldýr
+        public async Task<IActionResult> OnPostRemoveCouponAsync()
+        {
+            Items = await orderSummary.GetOrderSummaryAsync();
+            Subtotal = Items.Sum(x => x.TotalPrice);
+
+            IsCouponValid = false;
+            CouponCode = null;
+            DiscountAmount = 0;
+            TotalPrice = Subtotal;
+
+            return Page();
+        }
     }
 
     public class PaymentResultModel

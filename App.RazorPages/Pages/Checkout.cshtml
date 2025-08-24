@@ -98,33 +98,79 @@
 
                     <div class="checkout__order">
                         <h5>Sipariş Özetiniz</h5>
+
                         <div class="checkout__order__product">
                             <ul>
                                 <li>
                                     <span class="top__text">Ürün</span>
                                     <span class="top__text__right">Toplam</span>
                                 </li>
-
                                 @foreach (var data in Model.Items)
                                 {
                                     <li>@data.Name <span>@(data.TotalPrice) TL</span></li>
                                 }
                             </ul>
                         </div>
-                        <div class="checkout__order__total">
-                            <ul>
-                                @if (Model.TotalPrice > 0)
+
+                        <!-- Kupon Kod Alanı -->
+                        <div class="card shadow-sm border-0 rounded-3 mt-3">
+                            <div class="card-body p-3">
+                                <h6 class="mb-3 fw-bold text-secondary">
+                                    <i class="bi bi-ticket-perforated me-1"></i> Kupon Kullan
+                                </h6>
+
+                                @if (Model.IsCouponValid)
                                 {
-                                    <li>
-                                        Ödeme Tutarı:
-                                        <span>@Model.TotalPrice.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span>
-                                    </li>
+                                    <div class="alert alert-success d-flex align-items-center py-2 px-3">
+                                        <i class="bi bi-check-circle-fill me-2"></i>
+                                        <div>
+                                            <strong>@Model.CouponCode</strong> kodu ile indirim uygulandı.
+                                        </div>
+                                    </div>
+
+                                    <form method="post" asp-page-handler="RemoveCoupon" class="mt-2">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-danger w-100">
+                                            <i class="bi bi-x-circle me-1"></i> Kuponu Kaldır
+                                        </button>
+                                    </form>
                                 }
-                            </ul>
+                                else
+                                {
+                                    <form method="post" asp-page-handler="ApplyCoupon">
+                                        @Html.AntiForgeryToken()
+                                        <div class="input-group">
+                                            <input type="text"
+                                                   name="CouponCode"
+                                                   placeholder="Kupon kodunu giriniz"
+                                                   class="form-control form-control-sm rounded-start"
+                                                   />
+                                            <button type="submit" class="btn btn-dark btn-sm">
+                                                <i class="bi bi-check2-circle me-1"></i> Uygula
+                                            </button>
+                                        </div>
+                                    </form>
+                                }
+                            </div>
                         </div>
 
 
-                        <div class="checkout__order__widget">
+                        <!-- Ara Toplam / İndirim / Toplam -->
+                        <div class="checkout__order__total mt-3">
+                            <ul>
+                                <li>Ara Toplam <span>@Model.Subtotal.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span></li>
+                                @if (Model.DiscountAmount > 0)
+                                {
+                                    <li>İndirim <span class="text-danger">-@Model.DiscountAmount.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span></li>
+                                }
+                                <li class="fw-bold">Ödenecek Tutar 
+                                    <span class="text-success">@Model.TotalPrice.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Ödeme Yöntemleri -->
+                        <div class="checkout__order__widget mt-3">
                             @foreach (PaymentMethod method in Enum.GetValues(typeof(PaymentMethod)))
                             {
                                 <label class="me-3">
@@ -135,9 +181,10 @@
                             <span asp-validation-for="ShippingInfo.PaymentMethod" class="text-danger"></span>
                         </div>
 
-
-                        <button type="submit" class="site-btn">Ödeme Yap</button>
+                        <!-- Ödeme Yap Butonu -->
+                        <button type="submit" class="site-btn mt-3">Ödeme Yap</button>
                     </div>
+
 
                 </div>
             </div>

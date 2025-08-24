@@ -6,6 +6,7 @@ using App.Core.Interfaces.Services.ProductManagement;
 using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Core.Result;
+using App.Infrastructure.User;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
@@ -22,14 +23,17 @@ namespace App.Services.Services
         private readonly ILogger<AllCouponService> logger;
         private readonly IUnitOfWork unitOfWork;
 
+        private readonly UserService userService;
+
         //Constructor
-        public AllCouponService(IGenericRepository<Coupon> genericRepository, IProductService productService, UserManager<AppUser> userManager, ILogger<AllCouponService> logger, IUnitOfWork unitOfWork)
+        public AllCouponService(IGenericRepository<Coupon> genericRepository, IProductService productService, UserManager<AppUser> userManager, ILogger<AllCouponService> logger, IUnitOfWork unitOfWork, UserService userService)
         {
             this.genericRepository = genericRepository;
             this.productService = productService;
             this.userManager = userManager;
             this.logger = logger;
             this.unitOfWork = unitOfWork;
+            this.userService = userService;
         }
 
         public async Task<ServiceResult> CreateCoupon(CreateCouponDto createCouponDto)
@@ -165,6 +169,9 @@ namespace App.Services.Services
         /// </summary>
         public async Task<ServiceResult> UseCouponForCustomer(string couponName)
         {
+            if (string.IsNullOrEmpty(couponName))
+                return ServiceResult.FailResult("coupon, boş girilemez!");
+
             var coupon = await (await genericRepository.GetQueryable())
                 .FirstOrDefaultAsync(c => c.Code == couponName);
 
@@ -181,6 +188,8 @@ namespace App.Services.Services
                 return ServiceResult.FailResult("Kupon kullanım limiti dolmuş!");
 
             coupon.UsedCount++;
+
+
 
             genericRepository.Update(coupon);
 
