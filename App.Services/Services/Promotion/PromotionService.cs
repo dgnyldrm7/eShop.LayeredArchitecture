@@ -74,11 +74,6 @@ namespace App.Services.Services.Promotion
             return true;
         }
 
-
-
-
-
-
         /// <summary>
         /// Userların couponlarını getir.
         /// </summary>
@@ -236,7 +231,6 @@ namespace App.Services.Services.Promotion
 
             return ServiceResult.SuccessResult("Müşteriye başarıyla kupon ataması gerçekleştirildi.");
         }
-
 
         public async Task<Coupon?> ApplyCouponByCodeAsync(string code)
         {

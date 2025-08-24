@@ -71,7 +71,8 @@ namespace App.Services.Extensions
             builder.Services.AddScoped<StatisticsService>();
 
             //PromotionManagement
-            builder.Services.AddScoped<ICouponService, PromotionService>();
+            builder.Services.AddScoped<ICouponService, PromotionService>(); //Kullanıma kapatılması lazım!
+            builder.Services.AddScoped<IAllCouponService, AllCouponService>(); //kullanıma yeni başlanacak service!
 
             //UserService
             builder.Services.AddHttpContextAccessor();
