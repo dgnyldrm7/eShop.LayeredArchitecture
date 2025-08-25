@@ -136,12 +136,13 @@ namespace App.Services.Services.User
             if (optionId.HasValue)
             {
                 var productAttributePrice = await productPriceService.GetPriceAsync(productId, optionId.Value);
-                unitPrice = productAttributePrice ?? product.RegularPrice;
+                unitPrice = productAttributePrice ?? product.DiscountPrice;
             }
             else
             {
-                // 2️- OptionId yoksa RegularPrice kullan
-                unitPrice = product.RegularPrice;
+                // 2️- OptionId yoksa Discount kullan
+                unitPrice = product.DiscountPrice;
+                
             }
 
             if (existingItem != null)

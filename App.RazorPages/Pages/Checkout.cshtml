@@ -19,175 +19,149 @@
     }
 }
 
-<nav aria-label="breadcrumb" class="bg-light py-2">
+<section class="checkout spad py-5 bg-light">
     <div class="container">
-        <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Ana Sayfa</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Sipariş kontrol ve ödeme</li>
-        </ol>
-    </div>
-</nav>
+        <form method="post">
+            @Html.AntiForgeryToken()
+            <div class="row g-4">
 
-
-<section class="checkout spad">
-    <div class="container">
-        <form method="post" asp-page-handler="Pay" class="checkout__form">
-            <div class="row">
-                <div class="col-lg-8">
-                    <h5>Teslimat Adresi</h5>
-                    <div class="row">
-                        <div class="col-lg-6 col-md-6 col-sm-6">
-                            <div class="checkout__form__input">
-                                <p>İsim <span>*</span></p>
-                                <input asp-for="ShippingInfo.FirstName" type="text" class="form-control" />
-                                <span asp-validation-for="ShippingInfo.FirstName" class="text-danger"></span>
+                <!-- Shipping Info -->
+                <div class="col-lg-7">
+                    <div class="card shadow-sm border-0 rounded-4 p-4 bg-white">
+                        <h5 class="fw-bold mb-3 text-dark">Teslimat Bilgileri</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <input asp-for="ShippingInfo.FirstName" class="form-control form-control-lg" placeholder="İsim*" />
+                                <span asp-validation-for="ShippingInfo.FirstName" class="text-danger small"></span>
                             </div>
-                        </div>
-                        <div class="col-lg-6 col-md-6 col-sm-6">
-                            <div class="checkout__form__input">
-                                <p>Soy isim <span>*</span></p>
-                                <input asp-for="ShippingInfo.LastName" type="text" class="form-control" />
-                                <span asp-validation-for="ShippingInfo.LastName" class="text-danger"></span>
+                            <div class="col-md-6">
+                                <input asp-for="ShippingInfo.LastName" class="form-control form-control-lg" placeholder="Soyisim*" />
+                                <span asp-validation-for="ShippingInfo.LastName" class="text-danger small"></span>
                             </div>
-                        </div>
-                        <div class="col-lg-12">
-                            <div class="checkout__form__input">
-                                <p>Ülke <span>*</span></p>
-                                <input asp-for="ShippingInfo.Country" type="text" class="form-control" />
-                                <span asp-validation-for="ShippingInfo.Country" class="text-danger"></span>
+                            <div class="col-12">
+                                <input asp-for="ShippingInfo.Country" class="form-control form-control-lg" placeholder="Ülke*" />
+                                <span asp-validation-for="ShippingInfo.Country" class="text-danger small"></span>
                             </div>
-                            <div class="checkout__form__input">
-                                <p>Adres <span>*</span></p>
-                                <input asp-for="ShippingInfo.Address1" type="text" placeholder="Street Address" class="form-control" />
-                                <input asp-for="ShippingInfo.Address2" type="text" placeholder="Apartment, suite, unit etc. (optional)" class="form-control mt-2" />
-                                <span asp-validation-for="ShippingInfo.Address1" class="text-danger"></span>
+                            <div class="col-12">
+                                <input asp-for="ShippingInfo.Address1" class="form-control form-control-lg mb-2" placeholder="Adres 1*" />
+                                <input asp-for="ShippingInfo.Address2" class="form-control form-control-lg" placeholder="Adres 2 (Opsiyonel)" />
+                                <span asp-validation-for="ShippingInfo.Address1" class="text-danger small"></span>
                             </div>
-                            <div class="checkout__form__input">
-                                <p>Town/City <span>*</span></p>
-                                <input asp-for="ShippingInfo.City" type="text" class="form-control" />
-                                <span asp-validation-for="ShippingInfo.City" class="text-danger"></span>
+                            <div class="col-md-6">
+                                <input asp-for="ShippingInfo.City" class="form-control form-control-lg" placeholder="Şehir*" />
+                                <span asp-validation-for="ShippingInfo.City" class="text-danger small"></span>
                             </div>
-                            <div class="checkout__form__input">
-                                <p>Country/State <span>*</span></p>
-                                <input asp-for="ShippingInfo.State" type="text" class="form-control" />
-                                <span asp-validation-for="ShippingInfo.State" class="text-danger"></span>
+                            <div class="col-md-6">
+                                <input asp-for="ShippingInfo.State" class="form-control form-control-lg" placeholder="İl/İlçe*" />
+                                <span asp-validation-for="ShippingInfo.State" class="text-danger small"></span>
                             </div>
-                            <div class="checkout__form__input">
-                                <p>Postcode/Zip <span>*</span></p>
-                                <input asp-for="ShippingInfo.ZipCode" type="text" class="form-control" />
-                                <span asp-validation-for="ShippingInfo.ZipCode" class="text-danger"></span>
+                            <div class="col-md-6">
+                                <input asp-for="ShippingInfo.ZipCode" class="form-control form-control-lg" placeholder="Posta Kodu*" />
+                                <span asp-validation-for="ShippingInfo.ZipCode" class="text-danger small"></span>
                             </div>
-                        </div>
-                        <div class="col-lg-6 col-md-6 col-sm-6">
-                            <div class="checkout__form__input">
-                                <p>Phone <span>*</span></p>
-                                <input asp-for="ShippingInfo.Phone" type="text" class="form-control" />
-                                <span asp-validation-for="ShippingInfo.Phone" class="text-danger"></span>
+                            <div class="col-md-6">
+                                <input asp-for="ShippingInfo.Phone" class="form-control form-control-lg" placeholder="Telefon*" />
+                                <span asp-validation-for="ShippingInfo.Phone" class="text-danger small"></span>
                             </div>
-                        </div>
-                        <div class="col-lg-6 col-md-6 col-sm-6">
-                            <div class="checkout__form__input">
-                                <p>Email <span>*</span></p>
-                                <input asp-for="ShippingInfo.Email" type="email" class="form-control" />
-                                <span asp-validation-for="ShippingInfo.Email" class="text-danger"></span>
+                            <div class="col-12">
+                                <input asp-for="ShippingInfo.Email" class="form-control form-control-lg" placeholder="E-posta*" />
+                                <span asp-validation-for="ShippingInfo.Email" class="text-danger small"></span>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-4">
 
-                    <div class="checkout__order">
-                        <h5>Sipariş Özetiniz</h5>
+                <!-- Order Summary & Coupon -->
+                <div class="col-lg-5">
+                    <div class="card shadow-sm border-0 rounded-4 p-4 bg-white">
+                        <h5 class="fw-bold mb-3 text-dark">Sipariş Özetiniz</h5>
 
-                        <div class="checkout__order__product">
-                            <ul>
-                                <li>
-                                    <span class="top__text">Ürün</span>
-                                    <span class="top__text__right">Toplam</span>
+                        <!-- Ürün Listesi -->
+                        <ul class="list-group list-group-flush mb-3">
+                            @foreach (var data in Model.Items)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    @data.Name
+                                    <span class="fw-bold">@data.TotalPrice.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span>
                                 </li>
-                                @foreach (var data in Model.Items)
+                            }
+                        </ul>
+
+                        <!-- Kupon Alanı -->
+                        <div class="mb-3">
+                            <h6 class="fw-bold text-secondary mb-2">
+                                <i class="bi bi-ticket-perforated me-1"></i> Kupon Kullan
+                            </h6>
+
+                            @if (Model.IsCouponValid)
+                            {
+                                <div class="alert alert-success py-2 px-3 mb-2">
+                                    <strong>@Model.CouponCode</strong> ile indirim uygulandı.
+                                    @if (!string.IsNullOrEmpty(Model.CouponMessage))
+                                    {
+                                        <div class="small">@Model.CouponMessage</div>
+                                    }
+                                </div>
+                                <button type="submit" name="action" value="removeCoupon" class="btn btn-outline-danger w-100">Kuponu Kaldır</button>
+                            }
+                            else
+                            {
+                                @if (!string.IsNullOrEmpty(Model.CouponMessage))
                                 {
-                                    <li>@data.Name <span>@(data.TotalPrice) TL</span></li>
+                                    <div class="alert alert-danger py-2 px-3 mb-2">@Model.CouponMessage</div>
                                 }
-                            </ul>
+                                <div class="input-group">
+                                    <input type="text" name="CouponCode" value="@Model.CouponCode" class="form-control form-control-sm" placeholder="Kupon kodunu giriniz" />
+                                    <button type="submit" name="action" value="applyCoupon" class="btn btn-dark btn-sm">Uygula</button>
+                                </div>
+                            }
                         </div>
 
-                        <!-- Kupon Kod Alanı -->
-                        <div class="card shadow-sm border-0 rounded-3 mt-3">
-                            <div class="card-body p-3">
-                                <h6 class="mb-3 fw-bold text-secondary">
-                                    <i class="bi bi-ticket-perforated me-1"></i> Kupon Kullan
-                                </h6>
-
-                                @if (Model.IsCouponValid)
-                                {
-                                    <div class="alert alert-success d-flex align-items-center py-2 px-3">
-                                        <i class="bi bi-check-circle-fill me-2"></i>
-                                        <div>
-                                            <strong>@Model.CouponCode</strong> kodu ile indirim uygulandı.
-                                        </div>
-                                    </div>
-
-                                    <form method="post" asp-page-handler="RemoveCoupon" class="mt-2">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-outline-danger w-100">
-                                            <i class="bi bi-x-circle me-1"></i> Kuponu Kaldır
-                                        </button>
-                                    </form>
-                                }
-                                else
-                                {
-                                    <form method="post" asp-page-handler="ApplyCoupon">
-                                        @Html.AntiForgeryToken()
-                                        <div class="input-group">
-                                            <input type="text"
-                                                   name="CouponCode"
-                                                   placeholder="Kupon kodunu giriniz"
-                                                   class="form-control form-control-sm rounded-start"
-                                                   />
-                                            <button type="submit" class="btn btn-dark btn-sm">
-                                                <i class="bi bi-check2-circle me-1"></i> Uygula
-                                            </button>
-                                        </div>
-                                    </form>
-                                }
-                            </div>
-                        </div>
-
-
-                        <!-- Ara Toplam / İndirim / Toplam -->
-                        <div class="checkout__order__total mt-3">
-                            <ul>
-                                <li>Ara Toplam <span>@Model.Subtotal.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span></li>
-                                @if (Model.DiscountAmount > 0)
-                                {
-                                    <li>İndirim <span class="text-danger">-@Model.DiscountAmount.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span></li>
-                                }
-                                <li class="fw-bold">Ödenecek Tutar 
-                                    <span class="text-success">@Model.TotalPrice.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span>
+                        <!-- Fiyat Özeti -->
+                        <ul class="list-group list-group-flush mb-3">
+                            <li class="list-group-item d-flex justify-content-between">
+                                Ara Toplam
+                                <span>@Model.Subtotal.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span>
+                            </li>
+                            @if (Model.DiscountAmount > 0)
+                            {
+                                <li class="list-group-item d-flex justify-content-between text-danger">
+                                    İndirim
+                                    <span>-@Model.DiscountAmount.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span>
                                 </li>
-                            </ul>
-                        </div>
+                            }
+                            <li class="list-group-item d-flex justify-content-between fw-bold text-success">
+                                Ödenecek Tutar
+                                <span>@Model.TotalPrice.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span>
+                            </li>
+                        </ul>
 
                         <!-- Ödeme Yöntemleri -->
-                        <div class="checkout__order__widget mt-3">
+                        <div class="mb-3">
+                            <h6 class="fw-bold text-secondary mb-2">Ödeme Yöntemi</h6>
                             @foreach (PaymentMethod method in Enum.GetValues(typeof(PaymentMethod)))
                             {
-                                <label class="me-3">
-                                    <input type="radio" asp-for="ShippingInfo.PaymentMethod" value="@method" required />
-                                    <span class="checkmark"></span> @GetDisplayName(method)
-                                </label>
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input" type="radio" asp-for="ShippingInfo.PaymentMethod" value="@method" required />
+                                    <label class="form-check-label">@GetDisplayName(method)</label>
+                                </div>
                             }
-                            <span asp-validation-for="ShippingInfo.PaymentMethod" class="text-danger"></span>
+                            <span asp-validation-for="ShippingInfo.PaymentMethod" class="text-danger small"></span>
                         </div>
 
-                        <!-- Ödeme Yap Butonu -->
-                        <button type="submit" class="site-btn mt-3">Ödeme Yap</button>
+                        <!-- Ödeme Butonu -->
+                        <button type="submit" name="action" value="pay" class="btn btn-success w-100 btn-lg">Ödeme Yap</button>
                     </div>
-
-
                 </div>
+
             </div>
+
+            <!-- Hidden Inputs -->
+            <input type="hidden" asp-for="DiscountAmount" value="@Model.DiscountAmount" />
+            <input type="hidden" asp-for="CouponCode" value="@Model.CouponCode" />
+            <input type="hidden" asp-for="TotalPrice" value="@Model.TotalPrice" />
+            <input type="hidden" asp-for="Subtotal" value="@Model.Subtotal" />
+
         </form>
     </div>
 </section>

@@ -14,6 +14,7 @@
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; }
         public decimal RegularPrice { get; set; }
+        public decimal DiscountPrice { get; set; }
         public decimal TotalPrice => UnitPrice * Quantity;
 
         // Opsiyonel seçilen beden vs.

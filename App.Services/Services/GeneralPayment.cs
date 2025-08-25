@@ -56,7 +56,7 @@ namespace App.Services.Services
         }
 
         //Sipariş almaya hazır service!
-        public async Task<bool> PaymentTransactionAsync(ShippingInputModelDto shippingInputModelDto)
+        public async Task<bool> PaymentTransactionAsync(ShippingInputModelDto shippingInputModelDto, decimal? totalPriceFromCheckout)
         {
             var user = await _userService.GetCurrentUserAsync();
             if (user == null) return false;
@@ -79,7 +79,9 @@ namespace App.Services.Services
 
             if (!customersCartItems.Any()) return false;
 
-            var totalAmount = customersCartItems.Sum(cI => cI.TotalPrice);
+            decimal totalAmount = totalPriceFromCheckout.HasValue
+                ? totalPriceFromCheckout.Value
+                : customersCartItems.Sum(cI => cI.TotalPrice);
 
             await using var transaction = await unitOfWork.BeginTransactionAsync();
             try
@@ -225,7 +227,7 @@ namespace App.Services.Services
                     userFullName: $"{user.FirstName} {user.LastName}",
                     orderNumber: order.Shipping!.TrackingNumber,
                     orderDate: order.OrderDate,
-                    totalAmount: order.TotalAmount,
+                    totalAmount: totalPriceFromCheckout ?? order.TotalAmount,
                     orderDetailsHtml: orderDetailsHtml
                 );
 
@@ -238,8 +240,7 @@ namespace App.Services.Services
                     _logger.LogInformation("Mail, gönderilemedi!");
                 }
 
-
-                    await transaction.CommitAsync();
+                await transaction.CommitAsync();
 
                 //Müşterinin cartItemlerini silelim
                 foreach (var item in customersCartItems)

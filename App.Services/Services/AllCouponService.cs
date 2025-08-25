@@ -187,15 +187,7 @@ namespace App.Services.Services
             if (coupon.UsedCount >= coupon.UsageLimit)
                 return ServiceResult.FailResult("Kupon kullanım limiti dolmuş!");
 
-            coupon.UsedCount++;
-
-
-
-            genericRepository.Update(coupon);
-
-            await unitOfWork.SaveChangesAsync();
-
-            return ServiceResult.SuccessResult("Kupon başarıyla kullanıldı!", coupon);
+            return ServiceResult.SuccessResult("Kupon kullanıma hazır", coupon);
         }
 
         /// <summary>

@@ -66,7 +66,8 @@ namespace App.Services.Services
                     Quantity = item.Quantity,
                     UnitPrice = item.UnitPrice,
                     AttributeOptionValue = optionValueForProduct,
-                    RegularPrice = item.Product.RegularPrice
+                    RegularPrice = item.Product.RegularPrice,
+                    DiscountPrice = item.Product.DiscountPrice
                 });
 
             }

@@ -69,6 +69,7 @@
                                                 </div>
                                             </a>
                                         </td>
+
                                         <td class="cart__price fw-semibold fs-6 text-black">
                                             @if (item.CategoryName == "Tekstil")
                                             {
@@ -76,21 +77,25 @@
                                             }
                                             else
                                             {
-                                                @item.RegularPrice.ToString("0.00")
+                                                @item.DiscountPrice.ToString("0.00")
                                             }
                                         </td>
+
                                         <td class="cart__quantity">
                                             <div class="pro-qty d-inline-block" style="width:70px;">
                                                 <input type="text" value="@item.Quantity" class="form-control form-control-sm text-center" />
                                             </div>
                                         </td>
+
                                         <td class="cart__total fw-semibold fs-6 text-black">@item.TotalPrice.ToString("0.00") TL</td>
+
                                         <td class="cart__close text-center">
                                             <span class="icon_close text-danger delete-cart-item fs-5" 
                                                   style="cursor:pointer;" 
                                                   data-id="@item.CartItemId" 
                                                   title="Ürünü kaldır"></span>
                                         </td>
+
                                     </tr>
                                 }
                             </tbody>
