@@ -1,0 +1,289 @@
+﻿@model List<App.RazorPages.ViewComponents.SliderItem>
+
+
+
+
+
+<!-- Kayan Duyuru Çubuğu -->
+<div id="announcement-bar" class="announcement-bar">
+    <div id="announcement-texts">
+        <div class="announcement-item">
+            Yeni Sezon İlk Alışverişinde Sepette %10 İndirim
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Varsayılan stil */
+    .announcement-bar {
+        position: absolute; /* Sliderin üstüne gelmesi için absolute */
+        top: 110;
+        left: 0;
+        width: 100%;
+        height: 38px;
+        background-color: #000;
+        display: flex;
+        align-items: center;
+        z-index: 10; /* sliderin üstünde görünmesi için */
+        overflow: hidden; /* sağdan taşmayı engeller */
+    }
+
+    #announcement-texts {
+        display: flex;
+        white-space: nowrap;
+        will-change: transform;
+        animation: slide-left linear infinite;
+    }
+
+    #announcement-bar:hover #announcement-texts {
+        animation-play-state: running !important;
+    }
+
+    .announcement-item {
+        padding: 0 10px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #fff;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    /* Küçük ekranlar için */
+    @@media (max-width: 768px) {
+        .announcement-bar
+
+    {
+        top: 161px; /* Sliderin üstüne gelerek aşağıda görünmesini sağlıyor */
+    }
+    }
+
+    /* 768px ile 990px arasındaki ekranlar için */
+    @@media (min-width: 768px) and (max-width: 990px) {
+        .announcement-bar
+
+    {
+        top: 161px; /* Sliderin üstüne gelerek aşağıda görünmesini sağlıyor */
+    }
+    }
+
+
+    /* 768px ile 990px arasındaki ekranlar için */
+    @@media (min-width: 990px) and (max-width: 1250px) {
+        .announcement-bar {
+            top: 113px; /* Sliderin üstüne gelerek aşağıda görünmesini sağlıyor */
+        }
+    }
+
+
+
+
+    @@keyframes slide-left {
+        0%
+
+    {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-50%);
+    }
+
+    }
+</style>
+
+
+<script>
+    function initAnnouncementBar() {
+        const texts = document.getElementById('announcement-texts');
+        const bar = document.getElementById('announcement-bar');
+        const barWidth = bar.offsetWidth;
+
+        // Orijinal metni sakla
+        const originalText = texts.querySelector('.announcement-item').outerHTML;
+
+        // Scroll için içeriği temizle ve tekrar ekle
+        texts.innerHTML = originalText;
+        let totalWidth = texts.scrollWidth;
+
+        while (totalWidth < barWidth * 2) { // kesintisiz scroll için
+            texts.innerHTML += originalText;
+            totalWidth = texts.scrollWidth;
+        }
+
+        // Animasyon süresi
+        const speed = 50; // px/s
+        const duration = totalWidth / 2 / speed;
+        texts.style.animation = `slide-left linear infinite ${duration}s`;
+    }
+
+    // Sayfa yüklendiğinde başlat
+    window.addEventListener('load', initAnnouncementBar);
+
+    // Ekran boyutu değişince yeniden başlat
+    window.addEventListener('resize', initAnnouncementBar);
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="customslider-main" class="customslider-home-main">
+
+    <div class="customslider-slick-slider">
+        <div class="customslider-slick-list">
+            <div class="customslider-slick-track">
+                @foreach (var item in Model)
+                {
+                    <div class="customslider-slick-slide">
+                        <a href="@item.Url">
+                            <div class="customslider-grid-main">
+                                <div class="customslider-grid">
+                                    <div class="customslider-mobile-image">
+                                        <img src="@item.MobileImageUrl" alt="@item.Title" class="customslider-image" loading="lazy" />
+                                    </div>
+                                    <div class="customslider-desktop-image">
+                                        <img src="@item.DesktopImageUrl" alt="@item.Title" class="customslider-image" loading="lazy" />
+                                    </div>
+                                    <div class="customslider-content">
+                                        <div>
+                                            @if (!string.IsNullOrEmpty(item.ContentTitle))
+                                            {
+                                                <p class="customslider-title">@item.ContentTitle</p>
+                                            }
+                                            @if (!string.IsNullOrEmpty(item.ContentSubtitle))
+                                            {
+                                                <p class="customslider-subtitle">@item.ContentSubtitle</p>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<style>
+    /* Ana slider ayarları */
+    .customslider-home-main {
+        width: 100%;
+        position: relative;
+    }
+
+    .customslider-slick-slider {
+        width: 100%;
+        height: auto;
+    }
+
+    .customslider-slick-list {
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .customslider-slick-track {
+        display: flex;
+        width: 100%;
+    }
+
+    .customslider-slick-slide {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    /* Grid yapısı */
+    .customslider-grid-main {
+        display: grid;
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        min-height: 400px;
+    }
+
+    .customslider-grid {
+        grid-column: 1/-1;
+        grid-row: 1/-1;
+        position: relative;
+    }
+
+    /* Görseller */
+    .customslider-mobile-image,
+    .customslider-desktop-image {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+    }
+
+    .customslider-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        image-rendering: auto;
+    }
+
+    @@media (min-width: 768px) {
+        .customslider-mobile-image {
+            display: none;
+        }
+
+        .customslider-desktop-image {
+            display: block;
+        }
+    }
+
+    /* Slider içeriği */
+    .customslider-content {
+        grid-column: 1/-1;
+        grid-row: 1/-1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        z-index: 2;
+        padding: 10px;
+    }
+
+        .customslider-content div {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .customslider-content p {
+            margin: 0;
+            padding: 0;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .customslider-content .customslider-title {
+            font-size: clamp(20px, 5vw, 36px);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .customslider-content .customslider-subtitle {
+            font-size: clamp(14px, 3vw, 24px);
+            font-weight: 400;
+        }
+
+    /* Küçük ekran grid yüksekliği */
+    @@media (max-width: 650px) {
+        .customslider-grid-main {
+            min-height: 300px;
+        }
+    }
+</style>
+
+
