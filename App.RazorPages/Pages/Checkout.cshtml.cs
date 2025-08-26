@@ -1,7 +1,6 @@
 using App.Core.DTOs;
 using App.Core.DTOs.Order;
 using App.Core.Entities.PromotionManagment;
-using App.Core.Enums;
 using App.Core.Interfaces.Services.OrderManagement;
 using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.UserManagement;
@@ -10,7 +9,6 @@ using App.Infrastructure.User;
 using App.Services.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using static Azure.Core.HttpHeader;
 
 namespace App.RazorPages.Pages
 {
@@ -122,7 +120,7 @@ namespace App.RazorPages.Pages
                     }
                     else
                     {
-                        var readyCoupon = await allCouponService.UseCouponForCustomer(CouponCode, _user.Id);
+                        var readyCoupon = await allCouponService.CheckCouponForCustomer(CouponCode, _user.Id);
 
                         if (readyCoupon?.isSuccess == true && readyCoupon.Data is Coupon coupon)
                         {
@@ -178,7 +176,36 @@ namespace App.RazorPages.Pages
                     if (result.Status == "success")
                     {
                         await _generalPayment.PaymentTransactionAsync(ShippingInfo, TotalPrice);
+
+                        //Kuponu burada tüketelim..
+                        if (!string.IsNullOrEmpty(CouponCode))
+                        {
+                            var readyCoupon = await allCouponService.ConsumeCouponForCustomer(CouponCode, user.Id);
+
+                            if (readyCoupon?.isSuccess == true && readyCoupon.Data is Coupon coupon)
+                            {
+                                // Kupon kullaným sayýsýný artýr
+                                coupon.UsedCount++;
+
+                                // Kullanýcýya atanmýþsa iþaretle
+                                var userCoupon = coupon.UserCoupons?.FirstOrDefault(x => x.UserId == user.Id && !x.IsUsed);
+
+                                if (userCoupon != null)
+                                {
+                                    userCoupon.IsUsed = true;
+
+                                    userCoupon.UsedDate = DateTime.UtcNow.AddHours(3);
+                                }
+
+
+                            }
+                        }
+
+
+
+
                         TempData["OrderSuccess"] = "true";
+
                         return RedirectToPage("OrderSuccess");
                     }
 

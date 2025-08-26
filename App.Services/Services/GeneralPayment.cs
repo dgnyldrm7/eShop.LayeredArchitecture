@@ -1,5 +1,6 @@
 ﻿using App.Core.DTOs;
 using App.Core.Entities.OrderManagment;
+using App.Core.Entities.PromotionManagment;
 using App.Core.Enums;
 using App.Core.Interfaces.Services.OrderManagement;
 using App.Core.Interfaces.Services.PromotionManagement;
@@ -101,7 +102,6 @@ namespace App.Services.Services
                 await _orderService.AddOrderAsync(order);
 
                 await unitOfWork.SaveChangesAsync();
-
 
                 // 2. Sipariş kalemlerini ekle
                 foreach (var item in customersCartItems)
@@ -252,6 +252,9 @@ namespace App.Services.Services
                 await _cartService.DeleteCartAsync(user.Id);
 
                 await unitOfWork.SaveChangesAsync();
+
+
+
 
                 return true;
             }

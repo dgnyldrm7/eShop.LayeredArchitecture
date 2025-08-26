@@ -277,10 +277,7 @@ namespace App.Services.Services
 
 
 
-        /// <summary>
-        /// Müşteri kuponu kullanmaya çalıştığında devreye girerrr
-        /// </summary>
-        public async Task<ServiceResult> UseCouponForCustomer(string couponName, string userId)
+        public async Task<ServiceResult> CheckCouponForCustomer(string couponName, string userId)
         {
             if (string.IsNullOrEmpty(couponName))
                 return ServiceResult.FailResult("coupon, boş girilemez!");
@@ -300,18 +297,46 @@ namespace App.Services.Services
             if (coupon.UsedCount >= coupon.UsageLimit)
                 return ServiceResult.FailResult("Kupon kullanım limiti dolmuş!");
 
-            // Kullanıcıya atanmış mı kontrolü
             var assignedUser = await (await userCoupon.GetOrderQueryAsync())
                 .FirstOrDefaultAsync(uc => uc.CouponId == coupon.Id);
 
             if (assignedUser != null && assignedUser.UserId != userId)
-            {
-                // Kupon atanmış ama bu kullanıcıya değilse
                 return ServiceResult.FailResult("Bu kupon size atanmış değil!");
-            }
+
+            if (assignedUser != null && assignedUser.IsUsed)
+                return ServiceResult.FailResult("Kupon daha önce kullanılmış.");
 
             return ServiceResult.SuccessResult("Kupon kullanıma hazır", coupon);
         }
+
+
+        public async Task<ServiceResult> ConsumeCouponForCustomer(string couponName, string userId)
+        {
+            var coupon = await (await genericRepository.GetQueryable())
+                .FirstOrDefaultAsync(c => c.Code == couponName);
+
+            if (coupon == null)
+                return ServiceResult.FailResult("Kupon bulunamadı!");
+
+            coupon.UsedCount++;
+
+            var userCouponEntity = await (await userCoupon.GetOrderQueryAsync())
+                .FirstOrDefaultAsync(uc => uc.CouponId == coupon.Id && uc.UserId == userId && !uc.IsUsed);
+
+            if (userCouponEntity != null)
+            {
+                userCouponEntity.IsUsed = true;
+                userCouponEntity.UsedDate = DateTime.UtcNow.AddHours(3);
+            }
+
+            genericRepository.Update(coupon);
+
+            await unitOfWork.SaveChangesAsync();
+
+            return ServiceResult.SuccessResult("Kupon başarıyla kullanıldı.", coupon);
+        }
+
+
 
         /// <summary>
         /// Müşterinin daha önce kullandığı kuponları döner

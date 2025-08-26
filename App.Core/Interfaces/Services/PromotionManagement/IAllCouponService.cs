@@ -21,7 +21,8 @@ namespace App.Core.Interfaces.Services.PromotionManagement
 
         //User için coupon service'leri
         Task<ServiceResult> GetCouponsForCustomer(string customerId);
-        Task<ServiceResult> UseCouponForCustomer(string couponName, string userId);
+        Task<ServiceResult> CheckCouponForCustomer(string couponName, string userId);
+        Task<ServiceResult> ConsumeCouponForCustomer(string couponName, string userId);
         Task<ServiceResult> UsedCouponForCustomer(string couponName);
         Task<ServiceResult> ExpiredCouponForCustomer(string couponName);
     }
