@@ -102,6 +102,18 @@ namespace App.RazorPages.Pages
             switch (action)
             {
                 case "applyCoupon":
+                    
+                    var _user = await _userService.GetCurrentUserAsync();
+
+                    if (_user == null)
+                    {
+                        IsCouponValid = false;
+                        CouponMessage = "Kullanýcý bulunamadý.";
+                        DiscountAmount = 0;
+                        TotalPrice = Subtotal;
+                        return Page();
+                    }
+
                     if (string.IsNullOrWhiteSpace(CouponCode))
                     {
                         IsCouponValid = false;
@@ -110,7 +122,7 @@ namespace App.RazorPages.Pages
                     }
                     else
                     {
-                        var readyCoupon = await allCouponService.UseCouponForCustomer(CouponCode);
+                        var readyCoupon = await allCouponService.UseCouponForCustomer(CouponCode, _user.Id);
 
                         if (readyCoupon?.isSuccess == true && readyCoupon.Data is Coupon coupon)
                         {
@@ -147,6 +159,7 @@ namespace App.RazorPages.Pages
                     }
 
                     var user = await _userService.GetCurrentUserAsync();
+
                     if (user == null)
                     {
                         TempData["PaymentError"] = "Kullanýcý bulunamadý.";

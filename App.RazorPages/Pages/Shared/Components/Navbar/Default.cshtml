@@ -274,17 +274,20 @@
     z-index: 9999;
     top: 0;
     left: 0;
-    background-color: rgba(0,0,0,0.95);
+    /* background yerine blur efekti */
+    background-color: rgba(255,255,255,0.1); /* çok hafif transparan beyaz */
+    backdrop-filter: blur(8px); /* orta seviye blur */
     overflow-y: hidden;
     transition: 0.5s;
 }
+
 
 .search-overlay .closebtn {
     position: absolute;
     top: 20px;
     right: 45px;
     font-size: 60px;
-    color: #fff;
+    color: black;
     cursor: pointer;
 }
 
