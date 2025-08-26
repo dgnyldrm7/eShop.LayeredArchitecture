@@ -191,7 +191,7 @@ namespace App.RazorPages.Pages
                                 var userCoupon = coupon.UserCoupons?.FirstOrDefault(x => x.UserId == user.Id && !x.IsUsed);
 
                                 if (userCoupon != null)
-                                {
+                                {                                    
                                     userCoupon.IsUsed = true;
 
                                     userCoupon.UsedDate = DateTime.UtcNow.AddHours(3);

@@ -292,7 +292,7 @@ namespace App.Services.Services
                 return ServiceResult.FailResult("Kupon aktif değil!");
 
             if (coupon.EndDate < DateTime.UtcNow)
-                return ServiceResult.FailResult("Kupon süresi dolmuş!");
+                return ServiceResult.FailResult("Kupon kullanım süresi dolmuş!");
 
             if (coupon.UsedCount >= coupon.UsageLimit)
                 return ServiceResult.FailResult("Kupon kullanım limiti dolmuş!");
@@ -301,7 +301,7 @@ namespace App.Services.Services
                 .FirstOrDefaultAsync(uc => uc.CouponId == coupon.Id);
 
             if (assignedUser != null && assignedUser.UserId != userId)
-                return ServiceResult.FailResult("Bu kupon size atanmış değil!");
+                return ServiceResult.FailResult("Kuponu kullanmaya yetkiniz bulunmamaktadır!");
 
             if (assignedUser != null && assignedUser.IsUsed)
                 return ServiceResult.FailResult("Kupon daha önce kullanılmış.");
