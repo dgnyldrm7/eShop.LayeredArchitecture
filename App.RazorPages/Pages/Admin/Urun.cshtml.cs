@@ -36,6 +36,9 @@ public class UrunModel : PageModel
     [BindProperty]
     public AddProductForAdminDto AddProductForAdminDto { get; set; }
 
+    [BindProperty]
+    public UpdateProductForAdminDto UpdateProductForAdminDto { get; set; }
+
     public IEnumerable<Product> Products { get; set; }
 
     public IEnumerable<Category> Categories { get; set; }
@@ -82,40 +85,27 @@ public class UrunModel : PageModel
         return RedirectToPage();
     }
 
-    public async Task DeleteProductAsync(int id)
+
+    public async Task<IActionResult> OnPostUpdateAsync()
     {
-        var product = await (await productService.GetQueryableProductAsync())
-            .Include(p => p.ProductPhotos)
-            .FirstOrDefaultAsync(p => p.Id == id);
-
-        if (product == null) return;
-
-        // 1) Kapak fotoðrafýný sil
-        if (!string.IsNullOrWhiteSpace(product.FirstPhotoUrl))
+        if (UpdateProductForAdminDto == null || UpdateProductForAdminDto.Id <= 0)
         {
-            var coverPath = Path.Combine(_env.WebRootPath, product.FirstPhotoUrl.TrimStart('/'));
-            if (System.IO.File.Exists(coverPath))
-                System.IO.File.Delete(coverPath);
+            return BadRequest("Geçersiz ürün ID.");
         }
 
-        // 2) Ýliþkili fotoðraflarý sil
-        if (product.ProductPhotos is not null && product.ProductPhotos.Any())
+        var product = await productService.GetProductByIdAsync(UpdateProductForAdminDto.Id);
+        if (product == null)
         {
-            foreach (var photo in product.ProductPhotos)
-            {
-                if (!string.IsNullOrWhiteSpace(photo.Url))
-                {
-                    var photoPath = Path.Combine(_env.WebRootPath, photo.Url.TrimStart('/'));
-                    if (System.IO.File.Exists(photoPath))
-                        System.IO.File.Delete(photoPath);
-                }
-            }
-
-            // DB'den fotoðraf kayýtlarýný sil
-            await productPhotoService.DeleteProductPhotoAsync(product.Id);
+            return NotFound("Ürün bulunamadý.");
         }
 
-        // 3) Ürünü DB'den sil
-        await productService.DeleteProductAsync(product.Id);
+        product.IsActive = !product.IsActive;
+
+        await productService.UpdateProductAsync(product);
+
+        return RedirectToPage();
     }
+
+
+
 }

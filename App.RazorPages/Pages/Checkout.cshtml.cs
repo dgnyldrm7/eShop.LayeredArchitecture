@@ -66,10 +66,6 @@ namespace App.RazorPages.Pages
         public string? CouponMessage { get; set; }
 
 
-
-
-
-
         public async Task<IActionResult> OnGetAsync()
         {
             var user = await _userService.GetCurrentUserAsync();
@@ -196,13 +192,8 @@ namespace App.RazorPages.Pages
 
                                     userCoupon.UsedDate = DateTime.UtcNow.AddHours(3);
                                 }
-
-
                             }
                         }
-
-
-
 
                         TempData["OrderSuccess"] = "true";
 
@@ -216,13 +207,6 @@ namespace App.RazorPages.Pages
                     return Page();
             }
         }
-
-
-
-
-
-
-
 
         // Kupon kaldýr
         public async Task<IActionResult> OnPostRemoveCouponAsync()
@@ -239,12 +223,7 @@ namespace App.RazorPages.Pages
         }
 
 
-
-
     }
-
-
-
 
 
 

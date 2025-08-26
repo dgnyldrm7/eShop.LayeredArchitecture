@@ -97,6 +97,11 @@ namespace App.RazorPages.Pages.Urun
 
             await GetProductSizeAttribute(product.Id);
 
+            if(!product.IsActive)
+            {
+                return null;
+            }
+
             return product;
         }
 

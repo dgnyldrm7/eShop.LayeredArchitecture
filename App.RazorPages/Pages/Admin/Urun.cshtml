@@ -57,27 +57,23 @@
                             </td>
                             <td>@product.BranName</td>
                             <td>
-                                <button class="btn btn-sm btn-outline-primary me-1"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#editProductModal"
-                                        data-id="@product.Id"
-                                        data-name="@product.Name"
-                                        data-brand="@product.BranName"
-                                        data-price="@product.RegularPrice"
-                                        data-stock="@product.Stock"
-                                        data-category="@product.CategoryId"
-                                        data-description="@product.Description"
-                                        data-isactive="@product.IsActive"
-                                        data-isshippingfree="@product.IsShippingFree">
-                                    <i class="bi bi-pencil-square"></i>
-                                </button>
-
-                                <form method="post" asp-page-handler="Delete" asp-route-id="@product.Id" class="d-inline">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger"
-                                            onclick="return confirm('Bu ürünü silmek istediğinize emin misiniz?');">
-                                        <i class="bi bi-trash"></i>
+                                <form method="post" asp-page-handler="Update" class="d-inline">
+                                    <input type="hidden" name="UpdateProductForAdminDto.Id" value="@product.Id" />
+                                    <button type="submit" class="btn btn-sm @(product.IsActive ? "btn-warning" : "btn-success")"
+                                            title="Durumu Değiştir">
+                                        @if (product.IsActive)
+                                        {
+                                            <i class="bi bi-eye-slash"></i>
+                                            @:Pasifleştir
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-eye"></i>
+                                            @:Aktifleştir
+                                        }
                                     </button>
                                 </form>
+
 
                             </td>
                         </tr>
@@ -210,99 +206,8 @@
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+   
     <script>
-        window.addEventListener('DOMContentLoaded', () => {
-            const editModal = document.getElementById('editProductModal');
-            if (editModal) {
-                editModal.addEventListener('show.bs.modal', function (event) {
-                    const button = event.relatedTarget;
-                    document.getElementById('edit-id').value = button.getAttribute('data-id');
-                    document.getElementById('edit-name').value = button.getAttribute('data-name');
-                    document.getElementById('edit-brand').value = button.getAttribute('data-brand');
-                    document.getElementById('edit-price').value = button.getAttribute('data-price');
-                    document.getElementById('edit-stock').value = button.getAttribute('data-stock');
-                    document.getElementById('edit-category').value = button.getAttribute('data-category');
-                    document.getElementById('edit-description').value = button.getAttribute('data-description');
-                    document.getElementById('edit-isactive').checked = button.getAttribute('data-isactive') === "True";
-                    document.getElementById('edit-isshippingfree').checked = button.getAttribute('data-isshippingfree') === "True";
-                });
-            }
-
-            const categorySelect = document.getElementById('category-select');
-            if (categorySelect) {
-                categorySelect.addEventListener('change', function () {
-                    const categoryId = this.value;
-                    const dynamicContainer = document.getElementById('dynamic-attributes');
-                    dynamicContainer.innerHTML = '';
-
-                    if (!categoryId) return;
-
-                    fetch(`/api/attributes/by-category/${categoryId}`)
-                        .then(res => res.json())
-                        .then(data => {
-                            data.forEach(attr => {
-                                let html = '';
-                                const label = `<label class="form-label">${attr.name}</label>`;
-
-                                switch (attr.type) {
-                                    case 'Text':
-                                        if (attr.name.toLowerCase() === "ölçü") {
-                                             html = `
-                                                <div id="sizePriceContainer">
-                                                    <div class="input-group mb-2 size-price-row">
-                                                        <input type="text" name="AddProductForAdminDto.ProductAttribute.SizePrice[0].SizeOptionsRaw"
-                                                               class="form-control" placeholder="Örn: 100x140" />
-                                                        <input type="number" name="AddProductForAdminDto.ProductAttribute.SizePrice[0].Price"
-                                                               class="form-control" placeholder="Fiyat (TL)" step="0.01" />
-                                                        <button type="button" class="btn btn-success add-size-price">
-                                                            <i class="bi bi-plus"></i>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            `;
-                                        } else {
-                                            html = `<input type="text" name="Attributes[${attr.id}]" class="form-control" />`;
-                                        }
-                                        break;
-                                    case 'Number':
-                                        html = `<input type="number" name="Attributes[${attr.id}]" class="form-control" />`;
-                                        break;
-                                    case 'Select':
-                                        html = `<select name="Attributes[${attr.id}]" class="form-select">
-                                                    ${attr.options.map(opt => `<option value="${opt.id}">${opt.value}</option>`).join('')}
-                                                </select>`;
-                                        break;
-                                    case 'MultiSelect':
-                                        html = `<select name="Attributes[${attr.id}][]" class="form-select" multiple>
-                                                    ${attr.options.map(opt => `<option value="${opt.id}">${opt.value}</option>`).join('')}
-                                                </select>`;
-                                        break;
-                                    default:
-                                        html = `<input type="text" name="Attributes[${attr.id}]" class="form-control" />`;
-                                }
-
-                                const wrapper = document.createElement('div');
-                                wrapper.classList.add('col-md-6');
-                                wrapper.innerHTML = `${label}${html}`;
-                                dynamicContainer.appendChild(wrapper);
-                            });
-                        });
-                });
-            }
-        });
-
-
-
-
-
-
-
-
-
-
-
-
-
         //Dinamik ekleme silme/Fiyatları!
                 document.addEventListener("click", function (e) {
             if (e.target.closest(".add-size-price")) {
