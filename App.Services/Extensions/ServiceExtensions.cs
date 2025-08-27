@@ -21,6 +21,7 @@ using App.Infrastructure.User;
 using App.Core.Interfaces.Services.Attributes;
 using App.Services.Services.Attributes;
 using App.Services.Services;
+using App.Core.Interfaces.Services;
 
 namespace App.Services.Extensions
 {
@@ -79,6 +80,9 @@ namespace App.Services.Extensions
             //UserService
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddScoped<UserService>();
+
+
+            builder.Services.AddScoped<IExternalConstant, ExternalConstantService>();
 
 
         }

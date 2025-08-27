@@ -1,4 +1,5 @@
-﻿using App.Core.Entities.Attributes;
+﻿using App.Core.Entities;
+using App.Core.Entities.Attributes;
 using App.Core.Entities.OrderManagment;
 using App.Core.Entities.ProductManagment;
 using App.Core.Entities.PromotionManagment;
@@ -55,6 +56,10 @@ namespace App.Persistance.DbContext
         public DbSet<ProductAttributeOption> ProductAttributeOptions { get; set; }
         public DbSet<ProductAttributeValue> ProductAttributeValues { get; set; }
         public DbSet<ProductAttributePrice> ProductAttributePrices { get; set; }
+
+
+        //External Management
+        public DbSet<ExternalConstant> ExternalConstants { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder builder)

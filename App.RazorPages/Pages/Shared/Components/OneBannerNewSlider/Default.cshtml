@@ -1,17 +1,23 @@
-﻿@model List<App.RazorPages.ViewComponents.SliderItem>
+﻿@model App.RazorPages.ViewComponents.ComesFromMain
 
 
 
 
 
 <!-- Kayan Duyuru Çubuğu -->
-<div id="announcement-bar" class="announcement-bar">
-    <div id="announcement-texts">
-        <div class="announcement-item">
-            Yeni Sezon İlk Alışverişinde Sepette %10 İndirim
+@if (Model.Start != null && Model.Start.IsActive)
+{
+    <div id="announcement-bar" class="announcement-bar">
+        <div id="announcement-texts">
+            <div class="announcement-item">
+                @Model.Start.ContentText
+            </div>
         </div>
     </div>
-</div>
+}
+
+
+
 
 <style>
     /* Varsayılan stil */
@@ -139,35 +145,20 @@
     <div class="customslider-slick-slider">
         <div class="customslider-slick-list">
             <div class="customslider-slick-track">
-                @foreach (var item in Model)
-                {
                     <div class="customslider-slick-slide">
-                        <a href="@item.Url">
+                        <a href="@Model.Mid.Link">
                             <div class="customslider-grid-main">
                                 <div class="customslider-grid">
                                     <div class="customslider-mobile-image">
-                                        <img src="@item.MobileImageUrl" alt="@item.Title" class="customslider-image" loading="lazy" />
+                                        <img src="@Model.Mid.ImageUrl" alt="slider" class="customslider-image" loading="lazy" />
                                     </div>
                                     <div class="customslider-desktop-image">
-                                        <img src="@item.DesktopImageUrl" alt="@item.Title" class="customslider-image" loading="lazy" />
-                                    </div>
-                                    <div class="customslider-content">
-                                        <div>
-                                            @if (!string.IsNullOrEmpty(item.ContentTitle))
-                                            {
-                                                <p class="customslider-title">@item.ContentTitle</p>
-                                            }
-                                            @if (!string.IsNullOrEmpty(item.ContentSubtitle))
-                                            {
-                                                <p class="customslider-subtitle">@item.ContentSubtitle</p>
-                                            }
-                                        </div>
+                                    <img src="@Model.Mid.ImageUrl" alt="slider" class="customslider-image" loading="lazy" />
                                     </div>
                                 </div>
                             </div>
                         </a>
                     </div>
-                }
             </div>
         </div>
     </div>
@@ -285,5 +276,45 @@
         }
     }
 </style>
+
+
+
+
+
+
+
+<style>
+    #top-banner {
+        width: 100%; /* tam genişlik */
+        margin: 0; /* kenarlarda boşluk olmasın */
+        padding: 0;
+        display: block;
+        text-align: center;
+        background: #fff; /* opsiyonel: zemin rengi */
+    }
+
+        #top-banner img {
+            width: 100%; /* resim de sayfaya yayılsın */
+            height: auto; /* orantıyı korusun */
+            display: block;
+        }
+</style>
+
+
+
+
+<!-- Banner! -->
+@if (Model.End != null && Model.End!.IsActive)
+{
+    <div id="top-banner">
+        <a class="top-banner-container" href="@Model.End.Link">
+            <img class="top-banner-image"
+                 alt="Kampanya Banner"
+                 src="@Model.End!.ImageUrl">
+        </a>
+    </div>
+
+}
+
 
 
