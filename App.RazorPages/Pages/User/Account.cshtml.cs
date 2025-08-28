@@ -1,18 +1,18 @@
 using App.Core.DTOs.User;
 using App.Core.DTOs.UserCoupon;
+using App.Core.Entities.OrderManagment;
+using App.Core.Entities.ReturnManagment;
 using App.Core.Entities.UserManagment;
-using App.Core.Interfaces.Services.UserManagement;
+using App.Core.Interfaces.Services.OrderManagement;
 using App.Core.Interfaces.Services.PromotionManagement;
+using App.Core.Interfaces.Services.ReturnRequestManagment;
+using App.Core.Interfaces.Services.UserManagement;
+using App.Infrastructure.User;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using System.IO;
 using System.Text.Json;
-using System.Threading.Tasks;
-using App.Core.Entities.OrderManagment;
-using App.Core.Interfaces.Services.OrderManagement;
-using App.Infrastructure.User;
 
 namespace App.RazorPages.Pages.User
 {
@@ -26,14 +26,17 @@ namespace App.RazorPages.Pages.User
         private readonly IOrderService _orderService;
         private readonly UserManager<AppUser> _userManager;
         private readonly UserService userService;
+        private readonly IReturnRequestService returnRequestService;
 
-        public AccountModel(IAuthService authService, IAddressService addressService, ICouponService couponService, UserManager<AppUser> userManager, IOrderService orderService)
+        public AccountModel(IAuthService authService, IAddressService addressService, ICouponService couponService, UserManager<AppUser> userManager, IOrderService orderService, IReturnRequestService returnRequestService, UserService userService)
         {
             _authService = authService;
             _addressService = addressService;
             _couponService = couponService;
             _userManager = userManager;
             _orderService = orderService;
+            this.returnRequestService = returnRequestService;
+            this.userService = userService;
         }
 
         public UserProfileDto? UserProfile { get; set; }
@@ -43,6 +46,44 @@ namespace App.RazorPages.Pages.User
 
         public string? ErrorMessage { get; set; }
         public string? SuccessMessage { get; set; }
+
+
+
+
+        //İade İşlemleri için gerekli alan!
+        [BindProperty]
+        public int OrderItemId { get; set; }
+
+        [BindProperty]
+        public string Reason { get; set; } = string.Empty;
+
+        [BindProperty]
+        public string? AdditionalNote { get; set; }
+
+        public async Task<IActionResult> OnPostCreateReturnAsync()
+        {
+            var user = await userService.GetCurrentUserAsync();
+
+            try
+            {
+                await returnRequestService.AddReturnRequestAsync(new ReturnRequest
+                {
+                    OrderItemId = OrderItemId,
+                    UserId = user!.Id!,
+                    Reason = Reason,
+                    AdminNote = AdditionalNote
+                });
+
+                TempData["SuccessMessage"] = "İade talebiniz başarıyla oluşturuldu.";
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message; // "Bu sipariş kalemi için zaten bir iade talebi mevcut."
+            }
+
+            return RedirectToPage();
+        }
+
 
         public async Task<IActionResult> OnGetAsync()
         {

@@ -59,6 +59,8 @@ namespace App.Services.Services.Order
                 .Include(o => o.Payment)
                 .Include(o => o.OrderItems)
                     .ThenInclude(oi => oi.Product)
+                .Include(x => x.OrderItems)
+                    .ThenInclude(xi => xi.ReturnRequest)
                 .OrderByDescending(x => x.Id)
                 .ToList();
         }

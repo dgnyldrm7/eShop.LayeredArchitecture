@@ -13,11 +13,9 @@
 <!-- Anti-forgery token for AJAX requests -->
 @Html.AntiForgeryToken()
 
-<div class="account-management-container p-5">
+<div class="account-management-container">
     <div class="container-fluid">
         <div class="row">
-
-
             <!-- Sidebar Menu -->
             <div class="col-lg-3 col-md-4">
                 <div class="account-sidebar p-4 shadow-sm bg-white rounded-3 border">
@@ -36,6 +34,23 @@
 
                     <!-- Sidebar Menü -->
                     <nav class="account-nav">
+
+                        <!-- Başarı / Hata Mesajları -->
+                        @if (TempData["SuccessMessage"] != null)
+                        {
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                @TempData["SuccessMessage"]
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        }
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                @TempData["ErrorMessage"]
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        }
+
                         <ul class="nav flex-column nav-pills">
                             <li class="nav-item mb-1">
                                 <a href="#profile" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded active" data-tab="profile">
@@ -55,6 +70,13 @@
                                     <span>Siparişlerim</span>
                                 </a>
                             </li>
+                            <li class="nav-item mb-1">
+                                <a href="#returns" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded" data-tab="returns">
+                                    <i class="fas fa-undo text-primary"></i>
+                                    <span>İadelerim</span>
+                                </a>
+                            </li>
+
                             <li class="nav-item mb-1">
                                 <a href="#coupons" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded" data-tab="coupons">
                                     <i class="fas fa-ticket-alt text-primary"></i>
@@ -314,21 +336,87 @@
                                         </div>
 
                                         <div class="order-items mb-3">
-                                    @if (order.OrderItems != null && order.OrderItems.Any())
-                                            {
-                                                foreach (var item in order.OrderItems) // tüm ürünler gösteriliyor
+                                        @if (order.OrderItems != null && order.OrderItems.Any())
                                                 {
-                                                    <div class="d-flex align-items-center mb-2">
-                                                        <img src="@item.Product!.FirstPhotoUrl"
-                                                             alt="@item.Product!.Name"
-                                                             class="img-thumbnail me-3 rounded"
-                                                             style="width: 60px; height: 60px; object-fit: cover;" />
-                                                        <div>
-                                                            <strong>@item.Product?.Name</strong><br />
-                                                            <small>@item.Quantity adet × @item.ProductPrice.ToString("N2") ₺</small>
+                                                    foreach (var item in order.OrderItems) // tüm ürünler gösteriliyor
+                                                    {
+                                                        <div class="d-flex align-items-center mb-2">
+                                                            <img src="@item.Product!.FirstPhotoUrl"
+                                                                    alt="@item.Product!.Name"
+                                                                    class="img-thumbnail me-3 rounded"
+                                                                    style="width: 60px; height: 60px; object-fit: cover;" />
+                                                            <div>
+                                                                <strong>@item.Product?.Name</strong><br />
+                                                                <small>@item.Quantity adet × @item.ProductPrice.ToString("N2") ₺</small>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                }
+
+
+                                                        @if (order.Status == OrderStatus.Delivered)
+                                                        {
+                                                            @* Eğer zaten iade talebi varsa buton yerine durum gösterebilirsin *@
+                                                            @if (item.ReturnRequest == null)
+                                                            {
+                                                                <button class="btn btn-outline-danger btn-sm"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#returnModal"
+                                                                        data-orderitemid="@item.Id"
+                                                                        data-productname="@item.Product!.Name">
+                                                                    İade Talebi Oluştur
+                                                                </button>
+                                                            }
+
+                                                            @if (item.ReturnRequest != null)
+                                                            {
+                                                                <div class="alert alert-light border rounded-3 p-3 mt-2 shadow-sm">
+                                                                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between">
+                                                                        <div class="mb-2 mb-md-0">
+                                                                            @switch (item.ReturnRequest.Status)
+                                                                            {
+                                                                                case ReturnStatus.Pending:
+                                                                                    <span class="badge bg-secondary me-2">İade Talebi Oluşturuldu</span>
+                                                                                    <span class="text-muted d-block d-md-inline mt-1">
+                                                                                        Talebiniz alındı, en kısa sürede işleme alınacak.
+                                                                                    </span>
+                                                                                    break;
+                                                                                case ReturnStatus.Approved:
+                                                                                    <span class="badge bg-success me-2">İade Onaylandı</span>
+                                                                                    <span class="text-muted d-block d-md-inline mt-1">
+                                                                                    Morlido tarafından onaylandı, iade süreci başladı.
+                                                                                    </span>
+                                                                                    break;
+                                                                                case ReturnStatus.Rejected:
+                                                                                    <span class="badge bg-danger me-2">İade Reddedildi</span>
+                                                                                    <span class="text-muted d-block d-md-inline mt-1">
+                                                                                        Talebiniz Morlido tarafından reddedildi.
+                                                                                    </span>
+                                                                                    break;
+                                                                                case ReturnStatus.InShipping:
+                                                                                    <span class="badge bg-info me-2">Kargoya Verildi</span>
+                                                                                    <span class="text-muted d-block d-md-inline mt-1">
+                                                                                        Ürününüz iade için kargoya verildi.
+                                                                                    </span>
+                                                                                    break;
+                                                                                case ReturnStatus.Received:
+                                                                                    <span class="badge bg-primary me-2">Ürün Alındı</span>
+                                                                                    <span class="text-muted d-block d-md-inline mt-1">
+                                                                                        Firma iade ürününüzü aldı.
+                                                                                    </span>
+                                                                                    break;
+                                                                                case ReturnStatus.Refunded:
+                                                                                    <span class="badge bg-success me-2">Para İadesi Yapıldı</span>
+                                                                                    <span class="text-muted d-block d-md-inline mt-1">
+                                                                                        Para iadesi hesabınıza yansıtıldı.
+                                                                                    </span>
+                                                                                    break;
+                                                                            }
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            }
+
+                                                        }
+                                                    }
                                             }
                                             else
                                             {
@@ -354,6 +442,79 @@
                         }
                     </div>
 
+
+
+
+
+                    <!-- Returns Tab -->
+                    <div class="tab-content" id="returns-tab">
+                        <div class="content-header mb-4">
+                            <h2 class="fw-bold">İadelerim</h2>
+                            <p class="text-secondary">Tüm iade taleplerinizi burada görebilirsiniz</p>
+                        </div>
+
+                        @* İade talebini olan ürünler *@
+                        @if (Model.Orders != null && Model.Orders.Any(o => o.OrderItems.Any(i => i.ReturnRequest != null)))
+                        {
+                            <div class="returns-container">
+                                @foreach (var order in Model.Orders)
+                                {
+                                    var returnItems = order.OrderItems?.Where(x => x.ReturnRequest != null).ToList();
+                                    if (returnItems != null && returnItems.Any())
+                                    {
+                                        foreach (var item in returnItems)
+                                        {
+                                            <div class="return-card shadow rounded p-4 mb-4 bg-white border">
+                                                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap">
+                                                    <div>
+                                                        <strong>Ürün:</strong> @item.Product?.Name<br />
+                                                        <small>Sipariş Tarihi: @order.OrderDate.ToString("dd MMMM yyyy - HH:mm")</small>
+                                                    </div>
+
+                                                    <span class="badge
+                                                @(item.ReturnRequest.Status == ReturnStatus.Pending ? "bg-secondary" :
+                                                                                            item.ReturnRequest.Status == ReturnStatus.Approved ? "bg-success" :
+                                                                                            item.ReturnRequest.Status == ReturnStatus.Rejected ? "bg-danger" :
+                                                                                            item.ReturnRequest.Status == ReturnStatus.InShipping ? "bg-info" :
+                                                                                            item.ReturnRequest.Status == ReturnStatus.Received ? "bg-primary" :
+                                                                                            item.ReturnRequest.Status == ReturnStatus.Refunded ? "bg-success" :
+                                                                                            "bg-dark") fs-6 py-2 px-3 rounded-pill text-uppercase">
+                                                        @(item.ReturnRequest.Status == ReturnStatus.Pending ? "İade Talebi Oluşturuldu" :
+                                                                                                item.ReturnRequest.Status == ReturnStatus.Approved ? "İade Onaylandı" :
+                                                                                                item.ReturnRequest.Status == ReturnStatus.Rejected ? "İade Reddedildi" :
+                                                                                                item.ReturnRequest.Status == ReturnStatus.InShipping ? "Kargoya Verildi" :
+                                                                                                item.ReturnRequest.Status == ReturnStatus.Received ? "Ürün Alındı" :
+                                                                                                item.ReturnRequest.Status == ReturnStatus.Refunded ? "Para İadesi Yapıldı" :
+                                                                                                "Bilinmiyor")
+                                    </span>
+                                </div>
+
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <img src="@item.Product!.FirstPhotoUrl"
+                                                         alt="@item.Product!.Name"
+                                                         class="img-thumbnail me-3 rounded"
+                                                         style="width: 60px; height: 60px; object-fit: cover;" />
+                                                    <div>
+                                                        <strong>@item.Product?.Name</strong><br />
+                                                        <small>@item.Quantity adet × @item.ProductPrice.ToString("N2") ₺</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                                        }
+                                    }
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            @* Eğer hiç iade yoksa gösterilecek estetik UI *@
+                            <div class="d-flex flex-column align-items-center justify-content-center text-center py-5" style="min-height: 300px;">
+                                <i class="fas fa-undo fa-4x mb-3 text-muted"></i>
+                                <h3 class="fw-bold mb-2">Henüz iade talebiniz yok</h3>
+                                <p class="text-secondary mb-4">İade talebi oluşturmak için siparişlerinizi kontrol edin.</p>
+                            </div>
+                        }
+                    </div>
 
 
 
@@ -478,7 +639,9 @@
                                 <!-- Addresses will be populated here via JavaScript -->
                             </div>
                         </div>
-                    </div><!-- Settings Tab -->
+                    </div>
+
+                    <!-- Settings Tab -->
                     <div class="tab-content" id="settings-tab">
                         <div class="content-header">
                             <h2>Hesap Ayarları</h2>
@@ -530,9 +693,6 @@
         </div>
     </div>
 </div>
-
-<!-- Alert Messages -->
-<div id="alert-container"></div>
 
 <!-- Add/Edit Address Modal -->
 <div class="modal fade" id="addressModal" tabindex="-1" aria-labelledby="addressModalLabel" aria-hidden="true">
@@ -680,7 +840,85 @@
     </div>
 </div>
 
+
+
+
+
+
+<!--İade Oluşturma Modalı-->
+<div class="modal fade" id="returnModal" tabindex="-1" aria-labelledby="returnModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="CreateReturn">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="returnModalLabel">İade Talebi Oluştur</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="OrderItemId" name="OrderItemId" />
+
+                    <div class="mb-3">
+                        <label for="Reason" class="form-label">İade Sebebi</label>
+                        <select class="form-select" id="Reason" name="Reason" required>
+                            <option value="">Seçiniz...</option>
+                            <option value="Beden Uymadi">Beden Uymadı</option>
+                            <option value="Hasarlı / Arızalı">Hasarlı / Arızalı</option>
+                            <option value="Yanlış Ürün Geldi">Yanlış Ürün Gönderildi</option>
+                            <option value="Diğer">Diğer</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="AdditionalNote" class="form-label">Açıklama (Opsiyonel)</label>
+                        <textarea class="form-control" id="AdditionalNote" name="AdditionalNote" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                    <button type="submit" class="btn btn-danger">İade Talebini Gönder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
 @section Scripts {
     <script src="~/js/account-management.js" asp-append-version="true"></script>
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        var returnModal = document.getElementById('returnModal')
+        returnModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget
+            var orderItemId = button.getAttribute('data-orderitemid')
+            var productName = button.getAttribute('data-productname')
+
+            var modalTitle = returnModal.querySelector('.modal-title')
+            modalTitle.textContent = productName + ' için İade Talebi Oluştur'
+
+            var inputOrderItemId = returnModal.querySelector('#OrderItemId')
+            inputOrderItemId.value = orderItemId
+        })
+    </script>
 }
+
+
+<style>
+    /* 990px ve yukarısı için */
+    @@media (min-width: 990px) {
+        .account-management-container
+
+    {
+        margin-top: -50px; /* Yukarıdan 50px boşluk */
+        /* Eğer padding kullanmak istersen: padding-top: 50px; */
+    }
+
+    }
+</style>

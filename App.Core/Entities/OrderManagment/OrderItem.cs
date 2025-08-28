@@ -1,5 +1,6 @@
 ﻿using App.Core.Common.Entities;
 using App.Core.Entities.ProductManagment;
+using App.Core.Entities.ReturnManagment;
 
 namespace App.Core.Entities.OrderManagment
 {
@@ -11,6 +12,8 @@ namespace App.Core.Entities.OrderManagment
         public Product? Product { get; set; }
         public decimal ProductPrice { get; set; }
         public int Quantity { get; set; }
+
         public int? SelectedProductAttributeOptionId { get; set; } = new();
+        public ReturnRequest? ReturnRequest { get; set; }
     }
 }    

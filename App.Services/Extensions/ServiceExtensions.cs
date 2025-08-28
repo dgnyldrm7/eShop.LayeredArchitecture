@@ -1,27 +1,29 @@
-﻿using App.Core.Interfaces.Services.OrderManagement;
+﻿using App.Core.Interfaces.Services;
+using App.Core.Interfaces.Services.Attributes;
+using App.Core.Interfaces.Services.Email;
+using App.Core.Interfaces.Services.OrderManagement;
 using App.Core.Interfaces.Services.ProductManagement;
 using App.Core.Interfaces.Services.PromotionManagement;
+using App.Core.Interfaces.Services.ReturnRequestManagment;
 using App.Core.Interfaces.Services.SellerManagement;
 using App.Core.Interfaces.Services.UserManagement;
-using App.Core.Interfaces.Services.Email;
 using App.Core.Interfaces.UnitOfWork;
 using App.Core.Settings;
+using App.Infrastructure.User;
 using App.Persistance.UnitOfWork;
+using App.Services.Services;
+using App.Services.Services.Attributes;
+using App.Services.Services.Email;
 using App.Services.Services.Order;
 using App.Services.Services.Product;
 using App.Services.Services.Promotion;
+using App.Services.Services.ReturnReq;
 using App.Services.Services.Seller;
 using App.Services.Services.User;
-using App.Services.Services.Email;
 using App.Services.Validations.User;
 using FluentValidation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
-using App.Infrastructure.User;
-using App.Core.Interfaces.Services.Attributes;
-using App.Services.Services.Attributes;
-using App.Services.Services;
-using App.Core.Interfaces.Services;
 
 namespace App.Services.Extensions
 {
@@ -83,6 +85,9 @@ namespace App.Services.Extensions
 
 
             builder.Services.AddScoped<IExternalConstant, ExternalConstantService>();
+
+            //ReturnRequest Service
+            builder.Services.AddScoped<IReturnRequestService, ReturnRequestService>();
 
 
         }
