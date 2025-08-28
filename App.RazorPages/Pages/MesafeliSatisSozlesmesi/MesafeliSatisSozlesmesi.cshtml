@@ -1,0 +1,93 @@
+﻿@page "/mesafeli-satis-sozlesmesi"
+@model App.RazorPages.Pages.MesafeliSatisSozlesmesi.MesafeliSatisSozlesmesiModel
+@{
+    ViewData["Title"] = "Mesafeli Satış Sözleşmesi";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-md-12">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+                <h1 class="mb-4 text-center">@ViewData["Title"]</h1>
+                <p>
+                    İşbu Mesafeli Satış Sözleşmesi (“Sözleşme”), aşağıda bilgileri yer alan taraflar arasında
+                    <strong>6502 sayılı Tüketicinin Korunması Hakkında Kanun</strong> ve
+                    <strong>Mesafeli Sözleşmeler Yönetmeliği</strong> hükümleri çerçevesinde
+                    elektronik ortamda kurulmuştur.
+                </p>
+
+                <h4 class="mt-4">1. Taraflar</h4>
+                <p>
+                    <strong>Satıcı (Hizmet Sağlayıcı):</strong><br />
+                    Unvan: Morlido<br />
+                    Adres: İstanbul Bağcılar, İstoç; 2450. Sokak No 17 Emsa Bilişim Teknoloji Telekomünikasyon Sanayi ve Ticaret Limited Şirketi, Türkiye<br />
+                    Telefon: +90 (533) 130 63 09<br />
+                    E-posta: <a href="mailto:destek@morlido.com">destek@morlido.com</a><br />
+                </p>
+                <p>
+                    <strong>Alıcı (Tüketici):</strong><br />
+                    Müşteri tarafından sistemde beyan edilen ad, soyad, adres, iletişim bilgileri esas alınır.
+                </p>
+
+                <h4 class="mt-4">2. Sözleşmenin Konusu</h4>
+                <p>
+                    İşbu Sözleşme, Alıcı’nın www.morlido.com internet sitesi üzerinden elektronik ortamda siparişini verdiği ürün/hizmetin
+                    nitelikleri, satış fiyatı, teslimi ve tarafların hak ve yükümlülüklerinin düzenlenmesini konu edinmektedir.
+                </p>
+
+                <h4 class="mt-4">3. Ürün ve Hizmet Bilgileri</h4>
+                <p>
+                    Ürün/Hizmetin adı, temel nitelikleri, vergiler dâhil satış fiyatı ve ödeme şekli, Alıcı tarafından seçilen ürün sayfasında ve
+                    siparişin onaylandığı ekranda yer almaktadır. Bu bilgiler, Alıcı tarafından elektronik ortamda teyit edilmeden sipariş tamamlanmaz.
+                </p>
+
+                <h4 class="mt-4">4. Teslimat Koşulları</h4>
+                <ul>
+                    <li>Ürün, Alıcı tarafından belirtilen adrese ve kişiye teslim edilir.</li>
+                    <li>Stok durumuna göre ürünler, siparişin onaylanmasından itibaren en geç 30 gün içinde teslim edilir.</li>
+                    <li>Kargo ücreti, aksi belirtilmediği sürece Alıcı tarafından karşılanır ve sipariş sırasında beyan edilir.</li>
+                </ul>
+
+                <h4 class="mt-4">5. Cayma Hakkı</h4>
+                <p>
+                    Alıcı, ürünü teslim aldığı tarihten itibaren 14 (ondört) gün içinde herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin
+                    sözleşmeden cayma hakkına sahiptir. Cayma hakkının kullanılması için bu süre içinde Satıcı’ya yazılı olarak veya kalıcı veri saklayıcısı ile bildirim yapılması yeterlidir.
+                </p>
+                <p><strong>Cayma hakkı kullanılamayacak ürünler:</strong></p>
+                <ul>
+                    <li>Alıcının özel talepleri doğrultusunda üretilen veya kişiselleştirilen ürünler</li>
+                    <li>Hijyen açısından iadesi uygun olmayan ürünler (kozmetik, iç giyim, kulaklık vb.)</li>
+                    <li>Hızlı bozulan veya son kullanma tarihi geçen ürünler</li>
+                </ul>
+
+                <h4 class="mt-4">6. Cayma Hakkının Kullanılması ve İade</h4>
+                <ul>
+                    <li>Alıcı, cayma hakkını kullanmak istediğinde ürünü iade formu ile birlikte Satıcı’ya göndermelidir.</li>
+                    <li>İade kargo ücreti, ürün ayıplı olmadığı sürece Alıcı tarafından karşılanır.</li>
+                    <li>Satıcı, iade edilen ürünün kendisine ulaşmasından itibaren 14 gün içinde ürün bedelini Alıcı’ya iade eder.</li>
+                </ul>
+
+                <h4 class="mt-4">7. Alıcının Yükümlülükleri</h4>
+                <p>
+                    Alıcı, işbu sözleşmede belirtilen ödeme yükümlülüğünü yerine getirmekle sorumludur.
+                    Ayrıca sipariş sırasında verdiği bilgilerin doğruluğundan sorumludur.
+                </p>
+
+                <h4 class="mt-4">8. Uyuşmazlıkların Çözümü</h4>
+                <p>
+                    İşbu Sözleşmeden doğabilecek uyuşmazlıklarda, Gümrük ve Ticaret Bakanlığı’nca ilan edilen parasal sınırlar dahilinde
+                    Alıcı’nın yerleşim yerinin bulunduğu veya işlemin yapıldığı yerdeki Tüketici Hakem Heyetleri; belirtilen sınırların üstünde kalan
+                    uyuşmazlıklarda ise Tüketici Mahkemeleri yetkilidir.
+                </p>
+
+                <h4 class="mt-4">9. Yürürlük</h4>
+                <p>
+                    Alıcı, www.morlido.com üzerinden verdiği siparişe ilişkin ödeme işlemini tamamladığında, işbu sözleşmenin tüm koşullarını kabul etmiş sayılır.
+                </p>
+                <p>
+                    İşbu sözleşme elektronik ortamda düzenlenmiştir ve taraflarca karşılıklı olarak kabul edilmiştir.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

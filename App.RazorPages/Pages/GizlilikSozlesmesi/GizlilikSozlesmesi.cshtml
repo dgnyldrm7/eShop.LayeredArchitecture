@@ -1,0 +1,102 @@
+﻿@page "/gizlilik-sozlesmesi"
+@model App.RazorPages.Pages.GizlilikSozlesmesi.GizlilikSozlesmesiModel
+@{
+    ViewData["Title"] = "Gizlilik Sözleşmesi";
+}
+
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-md-12">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+                <h1 class="mb-4 text-center">@ViewData["Title"]</h1>
+                <p>
+                    Morlido olarak, ziyaretçilerimizin ve müşterilerimizin gizliliğini korumayı ilke edinmiş bulunmaktayız.
+                    Bu Gizlilik Sözleşmesi, <strong>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK)</strong>,
+                    <strong>Elektronik Ticaretin Düzenlenmesi Hakkında Kanun</strong> ve ilgili mevzuata uygun olarak hazırlanmıştır.
+                    Web sitemizi ziyaret eden, hizmetlerimizden yararlanan veya bizimle iletişime geçen tüm kullanıcılar bu sözleşmede belirtilen koşulları kabul etmiş sayılır.
+                </p>
+
+                <h4 class="mt-4">1. Toplanan Bilgiler</h4>
+                <p>
+                    Web sitemiz ve mobil uygulamalarımız aracılığıyla aşağıdaki kişisel veriler toplanabilmektedir:
+                </p>
+                <ul>
+                    <li>Kimlik Bilgileri (Ad, Soyad, T.C. Kimlik Numarası vb.)</li>
+                    <li>İletişim Bilgileri (Adres, Telefon Numarası, E-Posta)</li>
+                    <li>Ödeme ve Faturalama Bilgileri (Banka bilgileri, fatura adresi)</li>
+                    <li>Sipariş Geçmişi ve Alışveriş Tercihleri</li>
+                    <li>Siteye giriş-çıkış zamanları, IP adresi ve tarayıcı bilgileri</li>
+                    <li>Çerezler (Cookies) aracılığıyla toplanan kullanım verileri</li>
+                </ul>
+
+                <h4 class="mt-4">2. Kişisel Verilerin Kullanım Amaçları</h4>
+                <p>Kişisel verileriniz aşağıdaki amaçlarla kullanılmaktadır:</p>
+                <ul>
+                    <li>Sipariş süreçlerinin alınması, işlenmesi ve teslim edilmesi</li>
+                    <li>Ürün ve hizmetlerin geliştirilmesi, müşteri memnuniyetinin artırılması</li>
+                    <li>Müşteri destek hizmetlerinin sağlanması</li>
+                    <li>Kampanya, promosyon ve reklam faaliyetlerinin yürütülmesi (açık rızanız doğrultusunda)</li>
+                    <li>Yasal yükümlülüklerin yerine getirilmesi ve yetkili kurum taleplerinin karşılanması</li>
+                    <li>Sahtecilik, dolandırıcılık ve kötüye kullanımın önlenmesi</li>
+                    <li>Kullanıcı deneyiminin kişiselleştirilmesi ve site performansının iyileştirilmesi</li>
+                </ul>
+
+                <h4 class="mt-4">3. Bilgilerin Üçüncü Kişilerle Paylaşımı</h4>
+                <p>
+                    Morlido, kullanıcılarına ait bilgileri hiçbir şekilde üçüncü kişilerle ticari amaçlarla paylaşmaz.
+                    Ancak aşağıdaki durumlarda verileriniz sınırlı olarak paylaşılabilir:
+                </p>
+                <ul>
+                    <li>Kargo şirketleri ve lojistik iş ortakları (siparişlerin teslimi için)</li>
+                    <li>Ödeme hizmet sağlayıcıları ve bankalar (ödeme işlemlerinin gerçekleştirilmesi için)</li>
+                    <li>Yetkili kamu kurum ve kuruluşları (yasal zorunluluklar doğrultusunda)</li>
+                    <li>BT hizmeti sağlayıcıları (sistem barındırma, bakım ve güvenlik amaçlı)</li>
+                </ul>
+
+                <h4 class="mt-4">4. Çerezler (Cookies) ve Benzeri Teknolojiler</h4>
+                <p>
+                    Web sitemizde kullanıcı deneyimini geliştirmek, site kullanımını analiz etmek ve size özel kampanyalar sunmak amacıyla çerezler kullanılmaktadır.
+                    Çerezler aracılığıyla elde edilen bilgiler kişisel verilerinizle eşleştirilmez.
+                    Dilerseniz tarayıcı ayarlarınızdan çerezleri reddedebilir veya silebilirsiniz.
+                </p>
+
+                <h4 class="mt-4">5. Veri Güvenliği</h4>
+                <p>
+                    Morlido, kişisel verilerinizi yetkisiz erişim, değiştirilme, ifşa veya kayıp risklerine karşı korumak için
+                    gerekli tüm teknik ve idari tedbirleri almaktadır.
+                    Verileriniz SSL sertifikası ile korunmakta olup, ödeme işlemlerinde uluslararası güvenlik standartları (PCI DSS vb.) uygulanmaktadır.
+                </p>
+
+                <h4 class="mt-4">6. Kullanıcı Hakları</h4>
+                <p>
+                    KVKK kapsamında aşağıdaki haklara sahipsiniz:
+                </p>
+                <ul>
+                    <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme</li>
+                    <li>İşlenmişse buna ilişkin bilgi talep etme</li>
+                    <li>Amacına uygun kullanılıp kullanılmadığını öğrenme</li>
+                    <li>Eksik veya yanlış işlenmiş verilerin düzeltilmesini isteme</li>
+                    <li>Kanuni süreler içerisinde verilerin silinmesini veya yok edilmesini talep etme</li>
+                    <li>İşlemenin yalnızca otomatik sistemler ile analiz edilmesi sonucu aleyhinize bir sonucun ortaya çıkmasına itiraz etme</li>
+                    <li>Zarar uğramanız halinde tazminat talep etme</li>
+                </ul>
+
+                <h4 class="mt-4">7. Saklama Süresi</h4>
+                <p>
+                    Kişisel verileriniz, ilgili mevzuatta öngörülen süreler boyunca veya işleme amaçlarının gerektirdiği süre kadar saklanmaktadır.
+                    Süre sonunda verileriniz güvenli bir şekilde silinir veya anonim hale getirilir.
+                </p>
+
+                <h4 class="mt-4">8. İletişim</h4>
+                <p>
+                    Gizlilik politikamız hakkında her türlü soru, görüş ve talepleriniz için bizimle iletişime geçebilirsiniz: <br />
+                    <strong>Morlido Müşteri Hizmetleri</strong> <br />
+                    E-posta: <a href="mailto:destek@morlido.com">destek@morlido.com</a> <br />
+                    Telefon: +90 (533) 130 63 09 <br />
+                    Adres: İstanbul Bağcılar, İstoç; 2450. Sokak No 17 Emsa Bilişim Teknoloji Telekomünikasyon Sanayi ve Ticaret Limited Şirketi, Türkiye
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
