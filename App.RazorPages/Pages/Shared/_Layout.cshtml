@@ -43,6 +43,7 @@
 
 
 
+
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
@@ -106,6 +107,70 @@
 
 
 
+    <div id="cookieBanner" class="cookie-banner position-fixed bottom-0 end-0 p-3 rounded shadow" style="display:none; max-width:360px; z-index:1100;">
+        <div class="d-flex flex-column">
+            <h6 class="mb-2 text-white fw-bold">Çerez Politikası</h6>
+            <p class="mb-3 text-white-50 small">
+                Morlido.com, hizmetlerimizi güvenli ve etkin bir şekilde sunabilmek, kullanıcı deneyimini geliştirmek ve
+                kişiselleştirilmiş içerik sağlamak amacıyla çerezler (cookies) kullanmaktadır.
+                Çerezler, sadece gerekli bilgileri toplamakta ve üçüncü taraflarla paylaşılmamaktadır.
+                Siteyi kullanmaya devam ederek çerez kullanımını kabul etmiş olursunuz.
+            </p>
+            <button id="acceptCookiesBtn" class="btn btn-light btn-sm fw-bold align-self-end">Kabul Ediyorum</button>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const banner = document.getElementById('cookieBanner');
+            const acceptBtn = document.getElementById('acceptCookiesBtn');
+
+            // Çerez kontrolü
+            if (!document.cookie.split('; ').find(row => row.startsWith('cookiesAccepted='))) {
+                banner.style.display = 'block';
+                setTimeout(()=> banner.classList.add('show'), 50); // animasyonlu giriş
+            }
+
+            acceptBtn.addEventListener('click', function () {
+                const d = new Date();
+                d.setFullYear(d.getFullYear() + 1);
+                document.cookie = "cookiesAccepted=true; expires=" + d.toUTCString() + "; path=/; SameSite=Lax";
+
+                banner.classList.remove('show');
+                setTimeout(()=> banner.style.display='none', 300); // animasyon sonrası gizle
+            });
+        });
+    </script>
+
+
+
+    <style>
+        .cookie-banner {
+            background-color: rgba(0,0,0,0.85); /* Sert siyah, hafif saydam */
+            backdrop-filter: blur(5px); /* Hafif flu arka plan efekti */
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            transform: translateY(20px);
+            opacity: 0;
+        }
+
+            .cookie-banner.show {
+                transform: translateY(0);
+                opacity: 1;
+            }
+
+        #acceptCookiesBtn {
+            transition: all 0.2s ease;
+        }
+
+            #acceptCookiesBtn:hover {
+                background-color: #6c757d; /* Orta gri renk hover */
+                color: #fff; /* Yazıyı beyaz yaparak okunabilirliği koru */
+            }
+
+    </style>
 
 
 
@@ -283,3 +348,5 @@
 
 
 </style>
+
+
