@@ -306,15 +306,13 @@
 <!-- Banner! -->
 @if (Model.End != null && Model.End!.IsActive)
 {
-    <div id="top-banner">
-        <a class="top-banner-container" href="@Model.End.Link">
-            <img class="top-banner-image"
-                 alt="Kampanya Banner"
-                 src="/siteimage/@Model.End!.ImageUrl">
-        </a>
+    <div id="top-banner" class="top-banner-container">
+        <img class="top-banner-image"
+             alt="Kampanya Banner"
+             src="/siteimage/@Model.End!.ImageUrl">
     </div>
-
 }
+
 
 
 
