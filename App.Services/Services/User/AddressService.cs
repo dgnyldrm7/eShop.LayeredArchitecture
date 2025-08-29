@@ -6,11 +6,6 @@ using App.Core.Interfaces.UnitOfWork;
 using App.Core.Result;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace App.Services.Services.User
 {
@@ -31,7 +26,9 @@ namespace App.Services.Services.User
             _logger = logger;
             _unitOfWork = unitOfWork;
             _userManager = userManager;
-        }        public async Task<ServiceResult<IEnumerable<AddressDto>>> GetUserAddressesAsync(string userId)
+        }        
+
+        public async Task<ServiceResult<IEnumerable<AddressDto>>> GetUserAddressesAsync(string userId)
         {
             try
             {
@@ -68,7 +65,9 @@ namespace App.Services.Services.User
                 _logger.LogError(ex, "Kullanıcı adresleri getirilirken hata oluştu");
                 return ServiceResult<IEnumerable<AddressDto>>.FailResult("Adresler getirilirken bir hata oluştu.");
             }
-        }        public async Task<ServiceResult<AddressDto>> GetAddressByIdAsync(int id)
+        }        
+        
+        public async Task<ServiceResult<AddressDto>> GetAddressByIdAsync(int id)
         {
             try
             {

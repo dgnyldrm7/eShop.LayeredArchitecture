@@ -1,5 +1,6 @@
 using App.Core.DTOs;
 using App.Core.DTOs.Order;
+using App.Core.DTOs.User;
 using App.Core.Entities.PromotionManagment;
 using App.Core.Interfaces.Services.OrderManagement;
 using App.Core.Interfaces.Services.PromotionManagement;
@@ -20,6 +21,7 @@ namespace App.RazorPages.Pages
         private readonly UserService _userService;
         private readonly IOrderSummary orderSummary;
         private readonly IAllCouponService allCouponService;
+        private readonly IAddressService addressService;
 
         public CheckoutModel(
             IyzicoService iyzicoService,
@@ -27,7 +29,8 @@ namespace App.RazorPages.Pages
             ICartService cartService,
             UserService userService,
             IOrderSummary orderSummary,
-            IAllCouponService allCouponService)
+            IAllCouponService allCouponService,
+            IAddressService addressService)
         {
             _iyzicoService = iyzicoService;
             _generalPayment = generalPayment;
@@ -35,6 +38,7 @@ namespace App.RazorPages.Pages
             _userService = userService;
             this.orderSummary = orderSummary;
             this.allCouponService = allCouponService;
+            this.addressService = addressService;
         }
 
         public List<OrderSummaryDto> Items { get; set; } = new();
@@ -66,6 +70,9 @@ namespace App.RazorPages.Pages
         public string? CouponMessage { get; set; }
 
 
+        public List<AddressDto> SavedAddresses { get; set; } = new();
+
+
         public async Task<IActionResult> OnGetAsync()
         {
             var user = await _userService.GetCurrentUserAsync();
@@ -84,6 +91,11 @@ namespace App.RazorPages.Pages
 
             Subtotal = Items.Sum(x => x.TotalPrice);
             TotalPrice = Subtotal - DiscountAmount;
+
+            // Kullanýcýnýn kayýtlý adreslerini çek
+            var addressResult = await addressService.GetUserAddressesAsync(user.Id);
+            if (addressResult.isSuccess && addressResult.Data != null)
+                SavedAddresses = addressResult.Data.ToList();
 
             return Page();
         }
