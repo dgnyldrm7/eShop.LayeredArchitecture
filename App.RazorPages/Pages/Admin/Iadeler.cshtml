@@ -1,0 +1,219 @@
+﻿@page "/admin/iadeler"
+@model App.RazorPages.Pages.Admin.IadelerModel
+@{
+    ViewData["Title"] = "İade Yönetimi";
+    var pendingCount = Model.ReturnRequests.Count(r => r.Status == App.Core.Enums.ReturnStatus.Pending);
+    var approvedCount = Model.ReturnRequests.Count(r => r.Status == App.Core.Enums.ReturnStatus.Approved);
+    var rejectedCount = Model.ReturnRequests.Count(r => r.Status == App.Core.Enums.ReturnStatus.Rejected);
+    var shippingCount = Model.ReturnRequests.Count(r => r.Status == App.Core.Enums.ReturnStatus.InShipping);
+    var receivedCount = Model.ReturnRequests.Count(r => r.Status == App.Core.Enums.ReturnStatus.Received);
+    var refundedCount = Model.ReturnRequests.Count(r => r.Status == App.Core.Enums.ReturnStatus.Refunded);
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+        <h2 class="fw-bold text-dark">📦 İade Yönetimi</h2>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-2">
+            <div class="card shadow-sm border-0 text-center p-3">
+                <span class="fw-bold text-warning">@pendingCount</span>
+                <small class="text-muted">Beklemede</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card shadow-sm border-0 text-center p-3">
+                <span class="fw-bold text-success">@approvedCount</span>
+                <small class="text-muted">Onaylandı</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card shadow-sm border-0 text-center p-3">
+                <span class="fw-bold text-danger">@rejectedCount</span>
+                <small class="text-muted">Reddedildi</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card shadow-sm border-0 text-center p-3">
+                <span class="fw-bold text-primary">@shippingCount</span>
+                <small class="text-muted">Kargoda</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card shadow-sm border-0 text-center p-3">
+                <span class="fw-bold text-secondary">@receivedCount</span>
+                <small class="text-muted">Teslim Alındı</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card shadow-sm border-0 text-center p-3">
+                <span class="fw-bold text-purple">@refundedCount</span>
+                <small class="text-muted">İade Edildi</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    @if (Model.ReturnRequests.Any())
+    {
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table align-middle table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Müşteri</th>
+                        <th>Ürün</th>
+                        <th>Not</th>
+                        <th>İade Sebebi</th>
+                        <th>Tarih</th>
+                        <th>Durum</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var request in Model.ReturnRequests)
+                    {
+                        <tr>
+                            <td>@request.AppUser!.Email</td>
+                            <td>@request.OrderItem!.Product!.Name</td>
+                            <td>@request.AdminNote</td>
+                            <td>@request.Reason</td>
+                            <td>@request.RequestDate.ToString("dd.MM.yyyy")</td>
+                            <td>
+                                <span class="badge status-badge @(request.Status switch
+                                      {
+                                          App.Core.Enums.ReturnStatus.Pending => "bg-pending",
+                                          App.Core.Enums.ReturnStatus.Approved => "bg-approved",
+                                          App.Core.Enums.ReturnStatus.Rejected => "bg-rejected",
+                                          App.Core.Enums.ReturnStatus.InShipping => "bg-shipping",
+                                          App.Core.Enums.ReturnStatus.Received => "bg-received",
+                                          App.Core.Enums.ReturnStatus.Refunded => "bg-refunded",
+                                          _ => "bg-secondary"
+                                      })">
+                                    @Model.GetReturnStatusText(request.Status)
+                                </span>
+                            </td>
+
+                            <td class="text-end">
+                                @if (request.Status == App.Core.Enums.ReturnStatus.Pending)
+                                {
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-primary dropdown-toggle" type="button" id="actionDropdown@request.Id" data-bs-toggle="dropdown" aria-expanded="false">
+                                            İşlem Seçin
+                                        </button>
+                                        <ul class="dropdown-menu" aria-labelledby="actionDropdown@request.Id">
+                                            <li>
+                                                <form method="post" asp-page-handler="Approve" asp-route-id="@request.Id">
+                                                    <button type="submit" class="dropdown-item">
+                                                        <i class="bi bi-check-circle text-success"></i> Onayla
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            <li>
+                                                <form method="post" asp-page-handler="Reject" asp-route-id="@request.Id">
+                                                    <button type="submit" class="dropdown-item">
+                                                        <i class="bi bi-x-circle text-danger"></i> Reddedildi
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            <li>
+                                                <form method="post" asp-page-handler="InShipping" asp-route-id="@request.Id">
+                                                    <button type="submit" class="dropdown-item">
+                                                        <i class="bi bi-check-circle text-success"></i> Kargoda
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            <li>
+                                                <form method="post" asp-page-handler="Received" asp-route-id="@request.Id">
+                                                    <button type="submit" class="dropdown-item">
+                                                        <i class="bi bi-check-circle text-success"></i> İncelemede
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            <li>
+                                                <form method="post" asp-page-handler="Refunded" asp-route-id="@request.Id">
+                                                    <button type="submit" class="dropdown-item">
+                                                        <i class="bi bi-check-circle text-success"></i> Para İadesi
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">@Model.GetReturnStatusText(request.Status)</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-light border text-center p-4 shadow-sm">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="mt-2 text-muted">Henüz iade talebi bulunmamaktadır.</p>
+        </div>
+    }
+</div>
+
+<style>
+    .bg-purple {
+        background-color: #6f42c1 !important;
+    }
+    @@media (max-width: 768px) {
+        h2
+
+    {
+        font-size: 1.25rem;
+    }
+
+    .card span {
+        font-size: 1.2rem;
+    }
+
+    .table {
+        font-size: 0.85rem;
+    }
+
+    }
+
+    .status-badge {
+        color: #fff !important;
+        padding: 0.5em 0.75em;
+        font-size: 0.85rem;
+        border-radius: 0.5rem;
+    }
+
+    .bg-pending {
+        background-color: #f39c12 !important;
+    }
+
+    .bg-approved {
+        background-color: #28a745 !important;
+    }
+
+    .bg-rejected {
+        background-color: #e74c3c !important;
+    }
+
+    .bg-shipping {
+        background-color: #3498db !important;
+    }
+
+    .bg-received {
+        background-color: #6c757d !important;
+    }
+
+    .bg-refunded {
+        background-color: #8e44ad !important;
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>

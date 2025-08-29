@@ -42,7 +42,12 @@ namespace App.Services.Services.ReturnReq
 
         public async Task<IEnumerable<ReturnRequest>> GetAllReturnRequestsAsync()
         {
-            return await genericRepository.GetAllAsync();
+
+            return await (await genericRepository.GetQueryable())
+                .Include(x => x.AppUser)
+                .Include(x => x.OrderItem)
+                    .ThenInclude(x => x.Product)
+                .ToListAsync();
         }
 
         public async Task<ReturnRequest?> GetReturnRequestByIdAsync(int id)
