@@ -22,6 +22,7 @@ namespace App.RazorPages.Pages
         private readonly IOrderSummary orderSummary;
         private readonly IAllCouponService allCouponService;
         private readonly IAddressService addressService;
+        private readonly ILogger<CheckoutModel> logger;
 
         public CheckoutModel(
             IyzicoService iyzicoService,
@@ -30,7 +31,8 @@ namespace App.RazorPages.Pages
             UserService userService,
             IOrderSummary orderSummary,
             IAllCouponService allCouponService,
-            IAddressService addressService)
+            IAddressService addressService,
+            ILogger<CheckoutModel> logger)
         {
             _iyzicoService = iyzicoService;
             _generalPayment = generalPayment;
@@ -39,6 +41,7 @@ namespace App.RazorPages.Pages
             this.orderSummary = orderSummary;
             this.allCouponService = allCouponService;
             this.addressService = addressService;
+            this.logger = logger;
         }
 
         public List<OrderSummaryDto> Items { get; set; } = new();
@@ -68,6 +71,7 @@ namespace App.RazorPages.Pages
         public bool IsCouponValid { get; set; }
 
         public string? CouponMessage { get; set; }
+
 
 
         public List<AddressDto> SavedAddresses { get; set; } = new();
@@ -117,6 +121,9 @@ namespace App.RazorPages.Pages
                         CouponMessage = "Kullanýcý bulunamadý.";
                         DiscountAmount = 0;
                         TotalPrice = Subtotal;
+
+                        await LoadSavedAddressesAsync(); // adresleri tekrar yükle
+
                         return Page();
                     }
 
@@ -147,6 +154,7 @@ namespace App.RazorPages.Pages
                         }
                     }
                     TotalPrice = Subtotal - DiscountAmount;
+                    await LoadSavedAddressesAsync(); // adresleri tekrar yükle
                     return Page();
 
                 case "removeCoupon":
@@ -154,32 +162,47 @@ namespace App.RazorPages.Pages
                     CouponCode = null;
                     DiscountAmount = 0;
                     TotalPrice = Subtotal;
+                    await LoadSavedAddressesAsync(); // adresleri tekrar yükle
                     return Page();
 
                 case "pay":
                     if (!ModelState.IsValid)
                     {
-                        // Form validasyon hatalarý
                         TotalPrice = Subtotal - DiscountAmount;
+
+                        // Adresleri tekrar yükle
+                        var userForAddresses = await _userService.GetCurrentUserAsync();
+                        if (userForAddresses != null)
+                        {
+                            var addrResult = await addressService.GetUserAddressesAsync(userForAddresses.Id);
+                            if (addrResult.isSuccess && addrResult.Data != null)
+                                SavedAddresses = addrResult.Data.ToList();
+                        }
+
+                        logger.LogInformation("Model tam dolmadý!");
+
                         return Page();
                     }
 
-                    var user = await _userService.GetCurrentUserAsync();
-
-                    if (user == null)
+                    var userPay = await _userService.GetCurrentUserAsync();
+                    if (userPay == null)
                     {
                         TempData["PaymentError"] = "Kullanýcý bulunamadý.";
                         return RedirectToPage("/Account/Login");
                     }
 
-                    // Kupon indirimli fiyat korunuyor çünkü hidden input’tan geliyor
+                    // Adresleri tekrar yükle
+                    var addressResultPay = await addressService.GetUserAddressesAsync(userPay.Id);
+                    if (addressResultPay.isSuccess && addressResultPay.Data != null)
+                        SavedAddresses = addressResultPay.Data.ToList();
+
                     TotalPrice = Subtotal - DiscountAmount;
 
                     var result = await _iyzicoService.MakeTestPayment();
-
                     PaymentResult.Status = result.Status;
                     PaymentResult.ConversationId = result.ConversationId;
                     PaymentResult.ErrorMessage = result.ErrorMessage;
+
 
                     if (result.Status == "success")
                     {
@@ -188,7 +211,7 @@ namespace App.RazorPages.Pages
                         //Kuponu burada tüketelim..
                         if (!string.IsNullOrEmpty(CouponCode))
                         {
-                            var readyCoupon = await allCouponService.ConsumeCouponForCustomer(CouponCode, user.Id);
+                            var readyCoupon = await allCouponService.ConsumeCouponForCustomer(CouponCode, userPay.Id);
 
                             if (readyCoupon?.isSuccess == true && readyCoupon.Data is Coupon coupon)
                             {
@@ -196,7 +219,7 @@ namespace App.RazorPages.Pages
                                 coupon.UsedCount++;
 
                                 // Kullanýcýya atanmýþsa iþaretle
-                                var userCoupon = coupon.UserCoupons?.FirstOrDefault(x => x.UserId == user.Id && !x.IsUsed);
+                                var userCoupon = coupon.UserCoupons?.FirstOrDefault(x => x.UserId == userPay.Id && !x.IsUsed);
 
                                 if (userCoupon != null)
                                 {                                    
@@ -235,6 +258,19 @@ namespace App.RazorPages.Pages
         }
 
 
+        private async Task LoadSavedAddressesAsync()
+        {
+            var user = await _userService.GetCurrentUserAsync();
+            if (user != null)
+            {
+                var result = await addressService.GetUserAddressesAsync(user.Id);
+                if (result.isSuccess && result.Data != null)
+                    SavedAddresses = result.Data.ToList();
+            }
+        }
+
+
+
     }
 
 
@@ -245,4 +281,7 @@ namespace App.RazorPages.Pages
         public string? ConversationId { get; set; }
         public string? ErrorMessage { get; set; }
     }
+
+
+
 }

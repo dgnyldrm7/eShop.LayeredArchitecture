@@ -50,7 +50,7 @@
                 <!-- Shipping Info -->
                 <div class="col-lg-7">
                     <div class="card shadow-sm border-0 rounded-4 p-4 bg-white">
-                        <h5 class="fw-bold mb-3 text-dark">Teslimat Bilgileri</h5>
+                        <h5 class="fw-bold mb-3 text-dark">Teslimat Adresş</h5>
 
                         <!-- Kayıtlı Adreslerim -->
                         <div class="mb-4">
@@ -117,7 +117,11 @@
 
                             <!-- Ülke input -->
                             <div class="col-12">
-                                <select asp-for="ShippingInfo.Country" class="form-control form-control-lg" disabled>
+                                <!-- Hidden input POST için -->
+                                <input type="hidden" asp-for="ShippingInfo.Country" value="Türkiye" />
+
+                                <!-- Görünür select, sadece kullanıcı görebilir -->
+                                <select class="form-control form-control-lg" readonly>
                                     <option value="Türkiye" selected>Türkiye</option>
                                 </select>
                             </div>
@@ -263,26 +267,56 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        document.querySelectorAll('.saved-address-card').forEach(card => {
+                document.querySelectorAll('.saved-address-card').forEach(card => {
             card.addEventListener('click', function () {
+                const receiverName = this.dataset.receivername || '';
+                const firstName = receiverName.split(' ')[0] || '';
+                const lastName = receiverName.split(' ')[1] || '';
+                const city = this.dataset.city;
+                const district = this.dataset.district;
+
                 const inputMap = {
-                    'ShippingInfo.FirstName': this.dataset.receivername.split(' ')[0] || '',
-                    'ShippingInfo.LastName': this.dataset.receivername.split(' ')[1] || '',
+                    'ShippingInfo.FirstName': firstName,
+                    'ShippingInfo.LastName': lastName,
                     'ShippingInfo.Address1': this.dataset.street,
                     'ShippingInfo.Address2': this.dataset.district,
-                    'ShippingInfo.City': this.dataset.city,
-                    'ShippingInfo.State': this.dataset.district,
                     'ShippingInfo.ZipCode': this.dataset.zipcode,
                     'ShippingInfo.Phone': this.dataset.phone,
                     'ShippingInfo.Country': this.dataset.country
                 };
 
+                // Normal inputları doldur
                 for (const selector in inputMap) {
                     const input = document.querySelector(`[name='${selector}']`);
                     if (input) input.value = inputMap[selector];
                 }
+
+                // Şehir dropdown'u seç
+                const citySelect = document.getElementById('citySelect');
+                const districtSelect = document.getElementById('districtSelect');
+
+                if (citySelect) {
+                    citySelect.value = city;
+
+                    // İlçe dropdown'u temizle ve ilgili şehir ilçelerini ekle
+                    districtSelect.innerHTML = '<option value="">İlçe Seçiniz*</option>';
+                    if (city && cityDistrictMap[city]) {
+                        cityDistrictMap[city].forEach(d => {
+                            const option = document.createElement('option');
+                            option.value = d;
+                            option.text = d;
+                            districtSelect.appendChild(option);
+                        });
+                    }
+
+                    // İlçe seçili yap
+                    if (district) {
+                        districtSelect.value = district;
+                    }
+                }
             });
         });
+
     </script>
 
 
@@ -305,7 +339,7 @@
 
         // Türkiye şehir & ilçe verisi
         const cityDistrictMap = {
-            "İstanbul": ["Adalar","Bakırköy","Beşiktaş","Beykoz","Beyoğlu","Çatalca","Esenler","Eyüp","Fatih","Gaziosmanpaşa","Kadıköy","Kartal","Sancaktepe","Sarıyer","Silivri","Şile","Şişli","Üsküdar","Ümraniye","Zeytinburnu"],
+            "İstanbul": ["Esenyurt","Avcılar","Adalar","Bakırköy","Beşiktaş","Beykoz","Beyoğlu","Çatalca","Esenler","Eyüp","Fatih","Gaziosmanpaşa","Kadıköy","Kartal","Sancaktepe","Sarıyer","Silivri","Şile","Şişli","Üsküdar","Ümraniye","Zeytinburnu"],
             "Ankara": ["Altındağ","Ayaş","Bala","Çankaya","Elmadağ","Etimesgut","Gölbaşı","Haymana","Kalecik","Kazan","Keçiören","Kızılcahamam","Mamak","Nallıhan","Polatlı","Pursaklar","Sincan","Şereflikoçhisar","Yenimahalle"],
             "İzmir": ["Aliağa","Balçova","Bayındır","Bayraklı","Bergama","Beydağ","Bornova","Buca","Çiğli","Dikili","Foça","Gaziemir","Güzelbahçe","Karabağlar","Karaburun","Karşıyaka","Kemalpaşa","Kınık","Kiraz","Konak","Menderes","Menemen","Narlıdere","Ödemiş","Selçuk","Tire","Torbalı","Urla"],
             "Adana": ["Aladağ","Ceyhan","Çukurova","Feke","İmamoğlu","Karaisalı","Karataş","Kozan","Pozantı","Saimbeyli","Sarıçam","Seyhan","Tufanbeyli","Yumurtalık","Yüreğir"],

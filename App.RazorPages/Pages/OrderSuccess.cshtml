@@ -9,7 +9,7 @@
 
 @if(Model.IsSuccess)
 {
-    <section class="d-flex justify-content-center align-items-center vh-100 bg-light">
+    <section class="container d-flex justify-content-center align-items-center vh-100 bg-light">
         <div class="card p-5 shadow" style="max-width: 500px; width: 100%; border-radius: 12px;">
             <div class="text-center">
                 <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" fill="none" stroke="green" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="mb-4" viewBox="0 0 24 24">
@@ -27,3 +27,14 @@
         </div>
     </section>
 }
+
+
+<style>
+    @@media (min-width: 990px) {
+    .container
+    {
+        margin-top: -90px;
+    }
+
+    }
+</style>

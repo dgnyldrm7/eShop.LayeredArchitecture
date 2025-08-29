@@ -71,6 +71,15 @@
                                         @GetStatusText(order.Status)
                                     </span>
                                 </li>
+                                 <li>
+                                    <strong>📦 Teslimat Bilgileri:</strong>
+                                    <ul class="list-unstyled ms-3 mb-0">
+                                        <li>📍 Adres: @order.Shipping.Address</li>
+                                        <li>📍 Adres (opsiyonel): @order.Shipping.Address2</li>
+                                        <li>🏙️ Şehir - İlçe: @order.Shipping.City / @order.Shipping.State</li>
+                                        <li>📞 Telefon: @order.Shipping.PhoneNumber</li>
+                                    </ul>
+                                </li>
                             </ul>
 
                             <!-- Durumu Değiştir -->

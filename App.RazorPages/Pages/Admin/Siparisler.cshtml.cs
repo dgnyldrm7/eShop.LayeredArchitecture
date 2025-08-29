@@ -48,6 +48,7 @@ namespace App.RazorPages.Pages.Admin
 
             var orders = await (await orderService.GetOrderQueryAsync())
                .Include(o => o.AppUser)
+               .Include(o => o.Shipping)
                .ToListAsync();
 
             Orders = orders.OrderByDescending(x => x.CreatedAt).ToList();
