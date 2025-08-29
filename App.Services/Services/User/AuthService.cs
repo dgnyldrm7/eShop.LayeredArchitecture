@@ -316,7 +316,8 @@ namespace App.Services.Services.User
                 user.LastName = profileDto.LastName;
                 user.PhoneNumber = profileDto.PhoneNumber;
                 user.BirthDate = profileDto.BirthDate;
-                user.Gender = profileDto.Gender;                user.Address = profileDto.Address;
+                user.Gender = profileDto.Gender;                
+                user.Address = profileDto.Address;
                 user.City = profileDto.City;
                 user.District = profileDto.District;
                 user.PostalCode = profileDto.PostalCode;
