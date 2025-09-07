@@ -4,7 +4,6 @@ using App.Core.Interfaces.Services.ProductManagement;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 
 namespace App.RazorPages.Pages.Admin;
 

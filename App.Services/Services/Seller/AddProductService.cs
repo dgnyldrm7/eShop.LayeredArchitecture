@@ -149,6 +149,8 @@ namespace App.Services.Services.Seller
                     await unitOfWork.SaveChangesAsync();
                 }
 
+
+
                 await unitOfWork.CommitAsync(CancellationToken.None);
 
             }

@@ -202,55 +202,173 @@
 
 
 
-
-
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-   
+
+    
     <script>
-        //Dinamik ekleme silme/Fiyatları!
-                document.addEventListener("click", function (e) {
-            if (e.target.closest(".add-size-price")) {
-                const container = document.getElementById("sizePriceContainer");
-                const index = container.querySelectorAll(".size-price-row").length;
+                document.addEventListener('DOMContentLoaded', function () {
+            const categorySelect = document.getElementById('category-select');
+            const dynamicContainer = document.getElementById('dynamic-attributes');
 
-                const exampleSize = container.dataset.exampleSize || "100x140";
-                const examplePrice = container.dataset.examplePrice || "250.00";
+            // reindex fonksiyonu
+            function reindexMeasurements() {
+                const allRows = document.querySelectorAll('.size-price-row');
+                allRows.forEach((row, idx) => {
+                    const sizeInput = row.querySelector('input.size-input');
+                    const priceInput = row.querySelector('input.price-input');
 
-                const row = document.createElement("div");
-                row.classList.add("input-group", "mb-2", "size-price-row");
-                row.innerHTML = `
-                    <input type="text"
-                           name="AddProductForAdminDto.ProductAttribute.SizePrice[${index}].SizeOptionsRaw"
-                           class="form-control"
-                           placeholder="Örn: ${exampleSize}" />
-                    <input type="number"
-                           name="AddProductForAdminDto.ProductAttribute.SizePrice[${index}].Price"
-                           class="form-control"
-                           placeholder="Fiyat (Örn: ${examplePrice} TL)"
-                           step="0.01" />
-                    <button type="button" class="btn btn-danger remove-size-price">
-                        <i class="bi bi-trash"></i>
-                    </button>
-                `;
-                container.appendChild(row);
-            }
-
-            if (e.target.closest(".remove-size-price")) {
-                const row = e.target.closest(".size-price-row");
-                row.remove();
-
-                const rows = document.querySelectorAll("#sizePriceContainer .size-price-row");
-                rows.forEach((r, i) => {
-                    r.querySelectorAll("input").forEach(input => {
-                        input.name = input.name.replace(/\[\d+\]/, `[${i}]`);
-                    });
+                    if (sizeInput) sizeInput.name = `AddProductForAdminDto.ProductAttribute.SizePrice[${idx}].SizeOptionsRaw`;
+                    if (priceInput) priceInput.name = `AddProductForAdminDto.ProductAttribute.SizePrice[${idx}].Price`;
                 });
             }
+
+
+            // Ölçü satırı oluşturur
+            function createMeasurementRow() {
+                const row = document.createElement('div');
+                row.className = 'input-group mb-2 size-price-row';
+
+                const sizeInput = document.createElement('input');
+                sizeInput.type = 'text';
+                sizeInput.className = 'form-control size-input';
+                sizeInput.placeholder = 'Örn: 100x140';
+
+                const priceInput = document.createElement('input');
+                priceInput.type = 'number';
+                priceInput.step = '0.01';
+                priceInput.className = 'form-control price-input';
+                priceInput.placeholder = 'Fiyat (TL)';
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'btn btn-outline-danger remove-size-price';
+                removeBtn.title = 'Satırı Kaldır';
+                removeBtn.innerHTML = '<i class="bi bi-x"></i>';
+
+                row.appendChild(sizeInput);
+                row.appendChild(priceInput);
+                row.appendChild(removeBtn);
+
+                return row;
+            }
+
+            // Kategori seçildiğinde attribute'ları çek
+            if (categorySelect) {
+                categorySelect.addEventListener('change', function () {
+                    const categoryId = this.value;
+                    dynamicContainer.innerHTML = '';
+
+                    if (!categoryId) return;
+
+                    fetch(`/api/attributes/by-category/${categoryId}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            data.forEach(attr => {
+                                const wrapper = document.createElement('div');
+
+                                if (attr.type === 'Text' && attr.name && attr.name.toLowerCase() === 'ölçü') {
+                                    wrapper.className = 'col-12';
+                                    const label = document.createElement('label');
+                                    label.className = 'form-label fw-semibold';
+                                    label.textContent = 'Ölçüler ve Fiyatlar';
+                                    wrapper.appendChild(label);
+
+                                    const list = document.createElement('div');
+                                    list.id = `sizePriceList-${attr.id}`;
+                                    list.className = 'size-price-list mb-2';
+
+                                    const firstRow = createMeasurementRow();
+                                    list.appendChild(firstRow);
+                                    wrapper.appendChild(list);
+
+                                    const addBtn = document.createElement('button');
+                                    addBtn.type = 'button';
+                                    addBtn.className = 'btn btn-sm btn-success add-size-price';
+                                    addBtn.dataset.attrId = attr.id;
+                                    addBtn.innerHTML = '<i class="bi bi-plus"></i> Yeni Ölçü Ekle';
+                                    wrapper.appendChild(addBtn);
+
+                                    dynamicContainer.appendChild(wrapper);
+
+                                    reindexMeasurements();
+                                } else {
+                                    // diğer attribute render
+                                    wrapper.className = 'col-md-6';
+                                    const label = document.createElement('label');
+                                    label.className = 'form-label fw-semibold';
+                                    label.textContent = attr.name;
+                                    wrapper.appendChild(label);
+
+                                    let inputElem;
+                                    if (attr.type === 'Select' && attr.options?.length > 0) {
+                                        inputElem = document.createElement('select');
+                                        inputElem.className = 'form-select';
+                                        inputElem.name = `Attributes[${attr.id}]`;
+                                        attr.options.forEach(opt => {
+                                            const o = document.createElement('option');
+                                            o.value = opt.id;
+                                            o.textContent = opt.value;
+                                            inputElem.appendChild(o);
+                                        });
+                                    } else if (attr.type === 'MultiSelect' && attr.options?.length > 0) {
+                                        inputElem = document.createElement('select');
+                                        inputElem.className = 'form-select';
+                                        inputElem.multiple = true;
+                                        inputElem.name = `Attributes[${attr.id}][]`;
+                                        attr.options.forEach(opt => {
+                                            const o = document.createElement('option');
+                                            o.value = opt.id;
+                                            o.textContent = opt.value;
+                                            inputElem.appendChild(o);
+                                        });
+                                    } else if (attr.type === 'Number') {
+                                        inputElem = document.createElement('input');
+                                        inputElem.type = 'number';
+                                        inputElem.className = 'form-control';
+                                        inputElem.name = `Attributes[${attr.id}]`;
+                                    } else {
+                                        inputElem = document.createElement('input');
+                                        inputElem.type = 'text';
+                                        inputElem.className = 'form-control';
+                                        inputElem.name = `Attributes[${attr.id}]`;
+                                    }
+
+                                    wrapper.appendChild(inputElem);
+                                    dynamicContainer.appendChild(wrapper);
+                                }
+                            });
+                        })
+                        .catch(err => {
+                            console.error('Attribute fetch error', err);
+                            dynamicContainer.innerHTML = '<div class="text-danger">Özellikler alınamadı.</div>';
+                        });
+                });
+            }
+
+            // Delegated event listener
+            document.addEventListener('click', function (e) {
+                const addBtn = e.target.closest('.add-size-price');
+                if (addBtn) {
+                    const list = document.getElementById(`sizePriceList-${addBtn.dataset.attrId}`);
+                    if (!list) return;
+                    const newRow = createMeasurementRow();
+                    list.appendChild(newRow);
+                    reindexMeasurements();
+                    return;
+                }
+
+                const removeBtn = e.target.closest('.remove-size-price');
+                if (removeBtn) {
+                    const row = removeBtn.closest('.size-price-row');
+                    if (row) {
+                        row.remove();
+                        reindexMeasurements();
+                    }
+                    return;
+                }
+            });
         });
-
-
-
 
     </script>
 }
