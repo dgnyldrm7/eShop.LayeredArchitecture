@@ -1,7 +1,3 @@
-# Starter pipeline
-# Start with a minimal pipeline that you can customize to build and deploy your code.
-# Add steps that build, run tests, deploy, and more:
-# https://aka.ms/yaml
 # ===============================
 # 🚀 .NET 9 + FTP Deploy Pipeline
 # ===============================
@@ -18,25 +14,26 @@ variables:
   buildConfiguration: 'Release'
 
 steps:
-# 1️⃣ .NET 9 SDK kurulumu
-- task: UseDotNet@2
-  displayName: 'Install .NET 9 SDK'
-  inputs:
-    packageType: 'sdk'
-    version: '9.0.x'
-    includePreviewVersions: true
-
-# 2️⃣ Restore aşaması
+# 1️⃣ Restore packages
 - script: dotnet restore
   displayName: 'Restore packages'
 
-# 3️⃣ Build aşaması
+# 2️⃣ Build project
 - script: dotnet build --configuration $(buildConfiguration)
   displayName: 'Build project'
 
-# 4️⃣ Publish (yayın klasörünü oluştur)
-- script: dotnet publish --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)
-  displayName: 'Publish project'
+# 3️⃣ Staging klasörünü temizle
+- script: Remove-Item -Recurse -Force $(Build.ArtifactStagingDirectory)\*
+  displayName: 'Clean staging directory'
+
+# 4️⃣ Publish project using VS Publish Profile
+- script: dotnet publish MyProject.csproj `
+         --configuration $(buildConfiguration) `
+         --output $(Build.ArtifactStagingDirectory) `
+         /p:PublishProfile=FolderProfile `
+         /p:DeployOnBuild=true `
+         /p:SelfContained=false
+  displayName: 'Publish project with VS profile'
 
 # 5️⃣ Artifact oluştur (isteğe bağlı)
 - task: PublishBuildArtifacts@1
@@ -49,15 +46,11 @@ steps:
   displayName: '🚀 Deploy to FTP (morlido.com)'
   inputs:
     credentialsOption: 'inputs'
-    serverUrl: 'ftp://78.142.210.82'          # IP kullanmak güvenlidir
+    serverUrl: 'ftp://78.142.210.82'
     username: 'morlidoc'
     password: '61884063Aa*'
     rootDirectory: '$(Build.ArtifactStagingDirectory)'
     filePatterns: '**'
-    remoteDirectory: '/morlido.com/'          # ✅ çoğu hosting (cPanel, Plesk vs) bu dizini kullanır
-    clean: false                              # true olursa FTP'deki dosyaları siler
-    overwrite: true                           # aynı ada sahip dosyalar üzerine yazılır
-
-
-
-
+    remoteDirectory: '/morlido.com/'
+    clean: false
+    overwrite: true
