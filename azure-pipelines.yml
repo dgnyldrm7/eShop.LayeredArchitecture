@@ -8,7 +8,9 @@ trigger:
 - master  # veya main branch
 
 pool:
-  vmImage: 'windows-latest'
+  name: Default         # Agent Pool adı (Azure DevOps'ta görünür)
+  demands:
+  - agent.name -equals agen-dgn-token
 
 variables:
   buildConfiguration: 'Release'
