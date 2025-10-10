@@ -1,5 +1,5 @@
 # ===============================
-# 🚀 .NET 9 + FTP Deploy Pipeline
+# 🚀 .NET 9 + FTP Deploy Pipeline (Windows + Self-Hosted Agent)
 # ===============================
 
 trigger:
@@ -22,9 +22,12 @@ steps:
 - script: dotnet build --configuration $(buildConfiguration)
   displayName: 'Build project'
 
-# 3️⃣ Staging klasörünü temizle
-- script: Remove-Item -Recurse -Force $(Build.ArtifactStagingDirectory)\*
+# 3️⃣ Staging klasörünü temizle (PowerShell)
+- task: PowerShell@2
   displayName: 'Clean staging directory'
+  inputs:
+    targetType: 'inline'
+    script: Remove-Item -Recurse -Force "$(Build.ArtifactStagingDirectory)\*"
 
 # 4️⃣ Publish project using VS Publish Profile
 - script: dotnet publish MyProject.csproj `
