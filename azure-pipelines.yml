@@ -2,13 +2,15 @@
 # Start with a minimal pipeline that you can customize to build and deploy your code.
 # Add steps that build, run tests, deploy, and more:
 # https://aka.ms/yaml
-
+# ===============================
+# 🚀 .NET 9 + FTP Deploy Pipeline
+# ===============================
 
 trigger:
 - master  # veya main branch
 
 pool:
-  name: Default         # Agent Pool adı (Azure DevOps'ta görünür)
+  name: Default           # kendi agent pool'un
   demands:
   - agent.name -equals agen-dgn-token
 
@@ -16,40 +18,46 @@ variables:
   buildConfiguration: 'Release'
 
 steps:
+# 1️⃣ .NET 9 SDK kurulumu
 - task: UseDotNet@2
+  displayName: 'Install .NET 9 SDK'
   inputs:
     packageType: 'sdk'
-    version: '8.x'
-    installationPath: $(Agent.ToolsDirectory)/dotnet
+    version: '9.0.x'
+    includePreviewVersions: true
 
+# 2️⃣ Restore aşaması
 - script: dotnet restore
   displayName: 'Restore packages'
 
+# 3️⃣ Build aşaması
 - script: dotnet build --configuration $(buildConfiguration)
   displayName: 'Build project'
 
+# 4️⃣ Publish (yayın klasörünü oluştur)
 - script: dotnet publish --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)
   displayName: 'Publish project'
 
+# 5️⃣ Artifact oluştur (isteğe bağlı)
 - task: PublishBuildArtifacts@1
   inputs:
     pathToPublish: '$(Build.ArtifactStagingDirectory)'
     artifactName: 'drop'
 
-
-
+# 6️⃣ FTP Deploy
 - task: FtpUpload@2
-  displayName: 'Deploy to FTP (morlido.com)'
+  displayName: '🚀 Deploy to FTP (morlido.com)'
   inputs:
     credentialsOption: 'inputs'
-    serverUrl: 'ftp://78.142.210.82'       # IP adresini doğrudan kullanmak daha güvenlidir
+    serverUrl: 'ftp://78.142.210.82'          # IP kullanmak güvenlidir
     username: 'morlidoc'
     password: '61884063Aa*'
     rootDirectory: '$(Build.ArtifactStagingDirectory)'
     filePatterns: '**'
-    remoteDirectory: '/morlido.com/'       # hosting dizinin doğruysa bu şekilde bırak
-    clean: false                           # true olursa FTP’deki tüm dosyaları siler, dikkat!
-    overwrite: true                        # aynı ada sahip dosyalar üzerine yazılır
+    remoteDirectory: '/morlido.com/'          # ✅ çoğu hosting (cPanel, Plesk vs) bu dizini kullanır
+    clean: false                              # true olursa FTP'deki dosyaları siler
+    overwrite: true                           # aynı ada sahip dosyalar üzerine yazılır
+
 
 
 
