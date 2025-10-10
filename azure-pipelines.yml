@@ -24,16 +24,16 @@ steps:
 
 # 3️⃣ Staging klasörünü temizle (PowerShell)
 - task: PowerShell@2
-  displayName: 'Publish project using VS Publish Profile'
+  displayName: 'Publish project using VS Publish Profile via MSBuild'
   inputs:
     targetType: 'inline'
     script: |
-      dotnet publish "MyProject.csproj" `
-        --configuration $(buildConfiguration) `
-        --output "$(Build.ArtifactStagingDirectory)" `
-        /p:PublishProfile=FolderProfile `
+      Set-Location "$(Build.SourcesDirectory)\MyProject"
+      msbuild "MyProject.csproj" `
         /p:DeployOnBuild=true `
-        /p:SelfContained=false
+        /p:PublishProfile=FolderProfile `
+        /p:Configuration=$(buildConfiguration) `
+        /p:PublishDir="$(Build.ArtifactStagingDirectory)"
 
 
 # 5️⃣ Artifact oluştur (isteğe bağlı)
