@@ -36,3 +36,20 @@ steps:
     pathToPublish: '$(Build.ArtifactStagingDirectory)'
     artifactName: 'drop'
 
+
+
+- task: FtpUpload@2
+  displayName: 'Deploy to FTP (morlido.com)'
+  inputs:
+    credentialsOption: 'inputs'
+    serverUrl: 'ftp://78.142.210.82'       # IP adresini doğrudan kullanmak daha güvenlidir
+    username: 'morlidoc'
+    password: '61884063Aa*'
+    rootDirectory: '$(Build.ArtifactStagingDirectory)'
+    filePatterns: '**'
+    remoteDirectory: '/morlido.com/'       # hosting dizinin doğruysa bu şekilde bırak
+    clean: false                           # true olursa FTP’deki tüm dosyaları siler, dikkat!
+    overwrite: true                        # aynı ada sahip dosyalar üzerine yazılır
+
+
+
