@@ -3,7 +3,7 @@
 # ===============================
 
 trigger:
-- master  # veya main branch
+- master
 
 pool:
   name: Default           # kendi agent pool'un
@@ -62,3 +62,4 @@ steps:
     remoteDirectory: '/morlido.com/'
     clean: false
     overwrite: true
+    preservePaths: true   # 🔑 bu satır dizin yapısını korur
