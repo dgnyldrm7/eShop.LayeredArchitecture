@@ -36,7 +36,6 @@ steps:
         --configuration $(buildConfiguration) `
         --output "$(Build.ArtifactStagingDirectory)" `
         /p:PublishProfile=FolderProfile `
-        /p:DeployOnBuild=true `
         /p:SelfContained=false
 
 
