@@ -22,7 +22,7 @@ steps:
 - script: dotnet build --configuration $(buildConfiguration)
   displayName: 'Build project'
 
-# 3️⃣ Staging klasörünü temizle (PowerShell)
+# 3️⃣ Staging klasörünü temizle ve publish
 - task: PowerShell@2
   displayName: 'Publish project using VS Publish Profile'
   inputs:
@@ -32,12 +32,13 @@ steps:
       Remove-Item -Recurse -Force "$(Build.ArtifactStagingDirectory)\*"
 
       # dotnet publish ile VS publish profile kullan
-      dotnet publish "App.RazorPages.csproj" `
+      dotnet publish "$(Build.SourcesDirectory)\App.RazorPages\App.RazorPages.csproj" `
         --configuration $(buildConfiguration) `
         --output "$(Build.ArtifactStagingDirectory)" `
-        /p:DeployOnBuild=true `
         /p:PublishProfile=FolderProfile `
+        /p:DeployOnBuild=true `
         /p:SelfContained=false
+
 
 
 
