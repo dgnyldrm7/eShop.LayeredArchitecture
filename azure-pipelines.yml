@@ -32,12 +32,13 @@ steps:
       Remove-Item -Recurse -Force "$(Build.ArtifactStagingDirectory)\*"
 
       # dotnet publish ile VS publish profile kullan
-      dotnet publish "$(Build.SourcesDirectory)\MorlidocomEcommerce.csproj" `
+      dotnet publish "App.RazorPages.csproj" `
         --configuration $(buildConfiguration) `
         --output "$(Build.ArtifactStagingDirectory)" `
-        /p:PublishProfile=FolderProfile `
         /p:DeployOnBuild=true `
+        /p:PublishProfile=FolderProfile `
         /p:SelfContained=false
+
 
 
 
