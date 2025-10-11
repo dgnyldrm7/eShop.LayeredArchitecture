@@ -28,12 +28,16 @@ steps:
   inputs:
     targetType: 'inline'
     script: |
-      Set-Location "$(Build.SourcesDirectory)\MyProject"
-      msbuild "MyProject.csproj" `
+      # Staging klasörünü temizle
+      Remove-Item -Recurse -Force "$(Build.ArtifactStagingDirectory)\*"
+
+      # Proje kökünden publish
+      msbuild "$(Build.SourcesDirectory)\MorlidocomEcommerce.csproj" `
         /p:DeployOnBuild=true `
         /p:PublishProfile=FolderProfile `
         /p:Configuration=$(buildConfiguration) `
         /p:PublishDir="$(Build.ArtifactStagingDirectory)"
+
 
 
 # 5️⃣ Artifact oluştur (isteğe bağlı)
