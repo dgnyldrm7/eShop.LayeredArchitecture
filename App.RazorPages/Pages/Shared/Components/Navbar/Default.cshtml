@@ -9,43 +9,34 @@
 <header class="header">
         <div class="container-fluid">
             <div class="row">
-                <div class="col-xl-3 col-lg-2">
-                <div class="header__logo">
-                    <a id="header-title" href="/">
-                        <img src="/siteimage/morlido-logotype-gold@4x.png" alt="Morlido Logo" style="max-height: 50px;">
-                    </a>
-                </div>
+                
 
-                </div>
-                <div class="col-xl-6 col-lg-7">
-                    <nav class="header__menu text-center">
+                <div class="col-xl-4 col-lg-4 d-flex align-items-center">
+                    <nav class="header__menu">
                         <ul>
-                            <li><a href="/masa-ortusu">Masa Örtüsü</a></li>
                             <li><a href="/oda-kokusu">Oda Kokusu</a></li>
-                            <li><a href="/seffaf-koruyucu">Şeffaf Koruyucu</a></li>                            
-                            <li><a href="/iletisim" >İletişim</a></li>
-                            <li><a href="/siparis-takibi">Siparis Takibi</a></li>
-
-                            <!--
-                                <li><a href="/#tum-urunler">Ürünler</a></li>
-
-
-                            <li><a href="./shop.html">Shop</a></li>
-                            <li><a href="#">Pages</a>
+                            <li><a href="#">Masa Örtüsü</a>
                                 <ul class="dropdown">
-                                    <li><a href="./product-details.html">Product Details</a></li>
-                                    <li><a href="./shop-cart.html">Shop Cart</a></li>
-                                    <li><a href="./checkout.html">Checkout</a></li>
-                                    <li><a href="./blog-details.html">Blog Details</a></li>
+                                    <li><a href="./product-details.html">Desenli Örtüler</a></li>
+                                    <li><a href="./shop-cart.html">Şeffaf Masa Örtüsü</a></li>
+                                    <li><a href="./checkout.html">Koruyucu Örtü</a></li>
                                 </ul>
                             </li>
-                            <li><a href="./blog.html">Blog</a></li>
-                            <li><a href="./contact.html">Contact</a></li>
-                            -->                            
+                            <li><a href="/masa-ortusu">Sipariş Takibi</a></li>
                         </ul>
                     </nav>
                 </div>
-                <div class="col-lg-3">
+
+
+                <div class="col-xl-4 col-lg-4 text-center">
+                    <div class="header__logo">
+                        <a id="header-title" href="/">
+                            <img src="/siteimage/morlido-logotype-gold@4x.png" alt="Morlido Logo" style="max-height: 50px;">
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-lg-4">
                     <div class="header__right">
                         <div class="header__right__auth">
                             @if (User.Identity != null && User.Identity.IsAuthenticated)
@@ -128,7 +119,11 @@
             </div>
             </div>
         </div>
-    </header>
+</header>
+
+
+
+
 
     <!-- Mobile Menu Overlay -->
     <div class="mobile-menu-overlay" id="mobile-menu-overlay"></div>

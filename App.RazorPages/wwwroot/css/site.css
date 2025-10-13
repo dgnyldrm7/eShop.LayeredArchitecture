@@ -19,7 +19,7 @@
    Global Font Ayarý
 --------------------------- */
 html, body {
-    font-family: 'Proxima Nova', sans-serif;
+    font-family: 'Roboto', sans-serif !important;
 }
 
 /* --------------------------

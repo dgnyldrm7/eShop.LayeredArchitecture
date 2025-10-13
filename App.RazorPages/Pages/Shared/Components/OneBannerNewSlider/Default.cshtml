@@ -4,13 +4,25 @@
 
 
 
-<!-- Kayan Duyuru Çubuğu -->
+<!-- Üst kayan duyuru -->
 @if (Model.Start != null && Model.Start.IsActive)
 {
-    <div id="announcement-bar" class="announcement-bar">
-        <div id="announcement-texts">
-            <div class="announcement-item">
+    <div id="announcement-bar-top" class="announcement-bar">
+        <div id="announcement-texts-top">
+            <div class="announcement-item-top">
                 @Model.Start.ContentText
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Alt sabit duyuru -->
+@if (Model.StartsEnd != null && Model.StartsEnd.IsActive)
+{
+    <div id="announcement-bar-bottom" class="announcement-bar-bottom">
+        <div id="announcement-texts-bottom">
+            <div class="announcement-item-bottom">
+                @Model.StartsEnd.ContentText
             </div>
         </div>
     </div>
@@ -95,38 +107,106 @@
     }
 
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Alt sabit duyuru çubuğu */
+.announcement-bar-bottom {
+    position: fixed; /* burada fixed ile hep ekranda kalıyor */
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 38px;
+    background-color: #111; /* dilersen başka renk */
+    display: flex;
+    align-items: center;
+    z-index: 9999;
+    overflow: hidden;
+}
+
+#announcement-texts-bottom {
+    display: flex;
+    white-space: nowrap;
+    will-change: transform;
+    animation: slide-left-bottom linear infinite;
+}
+
+.announcement-item-bottom {
+    padding: 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Animasyonlar */
+@@keyframes slide-left-top {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+@@keyframes slide-left-bottom {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
 </style>
 
 
 <script>
-    function initAnnouncementBar() {
-        const texts = document.getElementById('announcement-texts');
-        const bar = document.getElementById('announcement-bar');
+function initAnnouncementBars() {
+    const bars = [
+        { textsId: 'announcement-texts-top', barId: 'announcement-bar-top' },
+        { textsId: 'announcement-texts-bottom', barId: 'announcement-bar-bottom' }
+    ];
+
+    bars.forEach(item => {
+        const texts = document.getElementById(item.textsId);
+        const bar = document.getElementById(item.barId);
+        if (!texts || !bar) return;
+
         const barWidth = bar.offsetWidth;
+        const originalText = texts.querySelector('div').outerHTML;
 
-        // Orijinal metni sakla
-        const originalText = texts.querySelector('.announcement-item').outerHTML;
-
-        // Scroll için içeriği temizle ve tekrar ekle
         texts.innerHTML = originalText;
         let totalWidth = texts.scrollWidth;
 
-        while (totalWidth < barWidth * 2) { // kesintisiz scroll için
+        while (totalWidth < barWidth * 2) {
             texts.innerHTML += originalText;
             totalWidth = texts.scrollWidth;
         }
 
-        // Animasyon süresi
         const speed = 50; // px/s
         const duration = totalWidth / 2 / speed;
-        texts.style.animation = `slide-left linear infinite ${duration}s`;
-    }
 
-    // Sayfa yüklendiğinde başlat
-    window.addEventListener('load', initAnnouncementBar);
+        // Animasyonu başlat
+        const animationName = item.textsId === 'announcement-texts-top' ? 'slide-left-top' : 'slide-left-bottom';
+        texts.style.animation = `${animationName} linear infinite ${duration}s`;
 
-    // Ekran boyutu değişince yeniden başlat
-    window.addEventListener('resize', initAnnouncementBar);
+        // Hover ile duraklatma (opsiyonel)
+        texts.parentElement.addEventListener('mouseenter', () => {
+            texts.style.animationPlayState = 'paused';
+        });
+        texts.parentElement.addEventListener('mouseleave', () => {
+            texts.style.animationPlayState = 'running';
+        });
+    });
+}
+
+window.addEventListener('load', initAnnouncementBars);
+window.addEventListener('resize', initAnnouncementBars);
+
+
 </script>
 
 
@@ -281,24 +361,6 @@
 
 
 
-
-
-<style>
-    #top-banner {
-        width: 100%; /* tam genişlik */
-        margin: 0; /* kenarlarda boşluk olmasın */
-        padding: 0;
-        display: block;
-        text-align: center;
-        background: #fff; /* opsiyonel: zemin rengi */
-    }
-
-        #top-banner img {
-            width: 100%; /* resim de sayfaya yayılsın */
-            height: auto; /* orantıyı korusun */
-            display: block;
-        }
-</style>
 
 
 

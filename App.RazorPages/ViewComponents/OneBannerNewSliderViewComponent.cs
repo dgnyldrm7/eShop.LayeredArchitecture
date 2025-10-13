@@ -32,7 +32,8 @@ namespace App.RazorPages.ViewComponents
             {
                 Start = dtoList.ElementAtOrDefault(0),
                 Mid = dtoList.ElementAtOrDefault(1),
-                End = dtoList.ElementAtOrDefault(2)
+                End = dtoList.ElementAtOrDefault(2),
+                StartsEnd = dtoList.ElementAtOrDefault(3)
             };
 
             return View(model);
@@ -46,5 +47,6 @@ namespace App.RazorPages.ViewComponents
         public ExternalConstantDto? Start { get; set; }
         public ExternalConstantDto? Mid { get; set; }
         public ExternalConstantDto? End { get; set; }
+        public ExternalConstantDto? StartsEnd { get; set; }
     }
 }

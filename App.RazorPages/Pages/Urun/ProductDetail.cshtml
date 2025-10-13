@@ -908,7 +908,13 @@
                 if(!response.ok) throw new Error("Fiyat alınamadı");
 
                 const data = await response.json();
-                priceSection.textContent = data.price.toFixed(2) + " TL";
+
+                priceSection.textContent = data.price.toLocaleString("tr-TR", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }) + " TL";
+
+
             } catch(err) {
                 console.error(err);
             }
