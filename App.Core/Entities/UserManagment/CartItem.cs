@@ -7,8 +7,13 @@ namespace App.Core.Entities.UserManagment
     {
         public int CartId { get; set; }
         public int ProductId { get; set; }
+
+        //Masa örtüsü için özel bir alan!
+        public int? ProductAttributeOptionId { get; set; } // nullable çünkü bazı ürünlerde olmayacak
+        public decimal UnitPrice { get; set; }
+
         public int Quantity { get; set; }
-        //public int TotalPrice => (int)(Quantity * Product.DiscountPrice);
+        public decimal TotalPrice { get; set; }
         public Product? Product { get; set; }
         public Cart? Cart { get; set; }
     }

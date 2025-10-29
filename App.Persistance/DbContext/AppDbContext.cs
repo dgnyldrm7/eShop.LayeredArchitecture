@@ -1,10 +1,14 @@
-﻿using App.Core.Entities.OrderManagment;
+﻿using App.Core.Entities;
+using App.Core.Entities.Attributes;
+using App.Core.Entities.OrderManagment;
 using App.Core.Entities.ProductManagment;
 using App.Core.Entities.PromotionManagment;
 using App.Core.Entities.SellerManagment;
 using App.Core.Entities.UserManagment;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Options;
 
 namespace App.Persistance.DbContext
 {
@@ -37,6 +41,7 @@ namespace App.Persistance.DbContext
         //Seller Management
         public DbSet<Seller> sellers { get; set; }
         public DbSet<Moderator> moderators { get; set; }
+        public DbSet<Contact> contacts { get; set; }
 
         //User Management
         public DbSet<Address> addresses { get; set; }
@@ -46,11 +51,30 @@ namespace App.Persistance.DbContext
         public DbSet<CartItem> cartItems { get; set; }
         public DbSet<Favorite> favorites { get; set; }
 
+        //Attribute Management
+        public DbSet<ProductAttribute> ProductAttributes { get; set; }
+        public DbSet<ProductAttributeOption> ProductAttributeOptions { get; set; }
+        public DbSet<ProductAttributeValue> ProductAttributeValues { get; set; }
+        public DbSet<ProductAttributePrice> ProductAttributePrices { get; set; }
+
+
+        //External Management
+        public DbSet<ExternalConstant> ExternalConstants { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
             builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         }
+
+        
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            optionsBuilder.ConfigureWarnings(warnings =>
+                warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
+        }
+        
+
     }
-}
+}                                       

@@ -1,0 +1,427 @@
+﻿@page "/sepet"
+@model App.RazorPages.Pages.CardModel
+@{
+    ViewData["Title"] = "Sepet";
+}
+
+<form id="delete-form" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+<nav aria-label="breadcrumb" class="bg-light py-2">
+    <div class="container">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Ana Sayfa</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Sepet</li>
+        </ol>
+    </div>
+</nav>
+
+<section style="margin-top: -50px;" class="shop-cart spad">
+    <div class="container">
+        <div class="row">
+
+            @if (Model.Items == null || !Model.Items.Any())
+            {
+                <div class="row justify-content-center">
+                    <div class="col-md-6 text-center py-5">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-cart-x mb-3 text-muted" viewBox="0 0 16 16">
+                            <path d="M11.354 6.354a.5.5 0 0 0-.708-.708L8 8.293 5.354 5.646a.5.5 0 1 0-.708.708L7.293 9l-2.647 2.646a.5.5 0 0 0 .708.708L8 9.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 9l2.647-2.646z"/>
+                            <path d="M0 1.5A.5.5 0 0 1 .5 1h1a.5.5 0 0 1 .485.379L2.89 6H14.5a.5.5 0 0 1 .49.598l-1.5 7A.5.5 0 0 1 13 14H4a.5.5 0 0 1-.491-.408L1.01 2H.5a.5.5 0 0 1-.5-.5zM3.14 6l1.25 5h7.22l1.25-5H3.14z"/>
+                        </svg>
+                        <h3 class="text-secondary mb-3">Sepetiniz Henüz Boş</h3>
+                        <p class="text-muted mb-4">Şu anda sepetinizde hiç ürün bulunmamaktadır. Alışverişe başlamak için aşağıdaki butona tıklayın.</p>
+                        <a href="/#tum-urunler" class="btn btn-primary btn-lg shadow-sm">Alışverişe Başla</a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="col-lg-12">
+                    <div class="shop__cart__table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ürün</th>
+                                    <th>Fiyat</th>
+                                    <th>Adet</th>
+                                    <th>Toplam</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr class="align-middle hover-highlight">
+                                        <td class="cart__product__item d-flex align-items-center gap-3 ps-4">
+                                            <a href="/@item.Slug" class="d-flex align-items-center gap-3 text-decoration-none text-dark">
+                                                <img src="@item.FirstPhotoUrl"
+                                                     alt="@item.Name"
+                                                     class="rounded shadow-sm"
+                                                     style="width: 90px; height: 90px; object-fit: cover;" />
+                                                <div class="cart__product__item__title fw-semibold fs-6"
+                                                     style="max-width:40ch; white-space:normal; word-break:break-word;">
+                                                    @item.Name
+                                                    @if (!string.IsNullOrEmpty(item.AttributeOptionValue))
+                                                    {
+                                                        <span class="premium-badge">@item.AttributeOptionValue</span>
+                                                    }
+                                                </div>
+                                            </a>
+                                        </td>
+
+                                        <td class="cart__price fw-semibold fs-6 text-black">
+                                            @if (item.CategoryName == "Tekstil")
+                                            {
+                                                @item.UnitPrice.ToString("0.00")
+                                            }
+                                            else
+                                            {
+                                                @item.DiscountPrice.ToString("0.00")
+                                            }
+                                        </td>
+
+                                        <td class="cart__quantity">
+                                            <div class="pro-qty d-inline-block" style="width:70px;">
+                                                <input type="text" value="@item.Quantity" class="form-control form-control-sm text-center" />
+                                            </div>
+                                        </td>
+
+                                        <td class="cart__total fw-semibold fs-6 text-black">@item.TotalPrice.ToString("0.00") TL</td>
+
+                                        <td class="cart__close text-center">
+                                            <span class="icon_close text-danger delete-cart-item fs-5" 
+                                                  style="cursor:pointer;" 
+                                                  data-id="@item.CartItemId" 
+                                                  title="Ürünü kaldır"></span>
+                                        </td>
+
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="row mt-4">
+                    <div class="col-lg-12 d-flex justify-content-between align-items-center">
+
+                        <!-- Alışverişe Devam Et -->
+                        <div>
+                            <a href="/#tum-urunler" class="btn btn-outline-primary">
+                                Alışverişe Devam Et
+                            </a>
+                        </div>
+
+                        <!-- Ödeme Yap -->
+                        <div>
+                            <form method="post" asp-page-handler="Checkout" class="m-0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-success">
+                                    Ödeme Yap
+                                </button>
+                            </form>
+                        </div>
+
+
+                    </div>
+                </div>
+
+            }
+        </div>
+    </div>
+</section>
+
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+
+        $(document).ready(function () {
+            // Check for selected coupon from sessionStorage
+            checkForSelectedCoupon();
+            
+            setTimeout(() => $('.alert-dismissible').fadeOut(300, function () { $(this).remove(); }), 4000);
+
+            $('.delete-cart-item').on('click', function () {
+                const itemId = $(this).data('id');
+                const row = $(this).closest('tr');
+                const icon = $(this);
+                const token = $('input[name="__RequestVerificationToken"]').val();
+
+                icon.removeClass('icon_close text-danger')
+                    .addClass('spinner-border spinner-border-sm text-secondary')
+                    .css({ 'pointer-events': 'none' });
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/sepet?handler=Delete',
+                    data: {
+                        id: itemId,
+                        __RequestVerificationToken: token
+                    },
+                    success: function (response) {
+                    if (response.success) {
+                        const rowTotal = parseFloat(row.find('.cart__total').text().replace('TL', '').replace(',', '.'));
+                        row.fadeOut(300, function () {
+                            row.remove();
+                            updateCartTotals(rowTotal);
+
+                            // ✅ Navbar sayaçlarını güncelle
+                            if (typeof updateNavbarCounts === 'function') {
+                                updateNavbarCounts();
+                            }
+                     
+
+                            // Eğer tüm ürünler silindiyse sayfa reload ediliyor
+                            if ($('.shop__cart__table tbody tr').length === 0) {
+                                // URL'deki query parametreleri temizle ve sayfayı yenile
+                                const cleanUrl = window.location.origin + window.location.pathname;
+                                window.history.replaceState(null, '', cleanUrl);
+                                location.reload();
+                            } else {
+                                // Ürünler hala varsa, sadece URL'den kupon kodunu kaldır
+                                const cleanUrl = window.location.origin + window.location.pathname;
+                                window.history.replaceState(null, '', cleanUrl);
+
+                                $('<div class="alert alert-success alert-dismissible fade show mt-3" role="alert">Ürün başarıyla silindi.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>')
+                                    .insertBefore('.shop__cart__table')
+                                    .hide().fadeIn();
+                                setTimeout(() => $('.alert').fadeOut(300, function () { $(this).remove(); }), 3000);
+                            }
+                        });
+                    } else {
+                        handleError();
+                    }
+                },
+
+                    error: handleError
+                });
+
+                function handleError() {
+                    alert("Silme işlemi başarısız oldu.");
+                    icon.removeClass('spinner-border spinner-border-sm text-secondary')
+                        .addClass('icon_close text-danger')
+                        .css({ 'pointer-events': 'auto' });
+                }
+
+                function updateCartTotals(removedAmount) {
+                    const currentSubtotal = parseFloat($('#subtotal').text().replace('TL', '').replace(',', '.'));
+                    const newSubtotal = currentSubtotal - removedAmount;
+                    const discount = parseFloat($('#discount').text().replace('TL', '').replace('-', '').replace(',', '.')) || 0;
+                    const newTotal = newSubtotal - discount;
+
+                    $('#subtotal').text(newSubtotal.toFixed(2) + ' TL');
+                    $('#total').text(newTotal.toFixed(2) + ' TL');
+                }
+            });
+        });
+        
+        function checkForSelectedCoupon() {
+            const selectedCoupon = sessionStorage.getItem('selectedCoupon');
+            if (selectedCoupon) {
+                try {
+                    const coupon = JSON.parse(selectedCoupon);
+                    console.log('Selected coupon found:', coupon);
+                    
+                    // Auto-fill the coupon code input
+                    const couponInput = $('input[name="CouponCode"]');
+                    if (couponInput.length && !couponInput.val()) {
+                        couponInput.val(coupon.code);
+                        
+                        // Show notification
+                        $('<div class="alert alert-info alert-dismissible fade show mt-3" role="alert">' +
+                          '<i class="fas fa-info-circle me-2"></i>' +
+                          'Seçtiğiniz kupon <strong>' + coupon.code + '</strong> otomatik olarak eklendi. "Uygula" butonuna tıklayarak kuponu aktif hale getirebilirsiniz.' +
+                          '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                          '</div>').prependTo('.container');
+                        
+                        // Auto submit the coupon form after a short delay
+                        setTimeout(() => {
+                            $('#coupon-form').submit();
+                        }, 2000);
+                    }
+                    
+                    // Clear the selected coupon from sessionStorage
+                    sessionStorage.removeItem('selectedCoupon');
+                } catch (error) {
+                    console.error('Error parsing selected coupon:', error);
+                    sessionStorage.removeItem('selectedCoupon');
+                }
+            }
+        }
+    </script>
+}
+
+
+<style>
+    .text-decoration-line-through {
+        text-decoration: line-through;
+    }
+
+    .coupon-disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.coupon-overlay-box {
+    border: 2px dashed #28a745;
+    padding: 10px 15px;
+    border-radius: 5px;
+    background-color: #f9fdf9;
+    margin-bottom: 10px;
+
+    display: flex;                 /* Flex ile yatay hizalama */
+    justify-content: space-between; /* Yazı solda, buton sağda */
+    align-items: center;           /* Dikey ortalama */
+    position: relative;            /* Absolute çocukları için */
+}
+
+.coupon-overlay-box button {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    color: #dc3545;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+
+    position: static; /* Burada absolute kaldırıldı */
+}
+
+.coupon-overlay-box span {
+    white-space: nowrap;
+}
+
+
+#coupon-box {
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin: 10px 0;
+    max-width: 100%;
+}
+
+.coupon-overlay-box strong {
+    color: #28a745;
+}
+
+.btn-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #dc3545; /* Daha net bir kırmızı */
+    cursor: pointer;
+    line-height: 1;
+}
+
+
+
+.premium-badge {
+    display: inline-block;
+    padding: 4px 12px; /* Badge içi boşluk */
+    font-size: 0.875rem; /* Küçük ama okunaklı */
+    font-weight: 600; /* Premium hissi için yarı kalın */
+    color: #FFF8E1; /* Yazı rengini biraz açık yaptık */
+    background-color: #A78D4B; /* Verdiğin ana renk */
+    border-radius: 20px; /* Yuvarlak badge */
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2); /* Hafif gölge ile premium his */
+    text-transform: uppercase; /* Şık ve belirgin bir görünüm */
+    letter-spacing: 0.5px; /* Daha premium bir his için harf aralığı */
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.premium-badge:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+}
+
+
+
+
+.cart__product__item img {
+    transition: transform 0.3s ease; /* yumuşak geçiş */
+}
+
+.cart__product__item a:hover img {
+    transform: scale(1.1); /* %10 büyüt */
+}
+
+
+
+
+
+
+.custom-gold-btn {
+    background-color: rgb(167, 141, 75);      /* soft gold */
+    border: 1px solid rgb(150, 127, 68);     /* biraz koyu ton border */
+    color: #fff;                              /* yazı rengi beyaz */
+    padding: 10px 25px;                       /* dolgun görünüm */
+    font-size: 1rem;                          /* okunabilir yazı */
+    font-weight: 600;                         /* biraz kalın */
+    border-radius: 8px;                       /* yuvarlatılmış köşeler */
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);   /* hafif gölge */
+    transition: all 0.3s ease;                /* hover animasyonu */
+    cursor: pointer;
+}
+
+.custom-gold-btn:hover {
+    background-color: rgb(157, 133, 70);      /* hoverda biraz koyulaşır */
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15); /* hafif yükselme efekti */
+    transform: translateY(-2px);              /* hoverda hafif yukarı kayma */
+}
+
+.custom-gold-btn:active {
+    transform: translateY(0);                 /* tıklayınca eski konuma dön */
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);   /* gölge eski haline döner */
+}
+
+
+
+
+
+
+
+
+
+
+.cart__total__procced {
+    position: sticky;
+    top: 5px; /* Nav veya breadcrumb yüksekliğine göre ayarlayabilirsin */
+}
+
+
+
+
+
+
+
+/* Genel durum: 50px yukarı */
+nav[aria-label="breadcrumb"] {
+    position: relative;
+    top: -50px;
+}
+
+/* 760px altı ekranlarda: 50px aşağı */
+@@media (max-width: 760px) {
+    nav[aria-label="breadcrumb"] {
+        top: 50px;
+    }
+}
+
+
+
+
+    @@media (max-width: 768px) {
+        .cart__product__item__title
+
+    {
+        max-width: 100% !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
+    }
+
+    }
+
+
+
+</style>

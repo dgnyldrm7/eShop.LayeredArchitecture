@@ -1,0 +1,188 @@
+
+/* Popular Items Section */
+.popular-items {
+    padding: 40px 0 60px 0;
+    background: #fafbfc;
+}
+
+/* Card Container */
+.single-popular-items {
+    position: relative;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+    .single-popular-items:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+
+/* Image Wrapper - Fluid ve Responsive */
+.popular-img-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4/3; /* Sabit oran - fluid davranýþ */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #fff;
+}
+
+/* Image Styling */
+.popular-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Tam kaplama */
+    object-position: center;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.single-popular-items:hover .popular-img {
+    transform: scale(1.05);
+}
+
+/* Skeleton Loader */
+.skeleton {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+    z-index: 1;
+}
+
+@@keyframes loading {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Product Name Overlay */
+.img-cap {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+    color: white;
+    padding: 20px 15px 15px;
+    text-align: center;
+    z-index: 3;
+}
+
+    .img-cap span {
+        font-weight: 600;
+        font-size: 16px;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        display: block;
+    }
+
+/* Hover Button */
+.favorit-items {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: all 0.4s ease;
+    z-index: 4;
+}
+
+.single-popular-items:hover .favorit-items {
+    opacity: 1;
+}
+
+.favorit-items .btn {
+    background: linear-gradient(135deg, #3374EE 0%, #2960d6 100%);
+    color: #fff;
+    border-radius: 50px;
+    padding: 12px 24px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    border: none;
+    box-shadow: 0 4px 15px rgba(51,116,238,0.3);
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+    .favorit-items .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(51,116,238,0.4);
+    }
+
+/* Responsive Adjustments */
+@@media (max-width: 992px) {
+    .popular-img-wrapper {
+        aspect-ratio: 16/10;
+    }
+
+    .img-cap span {
+        font-size: 15px;
+    }
+}
+
+@@media (max-width: 768px) {
+    .popular-items {
+        padding: 30px 0 50px 0;
+    }
+
+    .popular-img-wrapper {
+        aspect-ratio: 3/2;
+    }
+
+    .img-cap {
+        padding: 15px 12px 12px;
+    }
+
+        .img-cap span {
+            font-size: 14px;
+        }
+
+    .favorit-items .btn {
+        padding: 10px 20px;
+        font-size: 14px;
+    }
+}
+
+@@media (max-width: 576px) {
+    .popular-items {
+        padding: 20px 0 40px 0;
+    }
+
+    .popular-img-wrapper {
+        aspect-ratio: 4/3;
+    }
+
+    .favorit-items .btn {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+}
+
+/* Ensure equal height cards */
+.row.g-4 {
+    --bs-gutter-x: 1.5rem;
+    --bs-gutter-y: 1.5rem;
+}
+
+@@media (max-width: 576px) {
+    .row.g-4 {
+        --bs-gutter-x: 1rem;
+        --bs-gutter-y: 1rem;
+    }
+}

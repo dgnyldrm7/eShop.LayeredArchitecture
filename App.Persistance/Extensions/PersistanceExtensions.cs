@@ -20,8 +20,7 @@ namespace App.Persistance.Extensions
             {
                 //var connectionString = configuration.GetSection(ConnectionStrings.Key).Get<ConnectionStrings>();
 
-                string connectionString = "Data Source=DESKTOP-5ESD6TM\\SQLEXPRESS;Initial Catalog=EcommerceDataBase;Integrated Security=True;Encrypt=True;TrustServerCertificate=True";
-
+                string connectionString = "Data Source=DESKTOP-5ESD6TM\\SQLEXPRESS;Initial Catalog=EcommerceDataBase;Integrated Security=True;Encrypt=True;Trust Server Certificate=True";
                 options.UseSqlServer(connectionString, sqlServerOptionsAction =>
                 {
                     sqlServerOptionsAction.MigrationsAssembly("App.Persistance");
@@ -56,27 +55,13 @@ namespace App.Persistance.Extensions
             builder.Services.AddMemoryCache();
 
             builder.Services.AddScoped<ICacheService, MemoryCacheService>();
+
+            builder.Services.AddHttpContextAccessor();
         }
 
         public static void AddPersistanceDIContainer(this WebApplicationBuilder builder)
         {
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-        }
-
-
-        public static void AddMiddlewares(this WebApplication app)
-        {
-            app.UseHttpsRedirection();
-
-            app.UseStaticFiles();
-
-            app.UseRouting();
-
-            app.UseAuthentication();
-
-            app.UseAuthorization();
-
-            app.MapRazorPages();
         }
     }
 }

@@ -7,11 +7,11 @@ namespace App.Persistance.SeedData.UserSeed
     public class AddressSeedData : IEntityTypeConfiguration<Address>
     {
         public void Configure(EntityTypeBuilder<Address> builder)
-        {
-            builder.HasData(
+        {            builder.HasData(
             new Address
             {                
                 Id = 1,
+                Title = "Ev Adresim",
                 UserId = "1",
                 City = "New York",
                 District = "Manhattan",

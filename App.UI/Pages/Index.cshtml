@@ -1,0 +1,605 @@
+﻿@page
+@model IndexModel
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Authorization
+@{
+    ViewData["Title"] = "Woodmart Minimalism - Home";
+    var isAuthenticated = User.Identity?.IsAuthenticated ?? false;
+    var userName = User.Identity?.Name;
+}
+
+<!-- Woodmart Minimalism Theme Frontend (Razor Page) -->
+<div class="minimalism-wrapper">
+    <!-- Minimalism Banner Section -->
+    @await Html.PartialAsync("_WoodmartMinimalismBanner")    <!-- Featured Categories Section -->
+    <section class="featured-categories-section">
+        <!-- Modern Minimal Slider -->
+        <div class="minimal-slider">
+                <div class="slider-container">
+                    <div class="slides-wrapper">
+                        <div class="slides" id="slider-slides">                            <!-- Slide 1: Smart Watches -->
+                            <div class="slide active">
+                                <div class="slide-content">
+                                    <div class="slide-text">
+                                        <span class="slide-subtitle">Hitech Innovations</span>
+                                        <h3 class="slide-title">Smart Watches</h3>
+                                        <a href="#" class="slide-btn">Explore Collection</a>
+                                    </div>
+                                    <div class="slide-image">
+                                        <img src="~/theme/woodmart/assets/img/i1.jpg" alt="Smart Watches">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Slide 2: Smart Shoes -->
+                            <div class="slide">
+                                <div class="slide-content">
+                                    <div class="slide-text">
+                                        <span class="slide-subtitle">Premium Leather</span>
+                                        <h3 class="slide-title">Smart Shoes</h3>
+                                        <a href="#" class="slide-btn">Explore Collection</a>
+                                    </div>
+                                    <div class="slide-image">
+                                        <img src="~/theme/woodmart/assets/img/i2.jpg" alt="Smart Shoes">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Slide 3: Smart Electronic -->
+                            <div class="slide">
+                                <div class="slide-content">
+                                    <div class="slide-text">
+                                        <span class="slide-subtitle">Sound Explosion</span>
+                                        <h3 class="slide-title">Smart Electronic</h3>
+                                        <a href="#" class="slide-btn">Explore Collection</a>
+                                    </div>
+                                    <div class="slide-image">
+                                        <img src="~/theme/woodmart/assets/img/i3.jpg" alt="Smart Electronic">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Dots -->
+                <div class="slider-dots">
+                    <button class="dot active" data-slide="0"></button>
+                    <button class="dot" data-slide="1"></button>
+                    <button class="dot" data-slide="2"></button>                </div>
+            </div>
+    </section>
+    
+    <!-- Featured Products Section -->
+    <section class="products-section">
+        <div class="container">
+            <div class="section-header text-center mb-5">
+                <h2 class="section-title">Featured Products</h2>
+            </div>
+        </div>
+    @await Html.PartialAsync("_WoodmartMinimalismProductGrid")
+    </section>
+    
+    <!-- Minimalism Footer -->
+    @await Html.PartialAsync("_WoodmartMinimalismFooter")
+</div>
+
+<style>
+/* Featured Categories Section */
+.featured-categories-section {
+    padding: 60px 0;
+    background: #f8f8f8;
+}
+
+/* Modern Minimal Slider */
+.minimal-slider {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    background: transparent;
+    overflow: hidden;
+}
+
+.slider-container {
+    position: relative;
+    width: 100%;
+    height: 450px;
+    padding: 0 28px;
+    overflow: hidden;
+}
+
+.slides-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.slides {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.slide {
+    flex: 0 0 33.333%;
+    position: relative;
+    height: 100%;
+    margin: 0 8px;
+    transition: all 0.3s ease;
+}
+
+.slide-content {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: stretch;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.slide:hover .slide-content {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+.slide-text {
+    flex: 1;
+    padding: 40px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: white;
+    position: relative;
+}
+
+.slide-image {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+.slide-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.slide:hover .slide-image img {
+    transform: scale(1.1);
+}
+
+.slide-subtitle {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    color: #999;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: slideInUp 0.6s ease 0.2s forwards;
+}
+
+.slide-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    margin-bottom: 20px;
+    line-height: 1.3;
+    color: #333;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: slideInUp 0.6s ease 0.4s forwards;
+}
+
+.slide-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #333;
+    text-decoration: none;
+    border: none;
+    background: none;
+    transition: all 0.3s ease;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: slideInUp 0.6s ease 0.6s forwards;
+    position: relative;
+}
+
+.slide-btn::after {
+    content: '→';
+    margin-left: 8px;
+    transition: transform 0.3s ease;
+}
+
+.slide-btn:hover {
+    color: #007bff;
+}
+
+.slide-btn:hover::after {
+    transform: translateX(5px);
+}
+
+/* Navigation Dots */
+.slider-dots {
+    position: absolute;
+    bottom: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+    z-index: 10;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid #ddd;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.dot:hover {
+    border-color: #007bff;
+    transform: scale(1.2);
+}
+
+.dot.active {
+    background: #007bff;
+    border-color: #007bff;
+    transform: scale(1.1);
+}
+
+.dot.active::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    right: -3px;
+    bottom: -3px;
+    border: 1px solid rgba(0, 123, 255, 0.3);
+    border-radius: 50%;
+}
+
+/* Animations */
+@@keyframes slideInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Design */
+@@media (min-width: 769px) {
+    .slider-dots {
+        display: none; /* Hide dots on desktop since all slides are visible */
+    }
+}
+
+@@media (max-width: 768px) {
+    .featured-categories-section {
+        padding: 40px 0;
+    }
+      .slider-container {
+        height: 280px;
+        padding: 0 20px;
+    }
+    
+    .slides {
+        width: 200%;
+    }
+      .slide {
+        flex: 0 0 50%;
+        margin: 0 4px;
+    }
+    
+    .slide-content {
+        flex-direction: column;
+    }
+    
+    .slide-text {
+        padding: 25px 20px;
+        text-align: center;
+    }
+    
+    .slide-image {
+        min-height: 120px;
+    }
+    
+    .slide-title {
+        font-size: 1.4rem;
+        margin-bottom: 15px;
+    }
+    
+    .slide-subtitle {
+        font-size: 0.7rem;
+        letter-spacing: 1.5px;
+        margin-bottom: 8px;
+    }
+    
+    .slider-dots {
+        bottom: -40px;
+        gap: 10px;
+    }
+    
+    .dot {
+        width: 8px;
+        height: 8px;
+    }
+}
+
+@@media (max-width: 576px) {    .slider-container {
+        height: 260px;
+        padding: 0 12px;
+    }
+    
+    .slides {
+        width: 300%;
+    }
+      .slide {
+        flex: 0 0 100%;
+        margin: 0 2px;
+    }
+    
+    .slide-text {
+        padding: 20px 15px;
+    }
+    
+    .slide-title {
+        font-size: 1.2rem;
+        margin-bottom: 12px;
+    }
+    
+    .slide-subtitle {
+        font-size: 0.65rem;
+        margin-bottom: 8px;
+    }
+    
+    .slide-image {
+        min-height: 100px;
+    }
+    
+    .minimal-slider {
+        margin: 0;
+    }
+}
+
+/* Products Section */
+.products-section {
+    padding: 80px 0;
+    background: white;
+}
+
+.section-header .section-title {
+    font-size: 2.5rem;
+    font-weight: 300;
+    color: #333;
+    margin-bottom: 15px;
+    letter-spacing: -1px;
+}
+</style>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Modern Minimal Slider
+            class MinimalSlider {
+                constructor(sliderElement) {
+                    this.slider = sliderElement;
+                    this.slides = this.slider.querySelector('.slides');
+                    this.slideElements = this.slider.querySelectorAll('.slide');
+                    this.dots = this.slider.querySelectorAll('.dot');
+                    this.currentSlide = 0;
+                    this.totalSlides = this.slideElements.length;
+                    this.autoPlayInterval = null;
+                    this.autoPlayDelay = 4000;
+                    
+                    this.init();
+                }
+                
+                init() {
+                    this.setupEventListeners();
+                    this.startAutoPlay();
+                    this.triggerSlideAnimation(0);
+                }
+                
+                setupEventListeners() {
+                    // Dot navigation
+                    this.dots.forEach((dot, index) => {
+                        dot.addEventListener('click', () => {
+                            this.goToSlide(index);
+                        });
+                    });
+                    
+                    // Pause autoplay on hover
+                    this.slider.addEventListener('mouseenter', () => {
+                        this.stopAutoPlay();
+                    });
+                    
+                    this.slider.addEventListener('mouseleave', () => {
+                        this.startAutoPlay();
+                    });
+                    
+                    // Keyboard navigation
+                    document.addEventListener('keydown', (e) => {
+                        if (e.key === 'ArrowLeft') {
+                            this.previousSlide();
+                        } else if (e.key === 'ArrowRight') {
+                            this.nextSlide();
+                        }
+                    });
+                    
+                    // Touch/swipe support
+                    let startX = 0;
+                    let endX = 0;
+                    
+                    this.slides.addEventListener('touchstart', (e) => {
+                        startX = e.touches[0].clientX;
+                    });
+                    
+                    this.slides.addEventListener('touchmove', (e) => {
+                        e.preventDefault();
+                    });
+                      this.slides.addEventListener('touchend', (e) => {
+                        endX = e.changedTouches[0].clientX;
+                        this.handleSwipe(startX, endX);
+                    });
+                    
+                    // Window resize handler
+                    window.addEventListener('resize', () => {
+                        this.updateSlider();
+                    });
+                }
+                
+                handleSwipe(startX, endX) {
+                    const threshold = 50;
+                    const diff = startX - endX;
+                    
+                    if (Math.abs(diff) > threshold) {
+                        if (diff > 0) {
+                            this.nextSlide();
+                        } else {
+                            this.previousSlide();
+                        }
+                    }
+                }
+                
+                goToSlide(index) {
+                    if (index === this.currentSlide) return;
+                    
+                    this.currentSlide = index;
+                    this.updateSlider();
+                    this.triggerSlideAnimation(index);
+                    this.restartAutoPlay();
+                }
+                  nextSlide() {
+                    const windowWidth = window.innerWidth;
+                    let maxSlide = this.totalSlides - 1;
+                    
+                    // Adjust max slide based on viewport
+                    if (windowWidth > 768) {
+                        maxSlide = 0; // On desktop, no need to slide since all are visible
+                        return;
+                    } else if (windowWidth > 576) {
+                        maxSlide = 1; // On tablet, max slide is 1 (shows slide 1-2)
+                    }
+                    
+                    const nextIndex = this.currentSlide >= maxSlide ? 0 : this.currentSlide + 1;
+                    this.goToSlide(nextIndex);
+                }
+                
+                previousSlide() {
+                    const windowWidth = window.innerWidth;
+                    let maxSlide = this.totalSlides - 1;
+                    
+                    // Adjust max slide based on viewport
+                    if (windowWidth > 768) {
+                        maxSlide = 0; // On desktop, no need to slide
+                        return;
+                    } else if (windowWidth > 576) {
+                        maxSlide = 1; // On tablet, max slide is 1
+                    }
+                    
+                    const prevIndex = this.currentSlide === 0 ? maxSlide : this.currentSlide - 1;
+                    this.goToSlide(prevIndex);
+                }
+                  updateSlider() {
+                    // Get current viewport width to determine how many slides to show
+                    const windowWidth = window.innerWidth;
+                    let slidesToShow = 3; // Desktop default
+                    let slideWidth = 33.333;
+                    
+                    if (windowWidth <= 576) {
+                        slidesToShow = 1;
+                        slideWidth = 100;
+                    } else if (windowWidth <= 768) {
+                        slidesToShow = 2;
+                        slideWidth = 50;
+                    }
+                    
+                    // Calculate translation based on current slide and slides to show
+                    const translateX = -this.currentSlide * slideWidth;
+                    this.slides.style.transform = `translateX(${translateX}%)`;
+                    
+                    // Update dots
+                    this.dots.forEach((dot, index) => {
+                        dot.classList.toggle('active', index === this.currentSlide);
+                    });
+                    
+                    // For desktop, we don't need active class on slides since all are visible
+                    if (slidesToShow >= 3) {
+                        this.slideElements.forEach(slide => slide.classList.remove('active'));
+                    } else {
+                        this.slideElements.forEach((slide, index) => {
+                            slide.classList.toggle('active', index === this.currentSlide);
+                        });
+                    }
+                }
+                
+                triggerSlideAnimation(index) {
+                    const activeSlide = this.slideElements[index];
+                    const subtitle = activeSlide.querySelector('.slide-subtitle');
+                    const title = activeSlide.querySelector('.slide-title');
+                    const btn = activeSlide.querySelector('.slide-btn');
+                    
+                    // Reset animations
+                    [subtitle, title, btn].forEach(el => {
+                        if (el) {
+                            el.style.animation = 'none';
+                            el.offsetHeight; // Trigger reflow
+                            el.style.animation = null;
+                        }
+                    });
+                }
+                  startAutoPlay() {
+                    // Only start autoplay on mobile/tablet where not all slides are visible
+                    const windowWidth = window.innerWidth;
+                    if (windowWidth > 768) return; // Don't autoplay on desktop
+                    
+                    this.stopAutoPlay();
+                    this.autoPlayInterval = setInterval(() => {
+                        this.nextSlide();
+                    }, this.autoPlayDelay);
+                }
+                
+                stopAutoPlay() {
+                    if (this.autoPlayInterval) {
+                        clearInterval(this.autoPlayInterval);
+                        this.autoPlayInterval = null;
+                    }
+                }
+                
+                restartAutoPlay() {
+                    this.stopAutoPlay();
+                    setTimeout(() => {
+                        this.startAutoPlay();
+                    }, 1000);
+                }
+            }
+            
+            // Initialize the slider
+            const sliderElement = document.querySelector('.minimal-slider');
+            if (sliderElement) {
+                new MinimalSlider(sliderElement);
+                console.log('Modern Minimal Slider initialized successfully');
+            }
+        });
+    </script>
+}

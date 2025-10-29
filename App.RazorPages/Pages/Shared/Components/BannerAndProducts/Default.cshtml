@@ -1,0 +1,263 @@
+﻿@using App.RazorPages.Viewmodels
+@model ProductListViewModel
+
+
+@{
+    ViewData["AdditionalCSS"] = "/css/product-cards.css?v=" + DateTime.Now.Ticks;
+    ViewData["AdditionalJS"] = "/js/product-cards.js?v=" + DateTime.Now.Ticks;
+}
+
+
+
+
+<div class="section-container my-5">
+    <!-- Üst Başlık ve Buton -->
+    <div class="section-header">
+        <div>
+            <h2 class="section-title">Ortamın Havasını Değiştiricek</h2>
+            <p class="section-subtitle">Yaz ferahlığını, bahar şenliğinizi evinize getirin.</p>
+        </div>
+        <a href="/oda-kokusu">
+            <button class="see-all-btn">Tümünü gör</button>
+        </a>
+
+    </div>
+
+    <!-- İçerik Alanı -->
+    <div class="section-content">
+        <!-- Sol Afiş -->
+        <div class="banner">
+            <img src="https://akn-atelier.a-cdn.akinoncloud.com/products/2023/05/16/301/ad1f8520-08ee-41c5-b316-2fbcc4910f33_size600x600_cropCenter.jpg" alt="Afiş Görseli">
+        </div>
+
+        <!-- Sağ Carousel -->
+        <div class="carousel-container p-5">
+            <button class="carousel-btn prev">&#10094;</button>
+            <div class="carousel-track">
+
+                @foreach (var product in Model.Products)
+                {
+                    <!-- Ürün Kartları -->
+                    <div class="product-card">
+                        <div class="product-image-container">
+                            <a href="@product.Slug">
+                                <img src="@product.ImageUrl" alt="Ürün 1" class="product-image" />
+                            </a>
+                            <div class="product-badges">
+                                <span class="badge badge-sale">İNDİRİM</span>
+                                <span class="badge badge-discount">-30%</span>
+                            </div>
+
+                            <div class="favorite-button-container">
+                                <button class="btn-favorite" data-product-id="@product.Id" title="Favoriye Ekle">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="product-info">
+                            <h3 class="product-title"><a href="@product.Slug">@product.Name</a></h3>
+
+                            <div class="product-rating">
+                                <span class="stars" title="5 out of 5 stars">
+                                    @for (int i = 0; i < 5; i++)
+                                    {
+                                        <i class="fas fa-star"></i>
+                                    }
+                                </span>
+                            </div>
+                            <div class="product-price">
+                                <span class="price-old">₺799,00</span>
+                                <span class="price-current">₺599,00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                }
+            </div>
+            <button class="carousel-btn next">&#10095;</button>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+<style>
+    .section-container {
+        max-width: 1200px;
+        margin: auto;
+        padding: 5px;
+        font-family: Arial, sans-serif;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+    }
+
+    .section-title {
+        font-size: 26px;
+        font-weight: bold;
+    }
+
+    .see-all-btn {
+        border: 1px solid #ccc;
+        background: white;
+        padding: 6px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .section-content {
+        display: flex;
+        gap: 20px;
+        align-items: stretch; /* Yükseklikleri eşitle */
+    }
+
+    .banner {
+        flex: 1;
+        display: flex;
+    }
+
+        .banner img {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+    .carousel-container {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .carousel-track {
+        display: flex;
+        transition: transform 0.3s ease;
+    }
+
+    .product-card {
+        flex: 0 0 50%; /* Aynı anda 2 ürün */
+        box-sizing: border-box;
+        padding: 12px;
+        background: white;
+        border: 1px solid #eee;
+        border-radius: 12px;
+        margin: 0 5px;
+    }
+
+        .product-card img {
+            width: 100%;
+            border-radius: 8px;
+        }
+
+    .carousel-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: black;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        cursor: pointer;
+        border-radius: 6px;
+        z-index: 2;
+        opacity: 1;
+        transition: opacity 0.3s;
+    }
+
+        .carousel-btn[disabled] {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .carousel-btn.prev {
+            left: 5px;
+        }
+
+        .carousel-btn.next {
+            right: 5px;
+        }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .section-content
+
+    {
+        flex-direction: column;
+    }
+
+    .product-card {
+        flex: 0 0 100%; /* Mobilde tek ürün */
+    }
+
+    }
+
+
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .section-header
+
+    {
+        flex-direction: column;
+        align-items: center; /* hem başlık hem buton ortalanır */
+        gap: 10px;
+        text-align: center; /* yazılar ortalansın */
+    }
+
+    .see-all-btn {
+        align-self: center; /* buton ortalanır */
+    }
+
+    }
+</style>
+
+
+
+
+<script>
+    const track = document.querySelector('.carousel-track');
+    const prevBtn = document.querySelector('.carousel-btn.prev');
+    const nextBtn = document.querySelector('.carousel-btn.next');
+    let index = 0;
+
+    function updateCarousel() {
+        const cardWidth = track.querySelector('.product-card').offsetWidth + 10;
+        track.style.transform = `translateX(-${index * cardWidth}px)`;
+
+        // Buton kontrolü
+        prevBtn.disabled = index === 0;
+        nextBtn.disabled = index >= track.children.length - 2;
+    }
+
+    nextBtn.addEventListener('click', () => {
+        if (index < track.children.length - 2) {
+            index++;
+            updateCarousel();
+        }
+    });
+
+    prevBtn.addEventListener('click', () => {
+        if (index > 0) {
+            index--;
+            updateCarousel();
+        }
+    });
+
+    window.addEventListener('resize', updateCarousel);
+    updateCarousel(); // sayfa açıldığında çalışsın
+</script>

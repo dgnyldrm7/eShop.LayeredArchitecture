@@ -1,0 +1,74 @@
+﻿@page "/admin/veriler"
+@model App.RazorPages.Pages.Admin.StatisticsModel
+
+@{
+    ViewData["Title"] = "İstatistikler";
+}
+
+<div class="container">
+
+    <!-- Başlık -->
+    <div class="text-center">
+        <h1 class="fw-bold display-6">📊 Genel İstatistikler</h1>
+        <p class="text-muted">Sistem genelinde öne çıkan metrikler ve en çok etkileşim yapan müşteriler</p>
+    </div>
+
+    <!-- Üst Kartlar -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0 text-center p-4 h-100">
+                <h2 class="fw-bold">@Model.FavoriteCount</h2>
+                <p class="text-muted mb-0">Favorilere Eklenen Toplam Ürünler</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0 text-center p-4 h-100">
+                <h2 class="fw-bold">@Model.CartItemCount</h2>
+                <p class="text-muted mb-0">Sepetlerdeki Toplam Ürünler - (Ürün bazlı, adet değil!)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Customers -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">🏆 En Çok Sipariş Veren Müşteriler (TOP 5)</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Kullanıcı</th>
+                        <th>Email</th>
+                        <th class="text-end">Sipariş Sayısı</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.TopCustomers != null && Model.TopCustomers.Any())
+                    {
+                        var rank = 1;
+                        foreach (var customer in Model.TopCustomers)
+                        {
+                            <tr>
+                                <td>@rank</td>
+                                <td>@customer.UserName</td>
+                                <td>@customer.Email</td>
+                                <td class="text-end fw-bold">@customer.OrderCount</td>
+                            </tr>
+                            rank++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                Henüz veri bulunmamaktadır.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

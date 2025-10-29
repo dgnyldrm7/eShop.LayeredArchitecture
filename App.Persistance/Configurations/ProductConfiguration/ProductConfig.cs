@@ -60,6 +60,11 @@ namespace App.Persistance.Configurations.ProductConfiguration
             builder.Property(p => p.Description)
                    .IsRequired()
                    .HasMaxLength(1000);
+
+            builder.HasMany(p => p.AttributeValues)
+                .WithOne(v => v.Product)
+                .HasForeignKey(v => v.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

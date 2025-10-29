@@ -1,0 +1,250 @@
+﻿@page "/admin/kupon-yonetimi"
+@model App.RazorPages.Pages.KuponModel
+@{
+    ViewData["Title"] = "Kupon Yönetimi";
+}
+
+<div class="container">
+    <h2 class="fw-bold text-secondary mb-4">Kupon Yönetimi</h2>
+
+    <!-- TempData Message -->
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Tablar -->
+    <ul class="nav nav-tabs mb-4" id="couponTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="list-tab" data-bs-toggle="tab" data-bs-target="#list" type="button" role="tab">Kupon Listesi</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="add-tab" data-bs-toggle="tab" data-bs-target="#add" type="button" role="tab">Yeni Kupon Ekle</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="assign-tab" data-bs-toggle="tab" data-bs-target="#assign" type="button" role="tab">Kupon Ata</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="assigned-tab" data-bs-toggle="tab" data-bs-target="#assigned" type="button" role="tab">Özel Atanmış Kuponlar</button>
+        </li>
+
+    </ul>
+
+    <!-- Tab içerikleri -->
+    <div class="tab-content" id="couponTabsContent">
+        <!-- Kupon Listesi -->
+        <div class="tab-pane fade show active" id="list" role="tabpanel">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-light fw-bold">Tüm Kuponlar</div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Kod</th>
+                                <th>Kullanım Limiti</th>
+                                <th>Kullanım Adedi</th>
+                                <th>İndirim (TL)</th>
+                                <th>Durum</th>
+                                <th>Başlama ve Bitiş</th>
+                                <th class="text-end">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var coupon in Model.Coupons)
+                            {
+                                <tr>
+                                    <td>@coupon.Code</td>
+                                    <td>@coupon.UsageLimit</td>
+                                    <td>@coupon.UsedCount</td>
+                                    <td>@coupon.DiscountAmount</td>
+                                    <td>@(coupon.IsActive ? "Aktif" : "Pasif")</td>
+                                    <td>@coupon.StartDate.ToString("dd.MM.yyyy") - @coupon.EndDate.ToString("dd.MM.yyyy")</td>
+                                    <td class="text-end">
+                                        <form method="post" asp-page-handler="Delete" class="d-inline">
+                                            <input type="hidden" name="id" value="@coupon.Id" />
+                                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                                        </form>
+                                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#updateCouponModal@(coupon.Id)">Güncelle</button>
+
+                                        <div class="modal fade" id="updateCouponModal@(coupon.Id)" tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog modal-dialog-centered">
+                                                <div class="modal-content">
+                                                    <form method="post" asp-page-handler="Update">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">Kupon Güncelle</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <input type="hidden" name="id" value="@coupon.Id" />
+
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Kod</label>
+                                                                <input type="text" class="form-control" name="UpdateCoupon.Code" value="@coupon.Code" required />
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label">İndirim (TL)</label>
+                                                                <input type="number" class="form-control"
+                                                                       name="UpdateCoupon.DiscountAmount"
+                                                                       value="@coupon.DiscountAmount.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"
+                                                                       min="0" step="0.01" required />
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Kullanım Limiti</label>
+                                                                <input type="number" class="form-control" name="UpdateCoupon.UsageLimit" value="@coupon.UsageLimit" min="0" step="0.01" required />
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Başlama Tarihi</label>
+                                                                <input type="date" class="form-control" name="UpdateCoupon.StartDate" value="@coupon.StartDate.ToString("yyyy-MM-dd")" required />
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Bitiş Tarihi</label>
+                                                                <input type="date" class="form-control" name="UpdateCoupon.EndDate" value="@coupon.EndDate.ToString("yyyy-MM-dd")" required />
+                                                            </div>
+                                                            <div class="mb-3 form-check">
+                                                                <input type="checkbox" class="form-check-input"
+                                                                       name="UpdateCoupon.IsActive"
+                                                                       value="true"
+                                                                       @(coupon.IsActive ? "checked" : "") />
+                                                                <label class="form-check-label">Aktif mi?</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                                                            <button type="submit" class="btn btn-primary">Güncelle</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Yeni Kupon Ekle -->
+        <div class="tab-pane fade" id="add" role="tabpanel">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-light fw-bold">Yeni Kupon Ekle</div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="Create">
+                        <div class="mb-3">
+                            <label class="form-label">Kupon Kodu</label>
+                            <input asp-for="NewCoupon.Code" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">İndirim Miktarı TL</label>
+                            <input asp-for="NewCoupon.DiscountAmount" class="form-control" type="number" min="0" step="0.01" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Limit</label>
+                            <input asp-for="NewCoupon.UsageLimit" class="form-control" type="number" min="0" step="0.01" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Başlama Tarihi</label>
+                            <input asp-for="NewCoupon.StartDate" class="form-control" type="date" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Bitiş Tarihi</label>
+                            <input asp-for="NewCoupon.EndDate" class="form-control" type="date" />
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input asp-for="NewCoupon.IsActive" class="form-check-input" type="checkbox" />
+                            <label class="form-check-label">Aktif mi?</label>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Kupon Ekle</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kupon Ata -->
+        <div class="tab-pane fade" id="assign" role="tabpanel">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-light fw-bold">Kuponu Kullanıcıya Ata</div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="Assign">
+                        <div class="mb-3">
+                            <label class="form-label">Kullanıcı Email</label>
+                            <input asp-for="UsersEmail" class="form-control" placeholder="user@example.com" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Kupon Seç</label>
+                            <select class="form-select" name="couponId">
+                                @foreach (var c in Model.Coupons)
+                                {
+                                    <option value="@c.Id">@c.Code</option>
+                                }
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Kupon Ata</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Özel Atanmış Kuponlar -->
+        <div class="tab-pane fade" id="assigned" role="tabpanel">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-light fw-bold">Tüm Kullanıcılara Atanmış Kuponlar</div>
+                <div class="card-body p-0">
+                    @if (Model.AssignedUserCoupons.Any())
+                    {
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Kullanıcı Email</th>
+                                    <th>Kupon Kodu</th>
+                                    <th>Başlangıç Tarihi</th>
+                                    <th>Bitiş Tarihi</th>
+                                    <th>Durum</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var uc in Model.AssignedUserCoupons)
+                                {
+                                    <tr>
+                                        <td>@uc.AppUser!.Email</td>
+                                        <td>@uc.Coupon!.Code</td>
+                                        <td>@uc.Coupon.StartDate.ToString("dd.MM.yyyy")</td>
+                                        <td>@uc.Coupon.EndDate.ToString("dd.MM.yyyy")</td>
+                                        <td>@(uc.Coupon.IsActive ? "Aktif" : "Pasif")</td>
+                                        <td>
+                                            <form method="post" asp-page-handler="RemoveAssigned" class="d-inline">
+                                                <input type="hidden" name="id" value="@uc.Id" />
+                                                <button type="submit" class="btn btn-sm btn-danger"
+                                                        onclick="return confirm('Bu atanmış kuponu silmek istediğinize emin misiniz?');">
+                                                    Sil
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="p-3">Henüz atanmış kupon bulunmamaktadır.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Bootstrap JS (bundle içinde Popper dahil) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>

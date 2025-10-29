@@ -1,0 +1,96 @@
+﻿@page "/admin/muhasebe"
+@using App.Core.Enums
+@model App.RazorPages.Pages.Admin.MuhasebeModel
+
+@{
+    ViewData["Title"] = "Muhasebe";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<div class="container">
+    <h1 class="mb-4 text-primary fw-bold">💼 Muhasebe Raporu</h1>
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-start border-4 border-success rounded-4">
+                <div class="card-body">
+                    <h3 class="card-title fw-semibold text-success">Kesinleşmiş Gelir</h3>
+                    <p class="display-5 fw-bold text-success">₺@Model.KesinlesmisGelir.ToString("N2")</p>
+                    <p class="text-muted">Teslim edilmiş siparişlerden elde edilen kesin gelir.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-start border-4 border-warning rounded-4">
+                <div class="card-body">
+                    <h3 class="card-title fw-semibold text-warning">Tahmini Hakediş</h3>
+                    <p class="display-5 fw-bold text-warning">₺@Model.TahminiHakediş.ToString("N2")</p>
+                    <p class="text-muted">Henüz teslim edilmemiş siparişlerden tahmini gelir.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <hr class="my-5" />
+
+    <h3 class="mb-3 text-secondary">📋 Tüm Siparişler</h3>
+
+    <table class="table table-striped table-hover rounded-4 shadow-sm">
+        <thead class="table-light">
+            <tr>
+                <th>Sipariş No</th>
+                <th>Tarih</th>
+                <th>Durum</th>
+                <th>Tutar</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in Model.Orders.OrderByDescending(o => o.CreatedAt))
+            {
+                var badgeClass = order.Status == OrderStatus.Delivered ? "bg-success" : "bg-warning text-dark";
+                var statusText = order.Status == OrderStatus.Delivered ? "Teslim Edildi" : order.Status.ToString();
+                <tr>
+                    <td>@order.Id</td>
+                    <td>@order.CreatedAt</td>
+                    <td>
+                        <span class="badge @badgeClass rounded-pill px-3 py-2">
+                            @statusText
+                        </span>
+                    </td>
+                    <td>₺@order.TotalAmount.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<style>
+    body {
+        background-color: #f8f9fa;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    h1, h3 {
+        font-family: "Segoe UI Semibold", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card {
+        transition: box-shadow 0.3s ease-in-out;
+    }
+
+        .card:hover {
+            box-shadow: 0 8px 20px rgba(78, 84, 200, 0.3);
+        }
+
+    table {
+        background: white;
+    }
+
+    .badge {
+        font-size: 0.9rem;
+    }
+</style>

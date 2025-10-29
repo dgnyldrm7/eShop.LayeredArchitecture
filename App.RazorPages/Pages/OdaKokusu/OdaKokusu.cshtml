@@ -1,0 +1,329 @@
+﻿@page "/oda-kokusu"
+@model App.RazorPages.Pages.OdaKokusu.OdaKokusuModel
+
+@using App.RazorPages.Viewmodels
+@{
+    ViewData["Title"] = "Oda Kokusu";
+    ViewData["AdditionalCSS"] = "/css/product-cards.css?v=" + DateTime.Now.Ticks;
+    ViewData["AdditionalJS"] = "/js/product-cards.js?v=" + DateTime.Now.Ticks;
+}
+
+@{
+    var categories = Model.Products.Select(p => p.Category).Distinct().Where(c => !string.IsNullOrEmpty(c)).OrderBy(c => c).ToList();
+}
+
+<form id="favoriteForm">
+    @Html.AntiForgeryToken()
+</form>
+
+<link rel="stylesheet" href="~/css/product-cards.css?v=@DateTime.Now.Ticks" />
+
+
+
+
+
+<div class="category-banner">
+    <div class="category-banner-img">
+        <img src="https://www.sephora.com.tr/on/demandware.static/-/Sites-siteCatalog_Sephora_TR/tr_TR/dw2516b9b1/category_banners/Parfum/En_Cok_Satanlar.jpg" alt="Parfüm">
+    </div>
+    <div class="category-banner-info">
+        <div class="show-for-mlarge">
+            <div class="category-banner-info-text container">
+
+                <font color="#000000">Oda kokusu bir kokudan çok daha fazlası! Ruh halinizi yansıtan, arzularınızı çağrıştıran, kişiliğinizi <br /> ifade eden parfümlere Morlido’nun zengin parfüm koleksiyonu ile sahip olabilirsiniz.</font>
+
+            </div>
+        </div>
+    </div>
+    <div class="category-banner-stripe-icon show-for-medium"></div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@if (TempData["NotProducts"]?.ToString() == "true")
+{
+    <div class="container">
+        <div class="d-flex flex-column align-items-center justify-content-center mt-5 p-4 border rounded bg-light shadow-sm" style="min-height: 300px;">
+            <svg width="120" height="120" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity: 0.6;">
+                <path d="M20 40 h80 v60 h-80 z" fill="#d1d5db" stroke="#9ca3af" stroke-width="2" />
+                <path d="M20 40 l40 -25 l40 25" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2" />
+                <text x="60" y="80" text-anchor="middle" fill="#6b7280" font-size="12">404</text>
+            </svg>
+            <h4 class="mt-4 text-secondary">Bu kategoride ürün bulunmamaktadır</h4>
+            <p class="text-muted">Yeni ürünler eklendiğinde burada görünecek.</p>
+            <a href="/" class="btn btn-outline-primary mt-3">Anasayfaya Dön</a>
+        </div>
+    </div>
+}
+else if (Model.Products != null && Model.Products.Any())
+{
+    <section id="tum-urunler" class="hot-deals-section">
+        <div class="container">
+            <div class="row align-items-stretch">
+                <!-- Sol filtre alanı -->
+                <aside class="col-lg-3">
+                    <div class="p-3 border rounded shadow-sm bg-white" style="top: 80px;">
+                        <h5 class="mb-3">Filtrele</h5>
+                        <hr />
+
+                        <!-- Kategoriler (Gizli) -->
+                        <div class="d-none">
+                            <h6>Kategoriler</h6>
+                            <div>
+                                <input type="checkbox" id="categoryAll" class="filter-category" checked />
+                                <label for="categoryAll" class="ms-1">Tümü</label>
+                            </div>
+                            @foreach (var category in categories)
+                            {
+                                var categoryId = "category_" + category.Replace(" ", "_");
+                                <div>
+                                    <input type="checkbox" id="@categoryId" class="filter-category" checked />
+                                    <label for="@categoryId" class="ms-1">@category</label>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Fiyat aralığı -->
+                        <div>
+                            <h6>Fiyat Aralığı (TL)</h6>
+                            <div class="d-flex gap-2">
+                                <input type="number" class="form-control" id="priceMin" placeholder="Min" min="0" />
+                                <input type="number" class="form-control" id="priceMax" placeholder="Max" min="0" />
+                            </div>
+                        </div>
+
+                        <!-- Stok durumu -->
+                        <div>
+                            <h6>Stok Durumu</h6>
+                            <div>
+                                <input type="checkbox" id="stockIn" class="filter-stock" checked />
+                                <label for="stockIn" class="ms-1">Stokta Olanlar</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="stockOut" class="filter-stock" checked />
+                                <label for="stockOut" class="ms-1">Stokta Olmayanlar</label>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary w-100" id="applyFilters">Filtrele</button>
+                    </div>
+                </aside>
+
+                <!-- Ürünler grid alanı -->
+                <main class="col-lg-9">
+                    <div class="products-grid row g-4">
+                        @foreach (var product in Model.Products)
+                        {
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-6 product-card"
+                                 data-category="@product.Category"
+                                 data-price="@product.Price"
+                                 data-stock="@product.Stock"
+                                 data-aos="fade-up"
+                                 data-aos-duration="600"
+                                 data-aos-delay="@(Model.Products.IndexOf(product) * 100)">
+                                <div class="product-image-container">
+                                    <a href="/@product.Slug">
+                                        <img src="@product.ProductUrl" alt="@product.Name" class="product-image" loading="lazy" style="cursor: pointer;" />
+                                    </a>
+
+                                     <!-- Badges Overlay - SOL ÜST KÖŞE -->
+                                    <div class="product-badges">
+                                        @if (product.IsOutOfStock)
+                                        {
+                                            <span class="badge badge-out-of-stock">STOK TÜKENDİ</span>
+                                        }
+                                        else
+                                        {
+                                            @if (product.IsNew)
+                                            {
+                                                <span class="badge badge-new">YENİ ÜRÜN</span>
+                                            }
+                                            @if (product.IsOnSale)
+                                            {
+                                                <span class="badge badge-sale">İNDİRİM</span>
+                                                @if (product.DiscountPercentage.HasValue)
+                                                {
+                                                    <span class="badge badge-discount">-@product.DiscountPercentage%</span>
+                                                }
+                                            }                        
+                                        }
+                                    </div>
+
+                                    <!-- Favorite Button - SAĞ ÜST KÖŞE -->
+                                    <div class="favorite-button-container">
+                                        <button class="btn-favorite" data-product-id="@product.Id" title="Favoriye Ekle">
+                                            <i class="far fa-heart"></i>
+                                        </button>
+                                    </div>
+
+
+                                </div>
+                                <div class="product-info">
+                                    <div class="product-content">
+                                        <h3 class="product-title">
+                                            <a href="@product.ImageUrl">@product.Name</a>
+                                        </h3>
+                                        <div class="product-price">
+                                            @if (product.OldPrice.HasValue)
+                                            {
+                                                <span class="price-old">@product.OldPrice.Value.ToString("F2") TL</span>
+                                                <span class="price-current">@product.Price.ToString("F2") TL</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="price-current">@product.Price.ToString("F2") TL</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Ürün yoksa filtre sonucu mesajı -->
+                    <div id="noProductsMessage" class="alert alert-warning text-center mt-4 d-none">
+                        <i class="fas fa-exclamation-circle me-2"></i> Filtreleme sonucunda hiçbir ürün bulunamadı.
+                    </div>
+                </main>
+            </div>
+        </div>
+    </section>
+
+    <script src="~/js/product-cards.js?v=@DateTime.Now.Ticks"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const applyBtn = document.getElementById("applyFilters");
+            const categoryAllCheckbox = document.getElementById("categoryAll");
+
+            categoryAllCheckbox.addEventListener("change", function () {
+                const categoryCheckboxes = document.querySelectorAll(".filter-category:not(#categoryAll)");
+                categoryCheckboxes.forEach(cb => cb.checked = categoryAllCheckbox.checked);
+            });
+
+            const categoryCheckboxes = document.querySelectorAll(".filter-category:not(#categoryAll)");
+            categoryCheckboxes.forEach(cb => {
+                cb.addEventListener("change", function () {
+                    if (!this.checked) {
+                        categoryAllCheckbox.checked = false;
+                    } else {
+                        const allChecked = Array.from(categoryCheckboxes).every(c => c.checked);
+                        categoryAllCheckbox.checked = allChecked;
+                    }
+                });
+            });
+
+            applyBtn.addEventListener("click", function (e) {
+                e.preventDefault();
+
+                const checkedCategories = Array.from(document.querySelectorAll(".filter-category:checked:not(#categoryAll)")).map(cb => cb.nextElementSibling.textContent.trim());
+                const categoriesToFilter = checkedCategories.length > 0
+                    ? checkedCategories
+                    : Array.from(document.querySelectorAll(".filter-category:not(#categoryAll)")).map(cb => cb.nextElementSibling.textContent.trim());
+
+                const priceMin = parseFloat(document.getElementById("priceMin").value.trim()) || 0;
+                const priceMax = parseFloat(document.getElementById("priceMax").value.trim()) || Number.MAX_VALUE;
+
+                const stockIn = document.getElementById("stockIn").checked;
+                const stockOut = document.getElementById("stockOut").checked;
+
+                const productCards = document.querySelectorAll(".product-card");
+
+                productCards.forEach(card => {
+                    const category = card.getAttribute("data-category");
+                    const price = parseFloat(card.getAttribute("data-price"));
+                    const stock = parseInt(card.getAttribute("data-stock"));
+
+                    const categoryMatch = categoriesToFilter.includes(category);
+                    const priceMatch = price >= priceMin && price <= priceMax;
+                    const stockMatch = (stock > 0 && stockIn) || (stock <= 0 && stockOut);
+
+                    if (categoryMatch && priceMatch && stockMatch) {
+                        card.style.display = "block";
+                    } else {
+                        card.style.display = "none";
+                    }
+                });
+
+                // Ürün kalmadıysa mesaj göster
+                const visibleProducts = Array.from(productCards).filter(card => card.style.display !== "none");
+                const noProductsMessage = document.getElementById("noProductsMessage");
+                if (visibleProducts.length === 0) {
+                    noProductsMessage.classList.remove("d-none");
+                } else {
+                    noProductsMessage.classList.add("d-none");
+                }
+            });
+        });
+    </script>
+}
+
+
+
+
+
+
+<style>
+    .category-banner {
+        position: relative;
+        margin: auto;
+        width: 100%;
+        max-width: 1440px;
+        overflow: hidden;
+        display: -webkit-box;
+        display: flex;
+        -webkit-box-pack: center;
+        justify-content: center;
+    }
+
+    .category-banner-img {
+        width: 100%;
+    }
+
+    .category-banner-info {
+        position: absolute;
+        display: -webkit-box;
+        -webkit-box-pack: center;
+        justify-content: center;
+        -webkit-box-align: center;
+        align-items: center;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        color: #fff;
+    }
+
+
+
+    .category-banner-info-title h1 {
+        font-size: clamp(1.5rem, 2.5vw, 3rem); /* min 24px, ideal ekran genişliğine göre, max 48px */
+        font-weight: bold;
+    }
+
+    .category-banner-info-text {
+        font-size: clamp(1rem, 1.5vw, 1.25rem); /* min 16px, max 20px */
+        line-height: 1.5;
+    }
+
+
+    /* Küçük ekranlarda 50px aşağı kaydır */
+    @@media (max-width: 768px) {
+        .category-banner {
+            margin-top: 80px;
+        }
+    }
+
+</style>

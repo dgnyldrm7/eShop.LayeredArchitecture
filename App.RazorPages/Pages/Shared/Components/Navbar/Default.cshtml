@@ -1,0 +1,467 @@
+@using App.RazorPages.ViewModels
+@model NavbarViewModel
+
+
+
+
+
+
+<header class="header">
+        <div class="container-fluid">
+            <div class="row">
+                
+
+                <div class="col-xl-4 col-lg-4 d-flex align-items-center">
+                    <nav class="header__menu">
+                        <ul>
+                            <li><a href="/oda-kokusu">Oda Kokusu</a></li>
+                            <li><a href="#">Masa Örtüsü</a>
+                                <ul class="dropdown">
+                                    <li><a href="./product-details.html">Desenli Örtüler</a></li>
+                                    <li><a href="./shop-cart.html">Şeffaf Masa Örtüsü</a></li>
+                                    <li><a href="./checkout.html">Koruyucu Örtü</a></li>
+                                </ul>
+                            </li>
+                            <li><a href="/masa-ortusu">Sipariş Takibi</a></li>
+                        </ul>
+                    </nav>
+                </div>
+
+
+                <div class="col-xl-4 col-lg-4 text-center">
+                    <div class="header__logo">
+                        <a id="header-title" href="/">
+                            <img src="/siteimage/morlido-logotype-gold@4x.png" alt="Morlido Logo" style="max-height: 50px;">
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-lg-4">
+                    <div class="header__right">
+                        <div class="header__right__auth">
+                            @if (User.Identity != null && User.Identity.IsAuthenticated)
+                            {
+                                var fullName = User.FindFirst("FullName")?.Value;
+                                var firstName = User.FindFirst("FirstName")?.Value;
+                                var displayName = firstName ?? User.Identity.Name?.Split('@')[0] ?? "Kullanıcı";                           
+                                <div class="user-dropdown-container">
+                                    <button type="button" class="user-dropdown-btn" onclick="toggleUserDropdown(event)">
+                                    <span class="user-name">@displayName</span>
+                                        <i class="fas fa-chevron-down dropdown-icon"></i>
+                                    </button>
+                                    <div class="user-dropdown-menu" id="userDropdownMenu">  
+                                        
+                                        <a href="/User/Account" class="dropdown-item">
+                                            <i class="fa-solid fa-user"></i>
+                                            <span>Hesabım</span>
+                                        </a>
+                                        <a href="/favoriler" class="dropdown-item">
+                                            <i class="fas fa-heart"></i>
+                                            <span>Favorilerim</span>
+                                        </a>
+
+                                        <!--
+                                            <a href="https://localhost:7222/User/Account#orders" class="dropdown-item">
+                                            <i class="fas fa-shopping-bag"></i>
+                                                <span>Siparişlerim</span>
+                                            </a>
+                                        -->
+                                        <a href="/User/Logout" class="dropdown-item logout-item">
+                                            <i class="fas fa-sign-out-alt"></i>
+                                            <span>Çıkış Yap</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <a href="/User/Login">Giriş yap</a>
+                                <a href="/User/Register">Üye ol</a>
+                            }
+
+                        </div>                          
+                        <ul class="header__right__widget">
+
+                            <li><i class="fas fa-search search-switch" onclick="openSearchOverlay()"></i></li>
+
+                       
+                            <li>
+                            <a href="/favoriler">
+                                <i class="fas fa-heart"></i>
+
+                                @if (User.Identity.IsAuthenticated)
+                                {
+                                    <div class="tip" id="favoriteCount">@Model.FavoriteCount</div>
+                                }
+
+
+                            </a>
+                            </li>
+                            
+                            <li>
+                            <a href="/sepet"><i class="fas fa-shopping-bag"></i>
+
+                                @if (User.Identity.IsAuthenticated)
+                                {
+                                    <div class="tip" id="cartCount">@Model.BasketItemCount</div>
+                                }
+                            </a>
+                            </li>                        
+                        </ul>
+                        
+                        <div class="canvas__open" id="mobile-menu-trigger">
+                            <i class="fa fa-bars"></i>
+                        </div>
+
+                        
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+</header>
+
+
+
+
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" id="mobile-menu-overlay"></div>
+
+    <!-- Mobile Menu Sidebar -->
+    <div class="mobile-nav wd-side-hidden wd-side-hidden-nav" id="mobile-menu">
+        <div class="wd-heading">
+            <div class="close-side-widget wd-action-btn wd-style-text wd-cross-icon" id="mobile-menu-close">
+                <a href="#" rel="nofollow">X</a>
+            </div>
+        </div>
+        
+        <!-- Mobile Search -->
+        <div class="mobile-search">
+            <form class="searchform d-flex" method="get" action="/Srch">
+                <input type="text" placeholder="Arama yap" name="q" id="searchInput" class="flex-grow-1">
+                <button type="submit" class="btn btn-search">
+                    <i class="fa fa-search"></i>
+                </button>
+            </form>
+        </div>
+
+
+        <!-- Mobile Menu Tabs -->
+        <ul class="wd-nav wd-nav-mob-tab wd-style-underline">
+            
+            
+            <li class="mobile-tab-title mobile-pages-title wd-active" data-menu="pages">
+                <a href="#" rel="nofollow noopener">
+                    <span class="nav-link-text">Menu</span>
+                </a>
+            </li>
+
+        </ul>        <!-- Mobile Menu Content -->        <div class="mobile-pages-menu menu wd-nav wd-nav-mobile wd-active">
+            <ul>
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    var fullName = User.FindFirst("FullName")?.Value;
+                    var firstName = User.FindFirst("FirstName")?.Value;
+                    var displayName = firstName ?? User.Identity.Name?.Split('@')[0] ?? "Kullanıcı";                    <li class="mobile-user-info">
+                        <div class="mobile-user-welcome">
+                            <i class="fas fa-user-circle me-2"></i>
+                            Hoş geldin, @displayName
+                        </div>
+                    </li>
+                    <li class="mobile-user-links">
+                    <a href="/User/Account" class="mobile-dropdown-item">
+                            <i class="fas fa-user me-2"></i>
+                            Hesabım
+                        </a>
+                    </li>
+
+                    <li class="mobile-user-links">
+                    <a href="/favoriler" class="mobile-dropdown-item">
+                            <i class="fas fa-heart me-2"></i>
+                            Favorilerim
+                        </a>
+                    </li>
+
+                    <li class="mobile-user-links">
+                    <a href="/User/Account#orders" class="mobile-dropdown-item">
+                            <i class="fas fa-shopping-bag me-2"></i>
+                            Siparişlerim
+                        </a>
+                    </li>
+
+                    <li class="mobile-user-links">
+                        <a href="/sepet" class="mobile-dropdown-item">
+                            <i class="fas fa-shopping-cart me-2"></i>
+                            Sepetim
+                        </a>
+                    </li>
+
+
+
+                    <li class="mobile-user-links">
+                        <a href="/User/Logout" class="mobile-dropdown-item logout-item">
+                            <i class="fas fa-sign-out-alt me-2"></i>
+                            Çıkış Yap
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <li class="mobile-auth-item"><a href="/User/Login">Giriş Yap</a></li>
+                    <li class="mobile-auth-item"><a href="/User/Register">Üye Ol</a></li>
+                }                
+
+                <li><a href="/">Ana Sayfa</a></li>
+
+                <li><a href="/masa-ortusu">Masa Örtüsü</a></li>
+
+                <li><a href="/oda-kokusu">Oda Kokusu</a></li>
+
+                <li><a href="/mum">Mum</a></li>
+
+                <li><a href="/iletisim">İletişim</a></li>
+
+                <li><a href="/siparis-takibi">Sipariş Takibi</a></li>
+            
+
+            </ul>
+        </div>
+    </div>    <!-- Mobile Menu Background Overlay -->
+    <div class="wd-close-side" id="mobile-menu-bg-overlay"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <!-- Full Screen Search Overlay -->
+<div id="searchOverlay" class="search-overlay">
+    <span class="closebtn" onclick="closeSearchOverlay()" title="Kapat">&times;</span>
+    <div class="overlay-content">
+        <form method="get" action="/Srch">
+            <input type="text" placeholder="Aramak istediğiniz ürün..." name="q" id="searchInput">
+            <button type="submit"><i class="fas fa-search"></i></button>
+        </form>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+<style>
+/* Full screen search overlay */
+.search-overlay {
+    height: 0;
+    width: 100%;
+    position: fixed;
+    z-index: 9999;
+    top: 0;
+    left: 0;
+    /* background yerine blur efekti */
+    background-color: rgba(255,255,255,0.1); /* çok hafif transparan beyaz */
+    backdrop-filter: blur(8px); /* orta seviye blur */
+    overflow-y: hidden;
+    transition: 0.5s;
+}
+
+
+.search-overlay .closebtn {
+    position: absolute;
+    top: 20px;
+    right: 45px;
+    font-size: 60px;
+    color: black;
+    cursor: pointer;
+}
+
+.search-overlay .overlay-content {
+    position: relative;
+    top: 50%;
+    width: 100%;
+    text-align: center;
+    transform: translateY(-50%);
+}
+
+.search-overlay input[type=text] {
+    padding: 15px;
+    font-size: 25px;
+    border: none;
+    width: 60%;
+    max-width: 600px;
+    border-radius: 5px 0 0 5px;
+}
+
+.search-overlay button {
+    padding: 15px;
+    font-size: 25px;
+    border: none;
+    background: #f39c12;
+    color: white;
+    cursor: pointer;
+    border-radius: 0 5px 5px 0;
+}
+
+.search-overlay button:hover {
+    background: #e67e22;
+}
+
+@@media screen and (max-width: 768px) {
+    .search-overlay input[type=text] {
+        width: 80%;
+        font-size: 20px;
+    }
+
+    .search-overlay button {
+        font-size: 20px;
+        padding: 12px;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.searchform {
+    display: flex;
+    align-items: center;
+}
+
+.searchform input {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-right: none;
+    border-radius: 4px 0 0 4px;
+    outline: none;
+}
+
+.searchform .btn-search {
+    background: #fff; /* arka plan beyaz */
+    border: 1px solid #ccc;
+    border-left: none;
+    border-radius: 0 4px 4px 0;
+    padding: 8px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #333; /* ikonun rengi siyah veya gri */
+}
+
+.searchform .btn-search:hover {
+    background: #f0f0f0; /* hover'da hafif gri arka plan */
+    color: #000; /* ikon rengi netleşsin */
+}
+
+
+
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+
+
+function openSearchOverlay() {
+    document.getElementById("searchOverlay").style.height = "100%";
+    document.getElementById("searchInput").focus();
+}
+
+function closeSearchOverlay() {
+    document.getElementById("searchOverlay").style.height = "0%";
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // Simple dropdown functionality - Works 100%
+    function toggleUserDropdown(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        const dropdown = document.getElementById('userDropdownMenu');
+        const icon = event.currentTarget.querySelector('.dropdown-icon');
+        
+        if (dropdown.style.display === 'block') {
+            dropdown.style.display = 'none';
+            icon.style.transform = 'rotate(0deg)';
+        } else {
+            dropdown.style.display = 'block';
+            icon.style.transform = 'rotate(180deg)';
+        }
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+        const dropdown = document.getElementById('userDropdownMenu');
+        const button = document.querySelector('.user-dropdown-btn');
+        
+        if (dropdown && !button.contains(event.target)) {
+            dropdown.style.display = 'none';
+            const icon = button.querySelector('.dropdown-icon');
+            if (icon) icon.style.transform = 'rotate(0deg)';
+        }
+    });
+
+    // Close dropdown on escape
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            const dropdown = document.getElementById('userDropdownMenu');
+            const button = document.querySelector('.user-dropdown-btn');
+            if (dropdown) {
+                dropdown.style.display = 'none';
+                const icon = button?.querySelector('.dropdown-icon');
+                if (icon) icon.style.transform = 'rotate(0deg)';
+            }
+        }
+    });
+</script>
+

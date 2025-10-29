@@ -1,0 +1,65 @@
+# ===============================
+# 🚀 .NET 9 + FTP Deploy Pipeline (Windows + Self-Hosted Agent)
+# ===============================
+
+trigger:
+- master
+
+pool:
+  name: Default           # kendi agent pool'un
+  demands:
+  - agent.name -equals agen-dgn-token
+
+variables:
+  buildConfiguration: 'Release'
+
+steps:
+# 1️⃣ Restore packages
+- script: dotnet restore
+  displayName: 'Restore packages'
+
+# 2️⃣ Build project
+- script: dotnet build --configuration $(buildConfiguration)
+  displayName: 'Build project'
+
+# 3️⃣ Staging klasörünü temizle ve publish
+- task: PowerShell@2
+  displayName: 'Publish project using VS Publish Profile'
+  inputs:
+    targetType: 'inline'
+    script: |
+      # Staging klasörünü temizle
+      Remove-Item -Recurse -Force "$(Build.ArtifactStagingDirectory)\*"
+
+      # dotnet publish ile VS publish profile kullan
+      dotnet publish "$(Build.SourcesDirectory)\App.RazorPages\App.RazorPages.csproj" `
+        --configuration $(buildConfiguration) `
+        --output "$(Build.ArtifactStagingDirectory)" `
+        /p:PublishProfile=FolderProfile `
+        /p:SelfContained=false
+
+
+
+
+
+
+# 5️⃣ Artifact oluştur (isteğe bağlı)
+- task: PublishBuildArtifacts@1
+  inputs:
+    pathToPublish: '$(Build.ArtifactStagingDirectory)'
+    artifactName: 'drop'
+
+# 6️⃣ FTP Deploy
+- task: FtpUpload@2
+  displayName: '🚀 Deploy to FTP (morlido.com)'
+  inputs:
+    credentialsOption: 'inputs'
+    serverUrl: 'ftp://78.142.210.82'
+    username: 'morlidoc'
+    password: '61884063Aa*'
+    rootDirectory: '$(Build.ArtifactStagingDirectory)'
+    filePatterns: '**'
+    remoteDirectory: '/morlido.com/'
+    clean: false
+    overwrite: true
+    preservePaths: true   # 🔑 bu satır dizin yapısını korur

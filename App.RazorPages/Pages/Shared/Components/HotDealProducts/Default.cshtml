@@ -1,0 +1,187 @@
+﻿@using App.RazorPages.Viewmodels
+@model ProductListViewModel
+
+@{
+    ViewData["AdditionalCSS"] = "/css/product-cards.css?v=" + DateTime.Now.Ticks;
+    ViewData["AdditionalJS"] = "/js/product-cards.js?v=" + DateTime.Now.Ticks;
+}
+
+<form id="favoriteForm">
+    @Html.AntiForgeryToken()
+</form>
+
+<link rel="stylesheet" href="~/css/product-cards.css?v=@DateTime.Now.Ticks" />
+
+<section id="tum-urunler" class="hot-deals-section arka-plan">
+    <div class="container">
+        <div class="section-header mb-5">
+            <h2 class="section-titles">@Model.SectionTitle</h2>
+        </div>
+
+        <div class="products-grid">            
+            @foreach (var product in Model.Products)
+            {
+                <div class="product-card" data-category="@product.Category"
+                     data-aos="fade-up" 
+                     data-aos-duration="600" 
+                     data-aos-delay="@((Model.Products.IndexOf(product) * 100))">
+                     
+                    <!-- Product Image with Badges -->
+                    <div class="product-image-container">
+                        <a href="/@product.Slug">
+                            <img src="@product.ImageUrl" alt="@product.Name" class="product-image" loading="lazy" style="cursor: pointer;">
+                        </a>
+                        
+                        <!-- Badges Overlay - SOL ÜST KÖŞE -->
+                        <div class="product-badges">
+                            @if (product.IsOutOfStock)
+                            {
+                                <span class="badge badge-out-of-stock">STOK TÜKENDİ</span>
+                            }
+                            else
+                            {
+                                @if (product.IsNew)
+                                {
+                                    <span class="badge badge-new">YENİ ÜRÜN</span>
+                                }
+                                @if (product.IsOnSale)
+                                {
+                                    <span class="badge badge-sale">İNDİRİM</span>
+                                    @if (product.DiscountPercentage.HasValue)
+                                    {
+                                        <span class="badge badge-discount">-@product.DiscountPercentage%</span>
+                                    }
+                                }                        
+                            }
+                        </div>
+
+                        <!-- Favorite Button - SAĞ ÜST KÖŞE -->
+                        <div class="favorite-button-container">
+                            <button class="btn-favorite" data-product-id="@product.Id" title="Favoriye Ekle">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product Info -->
+                    <div class="product-info">
+                        <div class="product-content">
+                            <h3 class="product-title">
+                                <a href="/@product.Slug">@product.Name</a>
+                            </h3>
+
+                            <div class="product-rating">
+                                <span class="stars" title="5 out of 5 stars">
+                                    @for (int i = 0; i < 5; i++)
+                                    {
+                                        <i class="fas fa-star"></i>
+                                    }
+                                </span>
+                            </div>
+
+                            
+                            <!-- Price -->
+                            <div class="product-price">
+                                @if (product.OldPrice.HasValue)
+                                {
+                                    <span class="price-old">@product.OldPrice.Value.ToString("F2") TL</span>
+                                    <span class="price-current">@product.Price.ToString("F2") TL</span>
+                                }
+                                else
+                                {
+                                    <span class="price-current">@product.Price.ToString("F2") TL</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<style>
+
+    .arka-plan {
+        position: relative;
+        border-radius: 24px;
+        overflow: hidden;
+        padding: 40px 20px;
+        /* Satın almaya teşvik eden canlı gradient */
+        background: linear-gradient(135deg, #ff3b30, #ff7e00 40%, #ffb400 70%, #ffd700);
+        background-size: 400% 400%;
+        animation: gradientMove 10s ease infinite;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+    }
+
+
+    .section-titles {
+        font-size: 26px;
+        font-weight: bold;
+        color: rgba(255, 150, 0, 0.7);
+    }
+
+        /* Turuncu ışık patlamaları */
+        .arka-plan::before {
+            content: "";
+            position: absolute;
+            top: -30%;
+            left: -30%;
+            width: 160%;
+            height: 160%;
+            background: radial-gradient(circle at 20% 30%, rgba(255,140,0,0.25) 0%, transparent 70%), radial-gradient(circle at 80% 70%, rgba(255,215,0,0.2) 0%, transparent 70%);
+            animation: pulseGlow 6s infinite alternate;
+            z-index: 1;
+        }
+
+        /* Şimşek ikonu */
+        .arka-plan::after {
+            content: "⚡";
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 64px;
+            color: #ffb400;
+            text-shadow: 0 0 12px rgba(255, 200, 0, 0.9), 0 0 24px rgba(255, 150, 0, 0.7), 0 0 48px rgba(255, 100, 0, 0.6);
+            animation: flashZoom 1.5s infinite ease-in-out;
+            z-index: 2;
+        }
+
+    /* ürünler önde */
+    .product-card {
+        position: relative;
+        z-index: 5;
+    }
+
+    /* Glow animasyonu */
+    @@keyframes pulseGlow {
+        0%
+
+    {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+
+    100% {
+        transform: scale(1.2);
+        opacity: 0.9;
+    }
+
+    }
+
+    /* Şimşek zoom */
+    @@keyframes flashZoom {
+        0%, 100%
+
+    {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.2) rotate(5deg);
+        opacity: 0.8;
+    }
+
+    }
+</style>

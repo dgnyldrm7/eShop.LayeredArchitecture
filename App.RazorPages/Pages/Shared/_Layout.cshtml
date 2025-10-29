@@ -1,0 +1,356 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | Morlido.com</title>
+
+
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/siteimage/morlido-favicon.png" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Cookie&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap"
+          rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+
+    <link rel="stylesheet" href="Shopwwwroot/css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="Shopwwwroot/css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="Shopwwwroot/css/jquery-ui.min.css" type="text/css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/Shopwwwroot/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Shopwwwroot/css/hero-slider-swiper.css" asp-append-version="true" />    <link rel="stylesheet" href="~/Shopwwwroot/css/popular-items.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/products-cards.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/navbar-fixes.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/campaign-banner.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/user-auth.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/App.RazorPages.styles.css" asp-append-version="true" />
+
+    <!-- Mobile NavbarMenu CSS -->
+    <link rel="stylesheet" href="~/Shopwwwroot/css/mobile-menu.css" asp-append-version="true" />    <!-- AOS CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Animate.css for smooth animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+
+
+
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+
+    
+    <div id="navbar-container">
+        @await Component.InvokeAsync("Navbar")
+    </div>
+
+    <main role="main" class="mt-5">
+        @RenderBody()
+    </main>
+
+
+
+    <a href="https://wa.me/905393597536?text=Merhaba,%20Morlido.com'dan%20geliyorum.%20Bilgi%20almak%20istiyorum."
+       target="_blank"
+       style="
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: #25D366;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 30px;
+        font-size: 12px;
+        text-decoration: none;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        transition: all 0.3s ease;
+        z-index: 1000;
+        text-align: center;
+   "
+       onmouseover="this.style.transform='scale(1.1)';"
+       onmouseout="this.style.transform='scale(1)';">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"
+             alt="WhatsApp"
+             style="width:24px; height:24px; margin-bottom:4px;">
+        <span>WhatsApp'tan</span>
+        <span>İletişime Geç</span>
+    </a>
+
+
+
+    <!-- Responsive İçin Küçük Ekranlarda Metni Gizleme -->
+    <style>
+        @@media (max-width: 480px) {
+            a [style] span {
+                display: none; /* Metni gizler sadece ikon görünür */
+            }
+        }
+    </style>
+
+
+
+
+    @await Component.InvokeAsync("Footer")
+
+
+
+    <div id="cookieBanner" class="cookie-banner position-fixed bottom-0 end-0 p-3 rounded shadow" style="display:none; max-width:360px; z-index:1100;">
+        <div class="d-flex flex-column">
+            <h6 class="mb-2 text-white fw-bold">Çerez Politikası</h6>
+            <p class="mb-3 text-white-50 small">
+                Morlido.com, hizmetlerimizi güvenli ve etkin bir şekilde sunabilmek, kullanıcı deneyimini geliştirmek ve
+                kişiselleştirilmiş içerik sağlamak amacıyla çerezler (cookies) kullanmaktadır.
+                Çerezler, sadece gerekli bilgileri toplamakta ve üçüncü taraflarla paylaşılmamaktadır.
+                Siteyi kullanmaya devam ederek çerez kullanımını kabul etmiş olursunuz.
+            </p>
+            <button id="acceptCookiesBtn" class="btn btn-light btn-sm fw-bold align-self-end">Kabul Ediyorum</button>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const banner = document.getElementById('cookieBanner');
+            const acceptBtn = document.getElementById('acceptCookiesBtn');
+
+            // Çerez kontrolü
+            if (!document.cookie.split('; ').find(row => row.startsWith('cookiesAccepted='))) {
+                banner.style.display = 'block';
+                setTimeout(()=> banner.classList.add('show'), 50); // animasyonlu giriş
+            }
+
+            acceptBtn.addEventListener('click', function () {
+                const d = new Date();
+                d.setFullYear(d.getFullYear() + 1);
+                document.cookie = "cookiesAccepted=true; expires=" + d.toUTCString() + "; path=/; SameSite=Lax";
+
+                banner.classList.remove('show');
+                setTimeout(()=> banner.style.display='none', 300); // animasyon sonrası gizle
+            });
+        });
+    </script>
+
+
+
+    <style>
+        .cookie-banner {
+            background-color: rgba(0,0,0,0.85); /* Sert siyah, hafif saydam */
+            backdrop-filter: blur(5px); /* Hafif flu arka plan efekti */
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            transform: translateY(20px);
+            opacity: 0;
+        }
+
+            .cookie-banner.show {
+                transform: translateY(0);
+                opacity: 1;
+            }
+
+        #acceptCookiesBtn {
+            transition: all 0.2s ease;
+        }
+
+            #acceptCookiesBtn:hover {
+                background-color: #6c757d; /* Orta gri renk hover */
+                color: #fff; /* Yazıyı beyaz yaparak okunabilirliği koru */
+            }
+
+    </style>
+
+
+
+
+    <a id="scrollToTopBtn" title="Yukarı Çık">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="scroll-icon" viewBox="0 0 16 16">
+        <path fill-rule="evenodd" d="M8 12a.5.5 0 0 1-.5-.5V4.707L4.354 8.854a.5.5 0 1 1-.708-.708l4-4a.5.5 0 0 1 .708 0l4 4a.5.5 0 0 1-.708.708L8.5 4.707V11.5A.5.5 0 0 1 8 12z" />
+    </svg>
+    <span class="scroll-text">Yukarı Çık</span>
+</a>
+
+
+
+
+
+    <script src="~/Shopwwwroot/js/mobile-menu.js" asp-append-version="true"></script>
+    <script src="~/js/products-cards.js" asp-append-version="true"></script>
+    <script src="~/js/campaign-banner.js" asp-append-version="true"></script>
+    <script src="~/js/user-auth.js" asp-append-version="true"></script>
+    <script src="~/js/sticky-navbar.js"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+
+
+
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 1000,
+            easing: 'ease-in-out',
+            once: true
+        });
+    </script>
+
+
+<script>
+
+    async function updateNavbarCounts() {
+    try {
+        const response = await fetch('/api/NavbarCount/count', { cache: 'no-cache' });
+        if (!response.ok) throw new Error('API isteği başarısız');
+
+        const data = await response.json();
+
+        const favElem = document.getElementById('favoriteCount');
+        const cartElem = document.getElementById('cartCount');
+
+        if (favElem && typeof data.favoriteCount !== 'undefined') {
+            favElem.textContent = data.favoriteCount;
+        }
+        if (cartElem && typeof data.cartItemCount !== 'undefined') {
+            cartElem.textContent = data.cartItemCount;
+        }
+
+        console.log("Navbar sayıları güncellendi:", data);
+    } catch (error) {
+        console.error("Navbar sayıları güncellenirken hata:", error);
+    }
+}
+
+
+
+</script>
+
+
+
+
+
+
+    <script>
+        const scrollBtn = document.getElementById("scrollToTopBtn");
+
+        // Başlangıçta gizle
+        scrollBtn.style.display = "none";
+
+        window.addEventListener("scroll", () => {
+            // Eğer sayfa 300px aşağı kaydıysa göster
+            if (window.scrollY > 300) {
+                scrollBtn.style.display = "flex"; // görünür
+            } else {
+                scrollBtn.style.display = "none"; // gizle
+            }
+        });
+
+        scrollBtn.addEventListener("click", () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+
+
+
+    </script>
+
+    <!-- User Auth JavaScript -->
+    <script src="~/js/user-auth.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+
+
+
+
+
+<style>
+
+
+
+
+
+
+
+
+
+
+
+
+#scrollToTopBtn {
+    display: none;
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 99;
+    padding: 10px 20px;
+    background-color: rgb(167, 141, 75); /* soft gold */
+    color: #fff;
+    border: none;
+    border-radius: 30px; /* oval buton */
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+#scrollToTopBtn .scroll-icon {
+    transition: transform 0.3s ease;
+}
+
+#scrollToTopBtn:hover {
+    background-color: rgb(157, 133, 70); /* hoverda biraz koyulaşır */
+    transform: translateY(-2px) scale(1.05);
+}
+
+#scrollToTopBtn:hover .scroll-icon {
+    transform: translateY(-2px);
+} 
+
+#scrollToTopBtn .scroll-icon {
+    transition: transform 0.3s ease;
+}
+
+/* Hover animasyonu */
+#scrollToTopBtn:hover .scroll-icon {
+    animation: floatUpDownHover 0.6s ease-in-out;
+}
+
+/* Sadece hover sırasında animasyon */
+@@keyframes floatUpDownHover {
+    0%   { transform: translateY(0); }
+    25%  { transform: translateY(-4px); }
+    50%  { transform: translateY(0); }
+    75%  { transform: translateY(-2px); }
+    100% { transform: translateY(0); }
+}
+
+
+</style>
+
+

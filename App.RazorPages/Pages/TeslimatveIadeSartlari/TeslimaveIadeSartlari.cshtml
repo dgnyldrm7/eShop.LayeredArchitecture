@@ -1,0 +1,66 @@
+﻿@page "/teslimat-ve-iade-sartlari"
+@model App.RazorPages.Pages.TeslimatveIadeSartlari.TeslimaveIadeSartlariModel
+
+@{
+    ViewData["Title"] = "Teslimat ve İade Şartları";
+}
+
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-md-12">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+                <h1 class="mb-4 text-center">@ViewData["Title"]</h1>
+
+                <h4 class="mt-4">1. Teslimat Koşulları</h4>
+                <ul>
+                    <li>Siparişleriniz, stok durumuna göre ortalama <strong>1-5 iş günü</strong> içerisinde kargoya verilir.</li>
+                    <li>Kargo teslim süreleri, kargo firmasına ve alıcının bulunduğu bölgeye göre değişiklik gösterebilir.</li>
+                    <li>Ürünler, Alıcı’nın sipariş sırasında belirttiği adrese teslim edilir. Adres hatalarından kaynaklanan gecikmelerden Satıcı sorumlu değildir.</li>
+                    <li>Teslimat sırasında ürün mutlaka kontrol edilmeli, hasarlı veya eksik görülen ürünler teslim alınmamalı ve kargo görevlisine tutanak tutturulmalıdır.</li>
+                </ul>
+
+                <h4 class="mt-4">2. İade ve Cayma Hakkı</h4>
+                <p>
+                    6502 sayılı Tüketicinin Korunması Hakkında Kanun gereğince, Alıcı; ürünü teslim aldığı tarihten itibaren <strong>14 gün içinde</strong>
+                    hiçbir gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayma hakkına sahiptir.
+                </p>
+                <p>
+                    Cayma hakkı kapsamında iade edilen ürünün; kullanılmamış, tekrar satılabilirlik özelliğini kaybetmemiş ve tüm aksesuarlarıyla birlikte
+                    orijinal ambalajında olması gerekir.
+                </p>
+
+                <h4 class="mt-4">3. Cayma Hakkı Kullanılamayacak Ürünler</h4>
+                <ul>
+                    <li>Kullanıcıya özel üretilmiş veya kişiselleştirilmiş ürünler</li>
+                    <li>Hızla bozulan veya son kullanma tarihi geçen ürünler</li>
+                    <li>Hijyen açısından iadesi uygun olmayan ürünler (kozmetik, iç giyim, kulaklık vb.)</li>
+                    <li>Dijital içerikler veya anında ifa edilen hizmetler</li>
+                </ul>
+
+                <h4 class="mt-4">4. İade Süreci</h4>
+                <ul>
+                    <li>İade talebinizi siparişlerim kısmından talep açarak bildirmeniz gerekmektedir.</li>
+                    <li>Ürün, fatura ve iade formu ile birlikte anlaşmalı kargo firması aracılığıyla Satıcı’ya gönderilmelidir.</li>
+                    <li>Ürün, iade koşullarına uygun olarak Satıcı’ya ulaştığında en geç <strong>14 gün</strong> içerisinde ödeme, Alıcı’ya iade edilir.</li>
+                    <li>İade kargo ücreti, ürün ayıplı olmadığı sürece Alıcı tarafından karşılanır.</li>
+                </ul>
+
+                <h4 class="mt-4">5. Ayıplı Ürünler</h4>
+                <p>
+                    Teslimat sırasında hasarlı, bozuk veya ayıplı olduğu tespit edilen ürünler için kargo görevlisine tutanak tutturulmalıdır.
+                    Bu durumda iade kargo ücreti Satıcı tarafından karşılanır ve ürün değişimi veya bedel iadesi yapılır.
+                </p>
+
+                <h4 class="mt-4">6. İletişim</h4>
+                <p>
+                    İade ve teslimat süreçleriyle ilgili her türlü sorunuz için bizimle iletişime geçebilirsiniz: <br />
+                    <strong>Morlido Müşteri Hizmetleri</strong><br />
+                    E-posta: <a href="mailto:destek@morlido.com">destek@morlido.com</a><br />
+                    Telefon: +90 (533) 130 63 09<br />
+                    Adres: İstanbul Bağcılar, İstoç; 2450. Sokak No 17 Emsa Bilişim Teknoloji Telekomünikasyon Sanayi ve Ticaret Limited Şirketi, Türkiye
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

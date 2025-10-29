@@ -1,0 +1,257 @@
+/* Modern Minimal Campaign Banner Styles */
+.campaign-banner-section {
+    padding: 3rem 0;
+    background: #ffffff;
+    margin: 0;
+}
+
+.campaign-banner {
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    border: 1px solid #f1f5f9;
+    transition: all 0.3s ease;
+}
+
+.campaign-banner:hover {
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+    transform: translateY(-5px);
+}
+
+.campaign-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    min-height: 500px;
+    max-width: 1200px;
+    margin: 0 auto;
+    gap: 0;
+}
+
+/* Image Section */
+.campaign-image {
+    position: relative;
+    height: 500px;
+    overflow: hidden;
+    border-radius: 20px 0 0 20px;
+}
+
+.banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.campaign-banner:hover .banner-img {
+    transform: scale(1.05);
+}
+
+/* Text Section */
+.campaign-text {
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    background: #ffffff;
+}
+
+.campaign-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+    color: #1e293b;
+    letter-spacing: -0.5px;
+}
+
+.campaign-subtitle {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin: 0;
+    color: #64748b;
+    font-weight: 400;
+}
+
+/* Discount Badge */
+.discount-badge {
+    margin: 1rem 0;
+}
+
+.discount-text {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    padding: 0.8rem 1.8rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border-radius: 50px;
+    display: inline-block;
+    box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+    text-transform: uppercase;
+}
+
+/* Countdown Timer */
+.countdown-timer {
+    display: flex;
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.countdown-item {
+    text-align: center;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1.2rem 0.8rem;
+    min-width: 75px;
+    transition: all 0.3s ease;
+}
+
+.countdown-item:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    transform: translateY(-2px);
+}
+
+.countdown-number {
+    display: block;
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+    color: #1e293b;
+}
+
+.countdown-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #64748b;
+    text-transform: uppercase;
+}
+
+/* CTA Button */
+.campaign-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    color: white;
+    padding: 1rem 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    border: none;
+    box-shadow: 0 4px 15px rgba(30, 41, 59, 0.3);
+    min-width: 180px;
+    justify-content: center;
+}
+
+.campaign-btn:hover {
+    background: linear-gradient(135deg, #334155 0%, #475569 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(30, 41, 59, 0.4);
+    color: white;
+}
+
+.campaign-btn i {
+    transition: transform 0.3s ease;
+}
+
+.campaign-btn:hover i {
+    transform: translateX(3px);
+}
+
+/* Responsive Design */
+@media (max-width: 968px) {
+    .campaign-content {
+        grid-template-columns: 1fr;
+        min-height: auto;
+    }
+    
+    .campaign-image {
+        height: 300px;
+        border-radius: 20px 20px 0 0;
+    }
+    
+    .campaign-text {
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .campaign-title {
+        font-size: 2.2rem;
+    }
+    
+    .countdown-timer {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 768px) {
+    .campaign-banner-section {
+        padding: 2rem 1rem;
+    }
+    
+    .campaign-text {
+        padding: 1.5rem;
+    }
+    
+    .campaign-title {
+        font-size: 1.8rem;
+    }
+    
+    .campaign-subtitle {
+        font-size: 1rem;
+    }
+    
+    .countdown-timer {
+        gap: 0.5rem;
+    }
+    
+    .countdown-item {
+        min-width: 60px;
+        padding: 1rem 0.5rem;
+    }
+    
+    .countdown-number {
+        font-size: 1.4rem;
+    }
+    
+    .discount-text {
+        font-size: 1rem;
+        padding: 0.6rem 1.4rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .campaign-title {
+        font-size: 1.5rem;
+    }
+    
+    .countdown-timer {
+        gap: 0.3rem;
+    }
+    
+    .countdown-item {
+        min-width: 50px;
+        padding: 0.8rem 0.3rem;
+    }
+    
+    .countdown-number {
+        font-size: 1.2rem;
+    }
+    
+    .campaign-btn {
+        padding: 0.8rem 1.5rem;
+        font-size: 0.9rem;
+        min-width: 160px;
+    }
+}

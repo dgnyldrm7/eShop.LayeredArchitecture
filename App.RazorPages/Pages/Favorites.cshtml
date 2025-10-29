@@ -1,0 +1,383 @@
+﻿@page "/favoriler"
+@model App.RazorPages.Pages.FavoritesModel
+
+@{
+    ViewData["Title"] = "Favorilerim";
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            const toastEl1 = document.getElementById("favoriteToast");
+            if (toastEl1) new bootstrap.Toast(toastEl1).show();
+
+            const toastEl2 = document.getElementById("addToCartToast");
+            if (toastEl2) new bootstrap.Toast(toastEl2).show();
+        });
+    </script>
+}
+
+<style>
+    /* Genel container ve grid */
+    .favorites-container {
+        margin-top: 2rem;
+        margin-bottom: 4rem;
+    }
+
+    /* Başlıklar */
+    h2.section-title {
+        font-weight: 700;
+        font-size: 1.8rem;
+        margin-bottom: 1.5rem;
+        color: #222;
+        border-bottom: 2px solid #0d6efd;
+        padding-bottom: 0.3rem;
+        user-select: none;
+    }
+
+    /* Favori ürün kartları */
+    .favorite-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+        transition: box-shadow 0.3s ease, transform 0.3s ease;
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        gap: 1.25rem;
+    }
+
+        .favorite-card:hover {
+            box-shadow: 0 8px 20px rgb(13 110 253 / 0.3);
+            transform: translateY(-4px);
+        }
+
+        .favorite-card img.product-image {
+            width: 140px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .favorite-card:hover img.product-image {
+            transform: scale(1.05);
+        }
+
+    .favorite-details {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0; /* text overflow için */
+    }
+
+    .product-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #111;
+        margin-bottom: 0.3rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        user-select: text;
+    }
+
+    .product-description {
+        font-size: 0.95rem;
+        color: #666;
+        line-height: 1.3;
+        margin-bottom: 0.8rem;
+        max-height: 3.6rem;
+        overflow: hidden;
+        user-select: text;
+    }
+
+    .product-price {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #dc3545;
+        letter-spacing: 0.03em;
+        margin-bottom: 1rem;
+    }
+
+    .actions {
+        display: flex;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        flex: 1 1 48%;
+        font-weight: 600;
+        padding: 0.5rem 0;
+        border-radius: 8px;
+        font-size: 1rem;
+        box-shadow: 0 4px 12px rgb(13 110 253 / 0.3);
+        transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+    }
+
+    .btn-add {
+        background-color: #0d6efd;
+        color: #fff;
+        border: none;
+        box-shadow: 0 4px 18px rgb(13 110 253 / 0.6);
+    }
+
+        .btn-add:hover, .btn-add:focus {
+            background-color: #0a58ca;
+            box-shadow: 0 6px 25px rgb(10 88 202 / 0.8);
+            color: #fff;
+        }
+
+    .btn-remove {
+        background-color: transparent;
+        border: 2px solid #dc3545;
+        color: #dc3545;
+        box-shadow: none;
+    }
+
+        .btn-remove:hover, .btn-remove:focus {
+            background-color: #dc3545;
+            color: #fff;
+            box-shadow: 0 4px 14px rgb(220 53 69 / 0.7);
+        }
+
+    /* Sağ sütundaki önerilen ürün kartları */
+    .suggested-card {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        padding: 0.6rem 1rem;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 1px 6px rgb(0 0 0 / 0.07);
+        transition: box-shadow 0.3s ease;
+        cursor: pointer;
+    }
+
+        .suggested-card:hover {
+            box-shadow: 0 6px 18px rgb(13 110 253 / 0.25);
+        }
+
+        .suggested-card img {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 8px;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .suggested-card:hover img {
+            transform: scale(1.05);
+        }
+
+    .suggested-info {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .suggested-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #222;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        user-select: text;
+    }
+
+    .suggested-price {
+        font-weight: 700;
+        color: #dc3545;
+        font-size: 1.1rem;
+        margin-top: 0.2rem;
+    }
+
+    .suggested-desc {
+        font-size: 0.85rem;
+        color: #666;
+        line-height: 1.2;
+        margin-top: 0.3rem;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        user-select: text;
+    }
+
+    /* Responsive */
+    @@media (max-width: 767.98px) {
+        .favorite-card
+
+    {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .favorite-card img.product-image {
+        width: 100%;
+        height: auto;
+        max-height: 280px;
+        margin-bottom: 1rem;
+    }
+
+    .actions {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .btn-action {
+        flex: 1 1 100%;
+    }
+
+    /* Sağ sütun alt alta */
+    .favorites-container .row > div {
+        margin-bottom: 2rem;
+    }
+
+    }
+</style>
+
+@if (TempData["FavoriteRemoved"] != null)
+{
+    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1100;">
+        <div id="favoriteToast" class="toast align-items-center text-white bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">@TempData["FavoriteRemoved"]</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Kapat"></button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (TempData["CartAdded"] != null)
+{
+    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1100;">
+        <div id="addToCartToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">@TempData["CartAdded"]</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Kapat"></button>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="container favorites-container">
+    <div class="row gx-5">
+        <!-- Sol sütun: Favoriler -->
+        <div class="col-lg-7 col-md-12">
+            <h2 class="section-title">Favorilerim</h2>
+
+            @if (!Model.FavoriteProducts.Any())
+            {
+                <div class="text-center mt-5 py-5">
+                    <p class="fs-3 fw-semibold text-dark mb-3">Kalbiniz boş değil, sadece henüz favori ürününüz yok. ❤️</p>
+                    <p class="fs-5 text-muted mb-4">Beğendiğiniz ürünleri favorilere ekleyin, onları bir daha kaybetmeyin!</p>
+                    <a href="/#tum-urunler" class="btn btn-primary btn-lg px-5 py-3 fw-bold shadow-sm">
+                        💫 Hemen Alışverişe Başla <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-4">
+                    @foreach (var item in Model.FavoriteProducts)
+                    {
+                        <div class="favorite-card" role="group" aria-label="@item.Name favori ürünü">
+                            <img src="@item.ImageUrl" alt="@item.Name" class="product-image" loading="lazy" />
+
+                            <div class="favorite-details">
+
+                                <div class="product-title" title="@item.Name">
+                                    @item.Name
+                                    @if (!string.IsNullOrWhiteSpace(item.SelectedVariant))
+                                    {
+                                        <span> - @item.SelectedVariant</span>
+                                    }
+                                </div>
+                                <div class="product-description" title="@item.Description">
+                                    @(string.IsNullOrWhiteSpace(item.Description) ? "-" : (item.Description.Length > 130 ? item.Description.Substring(0, 130) + "..." : item.Description))
+                                </div>
+
+                                <div class="product-price">
+                                    @(item.SelectedVarianPrice.HasValue ? item.SelectedVarianPrice.Value.ToString("C") : item.Price.ToString("C"))
+                                </div>
+
+                                <div class="actions">
+                                    <form asp-page-handler="AddToCart" method="post" class="d-inline-flex flex-grow-1" role="form" aria-label="@item.Name sepete ekle">
+                                        <input type="hidden" name="productId" value="@item.Id" />
+                                        <input type="hidden" name="optionId" value="@item.SelectedVariantOptionId" />
+                                        <button type="submit" class="btn btn-add btn-action" aria-describedby="addToCartBtnHelp">
+                                            <i class="bi bi-cart-plus me-2"></i> Sepete Ekle
+                                        </button>
+                                    </form>
+
+                                    <form asp-page-handler="RemoveFromFavorites" method="post" class="d-inline-flex flex-grow-1" role="form" aria-label="@item.Name favorilerden kaldır">
+                                        <input type="hidden" name="productId" value="@item.Id" />
+                                        <button type="submit" class="btn btn-remove btn-action">
+                                            <i class="bi bi-heartbreak me-2"></i> Kaldır
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Sağ sütun: Dikkatinizi Çekebilir -->
+        <div class="col-lg-5 col-md-12 mt-5 mt-lg-0">
+            <h2 class="section-title">Size Özel Ürünler</h2>
+
+            <div class="d-flex flex-column gap-3">
+                @foreach (var item in Model.SuggestedProducts)
+                {
+                    <a href="@item.Slug" class="suggested-card-link">
+                        <div class="suggested-card" role="group" aria-label="@item.Name önerilen ürün">
+                            <img src="@item.ImageUrl" alt="@item.Name" loading="lazy" />
+                            <div class="suggested-info">
+                                <div class="suggested-title" title="@item.Name">@item.Name</div>
+                                <div class="suggested-price">@item.Price.ToString("C")</div>
+                                <div class="suggested-desc" title="@item.Description">
+                                    @(string.IsNullOrWhiteSpace(item.Description)
+                                                                    ? "-"
+                                                                    : (item.Description.Length > 80
+                                                                    ? item.Description.Substring(0, 80) + "..."
+                                                                    : item.Description))
+                            </div>
+                        </div>
+                    </div>
+                </a>
+
+                    
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+<style>
+    .suggested-card-link {
+        text-decoration: none;
+        color: inherit;
+        display: block; /* tüm kartı kaplasın */
+    }
+
+    .suggested-card {
+        cursor: pointer;
+    }
+
+</style>

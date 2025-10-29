@@ -1,0 +1,923 @@
+@page "/user/account"
+@using App.Core.Enums
+@model App.RazorPages.Pages.User.AccountModel
+@{
+    ViewData["Title"] = "Hesabım";
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account-management.css" asp-append-version="true" />
+}
+
+<!-- Anti-forgery token for AJAX requests -->
+@Html.AntiForgeryToken()
+
+<div class="account-management-container">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar Menu -->
+            <div class="col-lg-3 col-md-4">
+                <div class="account-sidebar p-4 shadow-sm bg-white rounded-3 border">
+                    <!-- Kullanıcı Kartı -->
+                    <div class="user-info text-center mb-3">
+                        <div class="user-details">
+                            <h5 class="fw-bold mb-1">@Model.UserProfile?.FirstName @Model.UserProfile?.LastName</h5>
+                            <p class="text-muted mb-0 small">@Model.UserProfile?.Email</p>
+                        </div>
+                    </div>
+
+                    <!-- Menü Başlığı -->
+                    <div class="sidebar-title text-uppercase text-secondary fw-semibold small mb-2 ps-2">
+                        Hesabım
+                    </div>
+
+                    <!-- Sidebar Menü -->
+                    <nav class="account-nav">
+
+                        <!-- Başarı / Hata Mesajları -->
+                        @if (TempData["SuccessMessage"] != null)
+                        {
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                @TempData["SuccessMessage"]
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        }
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                @TempData["ErrorMessage"]
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        }
+
+                        <ul class="nav flex-column nav-pills">
+                            <li class="nav-item mb-1">
+                                <a href="#profile" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded active" data-tab="profile">
+                                    <i class="fas fa-user text-primary"></i>
+                                    <span>Profil Bilgileri</span>
+                                </a>
+                            </li>
+                            <li class="nav-item mb-1">
+                                <a href="#password" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded" data-tab="password">
+                                    <i class="fas fa-lock text-primary"></i>
+                                    <span>Şifre Değiştir</span>
+                                </a>
+                            </li>
+                            <li class="nav-item mb-1">
+                                <a href="#orders" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded" data-tab="orders">
+                                    <i class="fas fa-shopping-bag text-primary"></i>
+                                    <span>Siparişlerim</span>
+                                </a>
+                            </li>
+                            <li class="nav-item mb-1">
+                                <a href="#returns" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded" data-tab="returns">
+                                    <i class="fas fa-undo text-primary"></i>
+                                    <span>İadelerim</span>
+                                </a>
+                            </li>
+
+                            <li class="nav-item mb-1">
+                                <a href="#coupons" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded" data-tab="coupons">
+                                    <i class="fas fa-ticket-alt text-primary"></i>
+                                    <span>Kuponlarım</span>
+                                </a>
+                            </li>
+                            <li class="nav-item mb-1">
+                                <a href="#addresses" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded" data-tab="addresses">
+                                    <i class="fas fa-map-marker-alt text-primary"></i>
+                                    <span>Adreslerim</span>
+                                </a>
+                            </li>
+                            <li class="nav-item mb-3">
+                                <a href="#settings" class="nav-link d-flex align-items-center gap-2 py-2 px-3 rounded" data-tab="settings">
+                                    <i class="fas fa-cog text-primary"></i>
+                                    <span>Hesap Ayarları</span>
+                                </a>
+                            </li>
+                        </ul>
+
+                        <!-- CTA: Alışverişe Başla -->
+                        <div class="mt-4 px-3">
+                            <a href="/" class="btn btn-outline-primary w-100 fw-semibold">
+                                <i class="fas fa-shopping-cart me-2"></i>
+                                Alışverişe Başla
+                            </a>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+
+
+
+            <!-- Main Content -->
+            <div class="col-lg-9 col-md-8">
+                <div class="account-content">
+                    <!-- Profile Tab -->
+                    <div class="tab-content active" id="profile-tab">
+                        <div class="content-header">
+                            <h2>Profil Bilgileri</h2>
+                            <p>Kişisel bilgilerinizi güncelleyebilirsiniz</p>
+                        </div>
+                        
+                        <form id="profile-form" class="account-form">
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="firstName" class="form-label">
+                                        <i class="fas fa-user"></i>
+                                        Ad
+                                    </label>
+                                    <input type="text" id="firstName" name="firstName" class="form-control" 
+                                           value="@Model.UserProfile?.FirstName" required>
+                                </div>
+                                
+                                <div class="form-group col-md-6">
+                                    <label for="lastName" class="form-label">
+                                        <i class="fas fa-user"></i>
+                                        Soyad
+                                    </label>
+                                    <input type="text" id="lastName" name="lastName" class="form-control" 
+                                           value="@Model.UserProfile?.LastName" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="email" class="form-label">
+                                        <i class="fas fa-envelope"></i>
+                                        Email
+                                    </label>
+                                    <input type="email" id="email" name="email" class="form-control" 
+                                           value="@Model.UserProfile?.Email" required>
+                                </div>
+                                
+                                <div class="form-group col-md-6">
+                                    <label for="phoneNumber" class="form-label">
+                                        <i class="fas fa-phone"></i>
+                                        Telefon
+                                    </label>
+                                    <input type="tel" id="phoneNumber" name="phoneNumber" class="form-control" 
+                                           value="@Model.UserProfile?.PhoneNumber" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="birthDate" class="form-label">
+                                        <i class="fas fa-calendar"></i>
+                                        Doğum Tarihi
+                                    </label>
+                                    <input type="date" id="birthDate" name="birthDate" class="form-control" 
+                                           value="@(Model.UserProfile?.BirthDate?.ToString("yyyy-MM-dd"))">
+                                </div>
+                                
+                                <div class="form-group col-md-6">
+                                    <label for="gender" class="form-label">
+                                        <i class="fas fa-venus-mars"></i>
+                                        Cinsiyet
+                                    </label>                                    <select id="gender" name="gender" class="form-control">
+                                        <option value="">Seçiniz</option>
+                                        <option value="Erkek" selected="@(Model.UserProfile?.Gender == "Erkek")">Erkek</option>
+                                        <option value="Kadın" selected="@(Model.UserProfile?.Gender == "Kadın")">Kadın</option>
+                                        <option value="Diğer" selected="@(Model.UserProfile?.Gender == "Diğer")">Diğer</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="address" class="form-label">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    Adres
+                                </label>
+                                <textarea id="address" name="address" class="form-control" rows="3">@Model.UserProfile?.Address</textarea>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group col-md-4">
+                                    <label for="city" class="form-label">
+                                        <i class="fas fa-city"></i>
+                                        Şehir
+                                    </label>
+                                    <input type="text" id="city" name="city" class="form-control" 
+                                           value="@Model.UserProfile?.City">
+                                </div>
+                                
+                                <div class="form-group col-md-4">
+                                    <label for="district" class="form-label">
+                                        <i class="fas fa-map"></i>
+                                        İlçe
+                                    </label>
+                                    <input type="text" id="district" name="district" class="form-control" 
+                                           value="@Model.UserProfile?.District">
+                                </div>
+                                
+                                <div class="form-group col-md-4">
+                                    <label for="postalCode" class="form-label">
+                                        <i class="fas fa-mail-bulk"></i>
+                                        Posta Kodu
+                                    </label>
+                                    <input type="text" id="postalCode" name="postalCode" class="form-control" 
+                                           value="@Model.UserProfile?.PostalCode">
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    Değişiklikleri Kaydet
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                                    <i class="fas fa-undo"></i>
+                                    Geri Al
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Password Tab -->
+                    <div class="tab-content" id="password-tab">
+                        <div class="content-header">
+                            <h2>Şifre Değiştir</h2>
+                            <p>Güvenliğiniz için düzenli olarak şifrenizi değiştirin</p>
+                        </div>
+                        
+                        <form id="password-form" class="account-form">
+                            <div class="form-group">
+                                <label for="currentPassword" class="form-label">
+                                    <i class="fas fa-lock"></i>
+                                    Mevcut Şifre
+                                </label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" id="currentPassword" name="currentPassword" 
+                                           class="form-control" required>
+                                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('currentPassword')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="newPassword" class="form-label">
+                                    <i class="fas fa-key"></i>
+                                    Yeni Şifre
+                                </label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" id="newPassword" name="newPassword" 
+                                           class="form-control" required>
+                                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('newPassword')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="password-strength">
+                                    <div class="strength-meter">
+                                        <div class="strength-bar"></div>
+                                    </div>
+                                    <span class="strength-text">Şifre gücü</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="confirmPassword" class="form-label">
+                                    <i class="fas fa-key"></i>
+                                    Yeni Şifre (Tekrar)
+                                </label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" id="confirmPassword" name="confirmPassword" 
+                                           class="form-control" required>
+                                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('confirmPassword')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    Şifreyi Değiştir
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+
+                    <!-- Orders Tab -->
+                    <div class="tab-content" id="orders-tab">
+                        <div class="content-header mb-4">
+                            <h2 class="fw-bold">Siparişlerim</h2>
+                            <p class="text-secondary">Tüm siparişlerinizi burada görebilirsiniz</p>
+                        </div>
+
+                        @if (Model.Orders != null && Model.Orders.Any())
+                        {
+                            <div class="orders-container">
+                                @foreach (var order in Model.Orders)
+                                {
+                                    <div class="order-card shadow rounded p-4 mb-4 bg-white border">
+                                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+                                            <div>
+                                                <strong>Sipariş Numarası:</strong> <span class="text-primary">@order.Shipping?.TrackingNumber</span><br />
+                                                <small class="text-muted">@order.OrderDate.ToString("dd MMMM yyyy - HH:mm")</small>
+                                            </div>
+
+                                            <span class="badge
+                                                @(order.Status == OrderStatus.Delivered ? "bg-success" :
+                                                order.Status == OrderStatus.Pending ? "bg-warning text-dark" :
+                                                order.Status == OrderStatus.Shipped ? "bg-info" :
+                                                order.Status == OrderStatus.Cancelled ? "bg-danger" :
+                                                order.Status == OrderStatus.Refunded ? "bg-secondary" :
+                                                "bg-dark") fs-6 py-2 px-3 rounded-pill text-uppercase">
+                                                @(order.Status == OrderStatus.Delivered ? "Teslim Edildi" :
+                                                order.Status == OrderStatus.Pending ? "İşleme Alındı" :
+                                                order.Status == OrderStatus.Shipped ? "Kargoya Verildi" :
+                                                order.Status == OrderStatus.Cancelled ? "İptal Edildi" :
+                                                order.Status == OrderStatus.Refunded ? "İade Edildi" :
+                                                "Bilinmiyor")
+                                            </span>
+                                        </div>
+
+                                        <div class="order-items mb-3">
+                                        @if (order.OrderItems != null && order.OrderItems.Any())
+                                                {
+                                                    foreach (var item in order.OrderItems) // tüm ürünler gösteriliyor
+                                                    {
+                                                        <div class="d-flex align-items-center mb-2">
+                                                            <img src="@item.Product!.FirstPhotoUrl"
+                                                                    alt="@item.Product!.Name"
+                                                                    class="img-thumbnail me-3 rounded"
+                                                                    style="width: 60px; height: 60px; object-fit: cover;" />
+                                                            <div>
+                                                                <strong>@item.Product?.Name</strong><br />
+                                                                <small>@item.Quantity adet × @item.ProductPrice.ToString("N2") ₺</small>
+                                                            </div>
+                                                        </div>
+
+
+                                                        @if (order.Status == OrderStatus.Delivered)
+                                                        {
+                                                            @* Eğer zaten iade talebi varsa buton yerine durum gösterebilirsin *@
+                                                            @if (item.ReturnRequest == null)
+                                                            {
+                                                                <button class="btn btn-outline-danger btn-sm"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#returnModal"
+                                                                        data-orderitemid="@item.Id"
+                                                                        data-productname="@item.Product!.Name">
+                                                                    İade Talebi Oluştur
+                                                                </button>
+                                                            }
+
+                                                            @if (item.ReturnRequest != null)
+                                                            {
+                                                                <div class="alert alert-light border rounded-3 p-3 mt-2 shadow-sm">
+                                                                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between">
+                                                                        <div class="mb-2 mb-md-0">
+                                                                            @switch (item.ReturnRequest.Status)
+                                                                            {
+                                                                                case ReturnStatus.Pending:
+                                                                                    <span class="badge bg-secondary me-2">İade Talebi Oluşturuldu</span>
+                                                                                    <span class="text-muted d-block d-md-inline mt-1">
+                                                                                        Talebiniz alındı, en kısa sürede işleme alınacak.
+                                                                                    </span>
+                                                                                    break;
+                                                                                case ReturnStatus.Approved:
+                                                                                    <span class="badge bg-success me-2">İade Onaylandı</span>
+                                                                                    <span class="text-muted d-block d-md-inline mt-1">
+                                                                                    Morlido tarafından onaylandı, iade süreci başladı.
+                                                                                    </span>
+                                                                                    break;
+                                                                                case ReturnStatus.Rejected:
+                                                                                    <span class="badge bg-danger me-2">İade Reddedildi</span>
+                                                                                    <span class="text-muted d-block d-md-inline mt-1">
+                                                                                        Talebiniz Morlido tarafından reddedildi.
+                                                                                    </span>
+                                                                                    break;
+                                                                                case ReturnStatus.InShipping:
+                                                                                    <span class="badge bg-info me-2">Kargoya Verildi</span>
+                                                                                    <span class="text-muted d-block d-md-inline mt-1">
+                                                                                        Ürününüz iade için kargoya verildi.
+                                                                                    </span>
+                                                                                    break;
+                                                                                case ReturnStatus.Received:
+                                                                                    <span class="badge bg-primary me-2">Ürün Alındı</span>
+                                                                                    <span class="text-muted d-block d-md-inline mt-1">
+                                                                                        Firma iade ürününüzü aldı.
+                                                                                    </span>
+                                                                                    break;
+                                                                                case ReturnStatus.Refunded:
+                                                                                    <span class="badge bg-success me-2">Para İadesi Yapıldı</span>
+                                                                                    <span class="text-muted d-block d-md-inline mt-1">
+                                                                                        Para iadesi hesabınıza yansıtıldı.
+                                                                                    </span>
+                                                                                    break;
+                                                                            }
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            }
+
+                                                        }
+                                                    }
+                                            }
+                                            else
+                                            {
+                                                <div class="text-muted fst-italic">Ürün bilgisi bulunamadı.</div>
+                                            }
+                                        </div>
+
+                                        <div class="d-flex justify-content-end pt-3 border-top">
+                                            <strong>Toplam Tutar:</strong> <span class="text-primary fs-5 fw-bold ms-2">@order.TotalAmount.ToString("N2") ₺</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="no-orders text-center py-5">
+                                <i class="fas fa-shopping-bag fa-3x mb-3 text-muted"></i>
+                                <h3 class="mb-2">Henüz sipariş vermediniz</h3>
+                                <p class="mb-4">İlk siparişinizi vermek için alışverişe başlayın!</p>
+                                <a href="/" class="btn btn-primary btn-lg">Alışverişe Başla</a>
+                            </div>
+                        }
+                    </div>
+
+
+
+
+
+                    <!-- Returns Tab -->
+                    <div class="tab-content" id="returns-tab">
+                        <div class="content-header mb-4">
+                            <h2 class="fw-bold">İadelerim</h2>
+                            <p class="text-secondary">Tüm iade taleplerinizi burada görebilirsiniz</p>
+                        </div>
+
+                        @* İade talebini olan ürünler *@
+                        @if (Model.Orders != null && Model.Orders.Any(o => o.OrderItems.Any(i => i.ReturnRequest != null)))
+                        {
+                            <div class="returns-container">
+                                @foreach (var order in Model.Orders)
+                                {
+                                    var returnItems = order.OrderItems?.Where(x => x.ReturnRequest != null).ToList();
+                                    if (returnItems != null && returnItems.Any())
+                                    {
+                                        foreach (var item in returnItems)
+                                        {
+                                            <div class="return-card shadow rounded p-4 mb-4 bg-white border">
+                                                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap">
+                                                    <div>
+                                                        <strong>Ürün:</strong> @item.Product?.Name<br />
+                                                        <small>Sipariş Tarihi: @order.OrderDate.ToString("dd MMMM yyyy - HH:mm")</small>
+                                                    </div>
+
+                                                    <span class="badge
+                                                @(item.ReturnRequest.Status == ReturnStatus.Pending ? "bg-secondary" :
+                                                                                            item.ReturnRequest.Status == ReturnStatus.Approved ? "bg-success" :
+                                                                                            item.ReturnRequest.Status == ReturnStatus.Rejected ? "bg-danger" :
+                                                                                            item.ReturnRequest.Status == ReturnStatus.InShipping ? "bg-info" :
+                                                                                            item.ReturnRequest.Status == ReturnStatus.Received ? "bg-primary" :
+                                                                                            item.ReturnRequest.Status == ReturnStatus.Refunded ? "bg-success" :
+                                                                                            "bg-dark") fs-6 py-2 px-3 rounded-pill text-uppercase">
+                                                        @(item.ReturnRequest.Status == ReturnStatus.Pending ? "İade Talebi Oluşturuldu" :
+                                                                                                item.ReturnRequest.Status == ReturnStatus.Approved ? "İade Onaylandı" :
+                                                                                                item.ReturnRequest.Status == ReturnStatus.Rejected ? "İade Reddedildi" :
+                                                                                                item.ReturnRequest.Status == ReturnStatus.InShipping ? "Kargoya Verildi" :
+                                                                                                item.ReturnRequest.Status == ReturnStatus.Received ? "Ürün Alındı" :
+                                                                                                item.ReturnRequest.Status == ReturnStatus.Refunded ? "Para İadesi Yapıldı" :
+                                                                                                "Bilinmiyor")
+                                    </span>
+                                </div>
+
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <img src="@item.Product!.FirstPhotoUrl"
+                                                         alt="@item.Product!.Name"
+                                                         class="img-thumbnail me-3 rounded"
+                                                         style="width: 60px; height: 60px; object-fit: cover;" />
+                                                    <div>
+                                                        <strong>@item.Product?.Name</strong><br />
+                                                        <small>@item.Quantity adet × @item.ProductPrice.ToString("N2") ₺</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                                        }
+                                    }
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            @* Eğer hiç iade yoksa gösterilecek estetik UI *@
+                            <div class="d-flex flex-column align-items-center justify-content-center text-center py-5" style="min-height: 300px;">
+                                <i class="fas fa-undo fa-4x mb-3 text-muted"></i>
+                                <h3 class="fw-bold mb-2">Henüz iade talebiniz yok</h3>
+                                <p class="text-secondary mb-4">İade talebi oluşturmak için siparişlerinizi kontrol edin.</p>
+                            </div>
+                        }
+                    </div>
+
+
+
+                    <!-- Coupons Tab -->
+                    <div class="tab-content" id="coupons-tab">
+                        <div class="content-header">
+                            <h2>Kuponlarım</h2>
+                            <p>Tüm kuponlarınızı ve durumlarını burada görebilirsiniz</p>
+                        </div>
+                        
+                        <div class="coupons-container">
+                            <!-- Loading indicator -->
+                            <div id="coupons-loading" class="loading-indicator" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <span>Kuponlar yükleniyor...</span>
+                            </div>
+
+                            <!-- Coupon Stats -->
+                            <div id="coupon-stats" class="coupon-stats" style="display: none;">
+                                <div class="stat-card valid">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-ticket-alt"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3 id="valid-count">0</h3>
+                                        <p>Aktif Kupon</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card used">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3 id="used-count">0</h3>
+                                        <p>Kullanılan</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card expired">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <h3 id="expired-count">0</h3>
+                                        <p>Süresi Dolmuş</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Coupon Filter Tabs -->
+                            <div id="coupon-filter-tabs" class="coupon-filter-tabs" style="display: none;">
+                                <button class="filter-tab active" data-filter="all">
+                                    <i class="fas fa-list"></i>
+                                    Tümü
+                                </button>
+                                <button class="filter-tab" data-filter="valid">
+                                    <i class="fas fa-ticket-alt"></i>
+                                    Aktif
+                                </button>
+                                <button class="filter-tab" data-filter="used">
+                                    <i class="fas fa-check-circle"></i>
+                                    Kullanılan
+                                </button>
+                                <button class="filter-tab" data-filter="expired">
+                                    <i class="fas fa-clock"></i>
+                                    Süresi Dolmuş
+                                </button>
+                            </div>
+
+                            <!-- No coupons message -->
+                            <div id="no-coupons" class="no-coupons" style="display: none;">
+                                <i class="fas fa-ticket-alt"></i>
+                                <h3>Kuponunuz bulunmuyor</h3>
+                                <p>Kampanyalarımızı takip ederek kupon kazanabilirsiniz!</p>
+                                <a href="/" class="btn btn-primary">
+                                    <i class="fas fa-shopping-bag"></i>
+                                    Alışverişe Başla
+                                </a>
+                            </div>
+
+                            <!-- Coupons list -->
+                            <div id="coupons-list" class="coupons-list p-1" style="display: none;">
+                                <!-- Coupons will be populated here via JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Addresses Tab -->
+                    <div class="tab-content" id="addresses-tab">
+                        <div class="content-header">
+                            <h2>Adreslerim</h2>
+                            <p>Teslimat adreslerinizi yönetin</p>
+                            <button class="btn btn-primary" onclick="showAddAddressModal()">
+                                <i class="fas fa-plus"></i>
+                                Yeni Adres Ekle
+                            </button>
+                        </div>
+                        
+                        <div class="addresses-container">
+                            <!-- Loading indicator -->
+                            <div id="addresses-loading" class="loading-indicator" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <span>Adresler yükleniyor...</span>
+                            </div>
+
+                            <!-- No addresses message -->
+                            <div id="no-addresses" class="no-addresses" style="display: none;">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <h3>Kayıtlı adresiniz yok</h3>
+                                <p>Hızlı teslimat için adres ekleyin</p>
+                                <button class="btn btn-primary" onclick="showAddAddressModal()">
+                                    <i class="fas fa-plus"></i>
+                                    İlk Adresinizi Ekleyin
+                                </button>
+                            </div>
+
+                            <!-- Addresses list -->
+                            <div id="addresses-list" class="addresses-list">
+                                <!-- Addresses will be populated here via JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings Tab -->
+                    <div class="tab-content" id="settings-tab">
+                        <div class="content-header">
+                            <h2>Hesap Ayarları</h2>
+                            <p>Bildirim ve gizlilik tercihlerinizi yönetin</p>
+                        </div>
+                        
+                        <div class="settings-container">
+                            <div class="setting-group">
+                                <h4>Bildirim Tercihleri</h4>
+                                <div class="setting-item">
+                                    <label class="switch">
+                                        <input type="checkbox" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                    <div class="setting-info">
+                                        <h5>Email Bildirimleri</h5>
+                                        <p>Kampanya ve özel tekliflerden haberdar olun</p>
+                                    </div>
+                                </div>
+                                <div class="setting-item">
+                                    <label class="switch">
+                                        <input type="checkbox" checked>
+                                        <span class="slider"></span>
+                                    </label>
+                                    <div class="setting-info">
+                                        <h5>SMS Bildirimleri</h5>
+                                        <p>Sipariş durumu güncellemelerini alın</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="setting-group">
+                                <h4>Gizlilik</h4>
+                                <div class="setting-item">
+                                    <label class="switch">
+                                        <input type="checkbox">
+                                        <span class="slider"></span>
+                                    </label>
+                                    <div class="setting-info">
+                                        <h5>Profil Gizliliği</h5>
+                                        <p>Profilinizi diğer kullanıcılardan gizleyin</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert Messages -->
+<div id="alert-container"></div>
+
+<!-- Add/Edit Address Modal -->
+<div class="modal fade" id="addressModal" tabindex="-1" aria-labelledby="addressModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addressModalLabel">Adres Ekle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="address-form">
+                    <input type="hidden" id="address-id" name="id" value="0">
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="address-title" class="form-label">
+                                    <i class="fas fa-tag"></i>
+                                    Adres Başlığı <span class="required">*</span>
+                                </label>
+                                <input type="text" id="address-title" name="title" class="form-control" 
+                                       placeholder="Ev, İş, vb." required maxlength="50">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="address-recipient" class="form-label">
+                                    <i class="fas fa-user"></i>
+                                    Alıcı Adı <span class="required">*</span>
+                                </label>
+                                <input type="text" id="address-recipient" name="recipientName" class="form-control" 
+                                       placeholder="Ad Soyad" required maxlength="100">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address-phone" class="form-label">
+                            <i class="fas fa-phone"></i>
+                            Telefon <span class="required">*</span>
+                        </label>
+                        <input type="tel" id="address-phone" name="phoneNumber" class="form-control" 
+                               placeholder="0555 123 45 67" required maxlength="20">
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="address-city" class="form-label">
+                                    <i class="fas fa-city"></i>
+                                    İl <span class="required">*</span>
+                                </label>
+                                <input type="text" id="address-city" name="city" class="form-control" 
+                                       placeholder="İl adı" required maxlength="50">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="address-district" class="form-label">
+                                    <i class="fas fa-map"></i>
+                                    İlçe <span class="required">*</span>
+                                </label>
+                                <input type="text" id="address-district" name="district" class="form-control" 
+                                       placeholder="İlçe adı" required maxlength="50">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address-full" class="form-label">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Tam Adres <span class="required">*</span>
+                        </label>
+                        <textarea id="address-full" name="fullAddress" class="form-control" rows="3" 
+                                  placeholder="Mahalle, sokak, kapı no, daire no vb." required maxlength="500"></textarea>
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address-postal" class="form-label">
+                            <i class="fas fa-mail-bulk"></i>
+                            Posta Kodu
+                        </label>
+                        <input type="text" id="address-postal" name="postalCode" class="form-control" 
+                               placeholder="12345" maxlength="10">
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="address-default" name="isDefault">
+                        <label class="form-check-label" for="address-default">
+                            Varsayılan adres olarak ayarla
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i>
+                    İptal
+                </button>
+                <button type="button" class="btn btn-primary" onclick="saveAddress()">
+                    <i class="fas fa-save"></i>
+                    <span id="save-address-text">Kaydet</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Address Confirmation Modal -->
+<div class="modal fade" id="deleteAddressModal" tabindex="-1" aria-labelledby="deleteAddressModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteAddressModalLabel">Adres Sil</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <i class="fas fa-exclamation-triangle text-warning" style="font-size: 3rem;"></i>
+                    <h4 class="mt-3">Adresi silmek istediğinizden emin misiniz?</h4>
+                    <p class="text-muted">Bu işlem geri alınamaz.</p>
+                    <div id="delete-address-info" class="alert alert-info">
+                        <!-- Address info will be populated here -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i>
+                    İptal
+                </button>
+                <button type="button" class="btn btn-danger" onclick="confirmDeleteAddress()">
+                    <i class="fas fa-trash"></i>
+                    Evet, Sil
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+<!--İade Oluşturma Modalı-->
+<div class="modal fade" id="returnModal" tabindex="-1" aria-labelledby="returnModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="CreateReturn">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="returnModalLabel">İade Talebi Oluştur</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="OrderItemId" name="OrderItemId" />
+
+                    <div class="mb-3">
+                        <label for="Reason" class="form-label">İade Sebebi</label>
+                        <select class="form-select" id="Reason" name="Reason" required>
+                            <option value="">Seçiniz...</option>
+                            <option value="Beden Uymadi">Beden Uymadı</option>
+                            <option value="Hasarlı / Arızalı">Hasarlı / Arızalı</option>
+                            <option value="Yanlış Ürün Geldi">Yanlış Ürün Gönderildi</option>
+                            <option value="Diğer">Diğer</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="AdditionalNote" class="form-label">Açıklama (Opsiyonel)</label>
+                        <textarea class="form-control" id="AdditionalNote" name="AdditionalNote" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                    <button type="submit" class="btn btn-danger">İade Talebini Gönder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+@section Scripts {
+    <script src="~/js/account-management.js" asp-append-version="true"></script>
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        var returnModal = document.getElementById('returnModal')
+        returnModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget
+            var orderItemId = button.getAttribute('data-orderitemid')
+            var productName = button.getAttribute('data-productname')
+
+            var modalTitle = returnModal.querySelector('.modal-title')
+            modalTitle.textContent = productName + ' için İade Talebi Oluştur'
+
+            var inputOrderItemId = returnModal.querySelector('#OrderItemId')
+            inputOrderItemId.value = orderItemId
+        })
+    </script>
+}
+
+
+<style>
+    /* 990px ve yukarısı için */
+    @@media (min-width: 990px) {
+        .account-management-container
+
+    {
+        margin-top: -50px; /* Yukarıdan 50px boşluk */
+        /* Eğer padding kullanmak istersen: padding-top: 50px; */
+    }
+
+    }
+</style>

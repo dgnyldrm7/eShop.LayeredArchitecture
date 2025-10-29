@@ -1,0 +1,278 @@
+// Header Styles
+.header {
+    background: $color-white;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    @include transition(all, 0.3s);
+
+    &__container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 80px;
+
+        @media (max-width: 768px) {
+            padding: 0 1rem;
+            height: 70px;
+        }
+    }
+
+    &__logo {
+        font-family: $font-secondary;
+        font-size: 2rem;
+        font-weight: 700;
+        color: $color-primary;
+        text-decoration: none !important; // Remove text decoration
+        @include transition(color, 0.3s);
+
+        &:hover {
+            color: $color-accent;
+            text-decoration: none !important; // Ensure no decoration on hover
+        }
+
+        &:focus, &:active, &:visited {
+            text-decoration: none !important; // Remove decoration for all states
+        }
+
+        @media (max-width: 768px) {
+            font-size: 1.5rem;
+        }
+    }
+
+    &__nav {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+
+        @media (max-width: 768px) {
+            display: none; // Hide on mobile, would need mobile menu
+        }
+    }
+
+    &__menu {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        &-item {
+            position: relative;
+        }
+
+        &-link {
+            color: $color-dark;
+            font-weight: 500;
+            text-decoration: none !important; // Remove text decoration
+            padding: 0.5rem 0;
+            @include transition(color, 0.3s);
+            border-bottom: 2px solid transparent;
+
+            &:hover {
+                color: $color-primary;
+                text-decoration: none !important; // Ensure no decoration on hover
+                border-bottom-color: $color-primary;
+            }
+
+            &:focus, &:active, &:visited {
+                text-decoration: none !important; // Remove decoration for all states
+            }
+
+            &.active {
+                color: $color-primary;
+                border-bottom-color: $color-primary;
+            }
+        }
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    &__icon-btn {
+        position: relative;
+        background: none;
+        border: none;
+        padding: 0.5rem;
+        color: $color-dark;
+        font-size: 1.2rem;
+        cursor: pointer;
+        @include transition(color, 0.3s);
+        text-decoration: none !important; // Remove text decoration for icon buttons
+
+        &:hover {
+            color: $color-primary;
+            text-decoration: none !important;
+        }
+
+        &:focus, &:active, &:visited {
+            text-decoration: none !important;
+        }
+
+        .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: $color-accent;
+            color: $color-white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+            line-height: 1;
+        }
+    }
+
+    &__user {
+        position: relative;
+
+        &-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            color: $color-dark;
+            cursor: pointer;
+            @include transition(color, 0.3s);
+            text-decoration: none !important;
+
+            &:hover {
+                color: $color-primary;
+                text-decoration: none !important;
+            }
+
+            &:focus, &:active, &:visited {
+                text-decoration: none !important;
+            }
+        }
+
+        &-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: $color-white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            min-width: 200px;
+            padding: 0.5rem 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            @include transition(all, 0.3s);
+            z-index: 1001;
+
+            &.show {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0);
+            }
+
+            a {
+                display: block;
+                padding: 0.75rem 1rem;
+                color: $color-dark;
+                text-decoration: none !important; // Remove text decoration
+                @include transition(background-color, 0.3s);
+
+                &:hover {
+                    background: $color-light;
+                    color: $color-primary;
+                    text-decoration: none !important;
+                }
+
+                &:focus, &:active, &:visited {
+                    text-decoration: none !important;
+                }
+
+                i {
+                    margin-right: 0.5rem;
+                    width: 16px;
+                }
+            }
+
+            .divider {
+                height: 1px;
+                background: $color-light;
+                margin: 0.5rem 0;
+            }
+        }
+    }
+
+    &__auth {
+        &-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        &-link {
+            color: $color-dark;
+            text-decoration: none !important; // Remove text decoration
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            @include transition(all, 0.3s);
+
+            &:hover {
+                background: $color-light;
+                color: $color-primary;
+                text-decoration: none !important;
+            }
+
+            &:focus, &:active, &:visited {
+                text-decoration: none !important;
+            }
+
+            &--register {
+                background: $color-primary;
+                color: $color-white;
+
+                &:hover {
+                    background: darken($color-primary, 10%);
+                    color: $color-white;
+                }
+            }
+        }
+    }
+}
+
+// Global link reset to ensure no text decorations
+a {
+    text-decoration: none !important;
+
+    &:hover, &:focus, &:active, &:visited {
+        text-decoration: none !important;
+    }
+}
+
+// Responsive mobile menu (basic toggle)
+@media (max-width: 768px) {
+    .header {
+        &__nav {
+            display: none;
+        }
+
+        &__actions {
+            gap: 0.5rem;
+        }
+
+        &__icon-btn {
+            font-size: 1.1rem;
+            padding: 0.3rem;
+        }
+    }
+}

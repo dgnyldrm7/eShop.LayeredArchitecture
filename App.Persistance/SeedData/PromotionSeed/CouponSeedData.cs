@@ -18,8 +18,32 @@ namespace App.Persistance.SeedData.PromotionSeed
                 UsageLimit = 10,
                 UsedCount = 0,
                 IsActive = true,
-                StartDate = DateTime.UtcNow,
-                EndDate = DateTime.UtcNow.AddMonths(1),
+                StartDate = new DateTime(2023, 1, 1),
+                EndDate = new DateTime(2023, 1, 1)
+            },
+            new Coupon
+            {
+                Id = 2,
+                SellerId = 1,
+                Code = "dogan50",
+                DiscountAmount = 50,
+                UsageLimit = 4,
+                UsedCount = 0,
+                IsActive = true,
+                StartDate = new DateTime(2025, 6, 1),
+                EndDate = new DateTime(2027, 1, 1)
+            },
+            new Coupon
+            {
+                Id = 3,
+                SellerId = 1,
+                Code = "test20",
+                DiscountAmount = 20,
+                UsageLimit = 1,
+                UsedCount = 0,
+                IsActive = true,
+                StartDate = new DateTime(2025, 6, 1),
+                EndDate = new DateTime(2027, 1, 1)
             }
             );
         }

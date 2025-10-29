@@ -1,0 +1,83 @@
+﻿@using App.RazorPages.Viewmodels
+@model ProductListViewModel
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+
+@{
+    ViewData["AdditionalCSS"] = "/css/product-cards.css?v=" + DateTime.Now.Ticks;
+    ViewData["AdditionalJS"] = "/js/product-cards.js?v=" + DateTime.Now.Ticks;
+}
+
+<link rel="stylesheet" href="~/css/product-cards.css?v=@DateTime.Now.Ticks" />
+
+<section id="tum-urunler" class="hot-deals-section"
+         data-user-logged-in="@User.Identity.IsAuthenticated.ToString().ToLower()">
+    <div class="container">
+        <div class="products-grid">
+            @foreach (var product in Model.Products)
+            {
+                var delay = Model.Products.IndexOf(product) * 100;
+                <div class="product-card" data-category="@product.Category"
+                     data-aos="fade-up" data-aos-duration="600" data-aos-delay="@delay">
+
+                    <div class="product-image-container">
+                        <a href="@product.ProductUrl">
+                            <img src="@product.ImageUrl" alt="@product.Name" class="product-image" loading="lazy" style="cursor:pointer;" />
+                        </a>
+
+                        <div class="product-badges">
+                            @if (product.IsNew)
+                            {
+                                <span class="badge badge-new">YENİ ÜRÜN</span>
+                            }
+                            @if (product.IsOnSale && product.DiscountPercentage.HasValue)
+                            {
+                                <span class="badge badge-sale">İNDİRİM</span>
+                                <span class="badge badge-discount">-@product.DiscountPercentage%</span>
+                            }
+                        </div>
+
+                        <div class="favorite-button-container">
+                            <button class="btn-favorite"
+                                    data-product-id="@product.Id"
+                                    title="Favoriye Ekle">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="product-info">
+                        <div class="product-content">
+                            <h3 class="product-title">
+                                <a href="@product.ProductUrl">@product.Name</a>
+                            </h3>
+
+                            <div class="product-rating">
+                                <span class="stars" title="@product.Rating out of 5 stars">
+                                    @for (int i = 0; i < 5; i++)
+                                    {
+                                        if (i < product.Rating)
+                                        {
+                                            <i class="fas fa-star"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="far fa-star"></i>
+                                        }
+                                    }
+                                </span>
+                            </div>
+
+                            <div class="product-price">
+                                @if (product.OldPrice.HasValue)
+                                {
+                                    <span class="price-old">@product.OldPrice.Value.ToString("0.00") TL</span>
+                                }
+                                <span class="price-current">@product.Price.ToString("0.00") TL</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

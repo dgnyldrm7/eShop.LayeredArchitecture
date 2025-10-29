@@ -17,10 +17,299 @@ namespace App.Persistance.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.0")
+                .HasAnnotation("ProductVersion", "9.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("App.Core.Entities.Attributes.ProductAttribute", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("ProductAttributes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CategoryId = 2,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 963, DateTimeKind.Utc).AddTicks(606),
+                            Name = "Renk",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CategoryId = 1,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 963, DateTimeKind.Utc).AddTicks(1616),
+                            Name = "Ölçü",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CategoryId = 2,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 963, DateTimeKind.Utc).AddTicks(1619),
+                            Name = "Cins",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CategoryId = 2,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 963, DateTimeKind.Utc).AddTicks(1620),
+                            Name = "Alkol Durumu",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CategoryId = 2,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 963, DateTimeKind.Utc).AddTicks(1621),
+                            Name = "Desen",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CategoryId = 2,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 963, DateTimeKind.Utc).AddTicks(1622),
+                            Name = "Kumaş Tipi",
+                            Type = 0
+                        });
+                });
+
+            modelBuilder.Entity("App.Core.Entities.Attributes.ProductAttributeOption", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ProductAttributeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductAttributeId");
+
+                    b.ToTable("ProductAttributeOptions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 960, DateTimeKind.Utc).AddTicks(781),
+                            ProductAttributeId = 4,
+                            Value = "Alkollü"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 960, DateTimeKind.Utc).AddTicks(3204),
+                            ProductAttributeId = 4,
+                            Value = "Alkolsüz"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 960, DateTimeKind.Utc).AddTicks(3206),
+                            ProductAttributeId = 1,
+                            Value = "Kırmızı"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 960, DateTimeKind.Utc).AddTicks(3207),
+                            ProductAttributeId = 1,
+                            Value = "Mavi"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 960, DateTimeKind.Utc).AddTicks(3208),
+                            ProductAttributeId = 2,
+                            Value = "100x120"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 960, DateTimeKind.Utc).AddTicks(3209),
+                            ProductAttributeId = 2,
+                            Value = "50x120"
+                        });
+                });
+
+            modelBuilder.Entity("App.Core.Entities.Attributes.ProductAttributePrice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ProductAttributeOptionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductAttributeOptionId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ProductAttributePrices");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 961, DateTimeKind.Utc).AddTicks(9049),
+                            Price = 100.00m,
+                            ProductAttributeOptionId = 5,
+                            ProductId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 962, DateTimeKind.Utc).AddTicks(572),
+                            Price = 50.00m,
+                            ProductAttributeOptionId = 6,
+                            ProductId = 1
+                        });
+                });
+
+            modelBuilder.Entity("App.Core.Entities.Attributes.ProductAttributeValue", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ProductAttributeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ProductAttributeId1")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductAttributeOptionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductAttributeId");
+
+                    b.HasIndex("ProductAttributeId1");
+
+                    b.HasIndex("ProductAttributeOptionId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ProductAttributeValues");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 963, DateTimeKind.Utc).AddTicks(7449),
+                            ProductAttributeId = 2,
+                            ProductAttributeOptionId = 5,
+                            ProductId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 963, DateTimeKind.Utc).AddTicks(8916),
+                            ProductAttributeId = 2,
+                            ProductAttributeOptionId = 6,
+                            ProductId = 1
+                        });
+                });
+
+            modelBuilder.Entity("App.Core.Entities.ExternalConstant", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContentText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Link")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Location")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ExternalConstants", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ContentText = "Yeni Sezon İlk Alışverişinde Sepette %10 İndirim",
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 964, DateTimeKind.Utc).AddTicks(4582),
+                            IsActive = true,
+                            Location = "upSlider"
+                        });
+                });
 
             modelBuilder.Entity("App.Core.Entities.OrderManagment.Order", b =>
                 {
@@ -36,10 +325,10 @@ namespace App.Persistance.Migrations
                     b.Property<DateTime>("OrderDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("PaymentId")
+                    b.Property<int?>("PaymentId")
                         .HasColumnType("int");
 
-                    b.Property<int>("ShippingId")
+                    b.Property<int?>("ShippingId")
                         .HasColumnType("int");
 
                     b.Property<int>("Status")
@@ -55,10 +344,12 @@ namespace App.Persistance.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("PaymentId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[PaymentId] IS NOT NULL");
 
                     b.HasIndex("ShippingId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[ShippingId] IS NOT NULL");
 
                     b.HasIndex("UserId");
 
@@ -68,8 +359,8 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(2129),
-                            OrderDate = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(2131),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 966, DateTimeKind.Utc).AddTicks(866),
+                            OrderDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             PaymentId = 1,
                             ShippingId = 1,
                             Status = 1,
@@ -101,6 +392,9 @@ namespace App.Persistance.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
+                    b.Property<int?>("SelectedProductAttributeOptionId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("OrderId");
@@ -113,11 +407,12 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(1465),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 965, DateTimeKind.Utc).AddTicks(705),
                             OrderId = 1,
                             ProductId = 1,
                             ProductPrice = 50.00m,
-                            Quantity = 2
+                            Quantity = 2,
+                            SelectedProductAttributeOptionId = 0
                         });
                 });
 
@@ -158,9 +453,9 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(2484),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 967, DateTimeKind.Utc).AddTicks(1899),
                             OrderId = 1,
-                            PaymentDate = new DateTime(2025, 4, 10, 0, 58, 35, 450, DateTimeKind.Local).AddTicks(2496),
+                            PaymentDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             PaymentMethod = 0,
                             Status = 5,
                             TransactionId = 1
@@ -179,6 +474,9 @@ namespace App.Persistance.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Address2")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("City")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -190,11 +488,23 @@ namespace App.Persistance.Migrations
                     b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("CustomerLastName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CustomerName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("DeliveryDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("ShippingDate")
                         .HasColumnType("datetime2");
@@ -222,10 +532,10 @@ namespace App.Persistance.Migrations
                             Address = "123 Main St, Springfield, IL",
                             City = "Springfield",
                             CompanyName = "MNG CARGO",
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(2866),
-                            DeliveryDate = new DateTime(2025, 4, 14, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(2869),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 967, DateTimeKind.Utc).AddTicks(9301),
+                            DeliveryDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             OrderId = 1,
-                            ShippingDate = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(2869),
+                            ShippingDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             State = "IL",
                             TrackingNumber = "TRACK123456",
                             ZipCode = "62701"
@@ -264,10 +574,10 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             Amount = 150.00m,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(3326),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 968, DateTimeKind.Utc).AddTicks(7317),
                             PaymentId = 1,
                             Status = 1,
-                            TransactionDate = new DateTime(2025, 4, 10, 0, 58, 35, 450, DateTimeKind.Local).AddTicks(3329)
+                            TransactionDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
                 });
 
@@ -305,7 +615,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(3839),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 969, DateTimeKind.Utc).AddTicks(4368),
                             Message = "Evet, bu ürün yeşil renklidir efendim !!",
                             QuestionId = 1,
                             SellerId = 1
@@ -337,9 +647,16 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(4676),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 970, DateTimeKind.Utc).AddTicks(752),
                             Name = "Tekstil",
                             Slug = "tekstil"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 970, DateTimeKind.Utc).AddTicks(1416),
+                            Name = "Oda Kokusu",
+                            Slug = "oda-kokusu"
                         });
                 });
 
@@ -377,7 +694,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(5174),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 970, DateTimeKind.Utc).AddTicks(5978),
                             Message = "Bu ürün çok güzel, tavsiye ederim.",
                             ProductId = 1,
                             UserId = "1"
@@ -452,7 +769,7 @@ namespace App.Persistance.Migrations
                             Id = 1,
                             BranName = "Brand A",
                             CategoryId = 1,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(5912),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 972, DateTimeKind.Utc).AddTicks(32),
                             Description = "Description for Product 1",
                             DiscountPrice = 19.99m,
                             FirstPhotoUrl = "https://example.com/product1.jpg",
@@ -494,7 +811,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(5549),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 971, DateTimeKind.Utc).AddTicks(2332),
                             ProductId = 1,
                             Url = "https://example.com/photo1.jpg"
                         });
@@ -541,7 +858,7 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             AnswerId = 1,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(6246),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 973, DateTimeKind.Utc).AddTicks(196),
                             IsAnswered = true,
                             Message = "Bu ürün orijinal mi?",
                             ProductId = 1,
@@ -582,7 +899,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(6576),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 973, DateTimeKind.Utc).AddTicks(9058),
                             ProductId = 1,
                             Score = 5,
                             UserId = "1"
@@ -603,8 +920,15 @@ namespace App.Persistance.Migrations
                     b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal>("DiscountAmount")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("DiscountType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
@@ -612,11 +936,17 @@ namespace App.Persistance.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<decimal?>("MinimumOrderAmount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("SellerId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("UsageLimit")
                         .HasColumnType("int");
@@ -635,13 +965,42 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             Code = "COUPON100",
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(6942),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 975, DateTimeKind.Utc).AddTicks(1030),
                             DiscountAmount = 100m,
-                            EndDate = new DateTime(2025, 5, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(6948),
+                            DiscountType = "Amount",
+                            EndDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsActive = true,
                             SellerId = 1,
-                            StartDate = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(6948),
+                            StartDate = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             UsageLimit = 10,
+                            UsedCount = 0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "dogan50",
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 975, DateTimeKind.Utc).AddTicks(4069),
+                            DiscountAmount = 50m,
+                            DiscountType = "Amount",
+                            EndDate = new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            SellerId = 1,
+                            StartDate = new DateTime(2025, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            UsageLimit = 4,
+                            UsedCount = 0
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "test20",
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 975, DateTimeKind.Utc).AddTicks(4074),
+                            DiscountAmount = 20m,
+                            DiscountType = "Amount",
+                            EndDate = new DateTime(2027, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            SellerId = 1,
+                            StartDate = new DateTime(2025, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            UsageLimit = 1,
                             UsedCount = 0
                         });
                 });
@@ -661,9 +1020,6 @@ namespace App.Persistance.Migrations
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("ExpirationDate")
                         .HasColumnType("datetime2");
 
                     b.Property<bool>("IsUsed")
@@ -687,13 +1043,95 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            AssignedDate = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(7384),
+                            AssignedDate = new DateTime(2025, 8, 29, 17, 56, 51, 976, DateTimeKind.Utc).AddTicks(3611),
                             CouponId = 1,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(7382),
-                            ExpirationDate = new DateTime(2025, 5, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(7385),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 976, DateTimeKind.Utc).AddTicks(2150),
                             IsUsed = false,
-                            UsedDate = new DateTime(2025, 4, 19, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(7388),
                             UserId = "1"
+                        });
+                });
+
+            modelBuilder.Entity("App.Core.Entities.ReturnManagment.ReturnRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AdminNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ApprovedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("OrderItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("RequestDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderItemId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ReturnRequests", (string)null);
+                });
+
+            modelBuilder.Entity("App.Core.Entities.SellerManagment.Contact", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Contacts", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2023, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "test@mail.com",
+                            Message = "Hello, I have a question about your products.",
+                            Name = "Jane Doe"
                         });
                 });
 
@@ -734,7 +1172,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(7768),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 977, DateTimeKind.Utc).AddTicks(5955),
                             Email = "hasanali@gmail.com",
                             Name = "Hasan",
                             Password = "password123",
@@ -792,7 +1230,7 @@ namespace App.Persistance.Migrations
                             Id = 1,
                             Address = "123 Main St, City, Country",
                             BannerUrl = "https://example.com/banner.jpg",
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(8099),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 978, DateTimeKind.Utc).AddTicks(1687),
                             Email = "test@gmail.com",
                             FirstName = "John",
                             LastName = "Doe",
@@ -832,6 +1270,9 @@ namespace App.Persistance.Migrations
                     b.Property<string>("Street")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("UserId")
                         .HasColumnType("nvarchar(450)");
 
@@ -849,12 +1290,13 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             City = "New York",
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(8439),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 978, DateTimeKind.Utc).AddTicks(8336),
                             District = "Manhattan",
                             IsDefault = true,
                             PhoneNumber = "123-456-7890",
                             ReceiverName = "John Doe",
                             Street = "5th Avenue",
+                            Title = "Ev Adresim",
                             UserId = "1",
                             ZipCode = "10001"
                         });
@@ -912,12 +1354,24 @@ namespace App.Persistance.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<string>("Address")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("BirthDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("City")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("District")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -926,8 +1380,22 @@ namespace App.Persistance.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Gender")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastLoginDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -951,6 +1419,12 @@ namespace App.Persistance.Migrations
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
+
+                    b.Property<string>("PostalCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProfileImageUrl")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
@@ -979,18 +1453,20 @@ namespace App.Persistance.Migrations
                         {
                             Id = "1",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "d9ddbcb8-b28f-48be-ae8b-e17c4ba2988a",
-                            CreatedDate = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(9412),
+                            ConcurrencyStamp = "fe4b7c41-593b-4a1d-8272-34d99646dc45",
+                            CreatedDate = new DateTime(2025, 8, 29, 17, 56, 51, 982, DateTimeKind.Utc).AddTicks(2247),
                             Email = "test@example.com",
                             EmailConfirmed = true,
+                            FirstName = "Test",
                             IsActive = true,
+                            LastName = "User",
                             LockoutEnabled = false,
                             NormalizedEmail = "TEST@EXAMPLE.COM",
                             NormalizedUserName = "TESTUSER",
                             PasswordHash = "AQAAAAEAACcQAAAAEC4tNDZ4Q3kuvHQGgXV6mkzUayYGuXl0f3kRU6dPFE0Uj6gYX4ZmuCN6PMIqP6ZxDQ==",
                             PhoneNumber = "+905551112233",
                             PhoneNumberConfirmed = true,
-                            SecurityStamp = "f7544f58-3219-4cc2-87b4-050f9c5c47c6",
+                            SecurityStamp = "8edfaab7-3ef1-433c-8928-d33c4fe79c1b",
                             TwoFactorEnabled = false,
                             UserName = "testuser"
                         });
@@ -1020,7 +1496,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 451, DateTimeKind.Utc).AddTicks(69),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 988, DateTimeKind.Utc).AddTicks(5220),
                             UserId = "1"
                         });
                 });
@@ -1039,11 +1515,21 @@ namespace App.Persistance.Migrations
                     b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("ProductAttributeOptionId")
+                        .HasColumnType("int");
+
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 
@@ -1058,9 +1544,11 @@ namespace App.Persistance.Migrations
                         {
                             Id = 1,
                             CartId = 1,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 450, DateTimeKind.Utc).AddTicks(9756),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 982, DateTimeKind.Utc).AddTicks(7803),
                             ProductId = 1,
-                            Quantity = 2
+                            Quantity = 2,
+                            TotalPrice = 300m,
+                            UnitPrice = 0m
                         });
                 });
 
@@ -1074,6 +1562,9 @@ namespace App.Persistance.Migrations
 
                     b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("ProductAttributeOptionId")
+                        .HasColumnType("int");
 
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
@@ -1093,7 +1584,7 @@ namespace App.Persistance.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2025, 4, 9, 21, 58, 35, 451, DateTimeKind.Utc).AddTicks(435),
+                            CreatedAt = new DateTime(2025, 8, 29, 17, 56, 51, 988, DateTimeKind.Utc).AddTicks(9861),
                             ProductId = 1,
                             UserId = "1"
                         });
@@ -1205,19 +1696,89 @@ namespace App.Persistance.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("App.Core.Entities.Attributes.ProductAttribute", b =>
+                {
+                    b.HasOne("App.Core.Entities.ProductManagment.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("App.Core.Entities.Attributes.ProductAttributeOption", b =>
+                {
+                    b.HasOne("App.Core.Entities.Attributes.ProductAttribute", "ProductAttribute")
+                        .WithMany("Options")
+                        .HasForeignKey("ProductAttributeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ProductAttribute");
+                });
+
+            modelBuilder.Entity("App.Core.Entities.Attributes.ProductAttributePrice", b =>
+                {
+                    b.HasOne("App.Core.Entities.Attributes.ProductAttributeOption", "ProductAttributeOption")
+                        .WithMany()
+                        .HasForeignKey("ProductAttributeOptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("App.Core.Entities.ProductManagment.Product", "Product")
+                        .WithMany("AttributePrices")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("ProductAttributeOption");
+                });
+
+            modelBuilder.Entity("App.Core.Entities.Attributes.ProductAttributeValue", b =>
+                {
+                    b.HasOne("App.Core.Entities.Attributes.ProductAttribute", "ProductAttribute")
+                        .WithMany()
+                        .HasForeignKey("ProductAttributeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("App.Core.Entities.Attributes.ProductAttribute", null)
+                        .WithMany("Values")
+                        .HasForeignKey("ProductAttributeId1");
+
+                    b.HasOne("App.Core.Entities.Attributes.ProductAttributeOption", "ProductAttributeOption")
+                        .WithMany()
+                        .HasForeignKey("ProductAttributeOptionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("App.Core.Entities.ProductManagment.Product", "Product")
+                        .WithMany("AttributeValues")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("ProductAttribute");
+
+                    b.Navigation("ProductAttributeOption");
+                });
+
             modelBuilder.Entity("App.Core.Entities.OrderManagment.Order", b =>
                 {
                     b.HasOne("App.Core.Entities.OrderManagment.Payment", "Payment")
                         .WithOne("Order")
                         .HasForeignKey("App.Core.Entities.OrderManagment.Order", "PaymentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("App.Core.Entities.OrderManagment.Shipping", "Shipping")
                         .WithOne("Order")
                         .HasForeignKey("App.Core.Entities.OrderManagment.Order", "ShippingId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("App.Core.Entities.UserManagment.AppUser", "AppUser")
                         .WithMany("Orders")
@@ -1397,6 +1958,25 @@ namespace App.Persistance.Migrations
                     b.Navigation("Coupon");
                 });
 
+            modelBuilder.Entity("App.Core.Entities.ReturnManagment.ReturnRequest", b =>
+                {
+                    b.HasOne("App.Core.Entities.OrderManagment.OrderItem", "OrderItem")
+                        .WithOne("ReturnRequest")
+                        .HasForeignKey("App.Core.Entities.ReturnManagment.ReturnRequest", "OrderItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("App.Core.Entities.UserManagment.AppUser", "AppUser")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AppUser");
+
+                    b.Navigation("OrderItem");
+                });
+
             modelBuilder.Entity("App.Core.Entities.UserManagment.Address", b =>
                 {
                     b.HasOne("App.Core.Entities.UserManagment.AppUser", "AppUser")
@@ -1504,9 +2084,21 @@ namespace App.Persistance.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("App.Core.Entities.Attributes.ProductAttribute", b =>
+                {
+                    b.Navigation("Options");
+
+                    b.Navigation("Values");
+                });
+
             modelBuilder.Entity("App.Core.Entities.OrderManagment.Order", b =>
                 {
                     b.Navigation("OrderItems");
+                });
+
+            modelBuilder.Entity("App.Core.Entities.OrderManagment.OrderItem", b =>
+                {
+                    b.Navigation("ReturnRequest");
                 });
 
             modelBuilder.Entity("App.Core.Entities.OrderManagment.Payment", b =>
@@ -1531,6 +2123,10 @@ namespace App.Persistance.Migrations
 
             modelBuilder.Entity("App.Core.Entities.ProductManagment.Product", b =>
                 {
+                    b.Navigation("AttributePrices");
+
+                    b.Navigation("AttributeValues");
+
                     b.Navigation("CartItems");
 
                     b.Navigation("Comments");

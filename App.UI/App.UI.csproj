@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\App.Services\App.Services.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="wwwroot\theme\woodmart\inc\integrations\gutenberg\src\blocks\row\layouts-icons\" />
+    <Folder Include="wwwroot\theme\woodmart\inc\integrations\gutenberg\src\blocks\team-member\images\" />
+    <Folder Include="wwwroot\theme\woodmart\inc\integrations\gutenberg\src\blocks\testimonial\images\" />
+    <Folder Include="wwwroot\theme\woodmart\inc\integrations\gutenberg\src\blocks\timeline-item\images\" />
+  </ItemGroup>
+
+</Project>
