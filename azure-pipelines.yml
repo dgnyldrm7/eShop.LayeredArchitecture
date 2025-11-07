@@ -6,7 +6,7 @@ trigger:
 - master
 
 pool:
-  vmImage: 'windows-latest'     # Azure'un kendi bulut agent'ı
+  vmImage: 'windows-latest'
 
 variables:
   buildConfiguration: 'Release'
@@ -20,7 +20,7 @@ steps:
 - script: dotnet build --configuration $(buildConfiguration)
   displayName: 'Build project'
 
-# 3️⃣ Publish project (FolderProfile kullanarak)
+# 3️⃣ Publish project
 - task: PowerShell@2
   displayName: 'Publish project using VS Publish Profile'
   inputs:
@@ -35,7 +35,6 @@ steps:
       dotnet publish "$(Build.SourcesDirectory)\App.RazorPages\App.RazorPages.csproj" `
         --configuration $(buildConfiguration) `
         --output "$(Build.ArtifactStagingDirectory)" `
-        /p:PublishProfile=FolderProfile `
         /p:SelfContained=false
 
 # 4️⃣ Artifact oluştur (isteğe bağlı)
@@ -44,12 +43,26 @@ steps:
     pathToPublish: '$(Build.ArtifactStagingDirectory)'
     artifactName: 'drop'
 
-# 5️⃣ Siteyi geçici olarak offline moda al (IIS kilitleri bırakır)
-- script: |
-    echo "<h2 style='text-align:center;margin-top:20%;font-family:sans-serif;'>🚧 Morlido bakımda - birkaç saniye sonra geri döneceğiz 🚧</h2>" > "$(Build.ArtifactStagingDirectory)\app_offline.htm"
-  displayName: "🛑 Siteyi geçici olarak bakım moduna al (app_offline.htm)"
+# 5️⃣ app_offline.htm oluştur ve SUNUCUYA gönder (önce bunu kopyala)
+- task: FtpUpload@2
+  displayName: "🛑 Siteyi bakım moduna al (app_offline.htm gönder)"
+  inputs:
+    credentialsOption: "inputs"
+    serverUrl: "ftp://78.142.210.82"
+    username: "morlidoc"
+    password: "61884063Aa*"
+    rootDirectory: "$(Build.ArtifactStagingDirectory)"
+    filePatterns: "app_offline.htm"
+    remoteDirectory: "/morlido.com/wwwroot"
+    clean: false
+    overwrite: true
+    enablePassiveMode: true
 
-# 6️⃣ FTP Deploy
+# 6️⃣ 5 saniye bekle (IIS’in dosya kilidini bırakması için)
+- script: timeout /t 5
+  displayName: "⏳ IIS dosya kilitlerinin çözülmesi bekleniyor"
+
+# 7️⃣ FTP ile tüm dosyaları yükle
 - task: FtpUpload@2
   displayName: "🚀 Deploy to FTP (morlido.com)"
   inputs:
@@ -65,7 +78,7 @@ steps:
     preservePaths: true
     enablePassiveMode: true
 
-# 7️⃣ app_offline.htm dosyasını kaldır (siteyi tekrar online yap)
+# 8️⃣ app_offline.htm dosyasını sil (siteyi online yap)
 - task: PowerShell@2
   displayName: "✅ Siteyi yeniden çevrimiçi yap"
   inputs:
