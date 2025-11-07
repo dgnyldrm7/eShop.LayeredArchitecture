@@ -6,9 +6,7 @@ trigger:
 - master
 
 pool:
-  name: Default           # kendi agent pool'un
-  demands:
-  - agent.name -equals agen-dgn-token
+  vmImage: 'windows-latest'
 
 variables:
   buildConfiguration: 'Release'
