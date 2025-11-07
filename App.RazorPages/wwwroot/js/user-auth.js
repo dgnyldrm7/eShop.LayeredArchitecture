@@ -375,7 +375,6 @@
         phoneInput.placeholder = '+90 (555) 123 45 67';
     }    // User Dropdown Menu Functions
     function initUserDropdown() {
-        console.log('Initializing user dropdown...');
         
         // Wait a bit to ensure DOM is fully loaded
         setTimeout(() => {
@@ -383,14 +382,8 @@
             const userDropdownBtn = document.querySelector('.user-dropdown-btn');
             const dropdownMenu = document.querySelector('.user-dropdown-menu');
 
-            console.log('Dropdown elements found:', {
-                container: !!userDropdownContainer,
-                button: !!userDropdownBtn,
-                menu: !!dropdownMenu
-            });
 
             if (!userDropdownContainer || !userDropdownBtn || !dropdownMenu) {
-                console.log('Some dropdown elements not found, retrying in 500ms...');
                 setTimeout(initUserDropdown, 500);
                 return;
             }

@@ -8,7 +8,6 @@ using App.Core.Entities.UserManagment;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using Microsoft.Extensions.Options;
 
 namespace App.Persistance.DbContext
 {
@@ -50,6 +49,7 @@ namespace App.Persistance.DbContext
         public DbSet<Cart> carts { get; set; }
         public DbSet<CartItem> cartItems { get; set; }
         public DbSet<Favorite> favorites { get; set; }
+        public DbSet<Subscriber> subscribers { get; set; }
 
         //Attribute Management
         public DbSet<ProductAttribute> ProductAttributes { get; set; }
@@ -57,24 +57,19 @@ namespace App.Persistance.DbContext
         public DbSet<ProductAttributeValue> ProductAttributeValues { get; set; }
         public DbSet<ProductAttributePrice> ProductAttributePrices { get; set; }
 
-
         //External Management
         public DbSet<ExternalConstant> ExternalConstants { get; set; }
-
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
             builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         }
-
         
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.ConfigureWarnings(warnings =>
                 warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
-        }
-        
-
+        }        
     }
 }                                       

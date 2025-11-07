@@ -48,6 +48,7 @@ namespace App.Services.Extensions
             builder.Services.AddScoped<ICartService, CartService>();
             builder.Services.AddScoped<ICartItemService, CartItemService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<ISubscriberService, SubscriberService>();
 
             //AttributeManagement
             builder.Services.AddScoped<IAddProductService, AddProductService>();

@@ -50,6 +50,7 @@
 
     @await RenderSectionAsync("Styles", required: false)
 </head>
+
 <body>
 
     
@@ -107,23 +108,238 @@
 
 
 
+
+
+
+    <!-- 📩 E-BÜLTEN ABONELİĞİ -->
+    <div id="subscribeBox" class="subscribe-box shadow-lg rounded-3">
+        <button id="closeSubscribeBtn" class="close-btn" aria-label="Kapat">×</button>
+        <h5 class="fw-bold mb-2 text-center text-uppercase">E-Bülten Aboneliği</h5>
+        <p class="small text-center text-muted mb-3">
+            Kampanya ve yeniliklerden haberdar olmak için e-bültenimize abone olun!
+        </p>
+
+        <div class="input-group">
+            <input type="email" id="subscriberEmail" class="form-control" placeholder="E-posta adresinizi yazın..." />
+            <button id="subscribeBtn" class="btn btn-subscribe">Gönder</button>
+        </div>
+
+        <div id="subscribeMessage" class="mt-3 text-center small"></div>
+    </div>
+
+
+
+
+    <style>
+        .subscribe-box {
+            position: fixed;
+            top: 50%;
+            right: 0;
+            transform: translateY(-50%);
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 25px 20px;
+            width: 320px;
+            z-index: 9999;
+            transition: all 0.4s ease-in-out;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            font-family: "Montserrat", sans-serif;
+        }
+
+            .subscribe-box h5 {
+                color: #3b2b23;
+                letter-spacing: 0.5px;
+            }
+
+            .subscribe-box p {
+                font-size: 13px;
+                color: #6c6c6c;
+            }
+
+        .btn-subscribe {
+            background-color: #b8926a;
+            color: white;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+            .btn-subscribe:hover {
+                background-color: #a37c56;
+            }
+
+        .close-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            background: transparent;
+            border: none;
+            font-size: 20px;
+            color: #888;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+            .close-btn:hover {
+                color: #333;
+            }
+
+        #subscribeMessage {
+            font-weight: 500;
+        }
+
+        @@media (max-width: 576px) {
+            .subscribe-box {
+                width: 90%;
+                right: 5%;
+                transform: translateY(-50%);
+            }
+        }
+
+    </style>
+
+
+    <script>
+        const subscribeBox = document.getElementById("subscribeBox");
+        const closeBtn = document.getElementById("closeSubscribeBtn");
+        const subscribeBtn = document.getElementById("subscribeBtn");
+        const messageBox = document.getElementById("subscribeMessage");
+        const emailInput = document.getElementById("subscriberEmail");
+
+        const STORAGE_KEY = "newsletter_popup_status"; // "closed", "subscribed", "timestamp"
+
+        // Sayfa yüklenince gösterim kontrolü
+        window.addEventListener("load", () => {
+            const popupState = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+            if (!popupState) {
+                // Hiç görülmemişse göster
+                showPopup();
+                return;
+            }
+
+            if (popupState.status === "subscribed") {
+                // Sürekli gizli
+                hidePopup();
+                return;
+            }
+
+            if (popupState.status === "closed") {
+                const now = Date.now();
+                const diffDays = (now - popupState.timestamp) / (1000 * 60 * 60 * 24);
+                if (diffDays < 7) {
+                    hidePopup(); // 7 günden az geçmiş, gösterme
+                    return;
+                } else {
+                    showPopup(); // Süre dolmuş, tekrar göster
+                }
+            }
+        });
+
+        // Popup göster/gizle fonksiyonları
+        function showPopup() {
+            subscribeBox.style.display = "block";
+        }
+
+        function hidePopup() {
+            subscribeBox.style.display = "none";
+        }
+
+        // Kapat butonuna tıklama
+        closeBtn.addEventListener("click", () => {
+            hidePopup();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                status: "closed",
+                timestamp: Date.now()
+            }));
+        });
+
+        // Abone ol butonuna tıklama
+            subscribeBtn.addEventListener("click", async () => {
+            const email = emailInput.value.trim();
+            if (!email) {
+                showMessage("⚠️ Lütfen e-posta adresinizi giriniz.", "red");
+                return;
+            }
+
+            const emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]{2,}$/;
+            if (!emailRegex.test(email)) {
+                showMessage("⚠️ Lütfen geçerli bir e-posta adresi giriniz.", "red");
+                return;
+            }
+
+            try {
+                const response = await fetch("/api/Subscriber/subscribe", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    showMessage("✅ Başarıyla abone oldunuz!", "green");
+                    emailInput.value = "";
+
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        status: "subscribed",
+                        timestamp: Date.now()
+                    }));
+
+                    setTimeout(() => hidePopup(), 3000);
+                }
+                else {
+                    showMessage(`⚠️ ${result.message || "Bir hata oluştu."}`, "orange");
+                }
+
+            } catch (error) {
+                showMessage("❌ Sunucuya bağlanılamadı.", "red");
+            }
+        });
+
+        function showMessage(text, color) {
+            messageBox.textContent = text;
+            messageBox.style.color = color;
+        }
+
+    </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     @await Component.InvokeAsync("Footer")
 
 
 
-    <div id="cookieBanner" class="cookie-banner position-fixed bottom-0 end-0 p-3 rounded shadow" style="display:none; max-width:360px; z-index:1100;">
-        <div class="d-flex flex-column">
-            <h6 class="mb-2 text-white fw-bold">Çerez Politikası</h6>
-            <p class="mb-3 text-white-50 small">
-                Morlido.com, hizmetlerimizi güvenli ve etkin bir şekilde sunabilmek, kullanıcı deneyimini geliştirmek ve
-                kişiselleştirilmiş içerik sağlamak amacıyla çerezler (cookies) kullanmaktadır.
-                Çerezler, sadece gerekli bilgileri toplamakta ve üçüncü taraflarla paylaşılmamaktadır.
-                Siteyi kullanmaya devam ederek çerez kullanımını kabul etmiş olursunuz.
+    <!-- 🍪 Cookie Policy Footer Banner -->
+    <div id="cookieBanner" class="cookie-banner-footer fixed-bottom w-100 py-3 px-4 d-flex flex-column flex-md-row align-items-center justify-content-between shadow-lg" style="display:none;">
+        <div class="text-section mb-3 mb-md-0 text-center text-md-start">
+            <h6 class="fw-bold mb-1 text-white">Çerez Kullanımı</h6>
+            <p class="small text-white-50 mb-5">
+                Morlido.com, hizmetlerimizi güvenli ve etkin bir şekilde sunabilmek, kullanıcı deneyimini geliştirmek ve kişiselleştirilmiş içerik sağlamak amacıyla çerezler (cookies) kullanmaktadır. Çerezler, sadece gerekli bilgileri toplamakta ve üçüncü taraflarla paylaşılmamaktadır. Siteyi kullanmaya devam ederek çerez kullanımını kabul etmiş olursunuz.
             </p>
-            <button id="acceptCookiesBtn" class="btn btn-light btn-sm fw-bold align-self-end">Kabul Ediyorum</button>
+        </div>
+        <div class="button-section text-center text-md-end">
+            <button id="acceptCookiesBtn" class="btn btn-warning fw-semibold px-4 shadow-sm">
+                Tamam
+            </button>
         </div>
     </div>
-
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
@@ -132,8 +348,8 @@
 
             // Çerez kontrolü
             if (!document.cookie.split('; ').find(row => row.startsWith('cookiesAccepted='))) {
-                banner.style.display = 'block';
-                setTimeout(()=> banner.classList.add('show'), 50); // animasyonlu giriş
+                banner.style.display = 'flex';
+                setTimeout(() => banner.classList.add('show'), 50);
             }
 
             acceptBtn.addEventListener('click', function () {
@@ -142,39 +358,49 @@
                 document.cookie = "cookiesAccepted=true; expires=" + d.toUTCString() + "; path=/; SameSite=Lax";
 
                 banner.classList.remove('show');
-                setTimeout(()=> banner.style.display='none', 300); // animasyon sonrası gizle
+                setTimeout(() => banner.style.display = 'none', 300);
             });
         });
     </script>
 
-
-
     <style>
-        .cookie-banner {
-            background-color: rgba(0,0,0,0.85); /* Sert siyah, hafif saydam */
-            backdrop-filter: blur(5px); /* Hafif flu arka plan efekti */
-            border: 1px solid rgba(255,255,255,0.1);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-            transition: transform 0.3s ease, opacity 0.3s ease;
-            transform: translateY(20px);
+        .cookie-banner-footer {
+            background: linear-gradient(90deg, rgba(33,33,33,0.95) 0%, rgba(0,0,0,0.95) 100%);
+            backdrop-filter: blur(4px);
+            border-top: 5px solid rgba(255,255,255,0.08);
+            border: 150px;
+            transform: translateY(100%);
             opacity: 0;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            z-index: 1200;
         }
 
-            .cookie-banner.show {
+            .cookie-banner-footer.show {
                 transform: translateY(0);
                 opacity: 1;
             }
 
         #acceptCookiesBtn {
-            transition: all 0.2s ease;
+            border: none;
+            transition: all 0.25s ease;
+            bottom: 25px;
         }
 
             #acceptCookiesBtn:hover {
-                background-color: #6c757d; /* Orta gri renk hover */
-                color: #fff; /* Yazıyı beyaz yaparak okunabilirliği koru */
+                background-color: #f1c40f;
+                color: #222;
+                transform: scale(1.05);
             }
-
     </style>
+
+
+
+
+
+
+
+
+
 
 
 

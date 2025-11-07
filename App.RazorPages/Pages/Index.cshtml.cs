@@ -15,10 +15,9 @@ namespace App.RazorPages.Pages
             _productService = productService;
         }
 
-        public async Task OnGet()
+        public async Task OnGetAsync()
         {
             var products = await _productService.GetAllProductsAsync();
-
 
             Products = products.ToList();
         }
