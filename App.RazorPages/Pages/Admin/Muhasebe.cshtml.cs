@@ -17,7 +17,7 @@ namespace App.RazorPages.Pages.Admin
         }
 
         public decimal KesinlesmisGelir { get; set; }
-        public decimal TahminiHakediþ { get; set; }
+        public decimal TahminiHakedis { get; set; }
 
         public List<Order> Orders { get; set; }
 
@@ -29,7 +29,7 @@ namespace App.RazorPages.Pages.Admin
                 .Where(o => o.Status == OrderStatus.Delivered)
                 .Sum(o => o.TotalAmount);
 
-            TahminiHakediþ = Orders
+            TahminiHakedis = Orders
                 .Where(o => o.Status != OrderStatus.Delivered)
                 .Sum(o => o.TotalAmount);
         }
