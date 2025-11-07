@@ -1,12 +1,12 @@
 # ===============================
-# 🚀 .NET 9 + FTP Deploy Pipeline (Windows + Self-Hosted Agent) 
+# 🚀 .NET 9 + FTP Deploy Pipeline (Azure-hosted Agent)
 # ===============================
 
 trigger:
 - master
 
 pool:
-  vmImage: 'windows-latest'
+  vmImage: 'windows-latest'     # Azure'un kendi bulut agent'ı
 
 variables:
   buildConfiguration: 'Release'
@@ -20,44 +20,66 @@ steps:
 - script: dotnet build --configuration $(buildConfiguration)
   displayName: 'Build project'
 
-# 3️⃣ Staging klasörünü temizle ve publish
+# 3️⃣ Publish project (FolderProfile kullanarak)
 - task: PowerShell@2
   displayName: 'Publish project using VS Publish Profile'
   inputs:
     targetType: 'inline'
     script: |
-      # Staging klasörünü temizle
-      Remove-Item -Recurse -Force "$(Build.ArtifactStagingDirectory)\*"
+      Write-Host "🧹 Staging klasörü temizleniyor..."
+      if (Test-Path "$(Build.ArtifactStagingDirectory)") {
+        Remove-Item -Recurse -Force "$(Build.ArtifactStagingDirectory)\*" -ErrorAction SilentlyContinue
+      }
 
-      # dotnet publish ile VS publish profile kullan
+      Write-Host "📦 Proje publish ediliyor..."
       dotnet publish "$(Build.SourcesDirectory)\App.RazorPages\App.RazorPages.csproj" `
         --configuration $(buildConfiguration) `
         --output "$(Build.ArtifactStagingDirectory)" `
         /p:PublishProfile=FolderProfile `
         /p:SelfContained=false
 
-
-
-
-
-
-# 5️⃣ Artifact oluştur (isteğe bağlı)
+# 4️⃣ Artifact oluştur (isteğe bağlı)
 - task: PublishBuildArtifacts@1
   inputs:
     pathToPublish: '$(Build.ArtifactStagingDirectory)'
     artifactName: 'drop'
 
+# 5️⃣ Siteyi geçici olarak offline moda al (IIS kilitleri bırakır)
+- script: |
+    echo "<h2 style='text-align:center;margin-top:20%;font-family:sans-serif;'>🚧 Morlido bakımda - birkaç saniye sonra geri döneceğiz 🚧</h2>" > "$(Build.ArtifactStagingDirectory)\app_offline.htm"
+  displayName: "🛑 Siteyi geçici olarak bakım moduna al (app_offline.htm)"
+
 # 6️⃣ FTP Deploy
 - task: FtpUpload@2
-  displayName: '🚀 Deploy to FTP (morlido.com)'
+  displayName: "🚀 Deploy to FTP (morlido.com)"
   inputs:
-    credentialsOption: 'inputs'
-    serverUrl: 'ftp://78.142.210.82'
-    username: 'morlidoc'
-    password: '61884063Aa*'
-    rootDirectory: '$(Build.ArtifactStagingDirectory)'
-    filePatterns: '**'
-    remoteDirectory: '/morlido.com/'
+    credentialsOption: "inputs"
+    serverUrl: "ftp://78.142.210.82"
+    username: "morlidoc"
+    password: "61884063Aa*"
+    rootDirectory: "$(Build.ArtifactStagingDirectory)"
+    filePatterns: "**"
+    remoteDirectory: "/morlido.com/wwwroot"
     clean: false
     overwrite: true
-    preservePaths: true   # 🔑 bu satır dizin yapısını korur
+    preservePaths: true
+    enablePassiveMode: true
+
+# 7️⃣ app_offline.htm dosyasını kaldır (siteyi tekrar online yap)
+- task: PowerShell@2
+  displayName: "✅ Siteyi yeniden çevrimiçi yap"
+  inputs:
+    targetType: 'inline'
+    script: |
+      Write-Host "🌐 Site yeniden aktif hale getiriliyor..."
+      $ftp = "ftp://78.142.210.82/morlido.com/wwwroot/app_offline.htm"
+      $req = [System.Net.FtpWebRequest]::Create($ftp)
+      $req.Method = [System.Net.WebRequestMethods+Ftp]::DeleteFile
+      $req.Credentials = New-Object System.Net.NetworkCredential("morlidoc","61884063Aa*")
+      try {
+        $resp = $req.GetResponse()
+        $resp.Close()
+        Write-Host "✅ app_offline.htm silindi — site online."
+      } catch {
+        Write-Warning "app_offline.htm kaldırılamadı: $($_.Exception.Message)"
+      }
