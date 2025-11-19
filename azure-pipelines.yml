@@ -1,5 +1,5 @@
 # ===============================
-# 🚀 .NET 9 + FTP Deploy Pipeline (Windows + Self-Hosted Agent) 
+# 🚀 .NET 9 + FTP Deploy Pipeline (Azure-hosted Agent)
 # ===============================
 
 trigger:
@@ -20,44 +20,79 @@ steps:
 - script: dotnet build --configuration $(buildConfiguration)
   displayName: 'Build project'
 
-# 3️⃣ Staging klasörünü temizle ve publish
+# 3️⃣ Publish project
 - task: PowerShell@2
   displayName: 'Publish project using VS Publish Profile'
   inputs:
     targetType: 'inline'
     script: |
-      # Staging klasörünü temizle
-      Remove-Item -Recurse -Force "$(Build.ArtifactStagingDirectory)\*"
+      Write-Host "🧹 Staging klasörü temizleniyor..."
+      if (Test-Path "$(Build.ArtifactStagingDirectory)") {
+        Remove-Item -Recurse -Force "$(Build.ArtifactStagingDirectory)\*" -ErrorAction SilentlyContinue
+      }
 
-      # dotnet publish ile VS publish profile kullan
+      Write-Host "📦 Proje publish ediliyor..."
       dotnet publish "$(Build.SourcesDirectory)\App.RazorPages\App.RazorPages.csproj" `
         --configuration $(buildConfiguration) `
         --output "$(Build.ArtifactStagingDirectory)" `
-        /p:PublishProfile=FolderProfile `
         /p:SelfContained=false
 
-
-
-
-
-
-# 5️⃣ Artifact oluştur (isteğe bağlı)
+# 4️⃣ Artifact oluştur (isteğe bağlı)
 - task: PublishBuildArtifacts@1
   inputs:
     pathToPublish: '$(Build.ArtifactStagingDirectory)'
     artifactName: 'drop'
 
-# 6️⃣ FTP Deploy
+# 5️⃣ app_offline.htm oluştur ve SUNUCUYA gönder (önce bunu kopyala)
 - task: FtpUpload@2
-  displayName: '🚀 Deploy to FTP (morlido.com)'
+  displayName: "🛑 Siteyi bakım moduna al (app_offline.htm gönder)"
   inputs:
-    credentialsOption: 'inputs'
-    serverUrl: 'ftp://78.142.210.82'
-    username: 'morlidoc'
-    password: '61884063Aa*'
-    rootDirectory: '$(Build.ArtifactStagingDirectory)'
-    filePatterns: '**'
-    remoteDirectory: '/morlido.com/'
+    credentialsOption: "inputs"
+    serverUrl: "ftp://78.142.210.82"
+    username: "morlidoc"
+    password: "61884063Aa*"
+    rootDirectory: "$(Build.ArtifactStagingDirectory)"
+    filePatterns: "app_offline.htm"
+    remoteDirectory: "/morlido.com/wwwroot"
     clean: false
     overwrite: true
-    preservePaths: true   # 🔑 bu satır dizin yapısını korur
+    enablePassiveMode: true
+
+# 6️⃣ 5 saniye bekle (IIS’in dosya kilidini bırakması için)
+- script: timeout /t 5
+  displayName: "⏳ IIS dosya kilitlerinin çözülmesi bekleniyor"
+
+# 7️⃣ FTP ile tüm dosyaları yükle
+- task: FtpUpload@2
+  displayName: "🚀 Deploy to FTP (morlido.com)"
+  inputs:
+    credentialsOption: "inputs"
+    serverUrl: "ftp://78.142.210.82"
+    username: "morlidoc"
+    password: "61884063Aa*"
+    rootDirectory: "$(Build.ArtifactStagingDirectory)"
+    filePatterns: "**"
+    remoteDirectory: "/morlido.com/wwwroot"
+    clean: false
+    overwrite: true
+    preservePaths: true
+    enablePassiveMode: true
+
+# 8️⃣ app_offline.htm dosyasını sil (siteyi online yap)
+- task: PowerShell@2
+  displayName: "✅ Siteyi yeniden çevrimiçi yap"
+  inputs:
+    targetType: 'inline'
+    script: |
+      Write-Host "🌐 Site yeniden aktif hale getiriliyor..."
+      $ftp = "ftp://78.142.210.82/morlido.com/wwwroot/app_offline.htm"
+      $req = [System.Net.FtpWebRequest]::Create($ftp)
+      $req.Method = [System.Net.WebRequestMethods+Ftp]::DeleteFile
+      $req.Credentials = New-Object System.Net.NetworkCredential("morlidoc","61884063Aa*")
+      try {
+        $resp = $req.GetResponse()
+        $resp.Close()
+        Write-Host "✅ app_offline.htm silindi — site online."
+      } catch {
+        Write-Warning "app_offline.htm kaldırılamadı: $($_.Exception.Message)"
+      }
