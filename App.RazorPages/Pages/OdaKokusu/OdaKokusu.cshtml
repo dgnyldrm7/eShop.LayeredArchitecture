@@ -173,7 +173,7 @@ else if (Model.Products != null && Model.Products.Any())
                                 <div class="product-info">
                                     <div class="product-content">
                                         <h3 class="product-title">
-                                            <a href="@product.ImageUrl">@product.Name</a>
+                                            <a href="@product.Slug">@product.Name</a>
                                         </h3>
                                         <div class="product-price">
                                             @if (product.OldPrice.HasValue)
@@ -323,6 +323,100 @@ else if (Model.Products != null && Model.Products.Any())
     @@media (max-width: 768px) {
         .category-banner {
             margin-top: 80px;
+        }
+    }
+
+
+
+    /* === CATEGORY BANNER ANA YAPI === */
+    .category-banner {
+        position: relative;
+        margin: auto;
+        width: 100%;
+        max-width: 1440px;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+    }
+
+    /* Resim düzgün kırpılsın ve taşma yapmasın */
+    .category-banner-img img {
+        width: 100%;
+        height: auto;
+        display: block;
+        object-fit: cover;
+    }
+
+    /* Metin üst katman */
+    .category-banner-info {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        pointer-events: none;
+    }
+
+    /* Metin konteyneri */
+    .category-banner-info-text {
+        max-width: 900px;
+        width: 100%;
+        padding: 20px;
+        text-align: center;
+        font-size: clamp(1rem, 2vw, 1.3rem);
+        line-height: 1.55;
+        font-weight: 500;
+        color: #000000;
+        pointer-events: auto;
+    }
+
+    /* Büyük ekranlarda temiz görünüm */
+    .show-for-mlarge .category-banner-info-text {
+        background: none !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
+    }
+
+    /* === MOBİL - TABLET (daha okunabilir hale getirildi) === */
+    @@media (max-width: 768px) {
+        /* Resim biraz daha kırpılmış görünür */
+        .category-banner-img img {
+            height: 300px;
+            object-fit: cover;
+        }
+        /* Metin daha ortaya yaklaşsın */
+        .category-banner-info {
+            align-items: flex-end;
+            padding-bottom: 30px;
+        }
+
+        .category-banner-info-text {
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            line-height: 1.45;
+            padding: 16px 20px;
+            /* Okunabilirlik için hafif blur arka plan */
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+    }
+
+
+    /* Daha küçük ekranlar */
+    @@media (max-width: 480px) {
+
+        .category-banner-img img {
+            height: 240px;
+        }
+
+        .category-banner-info-text {
+            font-size: clamp(0.85rem, 3vw, 1rem);
+            padding: 14px 18px;
+            border-radius: 10px;
         }
     }
 

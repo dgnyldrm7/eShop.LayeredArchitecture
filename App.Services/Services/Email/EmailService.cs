@@ -16,6 +16,42 @@ namespace App.Services.Services.Email
             _smtpSettings = smtpSettings.Value;
         }
 
+        public async Task<bool> SendWelcomeEmailAsync(string toEmail, string subject, string body, bool isHtml = true)
+        {
+            try
+            {
+                using var smtpClient = new SmtpClient(_smtpSettings.Host, _smtpSettings.Port)
+                {
+                    EnableSsl = _smtpSettings.EnableSsl,
+                    Credentials = new NetworkCredential(_smtpSettings.UserName, _smtpSettings.Password)
+                };
+
+                var mailMessage = new MailMessage
+                {
+                    From = new MailAddress(_smtpSettings.UserName, "Morlido"),
+                    Subject = subject,
+                    Body = body,
+                    IsBodyHtml = isHtml
+                };
+
+                mailMessage.To.Add(toEmail);
+
+                await smtpClient.SendMailAsync(mailMessage);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                // Log error - burada loglama servisi kullanılabilir
+                Console.WriteLine($"Email gönderme hatası: {ex.Message}");
+                return false;
+            }
+        }
+
+        public async Task<bool> SendSaleNotificationEmailAsync(string toEmail, string subject, string body, bool isHtml = true)
+        {
+            return true;
+        }
+
         public async Task<bool> SendEmailAsync(string toEmail, string subject, string body, bool isHtml = true)
         {
             try

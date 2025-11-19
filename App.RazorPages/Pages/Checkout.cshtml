@@ -33,6 +33,13 @@
         background-color: #f8f9fa;
     }
 
+    .saved-address-card.selected {
+        border-color: #198754 !important; /* yeşil kenarlık */
+        box-shadow: 0 0.5rem 1rem rgba(25, 135, 84, 0.25);
+        background-color: #e9f9ee;
+    }
+
+
     @@media (min-width: 990px) {
         .checkout.spad {
         margin-top: -50px; /* Yukarıdan 50px boşluk bırak */
@@ -50,7 +57,7 @@
                 <!-- Shipping Info -->
                 <div class="col-lg-7">
                     <div class="card shadow-sm border-0 rounded-4 p-4 bg-white">
-                        <h5 class="fw-bold mb-3 text-dark">Teslimat Adresş</h5>
+                        <h5 class="fw-bold mb-3 text-dark">Teslimat Adresi</h5>
 
                         <!-- Kayıtlı Adreslerim -->
                         <div class="mb-4">
@@ -228,11 +235,32 @@
                                     <span>-@Model.DiscountAmount.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span>
                                 </li>
                             }
-                            <li class="list-group-item d-flex justify-content-between fw-bold text-success">
-                                Ödenecek Tutar
-                                <span>@Model.TotalPrice.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span>
-                            </li>
+
+
+                            @if(Model.IsFirstOrder)
+                            {
+                                <li class="list-group-item d-flex justify-content-between text-danger">
+                                    İndirim
+                                    <span>%10 İlk Sipariş İndirimi</span>
+                                </li>
+
+                                <li class="list-group-item d-flex justify-content-between fw-bold text-success">
+                                    Ödenecek Tutar (İlk Sipariş İndirimi)
+                                    <span> @Model.TotalPrice.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="list-group-item d-flex justify-content-between fw-bold text-success">
+                                    Ödenecek Tutar
+                                    <span>@Model.TotalPrice.ToString("C", new System.Globalization.CultureInfo("tr-TR"))</span>
+                                </li>
+                            }
+
+                            <input type="hidden" asp-for="IsFirstOrder" />
                         </ul>
+
+
 
                         <!-- Ödeme Yöntemleri -->
                         <div class="mb-3">
@@ -267,8 +295,36 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-                document.querySelectorAll('.saved-address-card').forEach(card => {
+        // Global şehir–ilçe verisi
+        let cityDistrictMap = {};
+
+        //  İlçeleri dolduran yardımcı fonksiyon
+        function fillDistricts(selectedCity, selectedDistrict = null) {
+            const districtSelect = document.getElementById('districtSelect');
+            districtSelect.innerHTML = '<option value="">İlçe Seçiniz*</option>';
+
+            if (selectedCity && cityDistrictMap[selectedCity]) {
+                cityDistrictMap[selectedCity].forEach(d => {
+                    const option = document.createElement('option');
+                    option.value = d;
+                    option.text = d;
+                    districtSelect.appendChild(option);
+                });
+            }
+
+            if (selectedDistrict) {
+                districtSelect.value = selectedDistrict;
+            }
+        }
+
+        // Kayıtlı adres kartları tıklanınca formu doldur
+        document.querySelectorAll('.saved-address-card').forEach(card => {
             card.addEventListener('click', function () {
+                // Tüm kartlardan seçili sınıfını kaldır
+                document.querySelectorAll('.saved-address-card').forEach(c => c.classList.remove('selected'));
+                // Tıklanan karta seçili sınıfını ekle
+                this.classList.add('selected');
+
                 const receiverName = this.dataset.receivername || '';
                 const firstName = receiverName.split(' ')[0] || '';
                 const lastName = receiverName.split(' ')[1] || '';
@@ -282,10 +338,11 @@
                     'ShippingInfo.Address2': this.dataset.district,
                     'ShippingInfo.ZipCode': this.dataset.zipcode,
                     'ShippingInfo.Phone': this.dataset.phone,
-                    'ShippingInfo.Country': this.dataset.country
+                    'ShippingInfo.Country': this.dataset.country,
+                    'ShippingInfo.State': this.dataset.district
                 };
 
-                // Normal inputları doldur
+                // Inputları doldur
                 for (const selector in inputMap) {
                     const input = document.querySelector(`[name='${selector}']`);
                     if (input) input.value = inputMap[selector];
@@ -293,156 +350,57 @@
 
                 // Şehir dropdown'u seç
                 const citySelect = document.getElementById('citySelect');
-                const districtSelect = document.getElementById('districtSelect');
-
                 if (citySelect) {
                     citySelect.value = city;
-
-                    // İlçe dropdown'u temizle ve ilgili şehir ilçelerini ekle
-                    districtSelect.innerHTML = '<option value="">İlçe Seçiniz*</option>';
-                    if (city && cityDistrictMap[city]) {
-                        cityDistrictMap[city].forEach(d => {
-                            const option = document.createElement('option');
-                            option.value = d;
-                            option.text = d;
-                            districtSelect.appendChild(option);
-                        });
-                    }
-
-                    // İlçe seçili yap
-                    if (district) {
-                        districtSelect.value = district;
-                    }
+                    fillDistricts(city, district);
                 }
             });
         });
 
-    </script>
+        //  Temizle butonu
+        document.getElementById("clearFormBtn").addEventListener("click", function () {
+            
+             document.querySelectorAll('.saved-address-card.selected')
+            .forEach(c => c.classList.remove('selected'));
 
+            const form = this.closest("form");
+            if (form) form.reset();
 
-
-    <script>
-        // Temizle butonu
-             document.getElementById("clearFormBtn").addEventListener("click", function() {
-            // Formu seç (en yakın form veya bir id ile)
-            const form = this.closest("form"); // Buton form içindeyse
-            if (form) {
-                form.reset(); // HTML form reset
-            }
-
-            // Eğer dinamik select (şehir/ilçe) varsa, onları manuel sıfırla
             const citySelect = document.getElementById("citySelect");
-            const districtSelect = document.getElementById("districtSelect");
+            const districtSelect = document.getElementById("districtSelect");               
+            
             if (citySelect) citySelect.selectedIndex = 0;
-            if (districtSelect) districtSelect.selectedIndex = 0;
-        });
-
-        // Türkiye şehir & ilçe verisi
-        const cityDistrictMap = {
-            "İstanbul": ["Esenyurt","Avcılar","Adalar","Bakırköy","Beşiktaş","Beykoz","Beyoğlu","Çatalca","Esenler","Eyüp","Fatih","Gaziosmanpaşa","Kadıköy","Kartal","Sancaktepe","Sarıyer","Silivri","Şile","Şişli","Üsküdar","Ümraniye","Zeytinburnu"],
-            "Ankara": ["Altındağ","Ayaş","Bala","Çankaya","Elmadağ","Etimesgut","Gölbaşı","Haymana","Kalecik","Kazan","Keçiören","Kızılcahamam","Mamak","Nallıhan","Polatlı","Pursaklar","Sincan","Şereflikoçhisar","Yenimahalle"],
-            "İzmir": ["Aliağa","Balçova","Bayındır","Bayraklı","Bergama","Beydağ","Bornova","Buca","Çiğli","Dikili","Foça","Gaziemir","Güzelbahçe","Karabağlar","Karaburun","Karşıyaka","Kemalpaşa","Kınık","Kiraz","Konak","Menderes","Menemen","Narlıdere","Ödemiş","Selçuk","Tire","Torbalı","Urla"],
-            "Adana": ["Aladağ","Ceyhan","Çukurova","Feke","İmamoğlu","Karaisalı","Karataş","Kozan","Pozantı","Saimbeyli","Sarıçam","Seyhan","Tufanbeyli","Yumurtalık","Yüreğir"],
-            "Adıyaman": ["Besni","Çelikhan","Gerger","Gölbaşı","Kahta","Merkez","Samsat","Sincik","Tut"],
-            "Afyonkarahisar": ["Başmakçı","Bayat","Bolvadin","Çay","Çobanlar","Dazkırı","Dinar","Emirdağ","Evciler","Hocalar","İhsaniye","İscehisar","Kızılören","Merkez","Sandıklı","Sinanpaşa","Sultandağı","Şuhut"],
-            "Ağrı": ["Diyadin","Doğubayazıt","Eleşkirt","Hamur","Merkez","Patnos","Taşlıçay","Tutak"],
-            "Amasya": ["Merkez","Göynücek","Gümüşhacıköy","Hamamözü","Merzifon","Suluova","Taşova"],
-            "Ankara": ["Altındağ","Ayaş","Bala","Çamlıdere","Çankaya","Çubuk","Elmadağ","Etimesgut","Evren","Gölbaşı","Haymana","Kalecik","Kahramankazan","Keçiören","Kızılcahamam","Mamak","Nallıhan","Polatlı","Pursaklar","Sincan","Şereflikoçhisar","Yenimahalle"],
-            "Antalya": ["Alanya","Akseki","Aksu","Demre","Döşemealtı","Elmalı","Finike","Gazipaşa","Gündoğmuş","Kaş","Kemer","Kepez","Konyaaltı","Korkuteli","Kumluca","Manavgat","Muratpaşa","Serik"],
-            "Artvin": ["Ardanuç","Arhavi","Merkez","Borçka","Hopa","Murgul","Şavşat","Yusufeli"],
-            "Aydın": ["Bozdoğan","Çine","Didim","Efeler","Germencik","İncirliova","Karacasu","Karpuzlu","Koçarlı","Köşk","Nazilli","Söke","Sultanhisar","Yenipazar"],
-            "Balıkesir": ["Altıeylül","Ayvalık","Balya","Bandırma","Bigadiç","Burhaniye","Dursunbey","Edremit","Erdek","Gömeç","Gönen","Havran","İvrindi","Karesi","Kepsut","Manyas","Marmara","Savaştepe","Sındırgı","Susurluk"],
-            "Bilecik": ["Merkez","Bozüyük","Gölpazarı","İnhisar","Osmaneli","Pazaryeri","Söğüt","Yenipazar"],
-            "Bingöl": ["Adaklı","Genç","Karlıova","Kiğı","Merkez","Solhan","Yayladere","Yedisu"],
-            "Bitlis": ["Adilcevaz","Ahlat","Bitlis Merkez","Hizan","Mutki","Tatvan"],
-            "Bolu": ["Merkez","Dörtdivan","Gerede","Göynük","Kıbrıscık","Mengen","Mudurnu","Seben","Yeniçağa"],
-            "Burdur": ["Ağlasun","Bucak","Burdur Merkez","Çavdır","Çeltikçi","Gölhisar","Karamanlı","Kemer","Tefenni","Yeşilova"],
-            "Bursa": ["Gemlik","İnegöl","İznik","Karacabey","Keles","Mudanya","Mustafakemalpaşa","Nilüfer","Orhaneli","Orhangazi","Osmangazi","Yenişehir","Yıldırım"],
-            "Çanakkale": ["Ayvacık","Bayramiç","Biga","Bozcaada","Çan","Çanakkale Merkez","Eceabat","Ezine","Gelibolu","Gökçeada","Lapseki","Yenice"],
-            "Çankırı": ["Merkez","Atkaracalar","Bayramören","Çerkeş","Eldivan","Ilgaz","Kızılırmak","Korgun","Kurşunlu","Orta","Şabanözü","Yapraklı"],
-            "Çorum": ["Alaca","Bayat","Boğazkale","Çorum Merkez","Dodurga","İskilip","Kargı","Laçin","Mecitözü","Oğuzlar","Ortaköy","Osmancık","Sungurlu","Uğurludağ"],
-            "Denizli": ["Acıpayam","Babadağ","Baklan","Bekilli","Beyağaç","Bozkurt","Buldan","Çal","Çameli","Çardak","Çivril","Güney","Honaz","Kale","Merkezefendi","Pamukkale","Sarayköy","Serinhisar","Tavas"],
-            "Diyarbakır": ["Bağlar","Bismil","Çermik","Çınar","Çüngüş","Dicle","Eğil","Ergani","Hani","Hazro","Kayapınar","Kocaköy","Kulp","Lice","Merkez","Silvan","Sur","Yenişehir"],
-            "Düzce": ["Akçakoca","Cumayeri","Çilimli","Düzce Merkez","Gölyaka","Gümüşova","Kaynaşlı","Yığılca"],
-            "Edirne": ["Merkez","Enez","Havsa","İpsala","Keşan","Lalapaşa","Meriç","Süloğlu","Uzunköprü"],
-            "Elazığ": ["Ağın","Alacakaya","Arıcak","Baskil","Merkez","Karakoçan","Keban","Maden","Palu","Sivrice"],
-            "Erzincan": ["Çayırlı","Merkez","İliç","Kemah","Kemaliye","Refahiye","Tercan","Üzümlü"],
-            "Erzurum": ["Aşkale","Çat","Hınıs","Horasan","İspir","Karaçoban","Karayazı","Köprüköy","Narman","Oltu","Olur","Pasinler","Pazaryolu","Şenkaya","Tekman","Tortum","Uzundere","Yakutiye","Palandöken"],
-            "Eskişehir": ["Alpu","Beylikova","Çifteler","Günyüzü","Han","İnönü","Mahmudiye","Mihalgazi","Mihalıççık","Odunpazarı","Sarıcakaya","Seyitgazi","Sivrihisar","Tepebaşı"],
-            "Gaziantep": ["Araban","İslahiye","Karkamış","Nizip","Oğuzeli","Şahinbey","Şehitkamil","Yavuzeli"],
-            "Giresun": ["Alucra","Bulancak","Çamoluk","Çanakçı","Dereli","Doğankent","Espiye","Eynesil","Giresun Merkez","Görele","Keşap","Piraziz","Şebinkarahisar","Tirebolu","Yağlıdere"],
-            "Gümüşhane": ["Merkez","Kelkit","Köse","Kürtün","Şiran","Torul"],
-            "Hakkari": ["Çukurca","Merkez","Şemdinli","Yüksekova"],
-            "Hatay": ["Altınözü","Antakya","Arsuz","Belen","Defne","Dörtyol","Erzin","Hassa","İskenderun","Kırıkhan","Kumlu","Payas","Reyhanlı","Samandağ","Yayladağı"],
-            "Iğdır": ["Aralık","Merkez","Tuzluca","Karakoyunlu"],
-            "Isparta": ["Aksu","Atabey","Eğirdir","Gelendost","Gönen","Keçiborlu","Senirkent","Sütçüler","Şarkikaraağaç","Uluborlu","Yalvaç","Merkez"],
-            "İstanbul": ["Adalar","Bakırköy","Beşiktaş","Beykoz","Beyoğlu","Çatalca","Esenler","Eyüp","Fatih","Gaziosmanpaşa","Kadıköy","Kartal","Sancaktepe","Sarıyer","Silivri","Şile","Şişli","Üsküdar","Ümraniye","Zeytinburnu"],
-            "İzmir": ["Aliağa","Balçova","Bayındır","Bayraklı","Bergama","Beydağ","Bornova","Buca","Çiğli","Dikili","Foça","Gaziemir","Güzelbahçe","Karabağlar","Karaburun","Karşıyaka","Kemalpaşa","Kınık","Kiraz","Konak","Menderes","Menemen","Narlıdere","Ödemiş","Selçuk","Tire","Torbalı","Urla"],
-            "Kahramanmaraş": ["Afşin","Andırın","Çağlayancerit","Dulkadiroğlu","Ekinözü","Elbistan","Göksun","Nurhak","Onikişubat","Pazarcık","Türkoğlu"],
-            "Karabük": ["Eflani","Eskipazar","Merkez","Ovacık","Safranbolu","Yenice"],
-            "Karaman": ["Merkez","Ayrancı","Başyayla","Ermenek","Kazımkarabekir","Sarıveliler"],
-            "Kars": ["Akyaka","Arpaçay","Digor","Kağızman","Merkez","Sarıkamış","Selim","Susuz"],
-            "Kastamonu": ["Abana","Araç","Azdavay","Bozkurt","Cide","Çatalzeytin","Çatalzeytin","Daday","Devrekani","İnebolu","İhsangazi","Küre","Merkez","Pınarbaşı","Şenpazar","Taşköprü","Tosya","Tosya","Tosya"],
-            "Kayseri": ["Akkışla","Bünyan","Develi","Felahiye","Hacılar","İncesu","Kocasinan","Melikgazi","Özvatan","Pınarbaşı","Sarıoğlan","Sarız","Talas","Tomarza","Yahyalı","Yeşilhisar","Kocasinan","Melikgazi","Kocasinan","Melikgazi"],
-            "Kırıkkale": ["Bahşılı","Balışeyh","Çelebi","Delice","Keskin","Merkez","Sulakyurt","Yahşihan"],
-            "Kırklareli": ["Babaeski","Demirköy","Merkez","Kofçaz","Lüleburgaz","Pehlivanköy","Pınarhisar","Vize"],
-            "Kırşehir": ["Akçakent","Akpınar","Çiçekdağı","Kaman","Merkez","Mucur"],
-            "Kocaeli": ["Başiskele","Çayırova","Darıca","Derince","Dilovası","Gebze","Gölcük","Kandıra","Karamürsel","Kartepe","Körfez","Kocaeli Merkez"],
-            "Konya": ["Ahırlı","Akören","Akşehir","Altınekin"," Beyşehir","Bozkır","Cihanbeyli","Çeltik","Çumra","Derbent","Derebucak","Doğanhisar","Emirgazi","Ereğli","Güneysınır","Hadim","Halkapınar","Hüyük","Ilgın","Kadınhanı","Karapınar","Karatay","Kulu","Meram","Selçuklu","Seydişehir","Taşkent","Tuzlukçu","Yalıhüyük","Yunak"],
-            "Kütahya": ["Altıntaş","Aslanapa","Çavdarhisar","Domaniç","Dumlupınar","Emet","Gediz","Hisarcık","Merkez","Pazarlar","Şaphane","Simav","Tavşanlı"],
-            "Malatya": ["Akçadağ","Arapgir","Arguvan","Battalgazi","Darende","Doğanşehir","Doğanyol","Hekimhan","Kale","Kuluncak","Pütürge","Yazıhan","Yeşilyurt"],
-            "Manisa": ["Ahmetli","Akhisar","Alaşehir","Demirci","Gördes","Kırkağaç","Köprübaşı","Kula","Merkez","Salihli","Sarıgöl","Saruhanlı","Selendi","Soma","Turgutlu","Yunusemre"],
-            "Mardin": ["Artuklu","Dargeçit","Derik","Kızıltepe","Mazıdağı","Midyat","Nusaybin","Ömerli","Savur","Merkez"],
-            "Mersin": ["Akdeniz","Anamur","Aydıncık","Bozyazı","Çamlıyayla","Erdemli","Gülnar","Mezitli","Mut","Silifke","Tarsus","Toroslar","Yenişehir"],
-            "Muğla": ["Bodrum","Dalaman","Datça","Fethiye","Kavaklıdere","Marmaris","Menteşe","Milas","Ortaca","Seydikemer","Ula","Yatağan"],
-            "Muş": ["Merkez","Bulanık","Hasköy","Korkut","Malazgirt","Varto"],
-            "Nevşehir": ["Avanos","Derinkuyu","Gülşehir","Hacıbektaş","Kozaklı","Merkez","Ürgüp"],
-            "Niğde": ["Altunhisar","Bor","Çamardı","Merkez","Ulukışla"],
-            "Ordu": ["Akkuş","Altınordu","Aybastı","Fatsa","Gölköy","Gülyalı","Gürgentepe","İkizce","Kabadüz","Kabataş","Korgan","Kumru","Mesudiye","Perşembe","Ulubey","Ünye"],
-            "Rize": ["Ardeşen","Çamlıhemşin","Çayeli","Derepazarı","Fındıklı","İkizdere","Kalkandere","Kozlu","Merkez","Pazar","Güneysu","Hemşin","İyidere","Kalkandere"],
-            "Sakarya": ["Adapazarı","Akyazı","Arifiye","Erenler","Ferizli","Geyve","Hendek","Karapürçek","Karasu","Kaynarca","Kocaali","Pamukova","Sapanca","Serdivan","Söğütlü","Taraklı"],
-            "Samsun": ["Alaçam","Asarcık","Atakum","Ayvacık","Bafra","Canik","Çarşamba","Havza","Kavak","Ladik","Ondokuzmayıs","Salıpazarı","Tekkeköy","Terme","Vezirköprü","Yakakent"],
-            "Siirt": ["Baykan","Eruh","Kurtalan","Merkez","Pervari","Şirvan","Tillo"],
-            "Sinop": ["Ayancık","Boyabat","Dikmen","Durağan","Erfelek","Gerze","Merkez","Saraydüzü","Türkeli"],
-            "Sivas": ["Akıncılar","Altınyayla","Divriği","Doğanşar","Gemerek","Gölova","Gürün","Hafik","İmranlı","Kangal","Koyulhisar","Merkez","Suşehri","Şarkışla","Ulaş","Yıldızeli","Zara"],
-            "Şanlıurfa": ["Akçakale","Birecik","Bozova","Ceylanpınar","Eyyübiye","Halfeti","Haliliye","Harran","Hilvan","Karaköprü","Siverek","Suruç","Viranşehir"],
-            "Şırnak": ["Beytüşşebap","Cizre","Güçlükonak","İdil","Silopi","Şırnak Merkez","Uludere"],
-            "Tekirdağ": ["Çerkezköy","Çorlu","Ergene","Hayrabolu","Malkara","Marmaraereğlisi","Muratlı","Saray","Süleymanpaşa","Şarköy"],
-            "Tokat": ["Almus","Artova","Başçiftlik","Erbaa","Niksar","Pazar","Reşadiye","Sulusaray","Turhal","Yeşilyurt","Merkez"],
-            "Trabzon": ["Akçaabat","Araklı","Arsin","Beşikdüzü","Çarşıbaşı","Çaykara","Dernekpazarı","Düzköy","Hayrat","Köprübaşı","Maçka","Of","Ortahisar","Sürmene","Şalpazarı","Tonya","Vakfıkebir","Yomra"],
-            "Tunceli": ["Çemişgezek","Hozat","Mazgirt","Merkez","Nazımiye","Ovacık","Pertek","Pülümür"],
-            "Uşak": ["Banaz","Eşme","Karahallı","Sivaslı","Ulubey","Merkez"],
-            "Van": ["Başkale","Çatak","Erciş","Gevaş","Gürpınar","İpekyolu","Muradiye","Özalp","Saray","Tuşba","Edremit"],
-            "Yalova": ["Altınova","Armutlu","Çınarcık","Çiftlikköy","Merkez","Termal"],
-            "Yozgat": ["Akdağmadeni","Aydıncık","Boğazlıyan","Çayıralan","Çekerek","Kadışehri","Saraykent","Sorgun","Şefaatli","Yenifakılı","Merkez"],
-            "Zonguldak": ["Alaplı","Çaycuma","Devrek","Ereğli","Gökçebey","Merkez"]
-        };
-
-        const citySelect = document.getElementById('citySelect');
-        const districtSelect = document.getElementById('districtSelect');
-
-        // Şehir dropdown doldur
-        for (const city in cityDistrictMap) {
-            const option = document.createElement('option');
-            option.value = city;
-            option.text = city;
-            citySelect.appendChild(option);
-        }
-
-        // Şehir değiştiğinde ilçe dropdown dolsun
-        citySelect.addEventListener('change', function() {
-            districtSelect.innerHTML = '<option value="">İlçe Seçiniz*</option>';
-            if (this.value && cityDistrictMap[this.value]) {
-                cityDistrictMap[this.value].forEach(d => {
-                    const option = document.createElement('option');
-                    option.value = d;
-                    option.text = d;
-                    districtSelect.appendChild(option);
-                });
+            if (districtSelect) {
+                districtSelect.innerHTML = '<option value="">İlçe Seçiniz*</option>';
+                districtSelect.selectedIndex = 0;
             }
         });
 
+        //  Türkiye şehir–ilçe verisini yükle
+        fetch('/data/CityDistrict.json')
+            .then(response => response.json())
+            .then(data => {
+                cityDistrictMap = data;
+
+                const citySelect = document.getElementById('citySelect');
+                const districtSelect = document.getElementById('districtSelect');
+
+                // Şehir dropdown doldur
+                for (const city in cityDistrictMap) {
+                    const option = document.createElement('option');
+                    option.value = city;
+                    option.text = city;
+                    citySelect.appendChild(option);
+                }
+
+                // Şehir değiştiğinde ilçeleri doldur
+                citySelect.addEventListener('change', function () {
+                    fillDistricts(this.value);
+                });
+            })
+            .catch(err => console.error('CityDistrict.json yüklenemedi:', err));
     </script>
+
 
 
 }

@@ -84,12 +84,12 @@
                             <div class="product-price">
                                 @if (product.OldPrice.HasValue)
                                 {
-                                    <span class="price-old">@product.OldPrice.Value.ToString("F2") TL</span>
-                                    <span class="price-current">@product.Price.ToString("F2") TL</span>
+                                    <span class="price-old">@product.OldPrice.Value.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
+                                    <span class="price-current">@product.Price.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
                                 }
                                 else
                                 {
-                                    <span class="price-current">@product.Price.ToString("F2") TL</span>
+                                    <span class="price-current">@product.Price.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
                                 }
                             </div>
                         </div>

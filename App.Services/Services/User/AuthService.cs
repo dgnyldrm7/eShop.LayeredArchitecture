@@ -4,7 +4,7 @@ using App.Core.Interfaces.Services.Email;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Core.Result;
-using App.Persistance.UnitOfWork;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -17,13 +17,15 @@ namespace App.Services.Services.User
         private readonly SignInManager<AppUser> _signInManager;
         private readonly IUnitOfWork unitOfWork;
         private readonly IEmailService _emailService;
-        
-        public AuthService(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IUnitOfWork unitOfWork, IEmailService emailService)
+        private readonly IWebHostEnvironment _env;
+
+        public AuthService(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IUnitOfWork unitOfWork, IEmailService emailService, IWebHostEnvironment env)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             this.unitOfWork = unitOfWork;
             _emailService = emailService;
+            _env = env;
         }/// <summary>
          /// 
          /// Kullanıcı için geniş ölçekli bir login doğrulaması sağlar.
@@ -109,6 +111,7 @@ namespace App.Services.Services.User
                 Email = model.Email,
                 UserName = model.Email,
                 PhoneNumber = model.PhoneNumber,
+                CreatedDate = DateTime.UtcNow,
             };
 
             try
@@ -133,7 +136,20 @@ namespace App.Services.Services.User
 
                 await unitOfWork.CommitAsync(CancellationToken.None);
 
+                //Müşteriye hoşgeldin maili gönderelim!
+                var path = Path.Combine(_env.WebRootPath, "mail-templates", "newcustomer.html");
+
+                // HTML'İ OKU
+                string html = await System.IO.File.ReadAllTextAsync(path);
+
+                // Placeholder değiştir
+                html = html.Replace("{{FullName}}", $"{newUser.FirstName} {newUser.LastName}");
+
+                // MAİLİ GÖNDER
+                await _emailService.SendWelcomeEmailAsync(newUser.Email, "Morlido'ya Hoşgeldiniz!", html);
+
                 return ServiceResult.SuccessResult("Başarıyla kayıt oluşturuldu.", newUser);
+
             }
             catch (Exception ex)
             {

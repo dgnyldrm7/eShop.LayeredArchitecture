@@ -1,12 +1,11 @@
-﻿using App.Core.Interfaces.Services.Email;
-using App.Core.Settings;
+﻿using App.Core.Settings;
 using Microsoft.Extensions.Options;
 using System.Net;
 using System.Net.Mail;
 
 namespace App.Services.Services
 {
-    public class OrderMail : IEmailService
+    public class OrderMail
     {
         private readonly SmtpSettings _smtpSettings;
         public OrderMail(IOptions<SmtpSettings> smtpSettings)
@@ -157,10 +156,6 @@ namespace App.Services.Services
 
 
 
-
-
-
-
         public async Task<bool> SendEmailAsync(string toEmail, string subject, string body, bool isHtml = true)
         {
             try
@@ -190,16 +185,6 @@ namespace App.Services.Services
                 Console.WriteLine($"Email gönderme hatası: {ex.Message}");
                 return false;
             }
-        }
-
-        public Task<bool> SendEmailConfirmationAsync(string toEmail, string confirmationLink)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<bool> SendPasswordResetEmailAsync(string toEmail, string resetLink)
-        {
-            throw new NotImplementedException();
         }
     }
 }

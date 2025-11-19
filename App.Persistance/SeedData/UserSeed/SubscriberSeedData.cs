@@ -13,7 +13,8 @@ namespace App.Persistance.SeedData.UserSeed
                     new Subscriber
                     {
                         Id = 1,
-                        Email = "dgnyldrmcoc@gmail.com",
+                        FullName = "Doğan Yıldırım",
+                        Number = "539 359 75 36",
                         IsActive = true
                     }
                 );

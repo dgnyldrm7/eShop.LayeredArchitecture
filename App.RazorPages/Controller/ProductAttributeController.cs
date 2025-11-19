@@ -49,5 +49,49 @@ namespace App.RazorPages.Controller
         }
 
 
+        [HttpGet("/api/products/{productId}/attributes")]
+        public async Task<IActionResult> GetProductAttributes(int productId)
+        {
+            // Ürünün mevcut seçili attribute option değerleri
+            var selectedOptions = await _context.ProductAttributeValues
+                .Where(v => v.ProductId == productId)
+                .Select(v => v.ProductAttributeOptionId)
+                .ToListAsync();
+
+            // Attribute option fiyatları
+            var prices = await _context.ProductAttributePrices
+                .Where(p => p.ProductId == productId)
+                .ToDictionaryAsync(p => p.ProductAttributeOptionId, p => p.Price);
+
+            // Ürünün kategorisini öğren
+            var categoryId = await _context.products
+                .Where(p => p.Id == productId)
+                .Select(p => p.CategoryId)
+                .FirstOrDefaultAsync();
+
+            if (categoryId == 0)
+                return NotFound("Product not found");
+
+            // Kategoriye ait tüm attributes + options
+            var attributeOptions = await _context.ProductAttributes
+                .Where(a => a.CategoryId == categoryId)
+                .Include(a => a.Options)
+                .SelectMany(a => a.Options.Select(o => new {
+                    id = o.Id,
+                    value = o.Value
+                }))
+                .ToListAsync();
+
+
+            return Ok(new
+            {
+                attributeOptions,
+                selectedOptions,
+                prices
+            });
+        }
+
+
+
     }
 }

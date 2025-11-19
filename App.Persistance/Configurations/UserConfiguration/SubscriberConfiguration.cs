@@ -9,13 +9,16 @@ namespace App.Persistance.Configurations.UserConfiguration
         public void Configure(EntityTypeBuilder<Subscriber> builder)
         {
 
-            builder.ToTable("Aboneler");
+            builder.ToTable("Subscribers");
 
             builder.HasKey(s => s.Id);
 
-            builder.Property(s => s.Email)
-                   .IsRequired()
-                   .HasMaxLength(255);
+            builder.Property(s => s.FullName)
+                .IsRequired()
+                .HasMaxLength(255);
+
+            builder.Property(s => s.Number)
+                .IsRequired();
 
             builder.Property(s => s.SubscribedOn)
                    .IsRequired();
@@ -23,7 +26,7 @@ namespace App.Persistance.Configurations.UserConfiguration
             builder.Property(s => s.IsActive)
                    .IsRequired();
 
-            builder.HasIndex(x => x.Email)
+            builder.HasIndex(x => x.Number)
                 .IsUnique();
         }
     }

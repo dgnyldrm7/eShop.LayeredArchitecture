@@ -30,21 +30,30 @@
                         <th scope="col">Durum</th>
                         <th scope="col">Marka</th>
                         <th scope="col">İşlemler</th>
+                        <th scope="col">Güncelle</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var product in Model.Products)
                     {
                         <tr>
+
+
                             <td>
                                 <img src="@(!string.IsNullOrEmpty(product.FirstPhotoUrl) ? product.FirstPhotoUrl : "/img/no-image.png")"
                                      width="60" height="60" style="object-fit: cover;" class="rounded">
                             </td>
+
                             <td class="fw-semibold">@product.Name</td>
+
                             <td>@product.Category?.Name</td>
+
                             <td style="text-decoration: line-through;">@product.RegularPrice.ToString("C")</td>
+                            
                             <td>@product.DiscountPrice.ToString("C")</td>
+                            
                             <td>@product.Stock</td>
+                            
                             <td>
                                 @if (product.IsActive)
                                 {
@@ -55,7 +64,9 @@
                                     <span class="badge bg-secondary">Pasif</span>
                                 }
                             </td>
+                            
                             <td>@product.BranName</td>
+                            
                             <td>
                                 <form method="post" asp-page-handler="Update" class="d-inline">
                                     <input type="hidden" name="UpdateProductForAdminDto.Id" value="@product.Id" />
@@ -73,14 +84,118 @@
                                         }
                                     </button>
                                 </form>
-
-
                             </td>
+
+                            <td>
+                                <button class="btn btn-primary btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#updateProductModal-@product.Id">
+                                    <i class="bi bi-pencil-square"></i> Güncelle
+                                </button>
+                            </td>
+
                         </tr>
                     }
+                
                 </tbody>
+
+               
             </table>
         </div>
+        @foreach (var p in Model.Products)
+        {
+            <div class="modal fade" id="updateProductModal-@p.Id" tabindex="-1">
+                <div class="modal-dialog modal-xl">
+                    <div class="modal-content">
+
+                        <form method="post" asp-page-handler="EditAll">
+
+                            <div class="modal-header">
+                                <h5 class="modal-title fw-bold">Ürün Güncelle - @p.Name</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+
+                            <div class="modal-body row g-3">
+
+                                <input type="hidden" name="UpdateDto.ProductId" value="@p.Id" />
+
+                                <div class="col-md-6">
+                                    <label class="fw-semibold">Ürün Adı</label>
+                                    <input name="UpdateDto.Name" class="form-control" value="@p.Name" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="fw-semibold">Marka</label>
+                                    <input name="UpdateDto.BrandName" class="form-control" value="@p.BranName" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="fw-semibold">Piyasa Fiyatı</label>
+                                    <input name="UpdateDto.RegularPrice"
+                                           type="text"
+                                           class="form-control"
+                                           step="0.01"
+                                           value="@p.RegularPrice.ToString("N2", new System.Globalization.CultureInfo("tr-TR"))" />
+
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="fw-semibold">İndirimli Fiyat</label>
+                                    <input name="UpdateDto.DiscountPrice"
+                                           type="text"
+                                           class="form-control"
+                                           step="0.01"
+                                           value="@p.DiscountPrice.ToString("N2", new System.Globalization.CultureInfo("tr-TR"))" />
+
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="fw-semibold">Stok</label>
+                                    <input name="UpdateDto.Stock" type="number" class="form-control" value="@p.Stock" />
+                                </div>
+
+                                <div class="col-md-6 mt-4 form-check">
+                                    <input type="checkbox" name="UpdateDto.IsShippingFree"
+                                           class="form-check-input"
+                                           @(p.IsShippingFree ? "checked" : "") />
+                                    <label class="form-check-label">Kargo Ücretsiz</label>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="fw-semibold">Açıklama</label>
+                                    <textarea name="UpdateDto.Description" class="form-control">@p.Description</textarea>
+                                </div>
+
+                                @if (p.CategoryId == 1)
+                                {
+                                    <hr />
+                                    <h5 class="fw-bold text-primary">Varyant & Fiyat Güncelleme</h5>
+
+                                    <div class="col-12">
+                                        <div class="variant-options-container"
+                                             data-product-id="@p.Id"></div>
+                                    </div>
+
+                                    <div class="col-12 mt-3">
+                                        <div class="variant-price-container"
+                                             data-product-id="@p.Id"></div>
+                                    </div>
+                                }
+
+                            </div>
+
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                                <button type="submit" class="btn btn-primary">Güncelle</button>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        }
+
     }
     else
     {
@@ -134,13 +249,13 @@
 
                     <div class="col-md-6">
                         <label asp-for="AddProductForAdminDto.Product.RegularPrice" class="form-label">Piyasa Fiyatı</label>
-                        <input asp-for="AddProductForAdminDto.Product.RegularPrice" class="form-control" type="number" step="0.01" />
+                        <input asp-for="AddProductForAdminDto.Product.RegularPrice" class="form-control" type="text" step="0.01" />
                         <span asp-validation-for="AddProductForAdminDto.Product.RegularPrice" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6">
                         <label asp-for="AddProductForAdminDto.Product.DiscountPrice" class="form-label">İndirimli Fiyat</label>
-                        <input asp-for="AddProductForAdminDto.Product.DiscountPrice" class="form-control" type="number" step="0.01" />
+                        <input asp-for="AddProductForAdminDto.Product.DiscountPrice" class="form-control" type="text" step="0.01" />
                         <span asp-validation-for="AddProductForAdminDto.Product.DiscountPrice" class="text-danger"></span>
                     </div>
 
@@ -207,7 +322,47 @@
 
     
     <script>
-                document.addEventListener('DOMContentLoaded', function () {
+                // TR fiyat girişlerini düzelt
+        document.addEventListener("input", function (e) {
+            if (e.target.classList.contains("price-input")) {
+                let v = e.target.value;
+
+                // boşsa temiz
+                if (!v) {
+                    e.target.dataset.clean = "";
+                    return;
+                }
+
+                // Binlik ayırıcı noktayı sil
+                v = v.replace(/\./g, "");
+
+                // Virgülü ondalığa çevir
+                v = v.replace(",", ".");
+
+                // Decimal mi kontrol et
+                if (!isNaN(v)) {
+                    e.target.dataset.clean = v;
+                }
+            }
+        });
+
+        // Submit olmadan önce temiz numerik değeri input'a bas
+        document.querySelector("form").addEventListener("submit", function () {
+            document.querySelectorAll(".price-input").forEach(inp => {
+                if (inp.dataset.clean) {
+                    inp.value = inp.dataset.clean; // → 1252.49
+                }
+            });
+        });
+
+
+
+
+
+
+
+
+            document.addEventListener('DOMContentLoaded', function () {
             const categorySelect = document.getElementById('category-select');
             const dynamicContainer = document.getElementById('dynamic-attributes');
 
@@ -235,7 +390,7 @@
                 sizeInput.placeholder = 'Örn: 100x140';
 
                 const priceInput = document.createElement('input');
-                priceInput.type = 'number';
+                priceInput.type = 'text';
                 priceInput.step = '0.01';
                 priceInput.className = 'form-control price-input';
                 priceInput.placeholder = 'Fiyat (TL)';
@@ -369,6 +524,191 @@
                 }
             });
         });
+
+
+
+
+
+
+        document.addEventListener("show.bs.modal", function (event) {
+
+            const modal = event.target;
+
+            if (!modal.querySelector(".variant-options-container"))
+                return;
+
+            const productId =
+                modal.querySelector("input[name='UpdateDto.ProductId']").value;
+
+            fetch(`/api/products/${productId}/attributes`)
+                .then(res => res.json())
+                .then(data => {
+
+                    const opts = data.attributeOptions;
+                    const selected = data.selectedOptions;
+                    const prices = data.prices;
+
+                    const optionsContainer = modal.querySelector(".variant-options-container");
+                    const priceContainer = modal.querySelector(".variant-price-container");
+
+                    optionsContainer.innerHTML = "";
+                    priceContainer.innerHTML = "";
+
+                    let html = `<h6 class="fw-bold mb-2">Mevcut Varyantlar</h6>`;
+
+                    let index = 0;
+
+                    selected.forEach(id => {
+
+                        const o = opts.find(x => x.id === id);
+                        const price = prices[id] ?? "";
+
+                        html += `
+                            <div class="row g-2 mb-2 border rounded p-2">
+
+                                <input type="hidden"
+                                    name="UpdateDto.AttributePrices[${index}].ProductAttributeOptionId"
+                                    value="${id}" />
+
+                                <div class="col-md-6">
+                                    <input type="text" readonly class="form-control"
+                                           value="${o.value}" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <input type="text" step="0.01"
+                                           class="form-control"
+                                           name="UpdateDto.AttributePrices[${index}].Price"
+                                           value="${price}" />
+                                </div>
+
+
+                            <!-- 🔥 SİL BUTONU -->
+                                    <div class="col-md-2">
+                                        <button type="button"
+                                                class="btn btn-outline-danger w-100 btn-delete-variant"
+                                                data-option-id="${id}">
+                                            <i class="bi bi-trash"></i> Sil
+                                        </button>
+                                    </div>
+
+                            </div>
+                        `;
+
+                        index++;
+                    });
+
+                    // Yeni Varyant Ekle butonu
+                    html += `
+                        <button type="button" class="btn btn-success btn-sm mt-3"
+                                id="btnAddVariant-${productId}">
+                            <i class="bi bi-plus"></i> Yeni Varyant Ekle
+                        </button>
+                    `;
+
+                    optionsContainer.innerHTML = html;
+
+                    // -------- Yeni Varyant Ekle --------
+                    document.getElementById(`btnAddVariant-${productId}`)
+                        .addEventListener("click", () => {
+
+                            let addHtml = `
+                                <h6 class="fw-bold mt-3">Yeni Varyant Ekle</h6>
+                                <div id="newVariantList"></div>
+
+                                <button type="button" class="btn btn-sm btn-outline-primary mt-2"
+                                        id="btnAddNewVariantRow-${productId}">
+                                    <i class="bi bi-plus-circle"></i> Yeni Satır
+                                </button>
+                            `;
+                            priceContainer.innerHTML = addHtml;
+
+                            const list = document.getElementById("newVariantList");
+                            let vIndex = 0;
+
+                            // Yeni satır ekleme fonksiyonu
+                            function addRow() {
+                                const row = document.createElement("div");
+                                row.className = "row g-2 mb-2";
+
+                                row.innerHTML = `
+                                    <div class="col-md-6">
+                                        <input type="text"
+                                               name="UpdateDto.NewVariants[${vIndex}].Value"
+                                               class="form-control"
+                                               placeholder="Varyant adı" />
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <input type="text" step="0.01"
+                                               name="UpdateDto.NewVariants[${vIndex}].Price"
+                                               class="form-control"
+                                               placeholder="Varyant fiyatı" />
+                                    </div>
+                                `;
+
+                                list.appendChild(row);
+                                vIndex++;
+                            }
+
+                            // ilk satır otomatik gelsin
+                            addRow();
+
+                            // yeni satır butonu
+                            document.getElementById(`btnAddNewVariantRow-${productId}`)
+                                .addEventListener("click", addRow);
+                        });
+
+                });
+        });
+
+
+
+
+
+
+
+
+                    document.addEventListener("click", function (e) {
+            const btn = e.target.closest(".btn-delete-variant");
+            if (!btn) return;
+
+            const optionId = btn.dataset.optionId;
+
+            // Bu silme butonu hangi modalda?
+            const modal = btn.closest(".modal");
+            if (!modal) return;
+
+            // O modalın içindeki form
+            const form = modal.querySelector("form");
+            if (!form) return;
+
+            // Satırı UI'dan kaldır
+            const row = btn.closest(".variant-row") || btn.closest(".row");
+            if (row) row.remove();
+
+            // Silinecek input'u bul / oluştur
+            let delInput = form.querySelector("input[name='UpdateDto.DeletedVariantOptionIds']");
+            if (!delInput) {
+                delInput = document.createElement("input");
+                delInput.type = "hidden";
+                delInput.name = "UpdateDto.DeletedVariantOptionIds";
+                delInput.value = "";
+                form.appendChild(delInput);
+            }
+
+            // Listeye ekle
+            let current = delInput.value ? delInput.value.split(',') : [];
+            current.push(optionId);
+            delInput.value = current.join(',');
+        });
+
+
+
+
+
+
+
 
     </script>
 }

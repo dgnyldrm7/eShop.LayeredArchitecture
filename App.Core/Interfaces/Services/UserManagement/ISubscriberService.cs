@@ -7,5 +7,7 @@ namespace App.Core.Interfaces.Services.UserManagement
     {
         Task<ServiceResult> AddSubscribeAsync(SubscriberDto subscriberdto);
         Task<ServiceResult> RemoveSubscriberAsync(int subscriberId);
+
+        Task<ServiceResult> GetAllSubscribersAsync();
     }
 }

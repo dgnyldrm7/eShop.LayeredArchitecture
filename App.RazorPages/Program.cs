@@ -85,7 +85,7 @@ builder.Services.AddAuthentication("AdminScheme")
         options.LoginPath = "/admin/login";
         options.LogoutPath = "/admin/logout";
         options.AccessDeniedPath = "/Admin/AccessDenied";
-        options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
+        options.ExpireTimeSpan = TimeSpan.FromHours(5);
         options.SlidingExpiration = true;
     });
 

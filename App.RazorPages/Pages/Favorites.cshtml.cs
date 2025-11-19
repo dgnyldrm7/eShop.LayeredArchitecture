@@ -44,12 +44,12 @@ namespace App.RazorPages.Pages
 
             var random = new Random();
 
-            SuggestedProducts = allProducts.OrderBy(x => random.Next()).Take(5).Select(p => new ProductDto
+            SuggestedProducts = allProducts.Where(x => x.IsActive).OrderBy(x => random.Next()).Take(5).Select(p => new ProductDto
             {
                 Id = p.Id,
                 Name = p.Name,
                 Description = p.Description,
-                Price = p.RegularPrice,
+                Price = p.DiscountPrice,
                 ImageUrl = p.FirstPhotoUrl,
                 Slug = p.Slug
             }).ToList();
@@ -107,7 +107,7 @@ namespace App.RazorPages.Pages
                         CartId = matchingCartItem?.CartId ?? 0,
                         Name = fav.Product!.Name,
                         Description = fav.Product!.Description,
-                        Price = fav.Product!.RegularPrice,
+                        Price = fav.Product!.DiscountPrice,
                         ImageUrl = fav.Product.FirstPhotoUrl,
                         SelectedVarianPrice = selectedPrice,
                         SelectedVariant = selectedVariantName,
@@ -121,7 +121,7 @@ namespace App.RazorPages.Pages
                     CartId = matchingCartItem?.CartId ?? 0,
                     Name = fav.Product!.Name,
                     Description = fav.Product!.Description,
-                    Price = fav.Product!.RegularPrice,
+                    Price = fav.Product!.DiscountPrice,
                     ImageUrl = fav.Product.FirstPhotoUrl,
                 };
 

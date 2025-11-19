@@ -21,30 +21,50 @@ namespace App.Services.Services.User
 
         public async Task<ServiceResult> AddSubscribeAsync(SubscriberDto subscriber)
         {
-            if (subscriber == null || string.IsNullOrWhiteSpace(subscriber.Email))
-                return ServiceResult.FailResult("Geçerli bir e-posta adresi giriniz.");
+            if (subscriber == null || string.IsNullOrWhiteSpace(subscriber.FullName))
+                return ServiceResult.FailResult("Geçerli bir isim soy isim giriniz.");
+
+            if (subscriber == null || string.IsNullOrWhiteSpace(subscriber.Number))
+                return ServiceResult.FailResult("Geçerli bir numara giriniz.");
+
+            if (subscriber.Number.StartsWith('0'))
+                return ServiceResult.FailResult("Başta sıfır olmadan giriniz.");
 
             var queryable = await _subscriberRepository.GetQueryable();
 
-            bool exists = queryable.Any(s => s.Email == subscriber.Email);
+            var filteredSubscribersNumberTypes = subscriber.Number.Trim().Replace(" ", "").TrimStart('0');
+
+            bool exists = queryable.Any(s => s.Number == filteredSubscribersNumberTypes);
 
             if (exists)
-                return ServiceResult.FailResult("Bu e-posta zaten kayıtlı.");
+                return ServiceResult.FailResult("Bu numara zaten kayıtlıdır.");
 
             var entity = new Subscriber
             {
-                Email = subscriber.Email.Trim(),
+                FullName = subscriber.FullName,
+                Number = filteredSubscribersNumberTypes,
                 SubscribedOn = DateTime.UtcNow,
                 IsActive = true
             };
 
             _subscriberRepository.Add(entity);
+
             await unitOfWork.SaveChangesAsync();
 
             return ServiceResult.SuccessResult("Abonelik başarıyla oluşturuldu.", entity);
         }
 
+        public async Task<ServiceResult> GetAllSubscribersAsync()
+        {
+            var subscibers = await _subscriberRepository.GetAllAsync();
 
+            if(!subscibers.Any())
+            {
+                return ServiceResult.FailResult("Abone bulunamadı.");
+            }
+
+            return ServiceResult.SuccessResult("Aboneler listelendi.", subscibers);
+        }
 
         public async Task<ServiceResult> RemoveSubscriberAsync(int subscriberId)
         {

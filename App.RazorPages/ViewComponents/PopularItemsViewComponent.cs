@@ -31,7 +31,7 @@ namespace App.RazorPages.ViewComponents
                         Id = 3,
                         Name = "Dekoratif Mum",
                         ImageUrl = "https://cdn.dsmcdn.com/seller-store/uploads/339080/10569309-c15d-4d8f-833b-5e0090b759f5.jpeg",
-                        ShopUrl = "/masa-ortusu",
+                        ShopUrl = "/dekoratif-mum",
                         AosDelay = "300"
                     },
                     new PopularItem

@@ -22,13 +22,18 @@
 
 <div class="category-banner">
     <div class="category-banner-img">
-        <img src="https://www.sephora.com.tr/on/demandware.static/-/Sites-siteCatalog_Sephora_TR/tr_TR/dw2516b9b1/category_banners/Parfum/En_Cok_Satanlar.jpg" alt="Parfüm">
+        <img src="/siteimage/masaOrtusuSayfasıKapakGorseli.png" alt="Masa Örtüsü">
     </div>
     <div class="category-banner-info">
         <div class="show-for-mlarge">
             <div class="category-banner-info-text container">
 
-                <font color="#000000">Oda kokusu bir kokudan çok daha fazlası! Ruh halinizi yansıtan, arzularınızı çağrıştıran, kişiliğinizi <br /> ifade eden parfümlere Morlido’nun zengin parfüm koleksiyonu ile sahip olabilirsiniz.</font>
+                <font color="#000000">
+                    Masa örtüsü sadece bir örtü değildir!<br />
+                    Evinizin ruhunu yansıtan, tarzınızı ortaya koyan, yaşam alanınıza şıklık ve estetik katan en özel detaylardan biridir.<br />
+                    Morlido’nun zengin masa örtüsü koleksiyonu ile zevkinizi yansıtan dokulara ve göz alıcı tasarımlara sahip olabilirsiniz.
+                </font>
+
 
             </div>
         </div>
@@ -165,17 +170,17 @@ else if (Model.Products != null && Model.Products.Any())
                                 <div class="product-info">
                                     <div class="product-content">
                                         <h3 class="product-title">
-                                            <a href="@product.ImageUrl">@product.Name</a>
+                                            <a href="@product.Slug">@product.Name</a>
                                         </h3>
                                         <div class="product-price">
                                             @if (product.OldPrice.HasValue)
                                             {
-                                                <span class="price-old">@product.OldPrice.Value.ToString("F2") TL</span>
-                                                <span class="price-current">@product.Price.ToString("F2") TL</span>
+                                                <span class="price-old">@product.OldPrice.Value.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
+                                                <span class="price-current">@product.Price.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
                                             }
                                             else
                                             {
-                                                <span class="price-current">@product.Price.ToString("F2") TL</span>
+                                                <span class="price-current">@product.Price.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
                                             }
                                         </div>
                                     </div>
@@ -316,11 +321,107 @@ else if (Model.Products != null && Model.Products.Any())
 
     {
         margin-top: 80px;
-    }
 
     }
+        .category-banner-info-tex
+        {
+            padding: 10px;
+        }
+
+    }
 
 
 
+    /* === CATEGORY BANNER ANA YAPI === */
+    .category-banner {
+        position: relative;
+        margin: auto;
+        width: 100%;
+        max-width: 1440px;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+    }
+
+    /* Resim düzgün kırpılsın ve taşma yapmasın */
+    .category-banner-img img {
+        width: 100%;
+        height: auto;
+        display: block;
+        object-fit: cover;
+    }
+
+    /* Metin üst katman */
+    .category-banner-info {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        pointer-events: none;
+    }
+
+    /* Metin konteyneri */
+    .category-banner-info-text {
+        max-width: 900px;
+        width: 100%;
+        padding: 20px;
+        text-align: center;
+        font-size: clamp(1rem, 2vw, 1.3rem);
+        line-height: 1.55;
+        font-weight: 500;
+        color: #000000;
+        pointer-events: auto;
+    }
+
+    /* Büyük ekranlarda temiz görünüm */
+    .show-for-mlarge .category-banner-info-text {
+        background: none !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
+    }
+
+    /* === MOBİL - TABLET (daha okunabilir hale getirildi) === */
+    @@media (max-width: 768px) {
+        /* Resim biraz daha kırpılmış görünür */
+        .category-banner-img img {
+            height: 300px;
+            object-fit: cover;
+        }
+        /* Metin daha ortaya yaklaşsın */
+        .category-banner-info {
+            align-items: flex-end;
+            padding-bottom: 30px;
+        }
+
+        .category-banner-info-text {
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            line-height: 1.45;
+            padding: 16px 20px;
+            /* Okunabilirlik için hafif blur arka plan */
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+    }
+
+
+    /* Daha küçük ekranlar */
+    @@media (max-width: 480px) {
+
+        .category-banner-img img {
+            height: 240px;
+        }
+
+        .category-banner-info-text {
+            font-size: clamp(0.85rem, 3vw, 1rem);
+            padding: 14px 18px;
+            border-radius: 10px;
+        }
+    }
 
 </style>

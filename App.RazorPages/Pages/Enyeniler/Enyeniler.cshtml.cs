@@ -2,46 +2,43 @@ using App.Core.Interfaces.Services.ProductManagement;
 using App.RazorPages.Viewmodels;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace App.RazorPages.Pages.SeffafKoruyucu
+namespace App.RazorPages.Pages.Enyeniler
 {
-    public class SeffafKoruyucuModel : PageModel
+    public class EnyenilerModel : PageModel
     {
         private readonly IProductService productService;
         private readonly ICategoryService categoryService;
 
-        public SeffafKoruyucuModel(IProductService productService, ICategoryService categoryService)
+        public EnyenilerModel(IProductService productService, ICategoryService categoryService)
         {
             this.productService = productService;
             this.categoryService = categoryService;
         }
+
         public List<ProductViewModel> Products { get; set; } = new();
 
         public async Task OnGet()
         {
             var allProducts = await productService.GetAllProductsAsync();
-            var allCategories = await categoryService.GetAllCategoriesAsync();
-
-            var category = allCategories.FirstOrDefault(x => x.Name == "Þeffaf Koruyucu");
 
 
-
-            if (category != null)
+            if (allProducts != null)
             {
-                var filtered = allProducts
-                    .Where(x => x.CategoryId == category.Id)
+                var filtered = allProducts.OrderByDescending(x => x.CreatedAt)
                     .ToList();
 
-                Products = filtered.Select(product => new ProductViewModel
+                Products = filtered.Where(x => x.IsActive).Select(product => new ProductViewModel
                 {
                     Id = product.Id,
                     Name = product.Name,
                     ProductUrl = product.FirstPhotoUrl,
+                    Slug = product.Slug,
                     OldPrice = product.RegularPrice,
                     Price = product.DiscountPrice,
                     IsOutOfStock = product.Stock <= 0,
                     IsNew = product.CreatedAt.HasValue && (DateTime.UtcNow - product.CreatedAt.Value).TotalDays <= 30,
                     Stock = product.Stock,
-                    Category = allCategories.FirstOrDefault(c => c.Id == product.CategoryId)?.Name // <-- BURAYI EKLE
+                    IsOnSale = product.IsActive
                 }).ToList();
 
                 TempData["NotProducts"] = Products.Any() ? "false" : "true";

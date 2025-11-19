@@ -1,9 +1,15 @@
 ﻿using App.Core.DTOs.Product;
+using App.Core.Entities.Attributes;
+using App.Core.Entities.ProductManagment;
 using App.Core.Interfaces;
 using App.Core.Interfaces.Services.ProductManagement;
 using App.Core.Interfaces.UnitOfWork;
+using Iyzipay.Model.V2.Subscription;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
 using _Product = App.Core.Entities.ProductManagment.Product;
 
 namespace App.Services.Services.ProductManagmentService
@@ -12,17 +18,187 @@ namespace App.Services.Services.ProductManagmentService
     {
         private readonly ILogger<ProductService> _logger;
         private readonly IGenericRepository<Core.Entities.ProductManagment.Product> _productRepository;
+        private readonly IGenericRepository<Category> _categoryRepository;
+        private readonly IGenericRepository<ProductAttributePrice> _productAttributePriceRepository;
+        private readonly IGenericRepository<ProductAttributeValue> _productAttributeValueRepository;
+        private readonly IGenericRepository<ProductAttributeOption> _productAttributeOptionRepository;
         private readonly IUnitOfWork _unitOfWork;
 
         public ProductService(
             IGenericRepository<Core.Entities.ProductManagment.Product> productRepository,
             ILogger<ProductService> logger,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            IGenericRepository<Category> categoryRepository,
+            IGenericRepository<ProductAttributePrice> productAttributePriceRepository,
+            IGenericRepository<ProductAttributeValue> productAttributeValueRepository,
+            IGenericRepository<ProductAttributeOption> productAttributeOptionRepository)
         {
             _productRepository = productRepository;
             _logger = logger;
             _unitOfWork = unitOfWork;
+            _categoryRepository = categoryRepository;
+            _productAttributePriceRepository = productAttributePriceRepository;
+            _productAttributeValueRepository = productAttributeValueRepository;
+            _productAttributeOptionRepository = productAttributeOptionRepository;
         }
+
+
+        private string SlugForProduct(string productName)
+        {
+            if (string.IsNullOrWhiteSpace(productName))
+                return string.Empty;
+
+            // Türkçe karakterleri İngilizce'ye çevir
+            string normalized = productName
+                .ToLower(new CultureInfo("tr-TR"))
+                .Replace("ç", "c")
+                .Replace("ğ", "g")
+                .Replace("ı", "i")
+                .Replace("ö", "o")
+                .Replace("ş", "s")
+                .Replace("ü", "u");
+
+            // Unicode normalization (örneğin aksanlı harfler için)
+            normalized = normalized.Normalize(NormalizationForm.FormD);
+            var builder = new StringBuilder();
+
+            foreach (var ch in normalized)
+            {
+                var unicodeCategory = CharUnicodeInfo.GetUnicodeCategory(ch);
+                if (unicodeCategory != UnicodeCategory.NonSpacingMark)
+                {
+                    builder.Append(ch);
+                }
+            }
+
+            string slug = builder.ToString();
+
+            // Alfasayısal karakterler ve tire dışında her şeyi kaldır
+            slug = Regex.Replace(slug, @"[^a-z0-9\s-]", "");
+
+            // Boşlukları tire ile değiştir
+            slug = Regex.Replace(slug, @"\s+", "-").Trim('-');
+
+            return slug;
+        }
+
+
+        //Ürünün tüm özelliklerini güncellemeye yarar!
+        public async Task UpdateProductAllFeatureAsync(UpdateAllProductFeatureDto dto, int productId)
+        {
+            var product = await _productRepository.GetByIdAsync(productId)
+                ?? throw new Exception("Product not found!");
+
+            var categoryId = product.CategoryId;
+
+            // 1) Temel alanlar
+            product.Name = dto.Name ?? product.Name;
+            product.Description = dto.Description ?? product.Description;
+            product.BranName = dto.BrandName ?? product.BranName;
+            product.RegularPrice = dto.RegularPrice > 0 ? dto.RegularPrice : product.RegularPrice;
+            product.DiscountPrice = dto.DiscountPrice > 0 ? dto.DiscountPrice : product.DiscountPrice;
+            product.Stock = dto.Stock > 0 ? dto.Stock : product.Stock;
+            product.IsShippingFree = dto.IsShippingFree;
+
+            _productRepository.Update(product);
+
+            // 2) Sadece TEXTIL kategori varyant işlemleri
+            if (categoryId == 1)
+            {
+                // 2.1 - Mevcut fiyatları çek
+                var existingPrices = (await _productAttributePriceRepository.GetAllAsync())
+                    .Where(x => x.ProductId == productId)
+                    .ToList();
+
+                // 2.2 - Fiyat güncellemeleri
+                if (dto.AttributePrices != null)
+                {
+                    // UPDATE & ADD
+                    foreach (var item in dto.AttributePrices)
+                    {
+                        var exist = existingPrices
+                            .FirstOrDefault(x => x.ProductAttributeOptionId == item.ProductAttributeOptionId);
+
+                        if (exist == null)
+                        {
+                            _productAttributePriceRepository.Add(new ProductAttributePrice
+                            {
+                                ProductId = productId,
+                                ProductAttributeOptionId = item.ProductAttributeOptionId,
+                                Price = item.Price
+                            });
+                        }
+                        else
+                        {
+                            if (exist.Price != item.Price)
+                            {
+                                exist.Price = item.Price;
+                                _productAttributePriceRepository.Update(exist);
+                            }
+                        }
+                    }
+                }
+
+                // 2.3 - Yeni varyant ekleme
+                if (dto.NewVariants != null)
+                {
+                    foreach (var v in dto.NewVariants)
+                    {
+                        var option = new ProductAttributeOption
+                        {
+                            ProductAttributeId = 2, // veya ilgili attribute Id
+                            Value = v.Value
+                        };
+
+                        _productAttributeOptionRepository.Add(option);
+                        await _unitOfWork.SaveChangesAsync();
+
+                        var price = new ProductAttributePrice
+                        {
+                            ProductId = productId,
+                            ProductAttributeOptionId = option.Id,
+                            Price = v.Price
+                        };
+
+                        _productAttributePriceRepository.Add(price);
+
+                        var attributeValue = new ProductAttributeValue
+                        {
+                            ProductId = productId,
+                            ProductAttributeOptionId = option.Id,
+                            ProductAttributeId = 2
+                        };
+
+                        _productAttributeValueRepository.Add(attributeValue);
+                    }
+                }
+
+
+                // 2.4 - Variant Silme
+                if (dto.DeletedVariantOptionIds != null)
+                {
+                    foreach (var optId in dto.DeletedVariantOptionIds)
+                    {
+                        var price = existingPrices.FirstOrDefault(x => x.ProductAttributeOptionId == optId);
+                        if (price != null)
+                            _productAttributePriceRepository.Delete(price.Id);
+
+                        var attrVal = (await _productAttributeValueRepository.GetAllAsync())
+                            .FirstOrDefault(x => x.ProductAttributeOptionId == optId && x.ProductId == productId);
+                        if (attrVal != null)
+                            _productAttributeValueRepository.Delete(attrVal.Id);
+
+                         _productAttributeOptionRepository.Delete(optId);
+                    }
+                }
+
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+
+
 
         public async Task<IEnumerable<Core.Entities.ProductManagment.Product>> GetAllProductsAsync()
         {
@@ -176,12 +352,6 @@ namespace App.Services.Services.ProductManagmentService
         }
 
 
-
-
-
-
-
-
         public async Task<IEnumerable<AllProductDto>> SearchProductsAsync(string keyword)
         {
             var queryable = await _productRepository.GetQueryable();
@@ -203,5 +373,9 @@ namespace App.Services.Services.ProductManagmentService
                 .ToListAsync();
         }
 
+
+
+
+  
     }
 }

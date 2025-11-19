@@ -33,6 +33,7 @@ namespace App.Services.Services.User
         public async Task<ServiceResult> AddAppUserAsync(AppUser appUser, string password)
         {
             var result = await _userManager.CreateAsync(appUser, password);
+
             if (!result.Succeeded)
             {
                 var errorMsg = string.Join("; ", result.Errors.Select(e => e.Description));

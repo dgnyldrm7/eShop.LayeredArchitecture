@@ -53,6 +53,199 @@
 
 <body>
 
+
+    <div id="top-bar">
+        <div class="top-bar-container">
+            <div class="top-bar-left">
+                <a href="/siparis-takibi" class="top-bar-link">
+                    <svg height="13" viewBox="0 0 11 13" width="11" xmlns="http://www.w3.org/2000/svg">
+                        <g transform="translate(-5.1 -2.5)">
+                            <path d="M17.5,12.5a2,2,0,1,1-2-2A2,2,0,0,1,17.5,12.5Z" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" transform="translate(-4.9 -4.5)" />
+                            <path d="M11,3A4.9,4.9,0,0,0,6,7.8a3.765,3.765,0,0,0,.937,2.7L11,15l4.063-4.5A3.765,3.765,0,0,0,16,7.8,4.9,4.9,0,0,0,11,3Z" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" transform="translate(-0.4)" />
+                        </g>
+                    </svg>
+                    <span>SİPARİŞ TAKİP</span>
+                </a>
+            </div>
+
+            <div class="top-bar-center">
+                <div class="text-container">
+                    <div id="typewriter"></div>
+                </div>
+            </div>
+
+            <div class="top-bar-right"></div>
+        </div>
+    </div>
+
+
+
+
+    <style>
+        #textTrack {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .caret {
+            width: 2px;
+            height: 1.1em;
+            background: #fff;
+            display: inline-block;
+            animation: blink 1s steps(1) infinite;
+            margin-left: 3px;
+        }
+
+        @@keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        /* Hover’da imleç dursun */
+        #top-bar:hover .caret {
+            animation-play-state: paused;
+        }
+
+
+
+        :root {
+            --topbar-h: 40px; /* top-bar yüksekliği */
+            --header-h: 100px; /* yaklaşık header yüksekliği */
+        }
+
+        /* 🔝 SABİT TOP BAR */
+        #top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--topbar-h);
+            background-color: #f8f5f1; /* 🟤 açık krem tonu */
+            color: #111; /* siyah ton */
+            font-family: 'Archivo', sans-serif;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            z-index: 990;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .top-bar-container {
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 0 15px;
+        }
+
+        .top-bar-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            color: black; /* siyah yazı */
+            font-weight: 500;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+        .top-bar-link span
+        {
+            color: black;
+        }
+
+        /* SVG ikonu siyah yap */
+        .top-bar-link svg path {
+            stroke: #111;
+            transition: stroke 0.3s ease, transform 0.3s ease;
+        }
+
+        /* Hover efekti – göz yormadan */
+        .top-bar-link:hover {
+            color: #444; /* biraz açılmış gri tonu */
+            text-decoration: underline;
+        }
+
+        .top-bar-link:hover svg path {
+            stroke: #444;
+        }
+
+
+        .text-container {
+            text-align: center;
+            overflow: hidden;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .text-track {
+            display: flex;
+            flex-direction: column;
+            animation: scrollUp 12s infinite;
+        }
+
+        .text {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            padding: 0 20px;
+        }
+
+        @@keyframes scrollUp {
+            0% {
+                transform: translateY(0);
+            }
+
+            20% {
+                transform: translateY(-40px);
+            }
+
+            40% {
+                transform: translateY(-80px);
+            }
+
+            60% {
+                transform: translateY(-120px);
+            }
+
+            80% {
+                transform: translateY(-160px);
+            }
+
+            100% {
+                transform: translateY(0);
+            }
+        }
+
+        @@media (max-width: 768px) {
+            #top-bar {
+                height: 40px;
+                font-size: 12px;
+            }
+
+            body {
+                margin-top: 10px;
+            }
+
+            .top-bar-container {
+                padding: 0 15px;
+            }
+
+            .text {
+                font-size: 12px;
+            }
+        }
+
+    </style>
+
     
     <div id="navbar-container">
         @await Component.InvokeAsync("Navbar")
@@ -64,7 +257,7 @@
 
 
 
-    <a href="https://wa.me/905393597536?text=Merhaba,%20Morlido.com'dan%20geliyorum.%20Bilgi%20almak%20istiyorum."
+    <a href="https://wa.me/905331306309?text=Merhaba,%20Morlido.com'dan%20geliyorum.%20Bilgi%20almak%20istiyorum."
        target="_blank"
        style="
         position: fixed;
@@ -111,26 +304,295 @@
 
 
 
-    <!-- 📩 E-BÜLTEN ABONELİĞİ -->
-    <div id="subscribeBox" class="subscribe-box shadow-lg rounded-3">
-        <button id="closeSubscribeBtn" class="close-btn" aria-label="Kapat">×</button>
-        <h5 class="fw-bold mb-2 text-center text-uppercase">E-Bülten Aboneliği</h5>
-        <p class="small text-center text-muted mb-3">
-            Kampanya ve yeniliklerden haberdar olmak için e-bültenimize abone olun!
-        </p>
 
-        <div class="input-group">
-            <input type="email" id="subscriberEmail" class="form-control" placeholder="E-posta adresinizi yazın..." />
-            <button id="subscribeBtn" class="btn btn-subscribe">Gönder</button>
+
+    <!-- 📩 ÜYE OL BÜLTENİ -->
+    <div class="subscribe-popup active" id="subscribePopup">
+        <div class="subscribe-popup-body">
+            <div class="subscribe-popup-close" id="closeSubscribePopup">
+                <svg width="20" height="20" viewBox="0 0 18 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                          d="M4.51117 4.32416C4.77541 4.05992 5.20384 4.05992 5.46808 4.32416L9.04946 7.90553L12.6308 4.32416C12.8951 4.05992 13.3235 4.05992 13.5877 4.32416C13.852 4.5884 13.852 5.01683 13.5877 5.28107L10.0064 8.86244L13.5877 12.4438C13.852 12.7081 13.852 13.1365 13.5877 13.4007C13.3235 13.665 12.8951 13.665 12.6308 13.4007L9.04946 9.81935L5.46808 13.4007C5.20384 13.665 4.77541 13.665 4.51117 13.4007C4.24693 13.1365 4.24693 12.7081 4.51117 12.4438L8.09255 8.86244L4.51117 5.28107C4.24693 5.01683 4.24693 4.5884 4.51117 4.32416Z"
+                          fill="#000"></path>
+                </svg>
+            </div>
+
+            <div class="subscribe-popup-content">
+                <div class="subscribe-popup-title">ÜYE OL BÜLTENİ</div>
+                <p class="subscribe-popup-subtitle">
+                    Telefon numaranı girerek sana özel kampanyalardan haberdar ol.
+                </p>
+
+                <div class="subscribe-form">
+                    <div class="subscribe-row">
+                        <div class="subscribe-input-group">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.5"
+                                 xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="12" cy="6" r="4" stroke="#1C274C"
+                                        stroke-width="1.5"></circle>
+                                <path d="M19.9975 18C20 17.8358 20 17.669 20 17.5C20 15.0147 16.4183 13 12 13C7.58172 13 4 15.0147 4 17.5C4 19.9853 4 22 12 22C14.231 22 15.8398 21.8433 17 21.5634"
+                                      stroke="#1C274C" stroke-width="1.5"
+                                      stroke-linecap="round"></path>
+                            </svg>
+                            <input type="text" id="subscriberName" placeholder="Ad Soyad"
+                                   autocomplete="off" required>
+                        </div>
+                        <div class="subscribe-input-group">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.5"
+                                 xmlns="http://www.w3.org/2000/svg">
+                                <path d="M3 5.5C3 14.0604 9.93959 21 18.5 21C18.8862 21 19.2691 20.9859 19.6483 20.9581C20.0834 20.9262 20.3009 20.9103 20.499 20.7963C20.663 20.7019 20.8185 20.5345 20.9007 20.364C21 20.1582 21 19.9181 21 19.438V16.6207C21 16.2169 21 16.015 20.9335 15.842C20.8749 15.6891 20.7795 15.553 20.6559 15.4456C20.516 15.324 20.3262 15.255 19.9468 15.117L16.74 13.9509C16.2985 13.7904 16.0777 13.7101 15.8683 13.7237C15.6836 13.7357 15.5059 13.7988 15.3549 13.9058C15.1837 14.0271 15.0629 14.2285 14.8212 14.6314L14 16C11.3501 14.7999 9.2019 12.6489 8 10L9.36863 9.17882C9.77145 8.93713 9.97286 8.81628 10.0942 8.64506C10.2012 8.49408 10.2643 8.31637 10.2763 8.1317C10.2899 7.92227 10.2096 7.70153 10.0491 7.26005L8.88299 4.05321C8.745 3.67376 8.67601 3.48403 8.55442 3.3441C8.44701 3.22049 8.31089 3.12515 8.15802 3.06645C7.98496 3 7.78308 3 7.37932 3H4.56201C4.08188 3 3.84181 3 3.63598 3.09925C3.4655 3.18146 3.29814 3.33701 3.2037 3.50103C3.08968 3.69907 3.07375 3.91662 3.04189 4.35173C3.01413 4.73086 3 5.11378 3 5.5Z"
+                                      stroke="#000000"></path>
+                            </svg>
+                            <input type="tel" id="subscriberPhone" placeholder="5xx xxx xxxx"
+                                   maxlength="10" autocomplete="off" required>
+                        </div>
+                    </div>
+
+                    <div class="subscribe-checkbox">
+                        <label>
+                            <input type="checkbox" required>
+                            <span>
+                                Tanıtım, pazarlama, reklam ve benzeri amaçlarla tarafıma ticari elektronik ileti gönderilmesine izin veriyorum.
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="subscribe-checkbox">
+                        <label>
+                            <input type="checkbox">
+                            <span>
+                                Paylaştığım bilgilerin
+                                <a href="/gizlilik-sozlesmesi" target="_blank">KVKK kapsamında korunmasını</a>,
+                                sms ve WhatsApp üzerinden bilgilendirmeleri almayı kabul ediyorum.
+                            </span>
+                        </label>
+                    </div>
+
+                    <button type="button" class="subscribe-btn">GÖNDER</button>
+                </div>
+            </div>
         </div>
-
-        <div id="subscribeMessage" class="mt-3 text-center small"></div>
     </div>
 
 
 
 
+
+
+
+
+
     <style>
+        /* 🔹 Toast mesaj kutusu */
+        .subscribe-toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #333;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+            z-index: 99999;
+            font-weight: 500;
+            opacity: 0.95;
+            transition: all 0.4s ease;
+        }
+
+        .subscribe-toast.success {
+            background-color: #28a745;
+        }
+
+        .subscribe-toast.error {
+            background-color: #dc3545;
+        }
+
+        /* 🔹 Buton içinde yükleniyor efekti */
+        .spinner {
+            border: 2px solid #fff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            width: 14px;
+            height: 14px;
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @@keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+
+
+
+
+        /* 🔹 Popup başlangıçta gizli olacak */
+        .subscribe-popup {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        /* 🔹 Gösterilmeye hazır hale gelince */
+        .subscribe-popup.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+
+
+        /* === POPUP GENEL === */
+        .subscribe-popup {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            z-index: 99999;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .subscribe-popup-body {
+            width: 340px; /* 🔹 Biraz genişlettik */
+            max-width: 90vw; /* 🔹 Küçük ekranlarda otomatik daralsın */
+            background: #fff;
+            border: 1px solid #eaeaea;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            padding: 20px;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .subscribe-popup-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            cursor: pointer;
+        }
+
+        /* === BAŞLIK === */
+        .subscribe-popup-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .subscribe-popup-subtitle {
+            font-size: 0.85rem;
+            color: #444;
+            margin-bottom: 15px;
+        }
+
+        /* === FORM === */
+        .subscribe-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+            gap: 8px; /* 🔹 aralığı daralttık */
+            margin-bottom: 10px;
+        }
+
+        .subscribe-input-group {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            border: 1px solid #ddd;
+            padding: 6px 8px;
+            border-radius: 4px;
+            box-sizing: border-box;
+            min-width: 0; /* 🔹 taşmayı engeller */
+        }
+
+            .subscribe-input-group svg {
+                margin-right: 6px;
+                flex-shrink: 0;
+            }
+
+            .subscribe-input-group input {
+                border: none;
+                outline: none;
+                flex: 1;
+                font-size: 0.9rem;
+                width: 100%;
+                min-width: 0;
+            }
+
+        /* === CHECKBOX === */
+        .subscribe-checkbox {
+            margin: 8px 0;
+            font-size: 0.8rem;
+            color: #333;
+        }
+
+            .subscribe-checkbox a {
+                color: #0066cc;
+                text-decoration: underline;
+            }
+
+        /* === BUTTON === */
+        .subscribe-btn {
+            width: 100%;
+            background: #000;
+            color: #fff;
+            font-weight: 600;
+            padding: 10px 0;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s ease;
+        }
+
+            .subscribe-btn:hover {
+                background: #222;
+            }
+
+        /* === RESPONSIVE === */
+        @@media (max-width: 600px) {
+            .subscribe-popup {
+                bottom: 0 !important;
+                left: 0;
+                right: 0;
+            }
+
+            .subscribe-popup-body {
+                width: 100%;
+                max-height: 80%;
+                border-radius: 0;
+                box-shadow: 0 -5px 25px rgba(0,0,0,0.15);
+                padding: 20px 25px 30px;
+            }
+
+            .subscribe-row {
+                flex-direction: column; /* 🔹 mobilde alt alta */
+                gap: 10px;
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         .subscribe-box {
             position: fixed;
             top: 50%;
@@ -199,110 +661,154 @@
     </style>
 
 
+
+
+
+
     <script>
-        const subscribeBox = document.getElementById("subscribeBox");
-        const closeBtn = document.getElementById("closeSubscribeBtn");
-        const subscribeBtn = document.getElementById("subscribeBtn");
-        const messageBox = document.getElementById("subscribeMessage");
-        const emailInput = document.getElementById("subscriberEmail");
 
-        const STORAGE_KEY = "newsletter_popup_status"; // "closed", "subscribed", "timestamp"
+        (function () {
+          const texts = [
+            "ABONE OL, SANA ÖZEL İNDİRİMLERİ KAÇIRMA!",
+            "1900₺ ÜZERİ ALIŞVERİŞLERDE KARGO ÜCRETSİZ!",
+            "ÜYE OL, İLK ALIŞVERİŞE ÖZEL SEPETTE %10 İNDİRİM KAZAN!",
+            "CANLI DESTEK İLE SORUNLARINI HEMEN ÇÖZ!"
+          ];
 
-        // Sayfa yüklenince gösterim kontrolü
-        window.addEventListener("load", () => {
-            const popupState = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          const el = document.getElementById("typewriter");
+          let textIndex = 0;
+          let charIndex = 0;
+          let deleting = false;
 
-            if (!popupState) {
-                // Hiç görülmemişse göster
-                showPopup();
-                return;
+          const typeSpeed = 33;      // harf yazma hızı (ms)
+          const deleteSpeed = 20;    // harf silme hızı (ms)
+          const delayAfterWrite = 1500; // yazı tamamlandığında bekleme süresi (ms)
+          const delayAfterDelete = 300; // silme sonrası bekleme süresi (ms)
+
+          function type() {
+            const current = texts[textIndex % texts.length];
+
+            if (!deleting) {
+              el.textContent = current.substring(0, charIndex + 1);
+              charIndex++;
+
+              if (charIndex === current.length) {
+                deleting = true;
+                return setTimeout(type, delayAfterWrite);
+              }
+            } else {
+              el.textContent = current.substring(0, charIndex - 1);
+              charIndex--;
+
+              if (charIndex === 0) {
+                deleting = false;
+                textIndex++;
+                return setTimeout(type, delayAfterDelete);
+              }
             }
 
-            if (popupState.status === "subscribed") {
-                // Sürekli gizli
-                hidePopup();
-                return;
+            setTimeout(type, deleting ? deleteSpeed : typeSpeed);
+          }
+
+          type();
+        })();
+
+
+
+
+
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const popup = document.getElementById("subscribePopup");
+            const closeBtn = document.getElementById("closeSubscribePopup");
+            const sendBtn = document.querySelector(".subscribe-btn");
+            const nameInput = document.getElementById("subscriberName");
+            const phoneInput = document.getElementById("subscriberPhone");
+            const checkboxes = document.querySelectorAll(".subscribe-checkbox input[type='checkbox']");
+
+            // 🔹 1. Abonelik ve kapanma bilgilerini kontrol et
+            const subscribed = localStorage.getItem("isSubscribed");
+            const lastClosedTime = localStorage.getItem("subscribeClosedTime");
+            const now = Date.now();
+
+            const shouldShow =
+                subscribed !== "true" &&
+                !(lastClosedTime && now - lastClosedTime < 10 * 60 * 1000);
+
+            // 🔹 2. Popup’ı hemen DOM’da tut ama görünmez kıl
+            if (shouldShow) {
+                // Ufak bir gecikme ile smooth açılım (tarayıcı çizimini bekler)
+                setTimeout(() => popup.classList.add("visible"), 150);
             }
 
-            if (popupState.status === "closed") {
-                const now = Date.now();
-                const diffDays = (now - popupState.timestamp) / (1000 * 60 * 60 * 24);
-                if (diffDays < 7) {
-                    hidePopup(); // 7 günden az geçmiş, gösterme
-                    return;
-                } else {
-                    showPopup(); // Süre dolmuş, tekrar göster
+            // 🔹 3. Kapatma (çarpı)
+            closeBtn.addEventListener("click", function () {
+                popup.classList.remove("visible");
+                localStorage.setItem("subscribeClosedTime", Date.now());
+            });
+
+            // 🔹 4. Gönderme işlemi
+            sendBtn.addEventListener("click", async function () {
+                const fullName = nameInput.value.trim();
+                const number = phoneInput.value.trim();
+                const check1 = checkboxes[0].checked;
+                const startZero = phoneInput.value.startsWith("0");
+
+                if (!fullName || !number)
+                    return showMessage("⚠️ Lütfen ad soyad ve telefon numarasını doldurunuz.", "error");
+
+                if (startZero)
+                    return showMessage("Lütfen sıfır olmadan telefon numarasını doldurunuz.", "error");
+
+                if (!/^[0-9]{10}$/.test(number))
+                    return showMessage("📱 Lütfen geçerli bir telefon numarası giriniz (örnek: 5XXXXXXXXX).", "error");
+
+                if (!check1)
+                    return showMessage("📩 Lütfen ileti izin kutucuğunu işaretleyiniz.", "error");
+
+                sendBtn.disabled = true;
+                const originalText = sendBtn.innerHTML;
+                sendBtn.innerHTML = `<span class="spinner"></span> Gönderiliyor...`;
+
+                try {
+                    const response = await fetch("/api/subscriber/subscribe", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ fullName, number })
+                    });
+                    const result = await response.json();
+
+                    if (response.ok && result.isSuccess) {
+                        showMessage(result.message || "✅ Abonelik başarıyla oluşturuldu.", "success");
+                        localStorage.setItem("isSubscribed", "true");
+                        popup.classList.remove("visible");
+                    } else {
+                        showMessage(result.message || "❌ İşlem başarısız oldu.", "error");
+                    }
+                } catch {
+                    showMessage("🚫 Sunucuya bağlanırken bir hata oluştu.", "error");
+                } finally {
+                    sendBtn.disabled = false;
+                    sendBtn.innerHTML = originalText;
                 }
+            });
+
+            // 🔹 Toast mesaj fonksiyonu
+            function showMessage(message, type) {
+                const toast = document.createElement("div");
+                toast.className = `subscribe-toast ${type}`;
+                toast.textContent = message;
+                document.body.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = "0";
+                    setTimeout(() => toast.remove(), 400);
+                }, 3500);
             }
         });
-
-        // Popup göster/gizle fonksiyonları
-        function showPopup() {
-            subscribeBox.style.display = "block";
-        }
-
-        function hidePopup() {
-            subscribeBox.style.display = "none";
-        }
-
-        // Kapat butonuna tıklama
-        closeBtn.addEventListener("click", () => {
-            hidePopup();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                status: "closed",
-                timestamp: Date.now()
-            }));
-        });
-
-        // Abone ol butonuna tıklama
-            subscribeBtn.addEventListener("click", async () => {
-            const email = emailInput.value.trim();
-            if (!email) {
-                showMessage("⚠️ Lütfen e-posta adresinizi giriniz.", "red");
-                return;
-            }
-
-            const emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]{2,}$/;
-            if (!emailRegex.test(email)) {
-                showMessage("⚠️ Lütfen geçerli bir e-posta adresi giriniz.", "red");
-                return;
-            }
-
-            try {
-                const response = await fetch("/api/Subscriber/subscribe", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ email })
-                });
-
-                const result = await response.json();
-
-                if (response.ok && result.success) {
-                    showMessage("✅ Başarıyla abone oldunuz!", "green");
-                    emailInput.value = "";
-
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                        status: "subscribed",
-                        timestamp: Date.now()
-                    }));
-
-                    setTimeout(() => hidePopup(), 3000);
-                }
-                else {
-                    showMessage(`⚠️ ${result.message || "Bir hata oluştu."}`, "orange");
-                }
-
-            } catch (error) {
-                showMessage("❌ Sunucuya bağlanılamadı.", "red");
-            }
-        });
-
-        function showMessage(text, color) {
-            messageBox.textContent = text;
-            messageBox.style.color = color;
-        }
-
     </script>
+
 
 
 
@@ -342,6 +848,15 @@
     </div>
 
     <script>
+        document.getElementById('closeSubscribePopup').addEventListener('click', () => {
+        document.getElementById('subscribePopup').style.display = 'none';
+        });
+
+
+
+
+
+
         document.addEventListener("DOMContentLoaded", function () {
             const banner = document.getElementById('cookieBanner');
             const acceptBtn = document.getElementById('acceptCookiesBtn');
@@ -404,12 +919,11 @@
 
 
 
-
+    <!-- Scrool to button -->
     <a id="scrollToTopBtn" title="Yukarı Çık">
     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="scroll-icon" viewBox="0 0 16 16">
         <path fill-rule="evenodd" d="M8 12a.5.5 0 0 1-.5-.5V4.707L4.354 8.854a.5.5 0 1 1-.708-.708l4-4a.5.5 0 0 1 .708 0l4 4a.5.5 0 0 1-.708.708L8.5 4.707V11.5A.5.5 0 0 1 8 12z" />
     </svg>
-    <span class="scroll-text">Yukarı Çık</span>
     </a>
 
 
@@ -440,34 +954,30 @@
     </script>
 
 
-<script>
+    <script>
+        async function updateNavbarCounts() {
+            try {
+                const response = await fetch('/api/NavbarCount/count', { cache: 'no-cache' });
+                if (!response.ok) throw new Error('API isteği başarısız');
 
-    async function updateNavbarCounts() {
-    try {
-        const response = await fetch('/api/NavbarCount/count', { cache: 'no-cache' });
-        if (!response.ok) throw new Error('API isteği başarısız');
+                const data = await response.json();
 
-        const data = await response.json();
+                // TÜM sayfada mobil + desktop tüm favori sayacı elementlerini bulur
+                document.querySelectorAll('.js-favorite-count')
+                    .forEach(el => el.textContent = data.favoriteCount);
 
-        const favElem = document.getElementById('favoriteCount');
-        const cartElem = document.getElementById('cartCount');
+                // TÜM sayfada mobil + desktop tüm sepet sayacı elementlerini bulur
+                document.querySelectorAll('.js-cart-count')
+                    .forEach(el => el.textContent = data.cartItemCount);
 
-        if (favElem && typeof data.favoriteCount !== 'undefined') {
-            favElem.textContent = data.favoriteCount;
+                console.log("Navbar sayıları güncellendi:", data);
+
+            } catch (error) {
+                console.error("Navbar sayıları güncellenirken hata:", error);
+            }
         }
-        if (cartElem && typeof data.cartItemCount !== 'undefined') {
-            cartElem.textContent = data.cartItemCount;
-        }
+    </script>
 
-        console.log("Navbar sayıları güncellendi:", data);
-    } catch (error) {
-        console.error("Navbar sayıları güncellenirken hata:", error);
-    }
-}
-
-
-
-</script>
 
 
 
@@ -521,61 +1031,66 @@
 
 
 
+    #scrollToTopBtn {
+        display: none;
+        position: fixed;
+        bottom: 60px;
+        right: 30px;
+        z-index: 99;
+        /* YUVARLAK YAPILDI */
+        width: 50px;
+        height: 50px;
+        padding: 0;
+        background-color: rgba(167, 141, 75, 0.85); /* soft gold + opacity */
+        color: #fff;
+        border: none;
+        border-radius: 50%; /* tam yuvarlak */
 
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
 
-#scrollToTopBtn {
-    display: none;
-    position: fixed;
-    bottom: 60px;
-    right: 30px;
-    z-index: 99;
-    padding: 10px 20px;
-    background-color: rgb(167, 141, 75); /* soft gold */
-    color: #fff;
-    border: none;
-    border-radius: 30px; /* oval buton */
-    text-align: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 600;
-    font-size: 0.9rem;
-}
+        #scrollToTopBtn:hover {
+            background-color: rgba(157, 133, 70, 0.9); /* hoverda biraz koyulaşır */
+            transform: translateY(-4px);
+        }
 
-#scrollToTopBtn .scroll-icon {
-    transition: transform 0.3s ease;
-}
+        /* Ok animasyonu */
+        #scrollToTopBtn .scroll-icon {
+            transition: transform 0.3s ease;
+        }
 
-#scrollToTopBtn:hover {
-    background-color: rgb(157, 133, 70); /* hoverda biraz koyulaşır */
-    transform: translateY(-2px) scale(1.05);
-}
+        /* Hover animasyonu */
+        #scrollToTopBtn:hover .scroll-icon {
+            animation: floatUpDownHover 0.6s ease-in-out;
+        }
 
-#scrollToTopBtn:hover .scroll-icon {
-    transform: translateY(-2px);
-} 
+    /* Hover keyframes */
+    @@keyframes floatUpDownHover {
+        0% {
+            transform: translateY(0);
+        }
 
-#scrollToTopBtn .scroll-icon {
-    transition: transform 0.3s ease;
-}
+        25% {
+            transform: translateY(-4px);
+        }
 
-/* Hover animasyonu */
-#scrollToTopBtn:hover .scroll-icon {
-    animation: floatUpDownHover 0.6s ease-in-out;
-}
+        50% {
+            transform: translateY(0);
+        }
 
-/* Sadece hover sırasında animasyon */
-@@keyframes floatUpDownHover {
-    0%   { transform: translateY(0); }
-    25%  { transform: translateY(-4px); }
-    50%  { transform: translateY(0); }
-    75%  { transform: translateY(-2px); }
-    100% { transform: translateY(0); }
-}
+        75% {
+            transform: translateY(-2px);
+        }
 
+        100% {
+            transform: translateY(0);
+        }
+    }
 
 </style>
 

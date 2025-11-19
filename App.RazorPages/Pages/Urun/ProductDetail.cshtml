@@ -12,18 +12,6 @@
 <link rel="stylesheet" href="~/css/product-cards.css?v=@DateTime.Now.Ticks" />
 
 
-<!-- Kupon Cart -->
-<div id="coupon-cart">
-    <div class="coupon-content">
-        <span class="coupon-label">Kupon Kullanabilirsin!</span>
-        <p>Bu üründe kullanabileceğin <br> <strong>50 TL kuponun</strong> var!</p>
-        <p>Kupon kodu: <strong>morlido</strong></p>
-        <button id="close-coupon">&times;</button>
-    </div>
-</div>
-
-
-
 
 <!-- FAVORİ TOAST -->
 <div class="position-fixed top-0 end-0 p-3" style="z-index: 1100;">
@@ -106,6 +94,26 @@
             <!-- Product Info -->
             <div class="col-lg-6 col-md-12">
                 <div class="product-info">
+
+                    @if (Model.Product.Slug == "morlido-seffaf-kalin-masa-ortusu-koruyucu-14mm")
+                    {
+                        <div class="top-ranking-container">
+                            <div class="category-top-ranking" role="button" tabindex="0">
+                                <img src="https://cdn.dsmcdn.com/sfint/production/icons/category-top-ranking-icon_1751814453773.svg"
+                                     width="13" height="20" alt="top-ranking-icon">
+
+                                <p class="category-name-text">Tekstil kategorisinde</p>
+
+                                <div class="category-type">
+                                    <p class="category-type-text">En Çok Satılan Ürün</p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+
+
+
                     <!-- Product Title -->
                     <h1 class="display-5 mb-3" style="font-weight: 400; color: #333333;">
                         @Model.Product.Name
@@ -113,12 +121,56 @@
 
 
                     <!-- Price -->
-                    <div class="price-section mb-4 d-flex align-items-center justify-content-between flex-wrap">
+                    <div class="price-section mb-4 d-flex align-items-center justify-content-between flex-wrap">                         
+
                         <!-- Fiyatlar -->
                         <div class="price-wrapper d-flex align-items-baseline flex-wrap">
                             @if (Model.CategoryName == "Tekstil")
                             {
-                                <span class="h3 fw-bold" style="color: #e65c00;">@ViewData["StartingPrice"] TL</span>
+
+
+
+
+                                <section class="social-proof-wrapper" style="--line-clamp: 1;">
+                                    <div class="social-proof-list">
+
+                                        <div class="social-proof-item">
+                                            <img src="https://cdn.dsmcdn.com/mnresize/30/30/mobile/pdp/Additional/rocket_1f680.png">
+                                            <p>3 günde <span>127+ ürün</span> satıldı!</p>
+                                        </div>
+
+                                        <div class="social-proof-item">
+                                            <img src="https://cdn.dsmcdn.com/mnresize/30/30/mobile/pdp/Additional/basket3.png">
+                                            <p><span>1,6B kişinin</span> sepetinde!</p>
+                                        </div>
+
+                                        <div class="social-proof-item">
+                                            <img src="https://cdn.dsmcdn.com/mnresize/30/30/mobile/pdp/Additional/orange-heart_1f9e1.png">
+                                            <p><span>5,3B</span> kişi favoriledi!</p>
+                                        </div>
+
+                                        <div class="social-proof-item">
+                                            <img src="https://cdn.dsmcdn.com/mnresize/30/30/mobile/pdp/Additional/view3.png">
+                                            <p>Son 24 saatte <span>1,2B kişi</span> gördü!</p>
+                                        </div>
+
+                                        <div class="social-proof-item">
+                                            <img src="https://cdn.dsmcdn.com/mnresize/30/30/mobile/pdp/Additional/rocket_1f680.png">
+                                            <p>3 günde <span>127+ ürün</span> satıldı!</p>
+                                        </div>
+
+                                    </div>
+                                </section>
+
+
+
+
+
+
+
+                                <span class="h3 fw-bold" style="color: #e65c00;">
+                                    @((Convert.ToDecimal(ViewData["StartingPrice"])).ToString("N2", new System.Globalization.CultureInfo("tr-TR"))) TL
+                                </span>
 
 
 
@@ -174,12 +226,14 @@
                             {
                                 <div class="d-flex align-items-baseline">
                                     <span style="color: #e65c00;" class="h3 fw-bold me-3">
-                                        @Model.Product.DiscountPrice.ToString("F2") TL
+                                        @Model.Product.DiscountPrice.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL
                                     </span>
+
                                     <span style="color: #e65c00;" class="h5 text-decoration-line-through">
-                                        @Model.Product.RegularPrice.ToString("F2") TL
+                                        @Model.Product.RegularPrice.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL
                                     </span>
                                 </div>
+
 
                             }
                             else
@@ -206,15 +260,45 @@
 
 
 
+                    <!-- Tahmini Kargoya Teslim -->
+                    <div class="delivery-container">
+                        <div class="icon-container">
+                            <!-- Premium Cargo Box Icon -->
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                 stroke="#555" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 7l9 5 9-5" />
+                                <path d="M3 7l9-5 9 5" />
+                                <path d="M3 7v10l9 5 9-5V7" />
+                                <path d="M12 12v10" />
+                            </svg>
+                        </div>
+
+                        <span>
+                            <strong>Tahmini Kargoya Teslim:</strong> 1 gün içinde kargoda
+                        </span>
+                    </div>
+
+
+                    <hr />
+
+
+
 
                         <!-- Product Options -->
                         @if (Model.CategoryName == "Tekstil")
                         {
+
                             var minPriceSizeId = Model.ProductSizes
                             .OrderBy(x => x.Price)
                             .FirstOrDefault()?.Id;
 
                             <div class="product-options mb-4">
+
+                            <label for="sizeSelect" class="form-label fw-semibold" style="font-size: 15px;">
+                                En x Boy :
+                            </label>
+
+
                                 <select class="form-select form-select-lg stylish-select" id="sizeSelect">
                                     <option disabled value="">Ölçü Seçin</option>
                                     @foreach (var attr in Model.ProductSizes)
@@ -270,36 +354,153 @@
                     </div>
 
 
+                    @if (Model.CategoryName != "Tekstil")
+                    {
+                        <!--Premium Gift Box Bölümü-->
+                        <div class="gift-box-info">
+                            <div class="gift-box-icon">
+                                <!-- Premium Gift Box Icon -->
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                     stroke="#d35400" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" />
+                                    <path d="M2 7h20v5H2z" />
+                                    <path d="M12 22V7" />
+                                    <path d="M12 7H7a2 2 0 1 1 0-4c2.5 0 5 4 5 4z" />
+                                    <path d="M12 7h5a2 2 0 1 0 0-4c-2.5 0-5 4-5 4z" />
+                                </svg>
+                            </div>
 
-                    <!-- Product Meta -->
+                            <span>
+                                Bu ürünü ödeme sonrasında <b>hediye paketi yaptırabilirsin.</b>
+                            </span>
+                        </div>
+                    }
+
+
+
+
+
+
+                    <!-- ÖDEME OPTION - KREDİ İMKANI -->
+                    <div class="payment-options">
+                        <div class="payment-header">Ödeme Seçenekleri:</div>
+
+                        <div class="payment-slider-wrapper">
+
+                            <!-- Sol OK -->
+                            <button class="payment-nav-btn prev" onclick="scrollPayment(-1)">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                     stroke="#444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M15 18l-6-6 6-6"></path>
+                                </svg>
+                            </button>
+
+                            <!-- Slider -->
+                            <div class="payment-slider" id="paymentSlider">
+
+                                <!-- Slide 1 -->
+                                <div class="payment-card">
+                                    <img src="https://cdn.dsmcdn.com/ty667/retailfs-banner/default_banner.png" class="payment-logo" alt="logo" />
+
+                                    <div class="payment-text">
+                                        <span class="payment-title">Taksit Seçenekleri</span>
+                                        <span class="payment-desc">12 ay'a kadar varan ödeme fırsatları</span>
+                                    </div>
+
+                                    <svg class="arrow-icon" viewBox="0 0 24 24" width="16" height="16"
+                                         stroke="#444" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M9 18l6-6-6-6"></path>
+                                    </svg>
+                                </div>
+
+                                <!-- Slide 2 -->
+                                <div class="payment-card">
+                                    <img src="https://cdn.dsmcdn.com/web/production/installmentbankcardlogo.png" class="payment-logo" alt="logo" />
+
+                                    <div class="payment-text">
+                                        <span class="payment-title">Tüm Bankalar</span>
+                                        <span class="payment-desc">Axess, Bonus, Maximum, Paraf, World ve daha fazlası</span>
+                                    </div>
+                                </div>
+
+                                <!-- Slide 3 -->
+                                <div class="payment-card">
+                                    <img src="https://cdn.dsmcdn.com/web/production/installmentbankcardlogo.png" class="payment-logo" alt="logo" />
+
+                                    <div class="payment-text">
+                                        <span class="payment-title">12 Aya Varan Taksit</span>
+                                        <span class="payment-desc">Seçili kartlarla uzun vadeli ve rahat ödemeler</span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Sağ OK -->
+                            <button class="payment-nav-btn next" onclick="scrollPayment(1)">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                     stroke="#444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 18l6-6-6-6"></path>
+                                </svg>
+                            </button>
+
+                        </div>
+                    </div>
+
+
+
+                    <hr />
+
+
                     <div class="product-meta">
                         <div class="row">
                             <div class="col-12">
+
+                                <!-- Kategori -->
                                 <div class="meta-item mb-2">
-                                    <span class="fw-semibold">Kategori:</span>
-                                    @Model.Product.Category.Name
+                                    <span class="fw-semibold text-dark">Kategori:</span>
+                                    <span class="ms-1 text-muted">@Model.Product.Category.Name</span>
                                 </div>
+
+                                <!-- Marka -->
                                 <div class="meta-item mb-2">
-                                    <span class="fw-semibold">Ürün Markası:</span>
-                                    <span class="ms-2 text-muted">Morlido</span>
+                                    <span class="fw-semibold text-dark">Ürün Markası:</span>
+                                    <span class="ms-1 text-muted">Morlido</span>
                                 </div>
-                                <div class="meta-item mb-3">
-                                    <span class="fw-semibold">Paylaş:</span>
-                                    <div class="social-share d-inline-block ms-2">
-                                        <a href="#" class="btn btn-sm btn-outline-primary me-1" onclick="shareOnFacebook()">
+
+                                <!-- Paylaşım -->
+                                <div class="meta-item mb-3 d-flex align-items-center">
+                                    <span class="fw-semibold text-dark">Paylaş:</span>
+
+                                    <div class="social-share d-flex align-items-center ms-2">
+
+                                        <!-- Facebook -->
+                                        <a href="#" class="share-btn facebook" onclick="shareOnFacebook()">
                                             <i class="fab fa-facebook-f"></i>
                                         </a>
-                                        <a href="#" class="btn btn-sm btn-outline-info me-1" onclick="shareOnTwitter()">
+
+                                        <!-- Twitter -->
+                                        <a href="#" class="share-btn twitter" onclick="shareOnTwitter()">
                                             <i class="fab fa-twitter"></i>
                                         </a>
-                                        <a href="#" class="btn btn-sm btn-outline-danger me-1" onclick="shareOnPinterest()">
+
+                                        <!-- Pinterest -->
+                                        <a href="#" class="share-btn pinterest" onclick="shareOnPinterest()">
                                             <i class="fab fa-pinterest"></i>
                                         </a>
+
+                                        <!-- WhatsApp -->
+                                        <a href="#" class="share-btn whatsapp" onclick="shareOnWhatsApp()">
+                                            <i class="fab fa-whatsapp"></i>
+                                        </a>
+
                                     </div>
                                 </div>
+
                             </div>
                         </div>
                     </div>
+
+
                 </div>
             </div>
         </div>
@@ -337,15 +538,29 @@
                             {
                                 <ul class="list-group list-group-flush">
                                     <li class="list-group-item"><strong>Malzeme:</strong> %100 Pamuk</li>
-                                    <li class="list-group-item"><strong>Ölçüler:</strong> 140x220 cm</li>
-                                    <li class="list-group-item"><strong>Renk:</strong> Kırmızı</li>
                                     <li class="list-group-item"><strong>Yıkama Talimatı:</strong> 30°C’de makinede yıkanabilir</li>
-                                    <li class="list-group-item"><strong>Kullanım:</strong> Yemek masası için uygundur</li>
+                                    <li class="list-group-item"><strong>Kullanım:</strong> Tüm masalar için uygundur</li>
                                 </ul>
                             }
                             else
                             {
-                                <p>Ürün özellikleri bulunmamaktadır.</p>
+                                <section class="product-features" aria-label="Ürün Özellikleri">
+                                    <h2>Ürün Özellikleri</h2>
+                                    <p>
+                                        Bu ürün, kaliteli malzemeler ve özenli işçilik ile üretilmiş olup,
+                                        gündelik kullanımda konfor ve şıklığı bir arada sunar.
+                                    </p>
+                                    <ul>
+                                        <li>Yüksek kaliteli ve dayanıklı malzeme yapısı</li>
+                                        <li>Şık ve modern tasarımı ile dekorasyonunuza uyum sağlar</li>
+                                        <li>Günlük kullanım için ergonomik ve pratik yapı</li>
+                                        <li>Uzun ömürlü kullanım</li>
+                                        <li>Ev ve ofis gibi farklı yaşam alanları için ideal</li>
+                                        <li>Hediye olarak tercih edilebilecek zarif bir seçenek</li>
+                                        <li>Fiyat–performans açısından avantajlı ürün grubunda yer alır</li>
+                                    </ul>
+                                </section>
+
                             }
                         </div>
                     </div>
@@ -429,9 +644,9 @@
                             <div class="product-price">
                                 @if (product.OldPrice.HasValue)
                                 {
-                                    <span class="price-old">@product.OldPrice.Value.ToString("0.00") TL</span>
+                                        <span class="price-old">@product.OldPrice.Value.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
                                 }
-                                <span class="price-current">@product.Price.ToString("0.00") TL</span>
+                                    <span class="price-current">@product.Price.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
                             </div>
                         </div>
                     </div>
@@ -483,6 +698,374 @@
 
 
 <style>
+    .social-share .share-btn {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 15px;
+    color: #fff;
+    margin-right: 6px;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+/* Kurumsal renkler */
+.share-btn.facebook { background-color: #1877f2; }
+.share-btn.twitter { background-color: #1da1f2; }
+.share-btn.pinterest { background-color: #bd081c; }
+.share-btn.whatsapp { background-color: #25D366; }
+
+/* Hover efekti */
+.social-share .share-btn:hover {
+    opacity: 0.85;
+    transform: translateY(-2px);
+}
+
+
+
+
+
+
+
+
+
+    .payment-options {
+        margin-top: 18px;
+    }
+
+    .payment-header {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #333;
+    }
+
+    /* Wrapper → Oklar + slider */
+    .payment-slider-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* OK BUTONLARI */
+    .payment-nav-btn {
+        width: 28px;
+        height: 28px;
+        border: none;
+        background: #fff;
+        border-radius: 50%;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    /* SLIDER */
+    .payment-slider {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        scroll-behavior: smooth;
+        padding-bottom: 4px;
+    }
+
+        .payment-slider::-webkit-scrollbar {
+            display: none;
+        }
+
+    /* Kart Tasarımı */
+    .payment-card {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 270px;
+        padding: 10px 14px;
+        background: #fff;
+        border: 1px solid #eee;
+        border-radius: 12px;
+    }
+
+    .payment-logo {
+        width: 40px;
+        height: auto;
+    }
+
+    .payment-text {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .payment-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .payment-desc {
+        font-size: 12px;
+        color: #666;
+        margin-top: 2px;
+    }
+
+    .arrow-icon {
+        margin-left: auto;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    .gift-box-info {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        width: 100%;
+        max-width: 524px;
+        height: 32px;
+        padding: 0 11px;
+        background-color: #fef4eb;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+
+        .gift-box-info span {
+            font-size: 13px;
+            color: #333;
+        }
+
+    .gift-box-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+
+
+
+
+
+
+
+
+
+    .delivery-container {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 4px;
+        padding: 6px 8px;
+        font-size: 12px;
+        line-height: 16px;
+        color: #333;
+        background: #f9f9f9;
+        border-radius: 6px;
+        border: 1px solid #eee;
+    }
+
+    .icon-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .delivery-container strong {
+        font-weight: 600;
+    }
+
+    @@media (min-width: 768px) {
+        .delivery-container {
+            gap: 8px;
+            padding: 8px 12px;
+            height: 36px;
+            font-size: 13px;
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /*Kategori Top Ranking */
+    .top-ranking-container {
+        display: flex;
+        align-items: center;
+        overflow-x: auto;
+        gap: 8px;
+        padding: 6px 0;
+        white-space: nowrap;
+        scrollbar-width: none; /* Firefox */
+    }
+
+        .top-ranking-container::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+
+    .category-top-ranking {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        background: #f7f7f7;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background .2s ease, border-color .2s ease;
+    }
+
+        .category-top-ranking:hover {
+            background: #ffffff;
+            border-color: #d0d0d0;
+        }
+
+        .category-top-ranking img {
+            width: 14px;
+            height: 20px;
+        }
+
+    .category-name-text {
+        font-size: 12px;
+        color: #555;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .category-type {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .category-type-text {
+        font-size: 12px;
+        font-weight: 700;
+        color: #000;
+        margin: 0;
+    }
+
+    .arrow-right {
+        font-size: 13px;
+        color: #000;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /* 🔼 Sosyal Kanıt Barı (Trendyol tarzı) */
+    .price-section .social-proof-wrapper {
+        position: relative;
+        overflow: hidden;
+        height: 26px !important;
+        flex: 0 0 100% !important; /* Flex içinde ezilmesin */
+        display: block !important; /* Tam genişlik */
+        margin-bottom: 8px;
+    }
+
+    /* Liste yukarı kayacak */
+    .social-proof-list {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex !important;
+        flex-direction: column;
+        transition: transform 0.7s ease;
+    }
+
+    /* Item yapısı */
+    .social-proof-item {
+        display: flex !important;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+        .social-proof-item img {
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+        }
+
+        .social-proof-item p {
+            margin: 0;
+            color: #333;
+        }
+
+        .social-proof-item span {
+            font-weight: 600;
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     .cursor-pointer {
@@ -556,13 +1139,6 @@
 
 
 
-
-
-
-
-
-
-
     /* Ölçü rehberi buton stili */
 .size-guide-btn {
     border-radius: 50px;
@@ -599,75 +1175,91 @@
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* Genel pozisyon ve animasyon */
-#coupon-cart {
-    position: fixed;
-    top: 20%;
-    left: -300px; /* başlangıçta görünmez */
-    width: 280px;
-    background: #fff5e6;
-    border: 2px dashed #ffa500; /* kesikli çizgi */
-    border-radius: 10px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-    transition: left 0.5s ease;
-    z-index: 1000;
-    font-family: 'Arial', sans-serif;
-}
-
-/* İçerik */
-.coupon-content {
-    padding: 20px;
-    position: relative;
-}
-
-.coupon-label {
-    display: inline-block;
-    background-color: #ff9800;
-    color: white;
-    font-weight: bold;
-    padding: 4px 10px;
-    border-radius: 5px;
-    margin-bottom: 10px;
-}
-
-/* Close butonu */
-#close-coupon {
-    position: absolute;
-    top: 5px;
-    right: 8px;
-    border: none;
-    background: none;
-    font-size: 20px;
-    cursor: pointer;
-}
-
-/* Responsive */
-@@media (max-width: 768px) {
-    #coupon-cart {
-        width: 90%;
-        left: -100%;
-        top: 10%;
-    }
-}
-
-
 </style>
 
+
+
+
+
+
+
 <script>
+        function scrollPayment(dir) {
+            const slider = document.getElementById("paymentSlider");
+            slider.scrollBy({ left: dir * 280, behavior: "smooth" });
+        }
+
+
+
+
+
+
+
+
+                function shareOnWhatsApp() {
+            const url = window.location.href;
+            const text = "Bu ürüne göz atmalısın: ";
+            const whatsappUrl = "https://api.whatsapp.com/send?text=" + encodeURIComponent(text + url);
+            window.open(whatsappUrl, "_blank");
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const wrapper = document.querySelector(".social-proof-wrapper");
+            const list = document.querySelector(".social-proof-list");
+            const items = document.querySelectorAll(".social-proof-item");
+
+            if (!wrapper || !list || items.length === 0) return;
+
+            // Satır yüksekliğini ilk elemana göre otomatik al
+            const rowHeight = items[0].offsetHeight;
+            wrapper.style.height = rowHeight + "px";
+
+            let index = 0;
+
+            setInterval(() => {
+                index++;
+                list.style.transform = `translateY(-${index * rowHeight}px)`;
+
+                // Sondan bir önceki item’e gelince (son item zaten tekrarlı kopya)
+                if (index >= items.length - 1) {
+                    setTimeout(() => {
+                        // Animsuz başa sar
+                        list.style.transition = "none";
+                        list.style.transform = "translateY(0)";
+                        index = 0;
+
+                        // Reflow al → transition’u tekrar aktif et
+                        void list.offsetHeight;
+                        list.style.transition = "transform 0.7s ease";
+                    }, 700); // animasyon süresiyle aynı olmalı
+                }
+            }, 1800); // kaç saniyede bir yukarı kayacağı
+        });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     function changeMainImage(imageSrc) {
         document.getElementById('mainProductImage').src = imageSrc;
         document.getElementById('modalImage').src = imageSrc;
@@ -794,7 +1386,8 @@
     });
 
     // addToCart fonksiyonunda ölçü kontrolü yapalım
-    function addToCart(productId = @Model.Product.Id) {
+    function addToCart(productId = @Model.Product.Id) 
+    {
         const categoryIsTekstil = '@Model.CategoryName' === 'Tekstil';
         if (categoryIsTekstil) {
             const selectedSize = document.getElementById('sizeSelect').value;
@@ -813,24 +1406,9 @@
         });
 
         alert('Ürün sepete eklendi!');
+
+
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1183,8 +1761,6 @@ document.addEventListener("click", async function (e) {
         new bootstrap.Toast(toastEl).show();
     }
 });
-
-
 
 
 

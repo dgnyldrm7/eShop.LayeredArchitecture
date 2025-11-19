@@ -17,7 +17,7 @@
     </div>
 </nav>
 
-<section style="margin-top: -50px;" class="shop-cart spad">
+<section style="margin-top: 20px;" class="shop-cart spad">
     <div class="container">
         <div class="row">
 
@@ -73,11 +73,12 @@
                                         <td class="cart__price fw-semibold fs-6 text-black">
                                             @if (item.CategoryName == "Tekstil")
                                             {
-                                                @item.UnitPrice.ToString("0.00")
+                                                @item.UnitPrice.ToString("N2", new System.Globalization.CultureInfo("tr-TR"))
+                                                
                                             }
                                             else
                                             {
-                                                @item.DiscountPrice.ToString("0.00")
+                                                @item.DiscountPrice.ToString("N2", new System.Globalization.CultureInfo("tr-TR"))
                                             }
                                         </td>
 
@@ -87,7 +88,7 @@
                                             </div>
                                         </td>
 
-                                        <td class="cart__total fw-semibold fs-6 text-black">@item.TotalPrice.ToString("0.00") TL</td>
+                                        <td class="cart__total fw-semibold fs-6 text-black">@item.TotalPrice.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</td>
 
                                         <td class="cart__close text-center">
                                             <span class="icon_close text-danger delete-cart-item fs-5" 
@@ -397,13 +398,13 @@
 /* Genel durum: 50px yukarı */
 nav[aria-label="breadcrumb"] {
     position: relative;
-    top: -50px;
+    top: -20px;
 }
 
 /* 760px altı ekranlarda: 50px aşağı */
 @@media (max-width: 760px) {
     nav[aria-label="breadcrumb"] {
-        top: 50px;
+        top: 20px;
     }
 }
 

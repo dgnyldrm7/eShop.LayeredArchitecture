@@ -1,0 +1,179 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morlido – Hoş Geldiniz</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f7f7f7;
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+
+        .email-container {
+            max-width: 620px;
+            margin: 40px auto;
+            background: #ffffff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 6px 32px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            background: #111;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+            .header img {
+                max-height: 60px;
+            }
+
+        .welcome-section {
+            padding: 35px 32px;
+            text-align: center;
+        }
+
+        .welcome-title {
+            font-size: 26px;
+            font-weight: bold;
+            color: #111;
+            margin-bottom: 14px;
+        }
+
+        .welcome-text {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #444;
+        }
+
+        .highlight {
+            color: #d4af37; /* gold */
+            font-weight: bold;
+        }
+
+        .cta-button {
+            margin: 32px auto;
+            display: inline-block;
+            background: #d4af37;
+            color: #fff;
+            padding: 14px 32px;
+            font-size: 16px;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 6px;
+            box-shadow: 0 4px 14px rgba(212,175,55,0.35);
+            transition: 0.25s ease;
+        }
+
+            .cta-button:hover {
+                background: #b8922d;
+            }
+
+        .discount-box {
+            background: #faf6e9;
+            border-left: 4px solid #d4af37;
+            padding: 20px;
+            margin: 30px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 15px;
+            color: #6b5f3c;
+        }
+
+        .product-section {
+            padding: 20px 20px 35px;
+            text-align: center;
+        }
+
+        .product-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #111;
+            margin-bottom: 12px;
+        }
+
+        .product-img {
+            width: 100%;
+            border-radius: 10px;
+            margin: 18px 0;
+        }
+
+        .footer {
+            background: #111;
+            color: #ddd;
+            padding: 25px;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+            .footer a {
+                color: #d4af37;
+                text-decoration: none;
+            }
+
+        @media only screen and (max-width: 520px) {
+            .welcome-title {
+                font-size: 22px;
+            }
+
+            .cta-button {
+                width: 80%;
+                padding: 14px;
+            }
+
+            .email-container {
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="email-container">
+
+        <!-- HEADER -->
+        <div class="header">
+            <img src="https://morlido.com/siteimage/morlido-logotype-gold@4x.png" alt="Morlido Logo">
+        </div>
+
+        <!-- WELCOME -->
+        <div class="welcome-section">
+            <div class="welcome-title">Hoş Geldiniz!</div>
+
+            <div class="welcome-text">
+                Merhaba <span class="highlight">{{FullName}}</span>,
+                <br><br>
+                Morlido ailesine katıldığınız için çok mutluyuz!
+                Artık <span class="highlight">özel kampanyalar</span>,
+                <span class="highlight">ilk sizlere özel indirimler</span>
+                ve <span class="highlight">yeni koleksiyon duyurularına</span> erişebileceksiniz.
+            </div>
+
+            <!-- DISCOUNT -->
+            <div class="discount-box">
+                🎁 <b>Size Özel İlk Sipariş İndirimi:</b>
+                <br>
+                İlk alışverişinizde %10 indirim kazanın!
+            </div>
+
+            <!-- CTA BUTTON -->
+            <a class="cta-button" href="https://morlido.com">
+                Alışverişe Başla
+            </a>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            Bu e-posta Morlido tarafından gönderilmiştir.
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -8,6 +8,32 @@
     background-color: #f8f9fa;
 }
 
+
+/* Product Card */
+.product-card {
+    background: #fff;
+    border: 1px solid #eaeaea;
+    border-radius: 0;
+    overflow: hidden;
+    padding: 0;
+    box-shadow: none !important;
+    transition: all .25s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-2px);
+    border-color: #d6d6d6;
+}
+
+/* Image Container */
+.product-image-container {
+    position: relative;
+    width: 100%;
+    padding-top: 130%; /* ZARA uzun dikey ürün fotoðrafý oraný */
+    background: #fafafa;
+    overflow: hidden;
+}
+
 .container {
     max-width: 1200px;
     margin: 0 auto;

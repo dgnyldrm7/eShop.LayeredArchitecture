@@ -35,6 +35,11 @@ public class UrunModel : PageModel
     [BindProperty]
     public AddProductForAdminDto AddProductForAdminDto { get; set; }
 
+    //Ürünü komple güncelleme iþlemi!
+    [BindProperty]
+    public UpdateAllProductFeatureDto UpdateDto { get; set; }
+
+    //Aktif mi pasif mi bunun kararýný veren dto!
     [BindProperty]
     public UpdateProductForAdminDto UpdateProductForAdminDto { get; set; }
 
@@ -101,6 +106,16 @@ public class UrunModel : PageModel
         product.IsActive = !product.IsActive;
 
         await productService.UpdateProductAsync(product);
+
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostEditAllAsync()
+    {
+        if (UpdateDto == null)
+            return BadRequest();
+
+        await productService.UpdateProductAllFeatureAsync(UpdateDto, UpdateDto.ProductId);
 
         return RedirectToPage();
     }

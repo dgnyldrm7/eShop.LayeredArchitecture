@@ -36,7 +36,8 @@ namespace App.RazorPages.Pages.User
             try
             {
                 var result = await _authService.RegisterAsync(RegisterData);
-                  if (result.isSuccess)
+
+                if (result.isSuccess)
                 {
                     SuccessMessage = "Hesabınız başarıyla oluşturuldu! Giriş yapabilirsiniz.";
                     // Form verilerini temizle

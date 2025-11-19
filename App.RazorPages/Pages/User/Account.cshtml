@@ -721,7 +721,7 @@
                             <div class="form-group">
                                 <label for="address-recipient" class="form-label">
                                     <i class="fas fa-user"></i>
-                                    Alıcı Adı <span class="required">*</span>
+                                    İsim Soyisim <span class="required">*</span>
                                 </label>
                                 <input type="text" id="address-recipient" name="recipientName" class="form-control" 
                                        placeholder="Ad Soyad" required maxlength="100">
@@ -747,9 +747,13 @@
                                     <i class="fas fa-city"></i>
                                     İl <span class="required">*</span>
                                 </label>
-                                <input type="text" id="address-city" name="city" class="form-control" 
-                                       placeholder="İl adı" required maxlength="50">
+
+                                <select id="address-city" name="city" class="form-select" required>
+                                    <option value="">İl Seçiniz*</option>
+                                </select>
+
                                 <div class="invalid-feedback"></div>
+
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -758,8 +762,11 @@
                                     <i class="fas fa-map"></i>
                                     İlçe <span class="required">*</span>
                                 </label>
-                                <input type="text" id="address-district" name="district" class="form-control" 
-                                       placeholder="İlçe adı" required maxlength="50">
+                                
+                                <select id="address-district" name="district" class="form-select" required>
+                                    <option value="">İlçe Seçiniz*</option>
+                                </select>
+
                                 <div class="invalid-feedback"></div>
                             </div>
                         </div>
@@ -905,6 +912,46 @@
             var inputOrderItemId = returnModal.querySelector('#OrderItemId')
             inputOrderItemId.value = orderItemId
         })
+
+
+
+
+                document.addEventListener("DOMContentLoaded", function () {
+            const citySelect = document.getElementById("address-city");
+            const districtSelect = document.getElementById("address-district");
+
+            // JSON dosyasını çek
+            fetch('/data/CityDistrict.json') // wwwroot/data/CityDistrict.json
+                .then(response => response.json())
+                .then(cityDistrictMap => {
+                    // 🔹 Şehirleri dropdown'a ekle
+                    Object.keys(cityDistrictMap).forEach(city => {
+                        const option = document.createElement('option');
+                        option.value = city;
+                        option.textContent = city;
+                        citySelect.appendChild(option);
+                    });
+
+                    // 🔹 Şehir değişince ilçeleri doldur
+                    citySelect.addEventListener("change", function () {
+                        const selectedCity = this.value;
+                        const districts = cityDistrictMap[selectedCity] || [];
+
+                        // Öncekileri temizle
+                        districtSelect.innerHTML = '<option value="">İlçe Seçiniz*</option>';
+
+                        // Yeni ilçeleri ekle
+                        districts.forEach(district => {
+                            const option = document.createElement('option');
+                            option.value = district;
+                            option.textContent = district;
+                            districtSelect.appendChild(option);
+                        });
+                    });
+                })
+                .catch(err => console.error("CityDistrict.json yüklenemedi:", err));
+        });
+
     </script>
 }
 

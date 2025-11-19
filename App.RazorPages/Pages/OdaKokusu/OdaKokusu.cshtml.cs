@@ -33,7 +33,7 @@ namespace App.RazorPages.Pages.OdaKokusu
                     .Where(x => x.CategoryId == category.Id)
                     .ToList();
 
-                Products = filtered.Select(product => new ProductViewModel
+                Products = filtered.Where(x => x.IsActive).Select(product => new ProductViewModel
                 {
                     Id = product.Id,
                     Name = product.Name,

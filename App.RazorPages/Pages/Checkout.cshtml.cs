@@ -22,6 +22,7 @@ namespace App.RazorPages.Pages
         private readonly IOrderSummary orderSummary;
         private readonly IAllCouponService allCouponService;
         private readonly IAddressService addressService;
+        private readonly IOrderService orderService;
         private readonly ILogger<CheckoutModel> logger;
 
         public CheckoutModel(
@@ -32,7 +33,8 @@ namespace App.RazorPages.Pages
             IOrderSummary orderSummary,
             IAllCouponService allCouponService,
             IAddressService addressService,
-            ILogger<CheckoutModel> logger)
+            ILogger<CheckoutModel> logger,
+            IOrderService orderService)
         {
             _iyzicoService = iyzicoService;
             _generalPayment = generalPayment;
@@ -42,6 +44,7 @@ namespace App.RazorPages.Pages
             this.allCouponService = allCouponService;
             this.addressService = addressService;
             this.logger = logger;
+            this.orderService = orderService;
         }
 
         public List<OrderSummaryDto> Items { get; set; } = new();
@@ -51,6 +54,9 @@ namespace App.RazorPages.Pages
 
         [BindProperty]
         public decimal TotalPrice { get; set; }
+
+        [BindProperty]
+        public bool IsFirstOrder { get; set; }
 
         [BindProperty]
         public decimal DiscountAmount { get; set; }
@@ -93,8 +99,27 @@ namespace App.RazorPages.Pages
                 return RedirectToPage("/Card");
             }
 
+            //Ýlgili user'ýn ilk sipariþi ise; %10 indirim saðlayalým.
+            var orderQuery = await orderService.GetOrderQueryAsync();
+
+            var hasOrder = orderQuery.Any(x => x.UserId == user.Id);
+
+            IsFirstOrder = false;
+
             Subtotal = Items.Sum(x => x.TotalPrice);
+
             TotalPrice = Subtotal - DiscountAmount;
+
+            if (hasOrder != true)
+            {
+                IsFirstOrder = true;
+
+                Subtotal = Items.Sum(x => x.TotalPrice);
+
+                TotalPrice = Subtotal - DiscountAmount;
+
+                TotalPrice = TotalPrice - (TotalPrice * 10) / 100;
+            }
 
             // Kullanýcýnýn kayýtlý adreslerini çek
             var addressResult = await addressService.GetUserAddressesAsync(user.Id);
@@ -198,6 +223,9 @@ namespace App.RazorPages.Pages
 
                     TotalPrice = Subtotal - DiscountAmount;
 
+                    if (IsFirstOrder)
+                        TotalPrice -= (TotalPrice * 10) / 100;
+
                     var result = await _iyzicoService.MakeTestPayment();
                     PaymentResult.Status = result.Status;
                     PaymentResult.ConversationId = result.ConversationId;
@@ -206,7 +234,9 @@ namespace App.RazorPages.Pages
 
                     if (result.Status == "success")
                     {
-                        await _generalPayment.PaymentTransactionAsync(ShippingInfo, TotalPrice);
+
+                            await _generalPayment
+                                .PaymentTransactionAsync(ShippingInfo, TotalPrice);
 
                         //Kuponu burada tüketelim..
                         if (!string.IsNullOrEmpty(CouponCode))
@@ -234,6 +264,8 @@ namespace App.RazorPages.Pages
 
                         return RedirectToPage("OrderSuccess");
                     }
+
+
 
                     TotalPrice = Subtotal - DiscountAmount;
                     return Page();

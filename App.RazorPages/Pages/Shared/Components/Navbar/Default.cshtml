@@ -1,239 +1,314 @@
 @using App.RazorPages.ViewModels
 @model NavbarViewModel
 
-
-
-
-
-
 <header class="header">
-        <div class="container-fluid">
-            <div class="row">
-                
+    <div class="container-fluid">
+        <div class="row align-items-center">
 
-                <div class="col-xl-4 col-lg-4 d-flex align-items-center">
-                    <nav class="header__menu">
-                        <ul>
-                            <li><a href="/oda-kokusu">Oda Kokusu</a></li>
-                            <li><a href="#">Masa Örtüsü</a>
-                                <ul class="dropdown">
-                                    <li><a href="./product-details.html">Desenli Örtüler</a></li>
-                                    <li><a href="./shop-cart.html">Şeffaf Masa Örtüsü</a></li>
-                                    <li><a href="./checkout.html">Koruyucu Örtü</a></li>
-                                </ul>
-                            </li>
-                            <li><a href="/masa-ortusu">Sipariş Takibi</a></li>
-                        </ul>
-                    </nav>
-                </div>
+            <!-- 🧭 SOL: Menü (Desktop) -->
+            <div class="col-xl-4 col-lg-4 d-none d-lg-flex align-items-center">
+                <nav class="header__menu">
+                    <ul>
+                        <li><a href="/masa-ortusu">Masa Örtüsü</a></li>
+                        <li>
+                            <a href="/en-yeniler">En Yeniler</a>
+                            <ul class="dropdown">
+                                <li><a href="/oda-kokusu">Oda Kokusu</a></li>
+                                <li><a href="/dekoratif-mum">Dekoratif Mum</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+            <!-- 📱 MOBİL: Sol ikonlar + logo + hamburger -->
+            <div class="col-12 d-lg-none">
+                <div class="d-flex justify-content-between align-items-center mobile-header">
 
 
-                <div class="col-xl-4 col-lg-4 text-center">
-                    <div class="header__logo">
-                        <a id="header-title" href="/">
-                            <img src="/siteimage/morlido-logotype-gold@4x.png" alt="Morlido Logo" style="max-height: 50px;">
+                    <!-- Sol: Hamburger -->
+                    <div class="mobile-right d-flex justify-content-end align-items-center">
+                        <button id="mobile-menu-trigger" class="hamburger-btn" aria-label="Menüyü Aç/Kapat">
+                            <span class="hamburger-line"></span>
+                            <span class="hamburger-line"></span>
+                            <span class="hamburger-line"></span>
+                        </button>
+                    </div>
+
+
+
+                    <!-- Orta: Logo -->
+                    <div class="mobile-logo text-center flex-grow-1">
+                        <a href="/">
+                            <img src="/siteimage/morlido-logotype-gold@4x.png" alt="Morlido Logo" class="mobile-logo-img">
                         </a>
                     </div>
-                </div>
 
-                <div class="col-xl-4 col-lg-4">
-                    <div class="header__right">
-                        <div class="header__right__auth">
-                            @if (User.Identity != null && User.Identity.IsAuthenticated)
+
+
+
+
+                    <!-- Sağ ikonlar -->
+                    <div class="mobile-left-icons d-flex align-items-center">
+
+                        <a href="/favoriler" class="position-relative me-3 mobile-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 5a5 5 0 0 0-7 0l-.5.5L11 5a5 5 0 0 0-7 7l8 8 8-8a5 5 0 0 0-1-7z"/>
+                            </svg>
+                            @if (User.Identity.IsAuthenticated)
                             {
-                                var fullName = User.FindFirst("FullName")?.Value;
-                                var firstName = User.FindFirst("FirstName")?.Value;
-                                var displayName = firstName ?? User.Identity.Name?.Split('@')[0] ?? "Kullanıcı";                           
-                                <div class="user-dropdown-container">
-                                    <button type="button" class="user-dropdown-btn" onclick="toggleUserDropdown(event)">
-                                    <span class="user-name">@displayName</span>
-                                        <i class="fas fa-chevron-down dropdown-icon"></i>
-                                    </button>
-                                    <div class="user-dropdown-menu" id="userDropdownMenu">  
-                                        
-                                        <a href="/User/Account" class="dropdown-item">
-                                            <i class="fa-solid fa-user"></i>
-                                            <span>Hesabım</span>
-                                        </a>
-                                        <a href="/favoriler" class="dropdown-item">
-                                            <i class="fas fa-heart"></i>
-                                            <span>Favorilerim</span>
-                                        </a>
-
-                                        <!--
-                                            <a href="https://localhost:7222/User/Account#orders" class="dropdown-item">
-                                            <i class="fas fa-shopping-bag"></i>
-                                                <span>Siparişlerim</span>
-                                            </a>
-                                        -->
-                                        <a href="/User/Logout" class="dropdown-item logout-item">
-                                            <i class="fas fa-sign-out-alt"></i>
-                                            <span>Çıkış Yap</span>
-                                        </a>
-                                    </div>
-                                </div>
+                                <span class="badge bg-danger js-favorite-count rounded-circle position-absolute top-0 start-100 translate-middle p-1 small">@Model.FavoriteCount</span>
                             }
-                            else
+                        </a>
+           
+
+                        <a href="/sepet" class="position-relative mobile-icon">
+                                <svg width="23" height="23" viewBox="0 0 24 24" fill="none"
+                                    stroke="#111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <g transform="scale(1.28) translate(-2.2 -2.2)">
+                                    <path d="M6 9l1 10h10l1-10H6z"/>
+                                    <path d="M9 9a3 3 0 0 1 6 0"/>
+                                </g>
+                            </svg>
+                            @if (User.Identity.IsAuthenticated)
                             {
-                                <a href="/User/Login">Giriş yap</a>
-                                <a href="/User/Register">Üye ol</a>
+                                <span class="badge bg-warning js-cart-count rounded-circle position-absolute top-0 start-100 translate-middle p-1 small">@Model.BasketItemCount</span>
                             }
-
-                        </div>                          
-                        <ul class="header__right__widget">
-
-                            <li><i class="fas fa-search search-switch" onclick="openSearchOverlay()"></i></li>
-
-                       
-                            <li>
-                            <a href="/favoriler">
-                                <i class="fas fa-heart"></i>
-
-                                @if (User.Identity.IsAuthenticated)
-                                {
-                                    <div class="tip" id="favoriteCount">@Model.FavoriteCount</div>
-                                }
-
-
-                            </a>
-                            </li>
-                            
-                            <li>
-                            <a href="/sepet"><i class="fas fa-shopping-bag"></i>
-
-                                @if (User.Identity.IsAuthenticated)
-                                {
-                                    <div class="tip" id="cartCount">@Model.BasketItemCount</div>
-                                }
-                            </a>
-                            </li>                        
-                        </ul>
-                        
-                        <div class="canvas__open" id="mobile-menu-trigger">
-                            <i class="fa fa-bars"></i>
-                        </div>
-
-                        
+                        </a>
                     </div>
+
+
                 </div>
             </div>
+
+            <!-- ✅ ORTA: Logo (DESKTOP) -->
+            <div class="col-xl-4 col-lg-4 text-center desktop-middle-logo">
+                <div class="header__logo">
+                    <a id="header-title" href="/">
+                        <img src="/siteimage/morlido-logotype-gold@4x.png" alt="Morlido Logo" style="max-height: 50px;">
+                    </a>
+                </div>
             </div>
+
+            <!-- 🛍️ SAĞ: Kullanıcı ve ikonlar (Desktop) -->
+            <div class="col-xl-4 col-lg-4 d-none d-lg-block sag-menu">
+                <div class="header__right">
+                    <div class="header__right__auth">
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            var firstName = User.FindFirst("FirstName")?.Value;
+                            var displayName = firstName ?? User.Identity.Name?.Split('@')[0] ?? "Kullanıcı";
+                            <div class="user-dropdown-container">
+                                <button type="button" class="user-dropdown-btn" onclick="toggleUserDropdown(event)">
+                                    <span class="user-name">@displayName</span>
+                                    <i class="fa-solid fa-chevron-down dropdown-icon"></i>
+                                </button>
+                                <div class="user-dropdown-menu" id="userDropdownMenu">
+                                    <a href="/User/Account" class="dropdown-item"><i class="fa-solid fa-user"></i> <span>Hesabım</span></a>
+                                    <a href="/favoriler" class="dropdown-item"><i class="fa-regular fa-heart"></i> <span>Favorilerim</span></a>
+                                    <a href="/User/Logout" class="dropdown-item logout-item"><i class="fa-solid fa-right-from-bracket"></i> <span>Çıkış Yap</span></a>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="user-menu-wrapper">
+
+                                <div class="user-icon">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="7" r="4"/>
+                                        <path d="M4 20c0-4 3-7 8-7s8 3 8 7"/>
+                                    </svg>
+                                </div>
+
+
+                                <div class="user-dropdown">
+                                    <a href="/User/Login">
+                                        <span class="me-2">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M15 3h4v18h-4"/>
+                                                <path d="M10 17l5-5-5-5"/>
+                                                <path d="M15 12H3"/>
+                                            </svg>
+                                        </span>
+                                        Giriş Yap
+                                    </a>
+
+                                    <a href="/User/Register">
+                                        <span class="me-2">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="12" cy="7" r="4"/>
+                                                <path d="M4 20c0-4 3-7 8-7s8 3 8 7"/>
+                                                <line x1="18" y1="8" x2="22" y2="8"/>
+                                                <line x1="20" y1="6" x2="20" y2="10"/>
+                                            </svg>
+                                        </span>
+                                        Üye Ol
+                                    </a>
+                                </div>
+                            </div>
+
+                        }
+                    </div>
+
+                    <ul class="header__right__widget">
+                        <li>
+                            <span class="search-switch" onclick="openSearchOverlay()">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="7"/>
+                                    <line x1="16.65" y1="16.65" x2="21" y2="21"/>
+                                </svg>
+                            </span>
+                        </li>
+                       <li>
+                            <a href="/favoriler">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M19 5a5 5 0 0 0-7 0l-.5.5L11 5a5 5 0 0 0-7 7l8 8 8-8a5 5 0 0 0-1-7z"/>
+                                </svg>
+                                @if (User.Identity.IsAuthenticated)
+                                {
+                                    <div class="tip js-favorite-count">@Model.FavoriteCount</div>
+                                }
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/sepet">
+                                <svg width="23" height="23" viewBox="0 0 24 24" fill="none"
+                                    stroke="#111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                                <g transform="scale(1.28) translate(-2.2 -2.2)">
+                                    <path d="M6 9l1 10h10l1-10H6z"/>
+                                    <path d="M9 9a3 3 0 0 1 6 0"/>
+                                </g>
+                            </svg>
+
+                                @if (User.Identity.IsAuthenticated)
+                                {
+                                    <div class="tip js-cart-count">@Model.BasketItemCount</div>
+                                }
+                            </a>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+
         </div>
+    </div>
 </header>
 
 
 
 
 
-    <!-- Mobile Menu Overlay -->
-    <div class="mobile-menu-overlay" id="mobile-menu-overlay"></div>
 
-    <!-- Mobile Menu Sidebar -->
-    <div class="mobile-nav wd-side-hidden wd-side-hidden-nav" id="mobile-menu">
-        <div class="wd-heading">
-            <div class="close-side-widget wd-action-btn wd-style-text wd-cross-icon" id="mobile-menu-close">
-                <a href="#" rel="nofollow">X</a>
-            </div>
-        </div>
-        
-        <!-- Mobile Search -->
-        <div class="mobile-search">
-            <form class="searchform d-flex" method="get" action="/Srch">
-                <input type="text" placeholder="Arama yap" name="q" id="searchInput" class="flex-grow-1">
-                <button type="submit" class="btn btn-search">
-                    <i class="fa fa-search"></i>
-                </button>
-            </form>
+
+
+
+
+
+<!-- Mobile Menu Overlay -->
+<div class="mobile-menu-overlay" id="mobile-menu-overlay"></div>
+
+<!-- Mobile Menu Sidebar -->
+<div class="mobile-nav wd-side-hidden wd-side-hidden-nav" id="mobile-menu">
+    <div class="wd-heading">
+        <div id="mobile-menu-close" class="close-cross">
+            <span class="cross-line"></span>
+            <span class="cross-line"></span>
         </div>
 
+    </div>
 
-        <!-- Mobile Menu Tabs -->
-        <ul class="wd-nav wd-nav-mob-tab wd-style-underline">
-            
-            
-            <li class="mobile-tab-title mobile-pages-title wd-active" data-menu="pages">
-                <a href="#" rel="nofollow noopener">
-                    <span class="nav-link-text">Menu</span>
-                </a>
-            </li>
+    <!-- Mobile Search -->
+    <div class="mobile-search">
+        <form class="searchform d-flex" method="get" action="/Srch">
+        <input type="text" placeholder="Arama yap" name="q" id="searchInputMobile" class="flex-grow-1">
+            <button type="submit" class="btn btn-search">
+                <i class="fa fa-search"></i>
+            </button>
+        </form>
+    </div>
 
-        </ul>        <!-- Mobile Menu Content -->        <div class="mobile-pages-menu menu wd-nav wd-nav-mobile wd-active">
-            <ul>
-                @if (User.Identity != null && User.Identity.IsAuthenticated)
-                {
-                    var fullName = User.FindFirst("FullName")?.Value;
-                    var firstName = User.FindFirst("FirstName")?.Value;
-                    var displayName = firstName ?? User.Identity.Name?.Split('@')[0] ?? "Kullanıcı";                    <li class="mobile-user-info">
-                        <div class="mobile-user-welcome">
-                            <i class="fas fa-user-circle me-2"></i>
-                            Hoş geldin, @displayName
-                        </div>
-                    </li>
-                    <li class="mobile-user-links">
+
+    <!-- Mobile Menu Tabs -->
+    <ul class="wd-nav wd-nav-mob-tab wd-style-underline">
+
+    </ul>
+    <!-- Mobile Menu Content -->
+    <div class="mobile-pages-menu menu wd-nav wd-nav-mobile wd-active">
+        <ul>
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                var fullName = User.FindFirst("FullName")?.Value;
+                var firstName = User.FindFirst("FirstName")?.Value;
+                var displayName = firstName ?? User.Identity.Name?.Split('@')[0] ?? "Kullanıcı";
+                <li class="mobile-user-info">
+                    <div class="mobile-user-welcome">
+                        <i class="fas fa-user-circle me-2"></i>
+                        Hoş geldin, @displayName
+                    </div>
+                </li>
+                <li class="mobile-user-links">
                     <a href="/User/Account" class="mobile-dropdown-item">
-                            <i class="fas fa-user me-2"></i>
-                            Hesabım
-                        </a>
-                    </li>
+                        <i class="fas fa-user me-2"></i>
+                        Hesabım
+                    </a>
+                </li>
 
-                    <li class="mobile-user-links">
+                <li class="mobile-user-links">
                     <a href="/favoriler" class="mobile-dropdown-item">
-                            <i class="fas fa-heart me-2"></i>
-                            Favorilerim
-                        </a>
-                    </li>
+                        <i class="fas fa-heart me-2"></i>
+                        Favorilerim
+                    </a>
+                </li>
 
-                    <li class="mobile-user-links">
+                <li class="mobile-user-links">
                     <a href="/User/Account#orders" class="mobile-dropdown-item">
-                            <i class="fas fa-shopping-bag me-2"></i>
-                            Siparişlerim
-                        </a>
-                    </li>
+                        <i class="fas fa-shopping-bag me-2"></i>
+                        Siparişlerim
+                    </a>
+                </li>
 
-                    <li class="mobile-user-links">
-                        <a href="/sepet" class="mobile-dropdown-item">
-                            <i class="fas fa-shopping-cart me-2"></i>
-                            Sepetim
-                        </a>
-                    </li>
-
-
-
-                    <li class="mobile-user-links">
-                        <a href="/User/Logout" class="mobile-dropdown-item logout-item">
-                            <i class="fas fa-sign-out-alt me-2"></i>
-                            Çıkış Yap
-                        </a>
-                    </li>
-                }
-                else
-                {
-                    <li class="mobile-auth-item"><a href="/User/Login">Giriş Yap</a></li>
-                    <li class="mobile-auth-item"><a href="/User/Register">Üye Ol</a></li>
-                }                
-
-                <li><a href="/">Ana Sayfa</a></li>
-
-                <li><a href="/masa-ortusu">Masa Örtüsü</a></li>
-
-                <li><a href="/oda-kokusu">Oda Kokusu</a></li>
-
-                <li><a href="/mum">Mum</a></li>
-
-                <li><a href="/iletisim">İletişim</a></li>
-
-                <li><a href="/siparis-takibi">Sipariş Takibi</a></li>
-            
-
-            </ul>
-        </div>
-    </div>    <!-- Mobile Menu Background Overlay -->
-    <div class="wd-close-side" id="mobile-menu-bg-overlay"></div>
+                <li class="mobile-user-links">
+                    <a href="/sepet" class="mobile-dropdown-item">
+                        <i class="fas fa-shopping-cart me-2"></i>
+                        Sepetim
+                    </a>
+                </li>
 
 
 
+                <li class="mobile-user-links">
+                    <a href="/User/Logout" class="mobile-dropdown-item logout-item">
+                        <i class="fas fa-sign-out-alt me-2"></i>
+                        Çıkış Yap
+                    </a>
+                </li>
+            }
+            else
+            {
+                <li class="mobile-auth-item"><a href="/User/Login">Giriş Yap</a></li>
+                <li class="mobile-auth-item"><a href="/User/Register">Üye Ol</a></li>
+            }
+
+            <li><a href="/">Ana Sayfa</a></li>
+
+            <li><a href="/masa-ortusu">Masa Örtüsü</a></li>
+
+            <li><a href="/oda-kokusu">Oda Kokusu</a></li>
+
+            <li><a href="/dekoratif-mum">Mum</a></li>
+
+            <li><a href="/en-yeniler">En Yeniler</a></li>
+
+            <li><a href="/iletisim">İletişim</a></li>
 
 
+        </ul>
+    </div>
+</div>
+<!-- Mobile Menu Background Overlay -->
+<div class="wd-close-side" id="mobile-menu-bg-overlay"></div>
 
 
 
@@ -247,7 +322,7 @@
     <span class="closebtn" onclick="closeSearchOverlay()" title="Kapat">&times;</span>
     <div class="overlay-content">
         <form method="get" action="/Srch">
-            <input type="text" placeholder="Aramak istediğiniz ürün..." name="q" id="searchInput" autocomplete="off">
+            <input type="text" placeholder="" name="q" id="searchInputOverlay" autocomplete="off">
             <button type="submit"><i class="fas fa-search"></i></button>
         </form>
     </div>
@@ -260,122 +335,556 @@
 
 
 <style>
-/* Full screen search overlay */
-.search-overlay {
-    height: 0;
-    width: 100%;
-    position: fixed;
-    z-index: 9999;
-    top: 0;
-    left: 0;
-    /* background yerine blur efekti */
-    background-color: rgba(255,255,255,0.1); /* çok hafif transparan beyaz */
-    backdrop-filter: blur(8px); /* orta seviye blur */
-    overflow-y: hidden;
-    transition: 0.5s;
-}
-
-
-.search-overlay .closebtn {
-    position: absolute;
-    top: 20px;
-    right: 45px;
-    font-size: 60px;
-    color: black;
-    cursor: pointer;
-}
-
-.search-overlay .overlay-content {
+/* ===============================
+   🧍 Çembersiz Minimal User Icon
+   =============================== */
+.user-menu-wrapper {
     position: relative;
-    top: 50%;
-    width: 100%;
-    text-align: center;
-    transform: translateY(-50%);
+    display: inline-block;
 }
 
-.search-overlay input[type=text] {
-    padding: 15px;
-    font-size: 25px;
+.user-icon {
+    background: transparent;
     border: none;
-    width: 60%;
-    max-width: 600px;
-    border-radius: 5px 0 0 5px;
-}
-
-.search-overlay button {
-    padding: 15px;
-    font-size: 25px;
-    border: none;
-    background: #f39c12;
-    color: white;
+    width: auto;
+    height: auto;
     cursor: pointer;
-    border-radius: 0 5px 5px 0;
-}
-
-.search-overlay button:hover {
-    background: #e67e22;
-}
-
-@@media screen and (max-width: 768px) {
-    .search-overlay input[type=text] {
-        width: 80%;
-        font-size: 20px;
-    }
-
-    .search-overlay button {
-        font-size: 20px;
-        padding: 12px;
-    }
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-.searchform {
-    display: flex;
-    align-items: center;
-}
-
-.searchform input {
-    flex: 1;
-    padding: 8px 10px;
-    border: 1px solid #ccc;
-    border-right: none;
-    border-radius: 4px 0 0 4px;
-    outline: none;
-}
-
-.searchform .btn-search {
-    background: #fff; /* arka plan beyaz */
-    border: 1px solid #ccc;
-    border-left: none;
-    border-radius: 0 4px 4px 0;
-    padding: 8px 12px;
-    cursor: pointer;
+    padding: 0;
+    margin: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #333; /* ikonun rengi siyah veya gri */
 }
 
-.searchform .btn-search:hover {
-    background: #f0f0f0; /* hover'da hafif gri arka plan */
-    color: #000; /* ikon rengi netleşsin */
+/* ikonun kendisi — heart, search, cart ile birebir aynı boyut */
+.user-icon i {
+    font-size: 20px; /* diğer ikonlarla eşit */
+    color: #000;
+    transition: .2s ease;
 }
+
+.user-icon:hover i {
+    transform: scale(1.05);
+}
+
+
+    /* ===============================
+       🌟 Premium Minimal Dropdown
+       =============================== */
+
+    .user-dropdown {
+        position: absolute;
+        top: 36px;
+        right: 0;
+        background: #ffffff;
+        border-radius: 10px;
+        min-width: 160px;
+        padding: 6px 0;
+        /* Yumuşak gölge — premium */
+        box-shadow: 0 8px 22px rgba(0,0,0,0.12);
+        border: 1px solid rgba(0,0,0,0.06);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+        transition: all .25s cubic-bezier(.22,.61,.36,1);
+        z-index: 200;
+        overflow: hidden;
+    }
+
+    /* Hover ile açılma */
+    .user-menu-wrapper:hover .user-dropdown {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    /* Menü item görünümü */
+    .user-dropdown a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        font-size: 14px;
+        color: #222;
+        text-decoration: none;
+        transition: background .2s ease, color .2s ease;
+        position: relative;
+    }
+
+        /* Premium hover — Apple tarzı */
+        .user-dropdown a:hover {
+            background: rgba(0,0,0,0.04);
+            color: #000;
+        }
+
+        /* İnce ayırıcı çizgi — ultra soft */
+        .user-dropdown a + a {
+            border-top: 1px solid rgba(0,0,0,0.06);
+        }
+
+        /* Iconlar için daha premium görünüm */
+        .user-dropdown a svg,
+        .user-dropdown a i {
+            opacity: 0.75;
+            transition: opacity .2s ease, transform .2s ease;
+        }
+
+        .user-dropdown a:hover svg,
+        .user-dropdown a:hover i {
+            opacity: 1;
+            transform: translateX(2px);
+        }
+
+        /* Slash sorunu %100 çözüm */
+        .user-dropdown a::after,
+        .user-dropdown a::before {
+            display: none !important;
+            content: none !important;
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /* ===============================
+       🌟 Desktop Dropdown (Left Menu)
+       =============================== */
+
+    .header__menu ul li {
+        position: relative;
+    }
+
+        .header__menu ul li .dropdown {
+            position: absolute;
+            left: 0;
+            top: 100%;
+            min-width: 180px;
+            padding: 10px 0;
+            background: #ffffff;
+            border-radius: 10px;
+            /* Yumuşak premium gölge */
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all .25s cubic-bezier(.22,.61,.36,1);
+            z-index: 999;
+        }
+
+        /* Hover ile açılma */
+        .header__menu ul li:hover .dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        /* Menünün içindeki linkler */
+        .header__menu ul li .dropdown li a {
+            display: block;
+            padding: 10px 15px;
+            font-size: 14px;
+            color: #222;
+            text-decoration: none;
+            transition: background .2s ease, color .2s ease;
+        }
+
+            /* Apple-style hover */
+            .header__menu ul li .dropdown li a:hover {
+                background: rgba(0, 0, 0, 0.05);
+                color: #000;
+            }
+
+        /* İnce ayırıcı çizgi */
+        .header__menu ul li .dropdown li + li a {
+            border-top: 1px solid rgba(0,0,0,0.06);
+        }
+
+        /* Çizgi / Slash bug fix */
+        .header__menu ul li .dropdown a::before,
+        .header__menu ul li .dropdown a::after {
+            display: none !important;
+            content: none !important;
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    .close-cross {
+        width: 28px;
+        height: 28px;
+        position: relative;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        /* X’in çizgileri */
+        .close-cross .cross-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: rgba(40,40,40,0.75); /* soft siyah */
+            border-radius: 100px;
+            transition: 0.25s ease;
+            transform-origin: center;
+        }
+
+            /* Üstten sola yatık çizgi */
+            .close-cross .cross-line:first-child {
+                transform: rotate(45deg) scaleX(0.95);
+            }
+
+            /* Alttan sağa yatık çizgi */
+            .close-cross .cross-line:last-child {
+                transform: rotate(-45deg) scaleX(0.95);
+            }
+
+        /* Hover efekti */
+        .close-cross:hover .cross-line {
+            background: rgba(0,0,0,0.9);
+            transform: scaleX(1) rotate(45deg);
+        }
+
+            .close-cross:hover .cross-line:last-child {
+                transform: scaleX(1) rotate(-45deg);
+            }
+
+
+
+    /* Mobile search */
+    .mobile-search input {
+        padding: 11px 14px;
+        border-radius: 10px;
+        background: #f7f7f7;
+        border: 1px solid #e4e4e4;
+        font-size: 14px;
+        transition: .2s ease;
+    }
+
+    .mobile-search input:focus {
+        background: #fff;
+        border-color: #bfbfbf;
+    }
+
+    .mobile-search .btn-search {
+        border: none;
+        background: transparent;
+        font-size: 18px;
+        padding-left: 10px;
+        color: #444;
+        transition: .2s ease;
+    }
+
+    .mobile-search .btn-search:hover {
+        color: #000;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /* Full screen search overlay */
+    .search-overlay {
+        height: 0;
+        width: 100%;
+        position: fixed;
+        z-index: 9999;
+        top: 0;
+        left: 0;
+        /* background yerine blur efekti */
+        background-color: rgba(255,255,255,0.1); /* çok hafif transparan beyaz */
+        backdrop-filter: blur(8px); /* orta seviye blur */
+        overflow-y: hidden;
+        transition: 0.5s;
+    }
+
+
+        .search-overlay .closebtn {
+            position: absolute;
+            top: 20px;
+            right: 45px;
+            font-size: 60px;
+            color: black;
+            cursor: pointer;
+        }
+
+        .search-overlay .overlay-content {
+            position: relative;
+            top: 50%;
+            width: 100%;
+            text-align: center;
+            transform: translateY(-50%);
+        }
+
+        .search-overlay input[type=text] {
+            padding: 15px;
+            font-size: 25px;
+            border: none;
+            width: 60%;
+            max-width: 600px;
+            border-radius: 5px 0 0 5px;
+        }
+
+        .search-overlay button {
+            padding: 15px;
+            font-size: 25px;
+            border: none;
+            background: gray;
+            color: white;
+            cursor: pointer;
+            border-radius: 0 5px 5px 0;
+        }
+
+            .search-overlay button:hover {
+                background: gray;
+            }
+
+    @@media screen and (max-width: 768px) {
+        .search-overlay input[type=text] {
+            width: 80%;
+            font-size: 20px;
+        }
+
+        .search-overlay button {
+            font-size: 20px;
+            padding: 12px;
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+    .searchform {
+        display: flex;
+        align-items: center;
+    }
+
+        .searchform input {
+            flex: 1;
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-right: none;
+            border-radius: 4px 0 0 4px;
+            outline: none;
+        }
+
+        .searchform .btn-search {
+            background: #fff; /* arka plan beyaz */
+            border: 1px solid #ccc;
+            border-left: none;
+            border-radius: 0 4px 4px 0;
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333; /* ikonun rengi siyah veya gri */
+        }
+
+            .searchform .btn-search:hover {
+                background: #f0f0f0; /* hover'da hafif gri arka plan */
+                color: #000; /* ikon rengi netleşsin */
+            }
+
+    @@media (max-width: 990px) {
+        .desktop-middle-logo {
+            display: none;
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+    /* 🌙 Minimalist & nazik görünüm */
+
+    .mobile-logo-img {
+        max-height: 38px;
+        transition: transform .3s ease;
+    }
+
+        .mobile-logo-img:hover {
+            transform: scale(1.05);
+        }
+
+    /* 🖤 İçi boş zarif ikon efekti (CSS outline efekti) */
+    .mobile-icon i {
+        font-size: 1.5rem;
+        -webkit-text-stroke: 0.9px #111; /* dış hat */
+        color: transparent; /* içi boş */
+        transition: all 0.25s ease;
+    }
+
+    .mobile-icon:hover i {
+        -webkit-text-stroke: 1px #f39c12;
+        transform: scale(1.1);
+    }
+
+    /* 🔸 Küçük badge */
+    .badge {
+        font-size: 0.6rem;
+        line-height: 1;
+        box-shadow: 0 0 0 1px #fff;
+    }
+
+    /* 🍔 Minimal üç çizgili hamburger */
+    .hamburger-btn {
+        width: 30px;
+        height: 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        transition: transform 0.2s ease;
+    }
+
+        .hamburger-btn:hover {
+            transform: scale(1.04);
+        }
+
+    /* 🌟 Premium çizgi */
+    .hamburger-line {
+        width: 100%;
+        height: 2px;
+        background: rgba(40, 40, 40, 0.55); /* Soft premium gri */
+        border-radius: 10px;
+        /* 🎨 Premium kıvrımlı efekt */
+        transform-origin: left;
+        transform: scaleX(0.95) skewX(-4deg);
+        transition: all 0.25s ease;
+    }
+
+        /* 🎨 Orta çizgi biraz daha kısa – daha artistik görünüm */
+        .hamburger-line:nth-child(2) {
+            transform: scaleX(0.75) skewX(-4deg);
+        }
+
+        /* 🎨 Alt çizgi ters yönde kıvrık */
+        .hamburger-line:nth-child(3) {
+            transform: scaleX(0.85) skewX(4deg);
+        }
+
+
+    /* 📱 Responsive ayarlar */
+    @@media (max-width: 990px) {
+
+        body {
+            margin-top: -40px;
+        }
+
+        .header
+        {
+            padding: 20px;
+        }
+
+        .desktop-middle-logo {
+            display: none;
+        }
+
+        .mobile-left-icons a {
+            margin-right: 0.9rem;
+        }
+
+        .mobile-header {
+            padding: 10px 16px;
+        }
+    }
+
+
+    @@media (max-width: 455px) 
+    {
+        .mobile-left-icons{
+            margin-left: 10px;
+        }
+
+        .hamburger-btn{
+            margin-right: 10px;
+        }
+    }
+
+    @@media (max-width: 411px) {
+        .mobile-logo-img {
+            width: 300px; /* mantıklı bir değer */
+            max-width: 100%;
+
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -395,72 +904,129 @@
 
 
 <script>
+    document.addEventListener("DOMContentLoaded", () => {
 
+    const overlay = document.getElementById("searchOverlay");
+    const desktopInput = document.getElementById("searchInputOverlay");
+    const mobileInput = document.getElementById("searchInputMobile");
 
-function openSearchOverlay() {
-    document.getElementById("searchOverlay").style.height = "100%";
-    document.getElementById("searchInput").focus();
-}
+    const words = [
+        "Masa örtüsü...",
+        "Oda kokusu...",
+        "Desenli örtüler...",
+        "Dekoratif mumlar..."
+    ];
 
-function closeSearchOverlay() {
-    document.getElementById("searchOverlay").style.height = "0%";
-}
+    let wordIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
 
+    let startedDesktop = false;
+    let startedMobile = false;
 
+    function typeWriter(inputElement) {
 
+        if (!inputElement) return;
 
+        const currentWord = words[wordIndex];
 
+        if (!deleting) {
+            inputElement.placeholder = currentWord.substring(0, charIndex + 1);
+            charIndex++;
 
-
-
-
-
-
-
-
-
-
-
-    // Simple dropdown functionality - Works 100%
-    function toggleUserDropdown(event) {
-        event.preventDefault();
-        event.stopPropagation();
-        
-        const dropdown = document.getElementById('userDropdownMenu');
-        const icon = event.currentTarget.querySelector('.dropdown-icon');
-        
-        if (dropdown.style.display === 'block') {
-            dropdown.style.display = 'none';
-            icon.style.transform = 'rotate(0deg)';
+            if (charIndex === currentWord.length) {
+                deleting = true;
+                setTimeout(() => typeWriter(inputElement), 1200);
+                return;
+            }
         } else {
-            dropdown.style.display = 'block';
-            icon.style.transform = 'rotate(180deg)';
-        }
-    }
+            inputElement.placeholder = currentWord.substring(0, charIndex - 1);
+            charIndex--;
 
-    // Close dropdown when clicking outside
-    document.addEventListener('click', function(event) {
-        const dropdown = document.getElementById('userDropdownMenu');
-        const button = document.querySelector('.user-dropdown-btn');
-        
-        if (dropdown && !button.contains(event.target)) {
-            dropdown.style.display = 'none';
-            const icon = button.querySelector('.dropdown-icon');
-            if (icon) icon.style.transform = 'rotate(0deg)';
-        }
-    });
-
-    // Close dropdown on escape
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape') {
-            const dropdown = document.getElementById('userDropdownMenu');
-            const button = document.querySelector('.user-dropdown-btn');
-            if (dropdown) {
-                dropdown.style.display = 'none';
-                const icon = button?.querySelector('.dropdown-icon');
-                if (icon) icon.style.transform = 'rotate(0deg)';
+            if (charIndex === 0) {
+                deleting = false;
+                wordIndex = (wordIndex + 1) % words.length;
             }
         }
-    });
-</script>
 
+        setTimeout(() => typeWriter(inputElement), deleting ? 50 : 70);
+    }
+
+    // === Desktop Overlay Açma ===
+    window.openSearchOverlay = function () {
+        overlay.style.height = "100%";
+
+        setTimeout(() => desktopInput?.focus(), 100);
+
+        if (!startedDesktop) {
+            startedDesktop = true;
+            setTimeout(() => typeWriter(desktopInput), 400);
+        }
+    };
+
+    // === Desktop Overlay Kapatma ===
+    window.closeSearchOverlay = function () {
+        overlay.style.height = "0%";
+    };
+
+    // === Mobil arama inputunda typewriter ===
+    if (mobileInput && !startedMobile) {
+        startedMobile = true;
+        setTimeout(() => typeWriter(mobileInput), 500);
+    }
+
+});
+
+
+
+
+
+
+
+
+
+
+
+        // Simple dropdown functionality - Works 100%
+        function toggleUserDropdown(event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const dropdown = document.getElementById('userDropdownMenu');
+            const icon = event.currentTarget.querySelector('.dropdown-icon');
+
+            if (dropdown.style.display === 'block') {
+                dropdown.style.display = 'none';
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                dropdown.style.display = 'block';
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('userDropdownMenu');
+            const button = document.querySelector('.user-dropdown-btn');
+
+            if (dropdown && !button.contains(event.target)) {
+                dropdown.style.display = 'none';
+                const icon = button.querySelector('.dropdown-icon');
+                if (icon) icon.style.transform = 'rotate(0deg)';
+            }
+        });
+
+        // Close dropdown on escape
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const dropdown = document.getElementById('userDropdownMenu');
+                const button = document.querySelector('.user-dropdown-btn');
+                if (dropdown) {
+                    dropdown.style.display = 'none';
+                    const icon = button?.querySelector('.dropdown-icon');
+                    if (icon) icon.style.transform = 'rotate(0deg)';
+                }
+            }
+        });
+
+</script>

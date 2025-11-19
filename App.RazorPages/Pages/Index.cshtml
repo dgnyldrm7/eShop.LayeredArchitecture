@@ -14,6 +14,15 @@
 
 
 
+
+
+
+
+
+
+
+
+
 <div class="hero-slider-container">
     <div class="container my-4">
         <div class="row g-3">
@@ -22,19 +31,19 @@
                 <div class="promo-card d-flex flex-column flex-md-row">
                     <!-- Sol taraf resim -->
                     <div class="promo-img">
-                        <img src="https://www.sephora.com.tr/on/demandware.static/-/Library-Sites-SephoraV2/tr_TR/dwd057b930/home-page/underbanner/TR-UB1-PROMO-MULTI-SEPHORACOLLECTION-YAZASKI-W34-684x456.png" alt="Sephora">
+                        <img src="/siteimage/indirimYılSonu.png" alt="Yıl Sonu İndirim">
                     </div>
 
                     <!-- Sağ taraf yazılar -->
                     <div class="promo-content d-flex flex-column justify-content-center">
-                        <h5 class="fw-bold">YAZ AŞKI</h5>
+                        <h5 class="fw-bold">YIL SONU FIRSATLARI</h5>
                         <p>
-                            Tüm Morlido Collection <br>
-                            Alışverişlerinde Minimum<b>%30 İNDİRİM!</b>
+                            Tüm Morlido ürünlerinde <br>
+                            3000 TL Alışverişlerinde Minimum Sepette<b> %15 İNDİRİM!</b>
                         </p>
-                        <a href="#" class="promo-btn text-center">KEŞFET</a>
+                        <a href="/en-yeniler" class="promo-btn text-center">KEŞFET</a>
                         <small>
-                            * 15 - 24 Ağustos tarihleri arasında 200TL ve üzeri alışverişlerde geçerlidir.
+                            * 2025 son gününe kadar 3000TL ve üzeri alışverişlerde geçerlidir.
                             Ürünler stoklarla sınırlıdır.
                         </small>
                     </div>
@@ -46,20 +55,20 @@
                 <div class="promo-card d-flex flex-column flex-md-row">
                     <!-- Sol taraf resim -->
                     <div class="promo-img">
-                        <img src="https://www.sephora.com.tr/on/demandware.static/-/Library-Sites-SephoraV2/tr_TR/dwa9a0c93e/home-page/underbanner/TR-UB2-BRAND-MUP-NARS-THEMULTIPLE-W34-684x456.jpg" alt="NARS">
+                        <img src="/siteimage/bestMoment.png" alt="MASA ÖRTÜSÜ">
                     </div>
 
                     <!-- Sağ taraf yazılar -->
                     <div class="promo-content d-flex flex-column justify-content-center">
-                        <h5 class="fw-bold">NARS</h5>
+                        <h5 class="fw-bold">DESEN ZERAFETİ</h5>
                         <p>
-                            Monokrom. Minimalist. <br>
-                            Yanaklar, dudaklar ve gözler için.
+                            Monokrom. Minimalist. Sade. Etkileyici. <br>
+                            Buluşmalar, geziler ve gözler için.
                         </p>
-                        <a href="#" class="promo-btn text-center">KEŞFET</a>
+                        <a href="/masa-ortusu" class="promo-btn text-center">KEŞFET</a>
                         <small>
-                            * 15 - 24 Ağustos tarihleri arasında 200TL ve üzeri alışverişlerde geçerlidir.
-                            Ürünler stoklarla sınırlıdır.
+                            <br />
+                           * Ürünler stoklarla sınırlıdır.
                         </small>
                     </div>
                 </div>
@@ -72,6 +81,45 @@
 
 
     @await Component.InvokeAsync("AllProductsForSite")
+
+
+
+    <!-- KATEGORİ ALANI - 2 Lİ GÖRSEL -->
+    <section class="bannerBlockSection">
+        <div class="ticiContainer hazirBlokContent">
+            <ul class="bannerBlock">
+                <!--  Örtü -->
+                <li>
+                    <img src="/siteimage/solAna.png"
+                         alt="Masa Örtüsü" />
+                    <div class="bannerDetail">
+                        <span>DESENLİ ÖRTÜ</span>
+                        <a href="/masa-ortusu">ŞİMDİ KEŞFET</a>
+                    </div>
+                </li>
+
+                <!-- Mum-->
+                <li>
+                    <img src="/siteimage/sagAna.png"
+                         alt="Dekoratif Mum" />
+                    <div class="bannerDetail">
+                        <span>DEKORATİF MUM</span>
+                        <a href="/dekoratif-mum">ŞİMDİ KEŞFET</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -94,7 +142,7 @@
 
                     <!-- Sol Görsel -->
                     <div class="col-md-6 p-0 d-flex align-items-stretch">
-                        <img src="https://images.unsplash.com/photo-1503341455253-b2e723bb3dbb?auto=format&fit=crop&w=900&q=80"
+                        <img src="/siteimage/welcome.png"
                              alt="Morlido temsil görseli"
                              class="w-100 h-100 object-fit-cover rounded-start">
                     </div>
@@ -116,19 +164,20 @@
                         <ul class="list-unstyled small mb-4">
                             <li class="mb-2"><i class="fa-solid fa-gift me-2 text-warning"></i> Üye ol, ilk alışverişine özel <strong>%10 indirim</strong></li>
                             <li class="mb-2"><i class="fa-solid fa-tags me-2 text-warning"></i> Özel kampanyalar ve öncelikli erişim</li>
-                            <li class="mb-2"><i class="fa-solid fa-truck me-2 text-warning"></i> <strong>1000 TL</strong> üzeri ücretsiz kargo</li>
-                            <li><i class="fa-solid fa-coins me-2 text-warning"></i> Her siparişte <strong>%2 MorPuan</strong> kazan</li>
+                            <li class="mb-2"><i class="fa-solid fa-truck me-2 text-warning"></i> <strong>1900 TL</strong> üzeri ücretsiz kargo</li>
                         </ul>
 
                         <div class="d-grid">
-                            <button class="btn fw-bold text-white py-2 rounded-3" style="background-color:#ff4d00;">
-                                Hemen Üye Ol
-                            </button>
+                                <button class="btn fw-bold text-white py-2 rounded-3" style="background-color:#ff4d00;">
+                                <a style="text-decoration: none;" href="/user/register">
+                                    Hemen Üye Ol
+                                </a>
+                                </button>
                         </div>
 
                         <p class="small text-muted mt-3 mb-0 text-center">
                             Zaten hesabın var mı?
-                            <a href="/login" class="text-dark fw-semibold text-decoration-none">Giriş yap</a>
+                            <a href="/User/Login" class="text-dark fw-semibold text-decoration-none">Giriş yap</a>
                         </p>
                     </div>
                 </div>
@@ -200,6 +249,144 @@
                 display: none; /* Mobilde sadece içerik */
             }
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+        /* 🌿 GENEL YAPI */
+        * {
+            box-sizing: border-box;
+            outline: 0;
+        }
+
+        .bannerBlockSection {
+            margin: 0;
+            padding: 40px 0;
+            background-color: #fff;
+        }
+
+        .hazirBlokContent {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 🔲 UL LİSTESİ */
+        .bannerBlock {
+            list-style: none;
+            display: flex;
+            gap: 40px;
+            padding: 0;
+            margin: 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .bannerBlock li {
+            position: relative;
+            flex: 1 1 calc(50% - 40px);
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .bannerBlock li img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .bannerBlock li:hover img {
+            transform: scale(1.05);
+        }
+
+        /* 🎯 DETAY YAZILAR */
+        .bannerDetail {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            bottom: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: end;
+            flex-direction: column;
+            gap: 40px;
+            transition: all 0.3s ease;
+        }
+
+        .bannerDetail span {
+            font-size: 1.5rem;
+            color: #fff;
+            font-weight: 600;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            margin-top: 20px;
+        }
+
+        .bannerDetail a {
+            padding: 15px 30px;
+            transition: 0.3s;
+            color: #000;
+            background: #fff;
+            font-size: 14px;
+            letter-spacing: 1.4px;
+            border: 1px solid #fff;
+            text-decoration: none;
+        }
+
+        .bannerDetail a:hover {
+            background: transparent;
+            color: #fff;
+            background-color: black;
+        }
+
+        /* 📱 TABLET */
+        @@media (min-width: 768px) and (max-width: 2500px) {
+            .bannerDetail {
+                bottom: 20px;
+                gap: 10px;
+            }
+
+            .bannerDetail a {
+                padding: 8px 16px;
+            }
+        }
+
+        /* 📱 MOBİL */
+        @@media (max-width: 767px) {
+            .bannerBlock {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .bannerBlock li {
+                flex: 1 1 100%;
+            }
+
+            .bannerDetail {
+                bottom: 10px;
+                gap: 8px;
+            }
+
+            .bannerDetail span {
+                font-size: 1.2rem;
+            }
+
+            .bannerDetail a {
+                padding: 6px 14px;
+                font-size: 13px;
+            }
+        }
     </style>
 
 
@@ -241,52 +428,78 @@
 
 
 
-    <!-- Services Section Begin -->
-    <section class="services-section">
-        <div class="container-custom">
-            <div class="row g-4 text-center">
-                <div class="col-lg-3 col-md-6 col-sm-6">
-                    <div class="service-card h-100">
-                        <div class="icon-wrapper">
-                            <span class="service-icon icon-truck"></span>
-                        </div>
-                        <h3 class="service-title">Ücretsiz Kargo</h3>
-                        <p class="service-description">99₺ üzeri siparişlerde ücretsiz teslimat</p>
-                    </div>
-                </div>
 
-                <div class="col-lg-3 col-md-6 col-sm-6">
-                    <div class="service-card h-100">
-                        <div class="icon-wrapper">
-                            <span class="service-icon icon-shield"></span>
-                        </div>
-                        <h3 class="service-title">İade Garantisi</h3>
-                        <p class="service-description">30 gün içinde koşulsuz iade hakkı</p>
-                    </div>
-                </div>
 
-                <div class="col-lg-3 col-md-6 col-sm-6">
-                    <div class="service-card h-100">
-                        <div class="icon-wrapper">
-                            <span class="service-icon icon-chat"></span>
-                        </div>
-                        <h3 class="service-title">Canlı Destek</h3>
-                        <p class="service-description">7/24 profesyonel müşteri hizmetleri</p>
-                    </div>
-                </div>
 
-                <div class="col-lg-3 col-md-6 col-sm-6">
-                    <div class="service-card h-100">
-                        <div class="icon-wrapper">
-                            <span class="service-icon icon-lock"></span>
-                        </div>
-                        <h3 class="service-title">Güvenli Ödeme</h3>
-                        <p class="service-description">SSL sertifikalı güvenli ödeme sistemi</p>
-                    </div>
-                </div>
-            </div>
+    <section id="resimblok_24" class="guven-seridi">
+        <div class="container">
+            <a href="#!" title="Güven Şeridi">
+                <img src="https://static.ticimax.cloud/cdn-cgi/image/width=720,quality=99/45364/uploads/sayfatasarim/sayfa28/guven-seridi-a704.jpg"
+                     alt="Güven Şeridi" class="guven-seridi-img">
+            </a>
         </div>
     </section>
+
+
+
+    <style>
+        /* 🔹 Genel hizalama ve görünüm */
+        .guven-seridi {
+            width: 100%;
+            display: flex;
+            justify-content: center; /* yatay ortalama */
+            align-items: center; /* dikey ortalama */
+            background-color: #fff; /* isteğe bağlı */
+            padding: 20px 0;
+        }
+
+            /* 🔹 Görselin responsive davranışı */
+            .guven-seridi img.guven-seridi-img {
+                width: 720px; /* varsayılan genişlik */
+                height: auto; /* oranı koru */
+                max-width: 100%; /* ekrana sığmazsa küçült */
+                display: block;
+                margin: 0 auto; /* ortala */
+                border-radius: 4px; /* isteğe bağlı: yumuşak köşe */
+            }
+
+        /* 🔹 Mobil uyum (tam genişlikte gözüksün) */
+        @@media (max-width: 768px) {
+            .guven-seridi {
+                padding: 10px 0;
+            }
+
+                .guven-seridi img.guven-seridi-img {
+                    width: 100%;
+                }
+        }
+
+    </style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 </div>
@@ -582,6 +795,8 @@
 @section Scripts {
     <!-- Include Product Cards JavaScript -->
     <script src="~/js/product-cards.js"></script>
+
+
 }
 
 
