@@ -17,7 +17,18 @@
         public decimal DiscountPrice { get; set; }
         public decimal TotalPrice => UnitPrice * Quantity;
 
-        // Opsiyonel seçilen beden vs.
+
         public string? AttributeOptionValue { get; set; }
+
+        // Opsiyonel seçilen beden vs.
+        public List<AttributeSummaryDto> Attributes { get; set; } = new();
+
+    }
+
+
+    public class AttributeSummaryDto
+    {
+        public string AttributeName { get; set; } = string.Empty;
+        public string OptionValue { get; set; } = string.Empty;
     }
 }

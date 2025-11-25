@@ -1,40 +1,112 @@
 ﻿@page "/basarili-odeme"
 @model App.RazorPages.Pages.OrderSuccessModel
 
-
 @{
-    ViewData["Title"] = "Sipariş Başarılı";
+    ViewData["Title"] = "Sipariş Sonrası Bilgilendirme";
 }
 
 
-@if(Model.IsSuccess)
-{
-    <section class="container d-flex justify-content-center align-items-center vh-100 bg-light">
-        <div class="card p-5 shadow" style="max-width: 500px; width: 100%; border-radius: 12px;">
-            <div class="text-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" fill="none" stroke="green" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="mb-4" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="M9 12l2 2 4-4" />
+<script src="https://cdn.tailwindcss.com"></script>
+
+<div id="orderAfter" class="min-h-screen bg-gray-50 flex items-start justify-center px-4 pt-20">
+    <div id="successBox" class="w-full max-w-lg bg-white shadow-xl rounded-3xl p-10 text-center opacity-0 translate-y-3 transition-all duration-700">
+
+        <!-- Animation -->
+        <div class="flex justify-center mb-6">
+            <div class="w-24 h-24 rounded-full bg-green-100 flex items-center justify-center animate-bounce">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-14 h-14 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
-                <h2 class="mb-3 text-success">Siparişiniz Başarıyla Oluşturuldu!</h2>
-                <p class="mb-4 text-muted">
-                    Siparişiniz alınmıştır ve en kısa sürede kargoya verilecektir.
-                    Bizi tercih ettiğiniz için teşekkür ederiz.
-                </p>
-                <a href="/" class="btn btn-primary px-4">Ana Sayfaya Dön</a>
-                <a href="/User/Account#orders" class="btn btn-outline-secondary ms-2 px-4">Siparişlerim</a>
             </div>
         </div>
-    </section>
-}
+
+        <!-- Title -->
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">
+            Siparişiniz Başarıyla Oluşturuldu 🎉
+        </h1>
+
+        <p class="text-gray-600 text-sm leading-relaxed mb-6">
+            Ödemeniz başarıyla alındı! Siparişiniz hemen hazırlanmaya başlanacak ve tüm aşamalar hakkında sizi bilgilendireceğiz.
+            <br /><br />
+            Eğer üyeliksiz sipariş verdiyseniz, e-posta adresinize gönderilen bildirimlerden kargonuzun güncel takip numarasını, sipariş takip bölümünden sorgulayabilirsiniz.
+            <br /><br />
+            Daha fazla destek için WhatsApp üzerinden bizimle dilediğiniz zaman iletişime geçebilirsiniz.
+        </p>
+
+
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-col gap-3">
+
+
+            <a href="/"
+               class="w-full bg-gray-100 text-gray-900 py-3 rounded-xl font-semibold text-sm hover:bg-gray-200 transition">
+                Alışverişe Devam Et
+            </a>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    (async () => {
+        const box = document.getElementById("successBox");
+        box.classList.remove("opacity-0", "translate-y-3");
+
+        // Payment data (LS)
+        const paymentDataJson = localStorage.getItem("morlido_payment_request");
+
+        if (!paymentDataJson) {
+            document.querySelector("h1").textContent = "Sipariş Bilgisi Bulunamadı";
+            return;
+        }
+
+        const paymentData = JSON.parse(paymentDataJson);
+
+        // Checkout call → backend siparişi oluşturur
+        const checkoutRes = await fetch("/api/generalpayment/checkout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(paymentData)
+        });
+
+        const checkout = await checkoutRes.json();
+
+
+            if (!checkout.isSuccess) {
+        document.querySelector("h1").textContent =
+            "Henüz Tamamlanmış Bir Sipariş Bulunamadı 😕";
+
+        document.getElementById("successMessage").innerHTML =
+            "Bu sayfa yalnızca başarılı ödeme işlemlerinden sonra görüntülenebilir.<br>" +
+            "Sipariş oluşturmadıysanız ana sayfaya dönebilir veya tekrar deneme yapabilirsiniz.";
+
+        return;
+    }
+
+
+
+        // Sipariş tamamlandı → localStorage temizle
+        localStorage.removeItem("morlido_payment_request");
+
+    })();
+</script>
+
+
+
 
 
 <style>
-    @@media (min-width: 990px) {
-    .container
-    {
-        margin-top: -90px;
-    }
+    /* lg: min-width 824px */
+    @@media (min-width: 124px) {
 
+        body{
+            margin-top: -50px !important;
+        }
+
+        .footer
+        {
+            margin-top: -50px !important;
+        }
     }
 </style>

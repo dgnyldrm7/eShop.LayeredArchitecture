@@ -9,7 +9,6 @@
 
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 
-
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="/siteimage/morlido-favicon.png" />
 
@@ -81,7 +80,19 @@
 
 
 
+
     <style>
+       
+
+
+
+
+
+
+
+
+
+
         #textTrack {
             display: inline-flex;
             align-items: center;
@@ -833,19 +844,22 @@
 
 
     <!-- 🍪 Cookie Policy Footer Banner -->
-    <div id="cookieBanner" class="cookie-banner-footer fixed-bottom w-100 py-3 px-4 d-flex flex-column flex-md-row align-items-center justify-content-between shadow-lg" style="display:none;">
+    <div id="cookieBanner" class="cookie-banner-footer fixed-bottom w-100 py-3 px-4 d-flex flex-column flex-md-row align-items-center justify-content-between shadow-lg">
         <div class="text-section mb-3 mb-md-0 text-center text-md-start">
             <h6 class="fw-bold mb-1 text-white">Çerez Kullanımı</h6>
             <p class="small text-white-50 mb-5">
                 Morlido.com, hizmetlerimizi güvenli ve etkin bir şekilde sunabilmek, kullanıcı deneyimini geliştirmek ve kişiselleştirilmiş içerik sağlamak amacıyla çerezler (cookies) kullanmaktadır. Çerezler, sadece gerekli bilgileri toplamakta ve üçüncü taraflarla paylaşılmamaktadır. Siteyi kullanmaya devam ederek çerez kullanımını kabul etmiş olursunuz.
             </p>
         </div>
-        <div class="button-section text-center text-md-end">
+        <div id="cookie-button-section" class="button-section text-center text-md-end">
             <button id="acceptCookiesBtn" class="btn btn-warning fw-semibold px-4 shadow-sm">
                 Tamam
             </button>
         </div>
     </div>
+
+
+
 
     <script>
         document.getElementById('closeSubscribePopup').addEventListener('click', () => {
@@ -861,21 +875,38 @@
             const banner = document.getElementById('cookieBanner');
             const acceptBtn = document.getElementById('acceptCookiesBtn');
 
-            // Çerez kontrolü
-            if (!document.cookie.split('; ').find(row => row.startsWith('cookiesAccepted='))) {
-                banner.style.display = 'flex';
-                setTimeout(() => banner.classList.add('show'), 50);
+            function getCookie(name) {
+                return document.cookie
+                    .split(";")
+                    .map(x => x.trim())
+                    .find(x => x.startsWith(name + "="));
             }
 
-            acceptBtn.addEventListener('click', function () {
+            // Cookie varsa → asla görünmesin
+            if (getCookie("cookiesAccepted")) {
+                return;
+            }
+
+            // Cookie yoksa → banner'ı aç
+            requestAnimationFrame(() => {
+                banner.classList.add("show");
+            });
+
+            acceptBtn.addEventListener("click", function () {
                 const d = new Date();
                 d.setFullYear(d.getFullYear() + 1);
-                document.cookie = "cookiesAccepted=true; expires=" + d.toUTCString() + "; path=/; SameSite=Lax";
 
-                banner.classList.remove('show');
-                setTimeout(() => banner.style.display = 'none', 300);
+                document.cookie =
+                    "cookiesAccepted=true; expires=" + d.toUTCString() + "; path=/; SameSite=Lax";
+
+                banner.classList.remove("show");
             });
         });
+
+
+
+
+
     </script>
 
     <style>
@@ -906,6 +937,27 @@
                 color: #222;
                 transform: scale(1.05);
             }
+
+
+        #cookieBanner {
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(100%);
+            transition: opacity .4s ease, transform .4s ease;
+        }
+
+        #cookieBanner.show {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #cookie-button-section
+        {
+            visibility: visible;
+            opacity: 0;
+        }
+
     </style>
 
 
@@ -962,11 +1014,11 @@
 
                 const data = await response.json();
 
-                // TÜM sayfada mobil + desktop tüm favori sayacı elementlerini bulur
+                // Favori
                 document.querySelectorAll('.js-favorite-count')
                     .forEach(el => el.textContent = data.favoriteCount);
 
-                // TÜM sayfada mobil + desktop tüm sepet sayacı elementlerini bulur
+                // Sepet
                 document.querySelectorAll('.js-cart-count')
                     .forEach(el => el.textContent = data.cartItemCount);
 
@@ -976,6 +1028,13 @@
                 console.error("Navbar sayıları güncellenirken hata:", error);
             }
         }
+
+        // Sayfa her yüklendiğinde çalışsın
+        document.addEventListener("DOMContentLoaded", updateNavbarCounts);
+
+
+
+             
     </script>
 
 
@@ -1002,6 +1061,8 @@
         scrollBtn.addEventListener("click", () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
+
+
 
 
 

@@ -181,10 +181,7 @@
                                 </g>
                             </svg>
 
-                                @if (User.Identity.IsAuthenticated)
-                                {
-                                    <div class="tip js-cart-count">@Model.BasketItemCount</div>
-                                }
+                                <div class="tip js-cart-count">@Model.BasketItemCount</div>
                             </a>
                         </li>
 

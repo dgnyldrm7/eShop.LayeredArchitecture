@@ -1,0 +1,57 @@
+﻿@page "/testpayment"
+@model App.RazorPages.Pages.TestpaymentModel
+
+@{
+    ViewData["Title"] = "Test Payment";
+}
+
+<h2>Test Ödeme Ekranı</h2>
+
+<button id="startPaymentBtn" class="btn btn-primary">Ödemeyi Başlat</button>
+
+<div id="paymentArea" style="margin-top:20px;"></div>
+
+<script>
+    document.getElementById("startPaymentBtn").addEventListener("click", async function () {
+
+        const response = await fetch("/api/payment/paytr/create-payment", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                email: "test@morlido.com",
+                userName: "Test Kullanıcı",
+                userAddress: "İstanbul Test Mahallesi No: 12",  // ← eklenmeli
+                userPhone: "05551234567",                     // ← eklenmeli
+                amount: 10.00,
+                basket: [
+                    ["Test Ürünü", "10.00", 1]
+                ],
+                noInstallment: 1,
+                maxInstallment: 0,
+                currency: "TL"
+            })
+
+
+        });
+
+        const result = await response.json();
+
+        console.log(result);
+
+        // PAYTR "status" değerini "success" şeklinde döndürür
+        if (result.status !== "success") {
+            alert("Ödeme başlatılamadı: " + result.reason);
+            return;
+        }
+
+        // TOKEN’den iframe oluştur
+        document.getElementById("paymentArea").innerHTML = `
+            <iframe
+                src="https://www.paytr.com/odeme/guvenli/${result.token}"
+                frameborder="0"
+                scrolling="no"
+                style="width: 100%; height: 700px;">
+            </iframe>
+        `;
+    });
+</script>

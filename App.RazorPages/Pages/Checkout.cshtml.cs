@@ -234,9 +234,9 @@ namespace App.RazorPages.Pages
 
                     if (result.Status == "success")
                     {
-
+                        /*
                             await _generalPayment
-                                .PaymentTransactionAsync(ShippingInfo, TotalPrice);
+                                .PaymentTransactionAsync(ShippingInfo, TotalPrice);*/
 
                         //Kuponu burada tüketelim..
                         if (!string.IsNullOrEmpty(CouponCode))

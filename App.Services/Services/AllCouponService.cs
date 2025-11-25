@@ -70,6 +70,7 @@ namespace App.Services.Services
             return ServiceResult.SuccessResult("Kupon başarıyla oluşturuldu!", newCoupon);
         }
 
+        //Login yapmış kullanıcıya kupon atama işlemi
         public async Task<ServiceResult> CreateCuponForUser(CreateCouponForUserDto createCouponForUserDto)
         {
             if (createCouponForUserDto == null)
@@ -335,6 +336,84 @@ namespace App.Services.Services
 
             return ServiceResult.SuccessResult("Kupon başarıyla kullanıldı.", coupon);
         }
+
+
+        //Kupon var mı yok mu kontrol etme işlemi
+        public async Task<ServiceResult> CheckCouponExists(string couponName)
+        {
+            if (string.IsNullOrWhiteSpace(couponName))
+                return ServiceResult.FailResult("Kupon adı boş olamaz.");
+
+            var coupon = await (await genericRepository.GetQueryable())
+                .FirstOrDefaultAsync(c => c.Code == couponName);
+
+            if (coupon == null)
+                return ServiceResult.FailResult("Kupon bulunamadı!");
+
+            return ServiceResult.SuccessResult("Kupon bulundu.", coupon);
+        }
+
+
+        // Hem login olmuş kullanıcılar hem de misafir kullanıcılar için kupon tüketme işlemi
+        public async Task<ServiceResult> ConsumeCouponAsync(string couponName, string? userId, string? sessionId)
+        {
+            if (string.IsNullOrWhiteSpace(couponName))
+                return ServiceResult.FailResult("Kupon adı boş olamaz.");
+
+            // Kuponu bul
+            var coupon = await (await genericRepository.GetQueryable())
+                .FirstOrDefaultAsync(c => c.Code == couponName);
+
+            if (coupon == null)
+                return ServiceResult.FailResult("Kupon bulunamadı!");
+
+            if (!coupon.IsActive)
+                return ServiceResult.FailResult("Kupon aktif değil!");
+
+            if (coupon.EndDate < DateTime.UtcNow)
+                return ServiceResult.FailResult("Kupon süresi dolmuş!");
+
+            if (coupon.UsedCount >= coupon.UsageLimit)
+                return ServiceResult.FailResult("Kupon kullanım limiti dolmuş!");
+
+            // 🔥 1) LOGIN USER İSE
+            if (!string.IsNullOrEmpty(userId))
+            {
+                var userCouponEntity = await (await userCoupon.GetOrderQueryAsync())
+                    .FirstOrDefaultAsync(uc => uc.CouponId == coupon.Id && uc.UserId == userId && !uc.IsUsed);
+
+                if (userCouponEntity != null)
+                {
+                    userCouponEntity.IsUsed = true;
+                    userCouponEntity.UsedDate = DateTime.UtcNow.AddHours(3);
+                }
+
+                coupon.UsedCount++;
+                genericRepository.Update(coupon);
+
+                await unitOfWork.SaveChangesAsync();
+
+                return ServiceResult.SuccessResult("Kupon kullanıcı için başarıyla tüketildi.", coupon);
+            }
+
+
+            // 🔥 2) MİSAFİR KULLANICI İSE (SESSION ID)
+            if (!string.IsNullOrEmpty(sessionId))
+            {
+                // Her session için kupon 1 kez kullanılabilir (basit yöntem)
+
+                // Session bazlı kupon tüketimi sadece UsedCount artırır
+                coupon.UsedCount++;
+                genericRepository.Update(coupon);
+
+                await unitOfWork.SaveChangesAsync();
+
+                return ServiceResult.SuccessResult("Kupon misafir kullanıcı için başarıyla tüketildi.", coupon);
+            }
+
+            return ServiceResult.FailResult("UserId veya sessionId bulunamadı!");
+        }
+
 
 
 

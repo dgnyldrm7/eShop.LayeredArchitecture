@@ -1,6 +1,10 @@
-﻿using App.Core.Entities.UserManagment;
+﻿using App.Core.DTOs.User;
+using App.Core.Entities.Attributes;
+using App.Core.Entities.PromotionManagment;
+using App.Core.Entities.UserManagment;
 using App.Core.Interfaces;
 using App.Core.Interfaces.Services.Attributes;
+using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Infrastructure.User;
@@ -17,6 +21,8 @@ namespace App.Services.Services.User
         private readonly IUnitOfWork _unitOfWork;
         private readonly UserService userService;
         private readonly IProductPriceService productPriceService;
+        private readonly IAllCouponService allCouponService;
+        private readonly IProductAttributeOption productAttributeOption;
 
         public CartService(
             IGenericRepository<Cart> cartRepository,
@@ -24,7 +30,9 @@ namespace App.Services.Services.User
             IUnitOfWork unitOfWork,
             UserService userService,
             IGenericRepository<Core.Entities.ProductManagment.Product> productRepository,
-            IProductPriceService productPriceService)
+            IProductPriceService productPriceService,
+            IAllCouponService allCouponService,
+            IProductAttributeOption productAttributeOption)
         {
             _cartRepository = cartRepository;
             _logger = logger;
@@ -32,6 +40,8 @@ namespace App.Services.Services.User
             this.userService = userService;
             _productRepository = productRepository;
             this.productPriceService = productPriceService;
+            this.allCouponService = allCouponService;
+            this.productAttributeOption = productAttributeOption;
         }
 
         //Kullanıcının kartını getirir.
@@ -170,7 +180,6 @@ namespace App.Services.Services.User
         }
 
 
-
         public async Task UpdateCartAsync(Cart cart)
         {
             _cartRepository.Update(cart);
@@ -178,24 +187,47 @@ namespace App.Services.Services.User
         }
 
         //Müşterinin sepetini/cart'ını komple siler. CartItemler de direkt silinir!
-        public async Task DeleteCartAsync(string userId)
+        // Müşterinin sepetini tamamen siler (Login + Guest)
+        // CartItem'ler de otomatik ya da manuel silinir
+        public async Task DeleteCartAsync(string? userId, string? sessionId)
         {
             var cartQuery = await GetQueryableCartsAsync();
-            var cart = await cartQuery
-                .FirstOrDefaultAsync(c => c.UserId == userId);
 
-            if (cart != null)
+            Cart? cart = null;
+
+            // 1) LOGIN KULLANICI → UserId'den bul
+            if (!string.IsNullOrEmpty(userId))
             {
-                _cartRepository.Delete(cart.Id); // sadece cart entity'si siliniyor
-                await _unitOfWork.SaveChangesAsync();
+                cart = await cartQuery
+                    .Include(c => c.CartItems)
+                    .FirstOrDefaultAsync(c => c.UserId == userId);
             }
+            // 2) GUEST KULLANICI → SessionId'den bul
+            else if (!string.IsNullOrEmpty(sessionId))
+            {
+                cart = await cartQuery
+                    .Include(c => c.CartItems)
+                    .FirstOrDefaultAsync(c => c.CartSessionId == sessionId);
+            }
+
+            // 3) Sepet bulunamadı
+            if (cart == null)
+                return;
+
+            // 5) Cart sil
+            _cartRepository.Delete(cart.Id);
+
+            // 6) Save
+            await _unitOfWork.SaveChangesAsync();
         }
+
 
 
         public Task<IQueryable<Cart>> GetQueryableCartsAsync()
         {
             return _cartRepository.GetQueryable();
         }
+
 
         //İlgili kullanıcının ıd'sine göre cartını getirir!
         public async Task<Cart?> GetCartByUserIdAsync(string userId)
@@ -206,5 +238,278 @@ namespace App.Services.Services.User
 
             return usersCart;
         }
+
+        public async Task AddGuestCartAsync(string sessionId, int productId, int? optionId, decimal? price, int quantity)
+        {
+            var cart = await (await _cartRepository.GetQueryable())
+                .Include(x => x.CartItems)
+                .FirstOrDefaultAsync(x => x.CartSessionId == sessionId);
+
+            if (cart == null)
+            {
+                cart = new Cart
+                {
+                    CartSessionId = sessionId,
+                    CreatedAt = DateTime.UtcNow,
+                    CartItems = new List<CartItem>(),
+                    AppUser = null
+                };
+
+                _cartRepository.Add(cart);
+                await _unitOfWork.SaveChangesAsync();
+            }
+
+            var existingItem = cart.CartItems
+                .FirstOrDefault(x => x.ProductId == productId &&
+                                     x.ProductAttributeOptionId == optionId);
+
+            decimal unitPrice = price ?? 0;
+
+            if (existingItem == null)
+            {
+                cart.CartItems.Add(new CartItem
+                {
+                    ProductId = productId,
+                    ProductAttributeOptionId = optionId,
+                    Quantity = quantity,
+                    UnitPrice = unitPrice,
+                    TotalPrice = unitPrice * quantity
+                });
+            }
+            else
+            {
+                existingItem.Quantity += quantity;
+                existingItem.TotalPrice = existingItem.Quantity * existingItem.UnitPrice;
+            }
+
+            _cartRepository.Update(cart);
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+        public async Task MergeGuestCartAsync(string userId, string sessionId)
+        {
+            // Guest cart bul
+            var guestCart = await (await _cartRepository.GetQueryable())
+                .Include(c => c.CartItems)
+                .FirstOrDefaultAsync(c => c.CartSessionId == sessionId);
+
+            if (guestCart == null)
+                return;
+
+            // Kullanıcının cartı var mı?
+            var userCart = await(await _cartRepository.GetQueryable())
+                .Include(c => c.CartItems)
+                .FirstOrDefaultAsync(c => c.UserId == userId);
+
+            // Eğer user cart yoksa guest cart'ı user cart yap
+            if (userCart == null)
+            {
+                guestCart.UserId = userId;
+                guestCart.CartSessionId = null;
+                await _unitOfWork.SaveChangesAsync();
+                return;
+            }
+
+            // Eğer user cart VARSA → ürünleri merge et
+            foreach (var item in guestCart.CartItems)
+            {
+                var existing = userCart.CartItems
+                    .FirstOrDefault(x =>
+                        x.ProductId == item.ProductId &&
+                        x.ProductAttributeOptionId == item.ProductAttributeOptionId
+                    );
+
+                if (existing == null)
+                {
+                    userCart.CartItems.Add(new CartItem
+                    {
+                        ProductId = item.ProductId,
+                        ProductAttributeOptionId = item.ProductAttributeOptionId,
+                        Quantity = item.Quantity,
+                        UnitPrice = item.UnitPrice,
+                        TotalPrice = item.TotalPrice
+                    });
+                }
+                else
+                {
+                    existing.Quantity += item.Quantity;
+                    existing.TotalPrice = existing.UnitPrice * existing.Quantity;
+                }
+            }
+
+            // Guest cart silinir
+            _cartRepository.Delete(guestCart.Id);
+
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+        public async Task<Cart?> GetCurrentCartAsync(string? userId, string? sessionId)
+        {
+            var query = await _cartRepository.GetQueryable();
+
+            Cart? cart = null;
+
+            // 1) LOGIN ise önce userId’e bak
+            if (!string.IsNullOrEmpty(userId))
+            {
+                cart = await query
+                    .Include(c => c.CartItems)!
+                        .ThenInclude(ci => ci.Product)
+                            .ThenInclude(p => p.Category)
+                    .FirstOrDefaultAsync(c => c.UserId == userId);
+
+                if (cart != null)
+                    return cart;
+
+                // Kullanıcının sepeti yok → guest sepeti varsa merge et
+                if (!string.IsNullOrEmpty(sessionId))
+                {
+                    await MergeGuestCartAsync(userId, sessionId);
+
+                    // Merge sonrası tekrar çek
+                    cart = await query
+                        .Include(c => c.CartItems)!
+                            .ThenInclude(ci => ci.Product)
+                                .ThenInclude(p => p.Category)
+                        .FirstOrDefaultAsync(c => c.UserId == userId);
+
+                    return cart;
+                }
+
+                return null;
+            }
+
+            // 2) LOGIN değil → SessionId ile bak
+            if (!string.IsNullOrEmpty(sessionId))
+            {
+                cart = await query
+                    .Include(c => c.CartItems)!
+                        .ThenInclude(ci => ci.Product)
+                            .ThenInclude(p => p.Category)
+                    .FirstOrDefaultAsync(c => c.CartSessionId == sessionId);
+
+                return cart; // varsa döner, yoksa null döner
+            }
+
+            // Ne user ne session → sepet yok
+            return null;
+        }
+
+
+
+
+
+
+        public async Task<CartSummaryDto> GetCartSummaryAsync(string? sessionId, string? couponCode)
+        {
+            var user = await userService.GetCurrentUserAsync();
+
+            var cart = await GetCurrentCartAsync(user?.Id, sessionId);
+
+            var result = new CartSummaryDto();
+
+            if (cart == null || cart.CartItems == null || !cart.CartItems.Any())
+                return result;
+
+            var items = new List<CartItemSummaryDto>();
+
+            foreach (var ci in cart.CartItems)
+            {
+                decimal unitPrice;
+
+                // ========== 🔥 Fiyat Hesaplama (Attribute varsa) ==========
+                if (ci.ProductAttributeOptionId.HasValue)
+                {
+                    var attrPrice = await productPriceService.GetPriceAsync(
+                        ci.ProductId,
+                        ci.ProductAttributeOptionId.Value
+                    );
+
+                    unitPrice = attrPrice ?? ci.Product!.DiscountPrice;
+                }
+                else
+                {
+                    unitPrice = ci.Product!.DiscountPrice;
+                }
+
+                // ========== 🔥 Attribute Value Doğru Çekme ==========
+
+                string attributeValue = null;
+
+                if (ci.ProductAttributeOptionId.HasValue)
+                {
+                    var optionQuery = await productAttributeOption.GetAttributeOptionQueryableAsync();
+                    var optionEntity = await optionQuery
+                        .FirstOrDefaultAsync(o => o.Id == ci.ProductAttributeOptionId.Value);
+
+                    attributeValue = optionEntity?.Value;
+                }
+
+
+
+                // ========== ÜRÜN SATIRINI DOLDUR ==========
+
+                items.Add(new CartItemSummaryDto
+                {
+                    CartItemId = ci.Id,
+                    ProductId = ci.ProductId,
+                    Name = ci.Product.Name,
+                    FirstPhotoUrl = ci.Product.FirstPhotoUrl,
+                    CategoryName = ci.Product.Category?.Name ?? "",
+                    AttributeOptionValue = attributeValue,
+                    UnitPrice = unitPrice,
+                    Quantity = ci.Quantity,
+                });
+
+            }
+
+            result.Items = items;
+
+            // Ara toplam
+            result.Subtotal = items.Sum(x => x.LineTotal);
+
+            // Kargo
+            result.CargoFee = result.Subtotal >= 500 ? 0 : 85;
+
+            // Kupon
+            result.CouponCode = couponCode;
+
+            if (!string.IsNullOrEmpty(couponCode))
+            {
+                var couponCheck = await allCouponService.CheckCouponForCustomer(
+                    couponCode,
+                    user?.Id ?? ""
+                );
+
+                if (couponCheck.isSuccess && couponCheck.Data is Coupon coupon)
+                {
+                    result.HasCoupon = true;
+
+                    if (coupon.DiscountAmount < 1)
+                        result.DiscountAmount = result.Subtotal * coupon.DiscountAmount;
+                    else
+                        result.DiscountAmount = coupon.DiscountAmount;
+
+                    if (result.DiscountAmount > result.Subtotal)
+                        result.DiscountAmount = result.Subtotal;
+                }
+            }
+
+            // Toplam hesaplamaları; Eğer siparişe kupon kullanılınca 0 ->0 olursa, tutarı 2 tl yap!
+            var total = (result.Subtotal - result.DiscountAmount) + result.CargoFee;
+
+            if(total >= 1)
+            {
+                result.Total = total;
+            }
+            else
+            {
+                result.Total = 1;
+            }
+
+            return result;
+        }
+
+
     }
 }

@@ -12,12 +12,21 @@ namespace App.Persistance.Configurations.OrderConfiguration
 
             builder.ToTable("Orders");
 
+            builder.Property(x => x.SessionId)
+               .HasMaxLength(100)
+               .IsUnicode(false)
+               .IsRequired(false);
+
+            builder.Property(x => x.InvoiceType)
+                .IsRequired();
+
             builder.Property(o => o.TotalAmount)
                 .HasColumnType("decimal(18,2)");
 
             builder.HasOne(o => o.AppUser)
                    .WithMany(u => u.Orders)
                    .HasForeignKey(o => o.UserId)
+                   .IsRequired(false)
                    .OnDelete(DeleteBehavior.Cascade);         
 
             builder.HasOne(o => o.Payment)

@@ -1,4 +1,4 @@
-using App.Core.Entities.UserManagment;
+ï»¿using App.Core.Entities.UserManagment;
 using App.Core.Interfaces;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
@@ -37,52 +37,79 @@ namespace App.Services.Services.User
             _productRepository = productRepository;
             _userService = userService;
         }
-
         public async Task<IEnumerable<CartItem>> GetAllCartItemsAsync()
         {
-            var userId = _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            // Login user
+            var user = await _userService.GetCurrentUserAsync();
 
-            if (string.IsNullOrEmpty(userId))
-            {
-                _logger.LogWarning("User ID is null or empty. Cannot retrieve cart items.");
-                return Enumerable.Empty<CartItem>();
-            }
+            // Guest user (SessionId)
+            var sessionId = _httpContextAccessor.HttpContext?.Request.Cookies["Morlido_Cart_SessionID"];
 
-            // Sepet öðelerini alýrken, kullanýcýnýn sepetini filtrele
+            // Query
             var cartQuery = await _cartService.GetQueryableCartsAsync();
 
-            var cart = await cartQuery
-                .FirstOrDefaultAsync(c => c.UserId == userId);
+            Cart? cart = null;
 
-            if (cart == null)
+            if (user != null)
             {
-                _logger.LogWarning("Cart for user ID {UserId} not found.", userId);
-                return Enumerable.Empty<CartItem>();
+                cart = await cartQuery
+                    .Include(c => c.CartItems!)
+                        .ThenInclude(ci => ci.Product)
+                            .ThenInclude(p => p!.Category)
+
+                    // âœ” ÃœrÃ¼ne baÄŸlÄ± tÃ¼m attribute deÄŸerlerini Ã§ek
+                    .Include(c => c.CartItems!)
+                        .ThenInclude(ci => ci.Product)
+                            .ThenInclude(p => p!.AttributeValues!)
+                                .ThenInclude(av => av.ProductAttribute)
+
+                    .Include(c => c.CartItems!)
+                        .ThenInclude(ci => ci.Product)
+                            .ThenInclude(p => p!.AttributeValues!)
+                                .ThenInclude(av => av.ProductAttributeOption)
+
+                    .FirstOrDefaultAsync(c => c.UserId == user.Id);
+            }
+            else if (!string.IsNullOrEmpty(sessionId))
+            {
+                cart = await cartQuery
+                    .Include(c => c.CartItems!)
+                        .ThenInclude(ci => ci.Product)
+                            .ThenInclude(p => p!.Category)
+
+                    // âœ” Guest iÃ§in de attributeâ€™larÄ± Ã§ek
+                    .Include(c => c.CartItems!)
+                        .ThenInclude(ci => ci.Product)
+                            .ThenInclude(p => p!.AttributeValues!)
+                                .ThenInclude(av => av.ProductAttribute)
+
+                    .Include(c => c.CartItems!)
+                        .ThenInclude(ci => ci.Product)
+                            .ThenInclude(p => p!.AttributeValues!)
+                                .ThenInclude(av => av.ProductAttributeOption)
+
+                    .FirstOrDefaultAsync(c => c.CartSessionId == sessionId);
             }
 
-            // Sepet öðelerini kullanýcýnýn sepetine göre filtrele
-            var cartItemsQuery = await _cartItemRepository.GetQueryable();
+            if (cart == null || cart.CartItems == null)
+                return Enumerable.Empty<CartItem>();
 
-            var cartItems = await cartItemsQuery
-                .Where(ci => ci.CartId == cart.Id)
-                .Include(ci => ci.Product)
-                .ToListAsync();
-
-            return cartItems;
+            return cart.CartItems;
         }
+
 
         public async Task<CartItem?> GetCartItemByIdAsync(int id)
         {
             var query = await _cartItemRepository.GetQueryable();
 
-            
+
             return await query
                 .Include(c => c.Product)
                 .FirstOrDefaultAsync(c => c.Id == id);
         }
 
 
-        //Sepete (CartItem) ürün ekleme iþlemi
+        //Sepete (CartItem) Ã¼rÃ¼n ekleme iÅŸlemi
         public async Task AddCartItemAsync(CartItem cartItem)
         {
             //Sonradan doldurulacak!
@@ -97,7 +124,7 @@ namespace App.Services.Services.User
             await _unitOfWork.SaveChangesAsync();
         }
 
-        //Sepetten ürün silme iþlemi
+        //Sepetten Ã¼rÃ¼n silme iÅŸlemi
         public async Task DeleteCartItemAsync(int id)
         {
             var query = await _cartItemRepository.GetQueryable();
@@ -107,6 +134,7 @@ namespace App.Services.Services.User
             if (cartItem != null)
             {
                 _cartItemRepository.Delete(id);
+
                 await _unitOfWork.SaveChangesAsync();
             }
             else
@@ -121,14 +149,12 @@ namespace App.Services.Services.User
         }
 
 
-
-
-        //Sepetinde kaç tane ürün var bunu hesaplar!
+        //Sepetinde kaÃ§ tane Ã¼rÃ¼n var bunu hesaplar!
         public async Task<int> GetCartItemCountAsync()
         {
             var user = await _userService.GetCurrentUserAsync();
 
-            if(user == null)
+            if (user == null)
             {
                 throw new ArgumentNullException(nameof(user));
             }
@@ -142,5 +168,19 @@ namespace App.Services.Services.User
 
             return cartItemCount;
         }
+
+
+        //SessionId ile Sepetindeki Ã¼rÃ¼n sayÄ±sÄ±nÄ± hesaplar!
+        public async Task<int> GetCartItemCountBySessionIdAsync(string sessionId)
+        {
+            var cartQueryable = await _cartService.GetQueryableCartsAsync();
+            var cartItemCount = await cartQueryable
+                .Where(x => x.CartSessionId == sessionId)
+                .SelectMany(x => x.CartItems!)
+                .SumAsync(ci => ci.Quantity);
+            return cartItemCount;
+        }
+
+
     }
 }

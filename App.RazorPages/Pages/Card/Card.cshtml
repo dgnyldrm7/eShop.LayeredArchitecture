@@ -1,0 +1,1524 @@
+﻿@page "/sepet"
+@model App.RazorPages.Pages.CardModel
+
+@{
+    ViewData["Title"] = "Sepet";
+    bool isSepetPage = string.IsNullOrEmpty(Request.Query["step"]);
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+
+<input type="hidden" id="hiddenCouponCode" value="@Model.AppliedCouponCode" />
+
+
+
+<!-- GLOBAL ADD TO CART TOAST -->
+<div id="addToCartToast" class="toast align-items-center text-white bg-success border-0 position-fixed"
+     style="bottom: 20px; right: 20px; z-index: 9999;" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+        <div class="toast-body">
+            Ürün sepete eklendi!
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+</div>
+
+
+@if (Model.ItemCount == 0)
+{
+    <!-- Sepetiniz boş ekranı -->
+    <div class="w-full min-h-[340px] bg-white flex items-center justify-center px-4 py-20">
+        <div class="w-full max-w-md flex flex-col items-center text-center">
+
+            <!-- SVG ICON -->
+            <div class="mb-6 text-[#0A1A3A]">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 64 64"
+                     class="w-20 h-20 mx-auto opacity-90"
+                     fill="currentColor">
+                    <path d="M20 60C22.2091 60 24 58.2091 24 56C24 53.7909 22.2091 52 20 52C17.7909 52 16 53.7909 16 56C16 58.2091 17.7909 60 20 60Z" />
+                    <path d="M48 60C50.2091 60 52 58.2091 52 56C52 53.7909 50.2091 52 48 52C45.7909 52 44 53.7909 44 56C44 58.2091 45.7909 60 48 60Z" />
+                    <path d="M56 13.9999H11.64L10 5.59992C9.9065 5.14137 9.65515 4.73012 9.28972 4.43777C8.92428 4.14542 8.46789 3.99048 8 3.99992H0V7.99992H6.36L14 46.3999C14.0935 46.8585 14.3448 47.2697 14.7103 47.5621C15.0757 47.8544 15.5321 48.0094 16 47.9999H52V43.9999H17.64L16 35.9999H52C52.4623 36.0112 52.9143 35.8619 53.2789 35.5775C53.6436 35.2931 53.8984 34.8911 54 34.4399L58 16.4399C58.067 16.1432 58.0655 15.835 57.9954 15.539C57.9254 15.2429 57.7888 14.9667 57.5959 14.7315C57.4031 14.4962 57.1591 14.308 56.8825 14.1812C56.606 14.0545 56.3041 13.9924 56 13.9999ZM50.4 31.9999H15.24L12.44 17.9999H53.5L50.4 31.9999Z" />
+                </svg>
+            </div>
+
+            <!-- Title -->
+            <h2 class="text-2xl md:text-3xl font-semibold text-[#0A1A3A] tracking-wide">
+                Sepetin Boş
+            </h2>
+
+            <!-- Button -->
+            <a href="/"
+               class="mt-8 w-full max-w-lg inline-flex items-center justify-center
+                      px-8 py-3.5 rounded-xl bg-[#0A1A3A] text-white text-sm font-medium
+                      hover:bg-[#07122A] transition">
+                Alışverişe Başla
+            </a>
+        </div>
+    </div>
+
+
+    <!-- ================================ -->
+    <!-- KASA ÖNÜ FIRSATLAR - RESPONSIVE SLIDER -->
+    <!-- ================================ -->
+    <section class="w-full bg-[#f5f7fb] py-10">
+        <div class="max-w-6xl mx-auto px-4">
+
+            <!-- HEADER -->
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-[22px] font-semibold text-slate-900">
+                    Kasa Önü Fırsatlar
+                </h2>
+
+                <!-- Navigation -->
+                <div class="flex items-center gap-2">
+                    <button id="prevBtn"
+                            class="w-9 h-9 flex items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm hover:bg-slate-50 transition">
+                        <span class="inline-block rotate-180 text-slate-600 text-lg">&rsaquo;</span>
+                    </button>
+
+                    <button id="nextBtn"
+                            class="w-9 h-9 flex items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm hover:bg-slate-50 transition">
+                        <span class="inline-block text-slate-600 text-lg">&rsaquo;</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SLIDER -->
+            <div class="relative">
+                <div id="kasaSlider"
+                     class="flex gap-4 overflow-x-auto scroll-smooth pb-2 scrollbar-hide
+                                scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
+
+                    @foreach (var p in Model.SuggProductDto)
+                    {
+                        <article class="min-w-[210px] max-w-[210px] bg-white rounded-2xl shadow-sm border border-slate-200
+                           flex flex-col px-4 pt-4 pb-4 cursor-pointer
+                           transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-slate-400"
+                                 onclick="window.location.href='@p.Slug'">
+
+                            <!-- IMAGE -->
+                            <div class="w-full aspect-[3/4] bg-slate-100 rounded-2xl mb-3 overflow-hidden">
+                                <img src="@p.FirstPhotoUrl"
+                                     alt="@p.Name"
+                                     class="w-full h-full object-cover" />
+                            </div>
+
+                            <!-- NAME -->
+                            <h3 class="text-[13px] text-slate-900 line-clamp-2 mb-3">
+                                @p.Name
+                            </h3>
+
+                            <!-- PRICE -->
+                            <p class="text-[13px] font-semibold text-slate-900 mb-3">
+                                @p.Price.ToString("N2") TL
+                            </p>
+
+                            <!-- BUTTON -->
+                            <button onclick="event.stopPropagation(); addToCart(this, '@p.ProductId', '@p.CategoryId')"
+                                    class="mt-auto w-full text-[13px] font-medium text-slate-900 border border-slate-300 rounded-full py-2 hover:bg-slate-50 transition">
+                                Sepete Ekle
+                            </button>
+
+                        </article>
+
+                    }
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+}
+
+
+
+@if (Model.Step == "payment" && Model.ItemCount > 0 || ViewData["CheckoutId"] != null && Model.ItemCount > 0)
+{
+    <div class="w-full min-h-screen bg-gray-50 py-10 px-4 flex justify-center" id="mainCheckoutWrapper">
+        <div class="w-full max-w-6xl flex flex-col lg:flex-row gap-8">            
+            
+            <!-- LEFT SIDE – USER & ADDRESS -->
+            <div class="w-full lg:w-[60%] space-y-6" id="leftColumn">
+
+                <a href="/sepet"
+                   class="flex items-center gap-1 text-slate-700 text-sm font-medium hover:text-slate-900 transition">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                         stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+
+                    <span>Sepetim</span>
+                </a>
+
+
+
+
+                @if (Model.IsUserLoggedIn)
+                {
+
+                    @if (!Model.SavedAddresses.Any())
+                    {
+                        <div class="bg-white border border-gray-200 rounded-2xl p-8 text-center shadow-sm">
+
+                            <!-- ICON -->
+                            <div class="flex justify-center mb-4">
+                                <div class="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                         class="w-8 h-8 text-blue-600"
+                                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                              d="M12 11c1.657 0 3-1.343 3-3S13.657 5 12 5s-3 1.343-3 3 1.343 3 3 3z" />
+
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                              d="M19.5 9c0 7.5-7.5 12-7.5 12S4.5 16.5 4.5 9a7.5 7.5 0 1115 0z" />
+                                    </svg>
+                                </div>
+                            </div>
+
+
+                            <!-- TITLE -->
+                            <h2 class="text-lg font-semibold text-slate-800 mb-2">
+                                Kayıtlı Adres Bulunamadı
+                            </h2>
+
+                            <!-- MESSAGE -->
+                            <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+                                Ödeme adımlarını daha hızlı tamamlamak için hesabınıza adres ekleyebilirsiniz.
+                            </p>
+
+                            <!-- CTA BUTTON -->
+                            <a href="/User/Account#addresses"
+                               class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl
+                              bg-black text-white text-sm font-semibold hover:bg-slate-900 transition">
+
+                                <span>Yeni Adres Ekle</span>
+
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                                     stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M9 5l7 7-7 7" />
+                                </svg>
+                            </a>
+                        </div>
+                    }
+
+                    else
+                    {
+                        <div id="addressSelectCard" class="bg-white shadow-sm border border-gray-200 rounded-2xl p-6 space-y-6">
+
+                            <!-- HEADER -->
+                            <div class="flex justify-between items-center">
+                                <h2 class="text-lg font-semibold text-slate-800">
+                                    Kayıtlı Adreslerim
+                                </h2>
+
+                                <a href="/User/Account#addresses"
+                                   class="text-sm text-blue-600 font-medium hover:underline">
+                                    + Yeni Adres Ekle
+                                </a>
+
+                            </div>
+
+                            <!-- ADRES LİSTESİ -->
+                            <div class="space-y-4">
+
+                                @foreach (var a in Model.SavedAddresses)
+                                {
+                                    <label class="group block border border-gray-200 rounded-2xl p-5 cursor-pointer transition
+                                                           hover:border-blue-500 hover:bg-blue-50/40
+                                                           relative address-item">
+
+                                        <div class="flex items-start gap-4">
+
+                                            <!-- RADIO -->
+                                            <input type="radio"
+                                                   name="selectedAddress"
+                                                   value="@a.Id"
+                                                   class="mt-1 w-4 h-4 accent-blue-600 address-radio" />
+
+                                            <!-- CONTENT -->
+                                            <div class="flex-1">
+
+                                                <!-- TITLE + DEFAULT BADGE -->
+                                                <div class="flex items-center gap-2 mb-1">
+                                                    <p class="text-sm font-semibold text-slate-800">
+                                                        @a.Title
+                                                    </p>
+
+                                                    @if (a.IsDefault)
+                                                    {
+                                                        <span class="px-2 py-0.5 rounded-lg bg-blue-600 text-white text-[10px] font-semibold">
+                                                            Varsayılan
+                                                        </span>
+                                                    }
+                                                </div>
+
+                                                <!-- FULL ADDRESS -->
+                                                <p class="text-sm text-slate-700 leading-relaxed">
+                                                    <span class="font-medium">@a.ReceiverName</span> <br />
+                                                    @a.Street <br />
+                                                    @a.District / @a.City <br />
+                                                    @if (!string.IsNullOrEmpty(a.ZipCode))
+                                                    {
+                                                        <span class="text-xs text-slate-500">PK: @a.ZipCode</span>
+                                                    }
+                                                    <br />
+                                                    Telefon: @a.PhoneNumber
+                                                </p>
+                                            </div>
+
+                                            <a href="/User/Account#addresses"
+                                               class="text-xs text-blue-600 py-1 px-2 rounded-lg border border-blue-200
+                                                hover:bg-blue-50 transition">
+                                                Düzenle
+                                            </a>
+
+                                        </div>
+
+                                        <!-- SELECTED BORDER EFFECT -->
+                                        <div class="absolute inset-0 border-2 border-blue-600 rounded-2xl pointer-events-none hidden selected-outline"></div>
+
+                                    </label>
+                                }
+                            </div>
+
+                            <!-- INFO TEXT -->
+                            <p class="text-sm text-slate-600 leading-relaxed mb-2">
+                                Eğer teslimat adresi, kayıtlı adresiniz ile aynı olacaksa bu kısmı seçmeniz ve aşağıdaki butona basmanız yeterlidir.
+                            </p>
+
+                            <!-- DEVAM BUTONU -->
+                            <button type="button"
+                                    onclick="selectAddressAndContinue()"
+                                    class="mt-2 w-full h-12 rounded-xl bg-black text-white font-semibold text-sm
+                           hover:bg-gray-900 transition flex items-center justify-center gap-2">
+
+                                <span>Seçili Adrese Teslim Et ve Devam Et</span>
+
+                                <span id="addressSelectLoader"
+                                      class="hidden animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span>
+                            </button>
+
+
+
+
+                        </div>
+                    }
+                }
+
+
+                <!-- ========================================================= -->
+                <!-- 1) ADRES FORMU (başta görünür, Devam Et ile kaybolur) -->
+                <!-- USER-RELATED INFO (EĞER GİRİŞ YAPMIŞSA) -->
+                @if (Model.IsUserLoggedIn)
+                {
+                    <div class="bg-gray-50 border border-gray-200 px-4 py-3 rounded-lg">
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Kayıtlı adreslerinizden birini seçmediyseniz veya ürünün farklı bir adrese gönderilmesini istiyorsanız,
+                            aşağıdaki teslimat adresi alanını doldurabilirsiniz.
+                        </p>
+                    </div>
+                }
+
+                <!-- ========================================================= -->
+                <!-- ADRES FORMU (FORM TAG EKLENDİ) -->
+                <!-- ========================================================= -->
+                <form id="addressForm">
+                    <div id="addressFormCard"
+                         class="bg-white shadow-sm border border-gray-200 rounded-2xl p-6">
+
+                        <h2 class="text-lg font-semibold mb-6">Teslimat Adresi</h2>
+
+                        <!-- INFO BANNER (GENEL BİLGİ) -->
+                        <div class="mb-4 bg-blue-50 border border-blue-200 text-blue-700 text-xs px-4 py-3 rounded-lg leading-relaxed">
+                            Siparişinizin zamanında ve doğru adrese ulaşabilmesi için lütfen teslimat bilgilerinizi eksiksiz ve doğru şekilde doldurun.
+                        </div>
+
+
+
+                        <!-- Email -->
+                        <div class="flex flex-col mb-4">
+                            <label class="text-sm text-gray-600 mb-1">E-posta*</label>
+                            <input id="email"
+                                   type="email"
+                                   required
+                                   data-val="false"
+                                   data-rule-required="true"
+                                   data-rule-email="true"
+                                   class="h-11 rounded-xl border border-gray-300 px-3 text-sm"
+                                   placeholder="ornek@mail.com" />
+                        </div>
+
+                        <!-- Telefon -->
+                        <div class="flex flex-col mb-4">
+                            <label class="text-sm text-gray-600 mb-1">Telefon*</label>
+
+                            <div class="flex gap-2">
+
+                                <!-- TÜRKİYE BAYRAĞI + +90 -->
+                                <div class="flex items-center gap-2 px-3 h-11 rounded-xl border border-gray-300 text-sm bg-gray-50">
+
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                         width="22" height="22"
+                                         viewBox="0 0 900 600">
+                                        <path d="M0 0h900v600H0z" fill="#e30a17" />
+                                        <path d="m417.504 300 135.68-44.078-83.86 115.41V228.668l83.86 115.41Zm9.25 80.21c-35.7 56.415-104.387 82.446-168.508 63.86C194.125 425.488 150 366.762 150 300s44.125-125.488 108.246-144.07c64.121-18.586 132.809 7.445 168.508 63.86-33.223-36.97-85.797-49.63-132.203-31.84C248.14 205.737 217.5 250.296 217.5 300s30.64 94.262 77.05 112.05c46.407 17.79 98.981 5.13 132.204-31.84"
+                                              fill="#fff" />
+                                    </svg>
+
+                                    <span class="text-sm font-medium text-gray-700">+90</span>
+                                </div>
+
+                                <!-- INPUT -->
+                                <input id="phone"
+                                       type="text"
+                                       data-rule-required="true"
+                                       data-rule-phoneTR="true"
+                                       class="h-11 flex-1 rounded-xl border border-gray-300 px-3 text-sm"
+                                       placeholder="5XX XXX XX XX" />
+                            </div>
+                        </div>
+
+                        <!-- Fullname -->
+                        <div class="flex flex-col mb-4">
+                            <label class="text-sm text-gray-600 mb-1">Ad Soyad*</label>
+                            <input id="fullname"
+                                   data-rule-required="true"
+                                   class="h-11 rounded-xl border border-gray-300 px-3 text-sm"
+                                   placeholder="Adınız Soyadınız" />
+                        </div>
+
+                        <!-- Title -->
+                        <div class="flex flex-col mb-4">
+                            <label class="text-sm text-gray-600 mb-1">Adres Başlığı*</label>
+                            <input id="title"
+                                   data-rule-required="true"
+                                   class="h-11 rounded-xl border border-gray-300 px-3 text-sm"
+                                   placeholder="Ev, Ofis vb." />
+                        </div>
+
+                        <!-- City / District / Neighborhood -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                            <input id="city"
+                                   data-rule-required="true"
+                                   class="h-11 rounded-xl border border-gray-300 px-3 text-sm"
+                                   placeholder="İl*" />
+
+                            <input id="district"
+                                   data-rule-required="true"
+                                   class="h-11 rounded-xl border border-gray-300 px-3 text-sm"
+                                   placeholder="İlçe*" />
+
+                            <input id="neighborhood"
+                                   data-rule-required="true"
+                                   class="h-11 rounded-xl border border-gray-300 px-3 text-sm"
+                                   placeholder="Mahalle*" />
+                        </div>
+
+                        <!-- Address -->
+                        <div class="flex flex-col mb-4">
+                            <label class="text-sm text-gray-600 mb-1">Açık Adres*</label>
+                            <textarea id="address"
+                                  data-rule-required="true"
+                                  class="rounded-xl border border-gray-300 px-3 py-2 text-sm resize-none"
+                                  rows="3"></textarea>
+                        </div>
+
+                        <!-- Zip -->
+                        <div class="flex flex-col mb-4">
+                            <label class="text-sm text-gray-600 mb-1">Posta Kodu*</label>
+                            <input id="zipcode"
+                                   data-rule-required="true"
+                                   class="h-11 rounded-xl border border-gray-300 px-3 text-sm"
+                                   placeholder="Örn: 34000" />
+
+                            <span class="text-xs text-slate-500 mt-1">
+                                Posta kodu yaşadığınız mahallenin resmi kodudur.
+                                Bilmiyorsanız Google'a
+                                <span class="font-medium text-slate-700">"Oturduğunuz ilçe Adı posta kodu"</span>
+                                şeklinde yazarak kolayca öğrenebilirsiniz.
+                            </span>
+                        </div>
+
+
+                        <!-- Invoice Type -->
+                        <div class="flex flex-col mb-4">
+                            <label class="text-sm text-gray-600 mb-2">Fatura Tipi</label>
+
+                            <div class="flex gap-4 items-center">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio"
+                                           name="invoiceType"
+                                           value="bireysel"
+                                           checked
+                                           class="w-4 h-4 accent-black" />
+                                    <span class="text-sm text-gray-700">Bireysel</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        @if (!Model.IsUserLoggedIn)
+                        {
+                            <div class="flex flex-col mb-4">
+                                <label class="text-sm text-gray-600 mb-1">TC Kimlik No*</label>
+                                <input id="tc"
+                                       maxlength="11"
+                                       placeholder="11 haneli kimlik"
+                                       data-rule-required="true"
+                                       data-rule-tcKimlik="true"
+                                       class="h-11 rounded-xl border border-gray-300 px-3 text-sm" />
+                            </div>
+                        }
+
+                        <!-- KVKK -->
+                        <div class="flex items-start gap-3 mt-4">
+                            <input type="checkbox"
+                                   id="kvkkAccept"
+                                   data-rule-required="true"
+                                   class="mt-1 w-4 h-4 accent-black" />
+
+
+                            <label for="kvkkAccept" class="text-sm text-gray-700 leading-relaxed">
+                                Kişisel verilerimin işlenmesini ve
+                                <a href="/gizlilik-sozlesmesi"
+                                   target="_blank"
+                                   class="underline text-blue-600 hover:text-blue-800">
+                                    Gizlilik Sözleşmesini
+                                </a>
+                                okuduğumu ve kabul ettiğimi beyan ediyorum.
+                            </label>
+                        </div>
+
+
+                        <!-- BUTTON -->
+                        <button type="button"
+                                id="submitButton"
+                                disabled
+                                onclick="submitAddressForm()"
+                                class="mt-6 w-full h-12 rounded-xl bg-black text-white/50 font-semibold text-sm cursor-not-allowed bg-gray-700">
+                            Devam Et
+                        </button>
+
+
+                    </div>
+
+                </form>
+
+
+
+
+                <!-- 2) ADRES KARTI + KARGO + ÖDEME (TAM AKIŞ) -->
+                <!-- ========================================================= -->
+
+                <div id="addressSummaryCard" class="hidden bg-white shadow-sm border border-gray-200 rounded-2xl p-6 space-y-6">
+
+                    <h2 class="text-lg font-semibold text-slate-800">Teslimat Adresi</h2>
+
+                    <hr class="border-gray-200">
+
+                    <!-- ADDRESS BLOCK -->
+                    <div class="border border-gray-200 rounded-2xl p-4 space-y-3 bg-gray-50/50">
+
+                        <p class="text-xs text-slate-500 font-medium" id="summaryTitle">Ev</p>
+
+                        <div class="flex items-start gap-3">
+
+                            <input type="radio" checked class="mt-1 w-4 h-4 accent-blue-600">
+
+                            <div class="flex-1 text-sm leading-relaxed text-slate-800" id="summaryText"></div>
+
+                            <button type="button" onclick="editAddress()" class="flex items-center gap-1 text-xs bg-red-50 text-red-600 px-3 py-1 rounded-xl border border-red-100 hover:bg-red-100 transition">
+                                Düzenle
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- SHIPPING OPTIONS -->
+                    <h3 class="text-lg font-semibold text-slate-800">Kargo Seçenekleri</h3>
+
+                    <div class="space-y-3">
+
+                        <label class="flex items-center justify-between border border-gray-200 rounded-xl px-4 py-3 hover:bg-gray-50 cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <input type="radio" name="shipping" checked class="w-4 h-4 accent-blue-600 shipping-radio">
+                                <span class="text-sm text-slate-700">Hepsijet (Standart)</span>
+                            </div>
+
+                            @if (Model.CurrentSubtotal < 500)
+                            {
+                                <span class="px-3 py-1 rounded-xl text-xs bg-blue-50 text-blue-600 border border-blue-100">@Model.CargoFee TL</span>
+                            }
+                            else
+                            {
+                                <span class="px-3 py-1 rounded-xl text-xs bg-green-50 text-green-600 border border-green-100">Ücretsiz</span>
+                            }
+
+                        </label>
+
+                        <label class="flex items-center justify-between border border-gray-200 rounded-xl px-4 py-3 hover:bg-gray-50 cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <input type="radio" name="shipping" class="w-4 h-4 accent-blue-600 shipping-radio">
+                                <span class="text-sm text-slate-700">Sürat Kargo (Standart)</span>
+                            </div>
+                            @if (Model.CurrentSubtotal < 500)
+                            {
+                                <span class="px-3 py-1 rounded-xl text-xs bg-blue-50 text-blue-600 border border-blue-100">@Model.CargoFee TL</span>
+                            }
+                            else
+                            {
+                                <span class="px-3 py-1 rounded-xl text-xs bg-green-50 text-green-600 border border-green-100">Ücretsiz</span>
+                            }
+                        </label>
+
+                    </div>
+
+
+                    <!-- Ödemeye Git Butonu -->
+                    <button id="goToPaymentBtn"
+                            type="button"
+                            onclick="redirectToPayment()"
+                            class="w-full bg-black hover:bg-slate-900 text-white py-3 rounded-xl text-sm font-medium mt-6 block text-center flex items-center justify-center gap-2">
+                        <span id="goToPaymentText">Ödemeye Git</span>
+                        <span id="goToPaymentLoader" class="hidden animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span>
+                    </button>
+
+
+
+
+
+
+
+                </div>
+
+
+
+
+            </div>
+
+
+            <!-- RIGHT SIDE – CART -->
+            <div class="w-full lg:w-[40%] space-y-6 top-16 sticky h-fit" id="rightColumn">
+
+                <!-- Products Card -->
+                <div id="rightProductsArea" class="bg-white shadow-sm border border-gray-200 rounded-2xl p-6">
+
+                    <!-- Header -->
+                    <h3 class="text-[17px] font-medium tracking-tight text-slate-800 mb-3" id="rightTitle">
+                        Sepet Özeti
+                    </h3>
+
+
+                    <!-- Collapsible Container -->
+                    <div id="cartContent"
+                         class="overflow-hidden transition-all duration-300 mt-4 space-y-5">
+
+
+                         @foreach(var product in Model.Items)
+                        {
+                            <!-- PRODUCT -->
+                            <div class="flex items-center gap-4 pb-4 border-b border-gray-200/70 hover:scale-[1.01] transition">
+                                <img src="@product.FirstPhotoUrl"
+                                     class="w-20 h-24 rounded-xl border object-cover shadow-sm" />
+
+                                <div class="flex flex-col text-sm">
+                                    <p class="font-medium text-gray-800">@product.Name</p>
+                                    <p class="text-xs text-gray-500 mt-1">@product.CategoryName • Ölçü: STD • Adet: @product.Quantity</p>
+                                    @if (!string.IsNullOrEmpty(product.AttributeOptionValue))
+                                    {
+                                        <p class="text-xs text-gray-500 mt-1">Ölçü: @product.AttributeOptionValue • Adet: @product.Quantity</p>
+                                    }
+
+                                    <p class="text-green-600 font-semibold text-base mt-2">@product.UnitPrice.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</p>
+
+                                </div>
+                            </div>
+                        }
+
+
+                    </div>
+
+                </div>
+
+                <!-- PayTr Iframe -->
+                <div id="paytrIframeWrapper" class="bg-white shadow-sm border border-gray-200 rounded-2xl">
+                    <div id="paytrIframeArea" class="w-full"></div>
+                </div>
+
+
+
+
+                <!-- Summary -->
+                <div id="rightPaymentArea" class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 space-y-6">
+
+                    <!-- Başlık -->
+                    <h3 class="text-[17px] font-medium tracking-tight text-slate-800 mb-3" id="rightTitle">
+                        Sipariş Özeti
+                    </h3>
+
+                    <!-- Normal özet -->
+                    <div id="rightCartSummary" class="space-y-3 text-sm">
+
+                        <!-- Ara Toplam -->
+                        <div class="flex justify-between">
+                            <span>Ara Toplam</span>
+                            <span class="font-medium text-slate-700">@Model.CurrentSubtotal.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
+                        </div>
+
+
+                        @if (Model.HasCoupon)
+                        {
+                            <div class="flex justify-between py-2 text-rose-600">
+                                <span class="text-sm font-medium">
+                                    Kupon İndirim <span class="font-semibold">(@Model.AppliedCouponCode)</span>
+                                </span>
+                                <span class="text-sm font-semibold">
+                                    -@Model.DiscountAmount.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL
+                                </span>
+                            </div>
+                        }
+
+
+                        <!-- Kargo -->
+                        <div class="flex justify-between items-center py-3 border-b border-slate-100">
+                            <div class="flex flex-col">
+                                <span class="text-sm text-slate-600">Kargo</span>
+                                <span class="text-[11px] text-slate-400">500 TL üzeri ücretsiz</span>
+                            </div>
+
+                            @if (Model.CurrentSubtotal < 500)
+                            {
+                                <span class="text-slate-900 font-medium text-sm">85,00 TL</span>
+                            }
+                            else
+                            {
+                                <span class="inline-flex items-center gap-1 text-emerald-600 font-semibold text-sm">
+                                    Ücretsiz
+                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                </span>
+                            }
+                        </div>
+
+
+                        <!-- Toplam -->
+                        <div class="flex justify-between text-base font-semibold">
+                            <span>Toplam</span>
+                            <span>@Model.CurrentTotal.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+
+
+
+
+
+
+
+@if (isSepetPage && Model.ItemCount > 0)
+{
+    <!-- /sepet sayfası -->
+    <div class="max-w-6xl mx-auto px-4 py-10">
+
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <a href="/"
+               class="flex items-center gap-1 text-slate-700 text-sm font-medium hover:text-slate-900 transition">
+
+                <!-- Left Arrow Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     fill="none" viewBox="0 0 24 24"
+                     stroke-width="2" stroke="currentColor"
+                     class="w-4 h-4">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M15 19l-7-7 7-7" />
+                </svg>
+
+                <span>Alışverişe Devam Et</span>
+            </a>
+
+            <button onclick="openClearCartModal()"
+                    class="text-red-500 font-medium flex items-center gap-1 hover:underline">
+                Sepeti Temizle
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                     viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4H9v3M4 7h16" />
+                </svg>
+            </button>
+        </div>
+
+
+        <!-- CLEAR CART MODAL -->
+        <div id="clearCartModal"
+             class="hidden fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm">
+
+            <div id="clearCartModalContent"
+                 class="bg-white w-full max-w-sm mx-auto rounded-2xl shadow-xl p-6
+                    scale-95 opacity-0 transform transition-all duration-200">
+
+                <h3 class="text-lg font-semibold text-slate-800">
+                    Sepeti Temizlemek İstiyor musunuz?
+                </h3>
+
+                <p class="text-slate-500 text-sm mt-2">
+                    Sepetinizdeki tüm ürünler silinecek. Bu işlem geri alınamaz.
+                </p>
+
+                <div class="mt-6 flex items-center justify-end gap-3">
+                    <button onclick="closeClearCartModal()"
+                            class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 transition">
+                        Vazgeç
+                    </button>
+
+                    <button onclick="confirmClearCart()"
+                            class="px-5 py-2 bg-red-600 text-white text-sm font-medium rounded-xl hover:bg-red-700 transition">
+                        Evet, Temizle
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+
+
+        <!-- GRID -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- LEFT / PRODUCTS -->
+            <div class="lg:col-span-2 space-y-6">
+
+
+                @foreach(var product in Model.Items)
+                {
+                    <!-- PRODUCT ITEM -->
+                    <div class="flex gap-4 border-b pb-6" id="cart-item-@product.CartItemId">
+
+                        <!-- Image -->
+                        <a href="@product.Slug" class="w-32 h-32 rounded-lg overflow-hidden bg-slate-100 flex-shrink-0 block">
+                            <img src="@product.FirstPhotoUrl"
+                                 class="w-full h-full object-cover" />
+                        </a>
+
+
+                        <!-- Product Info -->
+                        <div class="flex flex-col justify-between flex-1">
+
+                            <div>
+                                <h2 class="text-lg font-semibold text-slate-900 mb-2">
+                                    <a href="@product.Slug"
+                                       class="hover:underline hover:text-slate-700 transition">
+                                        @product.Name
+                                    </a>
+                                </h2>
+
+
+                                <div class="flex gap-2 mb-2">
+                                    <span class="px-3 py-1 bg-slate-100 rounded-full text-xs text-slate-700">@product.CategoryName</span>
+
+                                    @if (!string.IsNullOrEmpty(product.AttributeOptionValue))
+                                    {
+                                        <span class="px-3 py-1 rounded-full text-xs font-semibold text-yellow-900 bg-gradient-to-r from-yellow-200 to-yellow-400 shadow-sm">
+                                            Boy x Ebat:  @product.AttributeOptionValue
+                                        </span>
+
+                                    }
+                                    else
+                                    {
+                                        <span class="px-3 py-1 bg-slate-100 rounded-full text-xs text-slate-700">
+                                            Standart
+                                        </span>
+                                    }
+
+
+
+
+
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between flex-wrap gap-4 sm:flex-nowrap">
+
+                                <!-- SOL: Adet / Çöp Kutusu / Artır - Azalt -->
+                                <div id="cart-item-@product.CartItemId"
+                                     class="flex items-center bg-slate-100 rounded-full px-3 py-2 gap-4 transition-all
+                        flex-shrink-0">
+
+                                    @if (product.Quantity == 1)
+                                    {
+                                        <!-- ÇÖP KUTUSU (Sol) -->
+                                        <button class="text-red-500 hover:text-red-600"
+                                                onclick="removeItem(@product.CartItemId)">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                                                 viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4H9v3M4 7h16" />
+                                            </svg>
+                                        </button>
+
+                                        <!-- ADET -->
+                                        <span id="qty-@product.CartItemId"
+                                              class="font-medium text-slate-900 min-w-[30px] text-center">
+                                            @product.Quantity
+                                        </span>
+
+                                        <!-- ARTIR BUTONU -->
+                                        <button class="text-slate-600 hover:text-slate-900"
+                                                onclick="increase(@product.CartItemId, @product.Quantity)">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                                                 viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                      d="M12 5v14m7-7H5" />
+                                            </svg>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <!-- AZALT -->
+                                        <button class="text-slate-600 hover:text-slate-900"
+                                                onclick="decrease(@product.CartItemId, @product.Quantity)">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                                                 viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                      d="M19 12H5" />
+                                            </svg>
+                                        </button>
+
+                                        <!-- ADET -->
+                                        <span id="qty-@product.CartItemId"
+                                              class="font-medium text-slate-900 min-w-[30px] text-center">
+                                            @product.Quantity
+                                        </span>
+
+                                        <!-- ARTIR -->
+                                        <button class="text-slate-600 hover:text-slate-900"
+                                                onclick="increase(@product.CartItemId, @product.Quantity)">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                                                 viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                      d="M12 5v14m7-7H5" />
+                                            </svg>
+                                        </button>
+
+                                        <!-- ÇÖP KUTUSU (Sağ) -->
+                                        <button class="text-red-500 hover:text-red-600"
+                                                onclick="removeItem(@product.CartItemId)">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                                                 viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4H9v3M4 7h16" />
+                                            </svg>
+                                        </button>
+                                    }
+                                </div>
+
+
+
+                                <!-- SAĞ: Fiyat (mobilde alta iner) -->
+                                <div class="text-green-600 font-semibold text-lg text-right
+                        flex-1 sm:flex-none">
+
+                                    @if (product.Quantity > 1)
+                                    {
+                                        <div class="leading-tight">
+                                            @product.UnitPrice.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL
+                                            <span class="text-slate-500 text-sm mx-1">× @product.Quantity =</span>
+                                            <span class="text-green-700 font-bold">
+                                                @((product.UnitPrice * product.Quantity).ToString("N2", new System.Globalization.CultureInfo("tr-TR"))) TL
+                                            </span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span>
+                                            @product.UnitPrice.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL
+                                        </span>
+                                    }
+
+                                </div>
+
+                            </div>
+
+
+                        </div>
+                    </div>
+                }
+
+
+
+
+
+            </div>
+
+
+
+
+
+
+
+            <!-- RIGHT / SUMMARY -->
+            <!-- RIGHT / SUMMARY -->
+            <div class="bg-white rounded-2xl p-6 shadow-md sticky top-24 h-fit border border-slate-200">
+
+                <!-- Başlık -->
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-slate-900">Sipariş Özeti</h3>
+                </div>
+
+                @* Ücretsiz kargo bilgilendirme *@
+                @if (Model.CurrentSubtotal >= 500)
+                {
+                    <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 flex items-start gap-2">
+                        <span class="mt-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[11px]">
+                            ✓
+                        </span>
+                        <div class="text-xs leading-snug text-emerald-800">
+                            <span class="font-semibold">Tebrikler!</span> Sepetiniz ücretsiz kargo limitini geçti.
+                            <span class="block">Kargo ücretiniz tamamen <span class="font-semibold">ücretsiz</span>.</span>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 flex items-start gap-2">
+                        <span class="mt-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-white text-[11px]">
+                            !
+                        </span>
+                        <div class="text-xs leading-snug text-amber-900">
+                            <span class="font-semibold">Kargo fırsatı!</span>
+                            <span class="block">
+                                @((500 - Model.CurrentSubtotal).ToString("N2", new System.Globalization.CultureInfo("tr-TR"))) TL daha eklediğinizde ücretsiz kargo!
+                            </span>
+                        </div>
+                    </div>
+                }
+
+                @foreach (var p in Model.Items)
+                {
+                    <div class="flex justify-between items-start py-3 border-b border-slate-100 last:border-none hover:bg-slate-50 px-2 transition-colors">
+
+                        <div class="flex flex-col flex-1 pr-4 break-words">
+                            <span class="text-sm text-slate-800 font-medium">@p.Name</span>
+
+                            @if (!string.IsNullOrEmpty(p.AttributeOptionValue))
+                            {
+                                <span class="mt-1 text-xs text-slate-500">@p.AttributeOptionValue</span>
+                            }
+                        </div>
+
+                        <span class="text-slate-900 font-semibold text-xs sm:text-sm text-right leading-snug">
+                            <span class="block text-slate-500 font-normal text-[11px]">@p.Quantity adet</span>
+                            @p.RegularPrice.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL
+                        </span>
+
+                    </div>
+                }
+
+                <!-- Ara toplam -->
+                <div class="flex justify-between items-center py-3 mt-2">
+                    <span class="text-sm text-slate-600">Ara Toplam</span>
+                    <span class="text-slate-900 font-medium text-sm">
+                        @Model.CurrentSubtotal.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL
+                    </span>
+                </div>
+
+                @if (Model.HasCoupon)
+                {
+                    <div class="flex justify-between py-2 text-rose-600 font-semibold">
+                        <span class="text-sm">Kupon İndirim (@Model.AppliedCouponCode)</span>
+                        <span class="text-sm">-@Model.DiscountAmount.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
+                    </div>
+                }
+
+
+                <!-- Kargo -->
+                <div class="flex justify-between items-center py-3 border-b border-slate-100">
+                    <div class="flex flex-col">
+                        <span class="text-sm text-slate-600">Kargo</span>
+                        <span class="text-[11px] text-slate-400">500 TL üzeri ücretsiz</span>
+                    </div>
+
+                    @if (Model.CurrentSubtotal < 500)
+                    {
+                        <span class="text-slate-900 font-medium text-sm">85,00 TL</span>
+                    }
+                    else
+                    {
+                        <span class="inline-flex items-center gap-1 text-emerald-600 font-semibold text-sm">
+                            Ücretsiz
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                        </span>
+                    }
+                </div>
+
+                <!-- Toplam -->
+                <div class="flex justify-between items-center py-3 border-b border-slate-200">
+                    <div class="flex flex-col">
+                        <span class="text-sm text-slate-700 font-semibold">Toplam Tutar</span>
+                        <span class="text-[11px] text-slate-400">KDV dahil</span>
+                    </div>
+                    <span id="cartTotal" class="text-slate-900 font-bold text-base">
+                        @Model.CurrentTotal.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL
+                    </span>
+                </div>
+
+
+
+
+                <div id="couponSuccessArea" class="hidden"></div>
+
+
+
+
+                <!-- Ödeme Butonu -->
+                <a href="/sepet?step=payment"
+                   data-target-url="/sepet?step=payment"
+                   onclick="openCheckoutModal(this); return false;"
+                   class="w-full bg-black hover:bg-slate-900 text-white py-3.5 rounded-xl text-sm font-semibold mt-5 block text-center shadow-md shadow-slate-900/10 transition-all">
+                    Alışverişi Tamamla
+                </a>
+
+                <!-- Çizgi -->
+                <div class="my-4 border-t border-slate-200"></div>
+
+                <!-- Hediye Çeki Kullan -->
+                <button onclick="openCouponModal()"
+                        class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition cursor-pointer mb-2">
+                    <div class="flex items-center gap-3">
+                        <span class="text-pink-600 text-xl">🎁</span>
+                        <span class="text-sm font-medium text-slate-700">Hediye Çeki Kullan</span>
+                    </div>
+
+                    <span class="text-slate-400 text-lg">›</span>
+                </button>
+
+            </div>
+
+
+
+
+
+
+
+        </div>
+    </div>
+
+
+    <!-- Coupon Modal -->
+    <div id="couponModal"
+         class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
+
+        <div class="bg-white w-full max-w-md mx-auto rounded-2xl shadow-2xl p-6
+                    transform scale-95 opacity-0 transition-all duration-200 ease-out"
+             id="couponModalContent">
+
+            <h2 class="text-xl font-semibold text-slate-900 mb-3">
+                Hediye Çeki Kodu
+            </h2>
+
+            <p class="text-slate-600 text-sm mb-5 leading-relaxed">
+                Kullanmak istediğiniz kodu aşağıya girin.
+                Uygun kuponlar sepet toplamınıza otomatik olarak uygulanır.
+            </p>
+
+            <div class="flex gap-3">
+                <input id="couponInput" type="text"
+                       placeholder="Örnek: HEDIYE10"
+                       class="flex-1 border border-slate-300 rounded-xl px-4 py-3 text-sm
+                      focus:ring-2 focus:ring-black focus:outline-none transition" />
+
+                <button onclick="applyCoupon()"
+                        class="px-5 py-3 bg-black text-white rounded-xl text-sm font-medium
+                       hover:bg-slate-900 transition">
+                    Uygula
+                </button>
+            </div>
+
+            <!-- 🔥 HATA KUTUSU BURADA OLMALI -->
+            <div id="couponError" class="hidden mt-3 bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-2 rounded-xl"></div>
+            <!-- 🔥 -->
+
+            <button onclick="closeCouponModal()"
+                    class="mt-6 w-full text-center text-sm text-slate-500 hover:text-slate-700 transition">
+                İptal
+            </button>
+
+        </div>
+    </div>
+
+
+
+    <!--Üyelikli / Üyeliksiz Giriş Yapabilme-->
+    <div id="loginRequiredModal" class="modal fade" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered login-modal-dialog">
+            <div class="modal-content login-modal">
+
+                <!-- CLOSE BUTTON -->
+                <button class="login-close-btn" data-bs-dismiss="modal">✕</button>
+
+                <!-- TAB HEADERS -->
+                <div class="login-tabs">
+                    <button class="login-tab active" data-bs-toggle="tab" data-bs-target="#tabLogin">
+                        GİRİŞ YAP
+                    </button>
+
+                    <a target="_blank" class="login-tab login-tab-link" href="/User/Register">
+                        ÜYE OL
+                    </a>
+                </div>
+
+
+
+                <div class="tab-content">
+
+                    <!-- LOGIN TAB -->
+                    <div class="tab-pane fade show active" id="tabLogin">
+
+                        <div class="input-box">
+                            <input id="loginEmail" class="login-input" placeholder="E-posta" />
+                        </div>
+
+                        <div class="input-box">
+                            <div class="bootstrap-pass-wrapper">
+                                <input id="loginPassword" type="password" class="login-input" placeholder="Şifre" />
+                                <span class="pass-icon bi bi-eye"></span>
+                            </div>
+                        </div>
+
+                        <div id="loginError" class="login-error" style="display:none;"></div>
+
+
+                        <button class="btn-login" onclick="loginAndContinueCart()">Giriş Yap</button>
+
+                        <a target="_blank" href="/User/forgot-password" class="btn-forgot">Şifremi Unuttum</a>
+
+
+                        <div class="divider-box">
+                            <div class="line"></div>
+                            <span>YA DA</span>
+                            <div class="line"></div>
+                        </div>
+
+                        <a href="/sepet?step=payment"
+                           onclick="setCheckoutRedirect(this.href); return false;"
+                           class="btn-guest"
+                           style="display:inline-block; text-align:center;">
+                            Üyeliksiz Devam Et
+                        </a>
+
+
+
+
+
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- ================================ -->
+    <!-- KASA ÖNÜ FIRSATLAR - RESPONSIVE SLIDER -->
+    <!-- ================================ -->
+    <section class="w-full bg-[#f5f7fb] py-10">
+        <div class="max-w-6xl mx-auto px-4">
+
+            <!-- HEADER -->
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-[22px] font-semibold text-slate-900">
+                    Kasa Önü Fırsatlar
+                </h2>
+
+                <!-- Navigation -->
+                <div class="flex items-center gap-2">
+                    <button id="prevBtn"
+                            class="w-9 h-9 flex items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm hover:bg-slate-50 transition">
+                        <span class="inline-block rotate-180 text-slate-600 text-lg">&rsaquo;</span>
+                    </button>
+
+                    <button id="nextBtn"
+                            class="w-9 h-9 flex items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm hover:bg-slate-50 transition">
+                        <span class="inline-block text-slate-600 text-lg">&rsaquo;</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SLIDER -->
+            <div class="relative">
+                <div id="kasaSlider"
+                     class="flex gap-4 overflow-x-auto scroll-smooth pb-2 scrollbar-hide
+                            scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
+
+                    @foreach (var p in Model.SuggProductDto)
+                    {
+                        <article class="min-w-[210px] max-w-[210px] bg-white rounded-2xl shadow-sm border border-slate-200
+                   flex flex-col px-4 pt-4 pb-4 cursor-pointer
+                   transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-slate-400"
+                                 onclick="window.location.href='@p.Slug'">
+
+                            <!-- IMAGE -->
+                            <div class="w-full aspect-[3/4] bg-slate-100 rounded-2xl mb-3 overflow-hidden">
+                                <img src="@p.FirstPhotoUrl"
+                                     alt="@p.Name"
+                                     class="w-full h-full object-cover" />
+                            </div>
+
+                            <!-- NAME -->
+                            <h3 class="text-[13px] text-slate-900 line-clamp-2 mb-3">
+                                @p.Name
+                            </h3>
+
+                            <!-- PRICE -->
+                            <p class="text-[13px] font-semibold text-slate-900 mb-3">
+                                @p.Price.ToString("N2") TL
+                            </p>
+
+                            <!-- BUTTON -->
+                            <button onclick="event.stopPropagation(); addToCart(this, '@p.ProductId', '@p.CategoryId')"
+                                    class="mt-auto w-full text-[13px] font-medium text-slate-900 border border-slate-300 rounded-full py-2 hover:bg-slate-50 transition">
+                                Sepete Ekle
+                            </button>
+
+                        </article>
+
+                    }
+                </div>
+            </div>
+
+        </div>
+    </section>
+}
+
+
+
+
+
+<style>
+
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+
+    .scrollbar-hide {
+        -ms-overflow-style: none; /* IE/Edge */
+        scrollbar-width: none; /* Firefox */
+    }
+
+
+
+
+    .login-error {
+        background: #ffe5e5;
+        border-left: 4px solid #ff3b3b;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        color: #b30000;
+        animation: fadeIn .3s ease;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+
+    /* --- MODAL GENEL --- */
+    .login-modal-dialog {
+        max-width: 520px;
+    }
+
+    .login-modal {
+        background: #fff;
+        border-radius: 20px;
+        padding: 40px 30px;
+        position: relative;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        border: none;
+    }
+
+    /* --- CLOSE BUTTON --- */
+    .login-close-btn {
+        position: absolute;
+        right: 20px;
+        top: 15px;
+        width: 46px;
+        height: 46px;
+        background: #fff;
+        border: none;
+        border-radius: 50%;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    /* --- TAB HEADER --- */
+    .login-tabs {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    .login-tab {
+        flex: 1;
+        padding: 14px 0;
+        background: none;
+        border: none;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        color: #444;
+    }
+
+        .login-tab.active {
+            color: #000;
+            border-bottom: 2px solid #000;
+        }
+
+    /* --- INPUT BOXLARI --- */
+    .input-box {
+        background: #f8f8f8;
+        border-radius: 18px;
+        padding: 14px 18px;
+        margin-bottom: 15px;
+        position: relative;
+    }
+
+    .login-input {
+        width: 100%;
+        border: none;
+        background: transparent;
+        font-size: 16px;
+        outline: none;
+    }
+
+    .eye-icon {
+        position: absolute;
+        right: 20px;
+        top: 16px;
+        font-size: 18px;
+        color: #888;
+        cursor: pointer;
+    }
+
+    /* --- GİRİŞ YAP BUTTON (SİYAH) --- */
+    .btn-login {
+        width: 100%;
+        padding: 16px;
+        background: #000;
+        color: #fff;
+        font-size: 18px;
+        border-radius: 18px;
+        border: none;
+        margin-top: 10px;
+        margin-bottom: 10px;
+        cursor: pointer;
+    }
+
+    /* --- Şifremi Unuttum --- */
+    .btn-forgot {
+        text-decoration: none;
+        background: none;
+        border: none;
+        font-size: 15px;
+        color: #333;
+        float: right;
+        margin-bottom: 20px;
+        cursor: pointer;
+    }
+
+    /* --- YA DA çizgili bölüm --- */
+    .divider-box {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        margin: 28px 0;
+        font-weight: 500;
+        color: #444;
+    }
+
+        .divider-box .line {
+            flex-grow: 1;
+            height: 1px;
+            background: #cfcfcf;
+        }
+
+        /* YA DA METNİ — tam ortalama için padding ekledik */
+        .divider-box span {
+            padding: 0 18px; /* tam merkez için ideal */
+            font-size: 14px;
+            color: #555;
+            letter-spacing: 0.5px;
+            position: relative;
+            top: -1px; /* optik hizalama */
+        }
+
+
+    /* --- Üyeliksiz Devam Et (Gri) --- */
+    .btn-guest {
+        width: 100%;
+        padding: 16px;
+        background: #b5b5b5;
+        color: #fff;
+        font-size: 17px;
+        border-radius: 18px;
+        border: none;
+        cursor: pointer;
+    }
+
+    /* INPUT FOCUS (siyah border) */
+    .input-box:focus-within {
+        border: 2px solid #000 !important;
+        background: #fff;
+    }
+
+    /* ÜYE OL linkini tam buton gibi yap */
+    .login-tab-link {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-decoration: none;
+        height: 48px; /* button yükseklik uyumu */
+        border-bottom: 2px solid transparent;
+        padding: 0; /* button ile eşitle */
+    }
+
+        .login-tab-link:hover {
+            color: #000;
+        }
+
+</style>
+
+
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+
+    <script src="~/js/Card.js"></script> 
+}

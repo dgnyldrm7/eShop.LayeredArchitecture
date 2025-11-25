@@ -13,5 +13,6 @@ namespace App.Core.Interfaces.Services.UserManagement
         Task UpdateCartItemAsync(CartItem cartItem);
         Task DeleteCartItemAsync(int id);
         Task<int> GetCartItemCountAsync();
+        Task<int> GetCartItemCountBySessionIdAsync(string sessionId);
     }
 }

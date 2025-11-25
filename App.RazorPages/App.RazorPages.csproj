@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <Folder Include="wwwroot\img\product\" />
+    <Folder Include="wwwroot\_payments\" />
     <Folder Include="wwwroot\Shopwwwroot\productPhotos\" />
   </ItemGroup>
 
@@ -34,6 +35,7 @@
     <None Include="wwwroot\data\CityDistrict.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Include="wwwroot\js\Card.js" />
   </ItemGroup>
 
 </Project>

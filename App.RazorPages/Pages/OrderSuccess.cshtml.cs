@@ -16,7 +16,8 @@ namespace App.RazorPages.Pages
             }
 
             // Eðer doðrudan girilmeye çalýþýlýrsa yönlendir:
-            return RedirectToPage("Card");
+            return Page();
+
         }
     }
 }

@@ -35,7 +35,7 @@ namespace App.Services.Services.Order
         }
 
 
-        public async Task<ShippingEntity?> GetShippingByTrackingNumberAsync(string trackingNumber, string email)
+        public async Task<ShippingEntity?> GetShippingByTrackingNumberAsync(string trackingNumber)
         {
             if (string.IsNullOrEmpty(trackingNumber))
                 return null;
@@ -49,9 +49,6 @@ namespace App.Services.Services.Order
                 .FirstOrDefaultAsync(s => s.TrackingNumber == trackingNumber);
 
             if (shipping == null)
-                return null;
-
-            if (shipping.Order?.AppUser?.Email != email)
                 return null;
 
             return shipping;

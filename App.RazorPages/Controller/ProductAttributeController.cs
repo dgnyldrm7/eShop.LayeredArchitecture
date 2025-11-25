@@ -49,6 +49,82 @@ namespace App.RazorPages.Controller
         }
 
 
+        [HttpGet("/api/products/option-info/{optionId}")]
+        public async Task<IActionResult> GetOptionInfo(int optionId)
+        {
+            var result = await _context.ProductAttributeOptions
+                .Where(o => o.Id == optionId)
+                .Include(o => o.ProductAttribute)
+                .Select(o => new {
+                    attributeName = o.ProductAttribute.Name,
+                    optionValue = o.Value
+                })
+                .FirstOrDefaultAsync();
+
+            if (result == null)
+                return NotFound();
+
+            return Ok(result);
+        }
+
+
+
+
+        [HttpGet("/api/products/detail/{productId}")]
+        public async Task<IActionResult> GetProductDetail(int productId)
+        {
+            // 1) ÜRÜNÜ TEK BAŞINA ÇEK
+            var p = await _context.products
+                .Include(x => x.Category)
+                .FirstOrDefaultAsync(x => x.Id == productId && x.IsActive);
+
+            if (p == null)
+            {
+                var message = new
+                {
+                    message = "Product not found!"
+                };
+
+                return Ok(message);
+            }
+
+
+            // 2) ÜRÜN RESİMLERİ
+            var images = await _context.productPhotos
+                .Where(pp => pp.ProductId == productId)
+                .Select(pp => pp.Url)
+                .ToListAsync();
+
+            // 3) ÜRÜNÜN SEÇİLİ VARIANTLARI
+            var selectedOptions = await _context.ProductAttributeValues
+                .Where(v => v.ProductId == productId)
+                .Select(v => v.ProductAttributeOptionId)
+                .ToListAsync();
+
+            // 4) TÜM DATAYI TEK JSON'DA TOPLA
+            var result = new
+            {
+                id = p.Id,
+                slug = p.Slug,
+                name = p.Name,
+                description = p.Description,
+                categoryId = p.CategoryId,
+                categoryName = p.Category!.Name,
+                price = p.RegularPrice,
+                discountPrice = p.DiscountPrice,
+                stock = p.Stock,
+                mainPhoto = p.FirstPhotoUrl,
+                images,
+                selectedOptions,
+            };
+
+            return Ok(result);
+        }
+
+
+
+
+
         [HttpGet("/api/products/{productId}/attributes")]
         public async Task<IActionResult> GetProductAttributes(int productId)
         {

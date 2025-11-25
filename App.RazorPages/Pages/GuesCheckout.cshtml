@@ -1,0 +1,837 @@
+﻿@page "/gues-checkout"
+@model App.RazorPages.Pages.GuesCheckoutModel
+
+@{
+    ViewData["Title"] = "CHECKOUT";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/@@mdi/font@7.4.47/css/materialdesignicons.min.css" rel="stylesheet">
+
+
+<!--Misafir Kullanıcı İçin Sepet Sistemi!-->
+<div class="basket-container-wrapper">
+    <div class="basket-main">
+
+        <!-- LEFT AREA -->
+        <div class="basket-left">
+            <!-- HEADER -->
+            <div class="basket-header">
+                <h2 class="basket-title">Sepet (0)</h2>
+
+                <a href="#" class="basket-clean">
+                    Sepeti Temizle
+                    <i class="mdi mdi-trash-can-outline"></i>
+                </a>
+            </div>
+
+            <div id="guestBasketItems"></div>
+            
+
+            <a href="/" class="continue-shopping">← Alışverişe Devam Et</a>
+        </div>
+
+
+        <!-- ===========================
+             GUEST ADDRESS STEP (HIDDEN)
+        ============================== -->
+        <div id="guestAddressStep" style="display:none;">
+
+            <h2 class="basket-title">Teslimat Adresi</h2>
+
+            <div class="address-box">
+
+                <div class="form-group">
+                    <label>E-posta *</label>
+                    <input type="email" id="gEmail" class="form-input" placeholder="ornek@mail.com">
+                </div>
+
+                <div class="form-group">
+                    <label>Telefon No *</label>
+                    <input type="text" id="gPhone" class="form-input" placeholder="+90">
+                </div>
+
+                <div class="form-group">
+                    <label>Ad Soyad *</label>
+                    <input type="text" id="gFullName" class="form-input">
+                </div>
+
+                <div class="form-row-3">
+                    <div>
+                        <label>İl *</label>
+                        <select id="gCity" class="form-input"></select>
+                    </div>
+                    <div>
+                        <label>İlçe *</label>
+                        <select id="gDistrict" class="form-input"></select>
+                    </div>
+                    <div>
+                        <label>Mahalle *</label>
+                        <select id="gNeighborhood" class="form-input"></select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Adres *</label>
+                    <textarea id="gAddress" class="form-input" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Posta Kodu</label>
+                    <input type="text" id="gPostal" class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <label>TC Kimlik No (isteğe bağlı)</label>
+                    <input type="text" id="gTC" class="form-input">
+                </div>
+
+                <div class="terms">
+                    <input type="checkbox" id="gTerms">
+                    <label>Paylaştığım bilgilerin KVKK kapsamında işlenmesini kabul ediyorum.</label>
+                </div>
+
+                <button class="btn-checkout" onclick="submitGuestOrder()">Siparişi Oluştur</button>
+
+            </div>
+
+        </div>
+
+
+
+
+
+        <!-- RIGHT AREA -->
+        <div class="basket-right">
+            <div class="summary-card">
+                <h3 class="summary-title">Sipariş Özeti</h3>
+
+                <div class="summary-row">
+                    <span>Sepet Tutarı</span>
+                    <span>8.999,99 TL</span>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="summary-row">
+                    <span>Kargo Ücreti</span>
+                    <span class="free">Ücretsiz</span>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="summary-total">
+                    <span>Toplam</span>
+                    <span>8.999,99 TL</span>
+                </div>
+
+                <button id="guest-start-checkout" class="btn-checkout">Alışverişi Tamamla</button>
+
+            </div>
+
+            <!-- FEATURES -->
+            <div class="features">
+                <div class="feature">
+                    <div class="icon">
+                        <i class="mdi mdi-ticket-percent"></i>
+                    </div>
+                    <span>Hediye Çeki Kullan</span>
+                    <i class="mdi mdi-chevron-right"></i>
+                </div>
+
+                <div class="feature">
+                    <div class="icon">
+                        <i class="mdi mdi-gift"></i>
+                    </div>
+                    <span>Hediye Paketi <span class="free">(Ücretsiz)</span></span>
+                    <i class="mdi mdi-chevron-right"></i>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- CROSS SELL SLIDER (KASA ÖNÜ FIRSATLAR - Sonra gelecek!)
+    <div class="cross-sell">
+        <h3 class="section-title">Kasa Önü Fırsatlar</h3>
+
+        <div class="product-slider">
+            <div class="product-card">
+                <img src="https://static.ticimax.cloud/cdn-cgi/image/width=160/4183/uploads/urunresimleri/thumb/siyah-omuz-cantasi.jpg">
+                <div class="p-title">Siyah Deri Görünümlü Çanta</div>
+                <div class="p-price">3.499,99 TL</div>
+                <button class="add-btn">Sepete Ekle</button>
+            </div>
+
+            <div class="product-card">
+                <img src="https://static.ticimax.cloud/cdn-cgi/image/width=160/4183/uploads/urunresimleri/thumb/ice-grey.jpg">
+                <div class="p-title">Ice Grey Erkek Parfüm</div>
+                <div class="p-price">899,99 TL</div>
+                <button class="add-btn">Sepete Ekle</button>
+            </div>
+        </div>
+    </div>
+     -->
+
+</div>
+
+
+
+
+
+<style>
+    /* ================================
+       MOBILE RESPONSIVE FIXES
+    ================================ */
+
+    /* Tablet ve küçük ekranlar */
+    @@media (max-width: 992px) {
+
+        .basket-main {
+            flex-direction: column;
+        }
+
+        .basket-left,
+        .basket-right,
+        #guestAddressStep {
+            flex: 1 1 100%;
+            width: 100%;
+        }
+
+        .summary-card {
+            position: relative;
+            top: 0;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .basket-container-wrapper {
+            padding: 10px;
+        }
+        /* Form içi spacing */
+        #guestAddressStep .address-box {
+            padding: 16px !important;
+        }
+
+        .form-row-3 {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-input {
+            width: 100%;
+        }
+
+        .basket-title {
+            font-size: 20px;
+        }
+    }
+
+    /* Çok küçük mobil (iPhone SE, 360px) */
+    @@media (max-width: 480px) {
+
+        .basket-container-wrapper {
+            padding: 6px;
+        }
+
+        .basket-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .basket-clean {
+            font-size: 14px;
+        }
+
+        .btn-checkout {
+            padding: 12px;
+            font-size: 15px;
+        }
+
+        .item-image img {
+            width: 85px;
+        }
+
+        .item-price {
+            font-size: 15px;
+        }
+
+        .item-name {
+            font-size: 14px;
+        }
+
+        #guestAddressStep .address-box {
+            padding: 14px !important;
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    #guestAddressStep .address-box {
+        margin-top: 20px;
+        padding: 20px;
+        border: 1px solid #eee;
+        border-radius: 10px;
+        background: #fff;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-row-3 {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 18px;
+    }
+
+    .form-input {
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 15px;
+    }
+
+        .form-input:focus {
+            border-color: #000;
+            outline: none;
+        }
+
+    .terms {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 15px 0;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    .basket-container-wrapper {
+    padding: 20px;
+    width: 100%;
+    max-width: 1450px;
+    margin: 0 auto;
+}
+
+.basket-main {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+/* LEFT */
+.basket-left {
+    flex: 1 1 65%;
+}
+
+/* RIGHT */
+.basket-right {
+    flex: 1 1 30%;
+}
+
+/* HEADER */
+.basket-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.basket-title {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.basket-clean {
+    color: #e53935;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.free-cargo-box {
+    background: #f4fdf7;
+    border: 1px solid #b8e4c9;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* PRODUCT */
+.basket-item {
+    display: flex;
+    padding: 16px 0;
+    border-bottom: 1px solid #eee;
+    gap: 15px;
+}
+
+.item-image img {
+    width: 110px;
+    border-radius: 8px;
+}
+
+.item-info {
+    flex: 1;
+}
+
+.item-name {
+    font-size: 16px;
+    font-weight: 500;
+    color: #222;
+}
+
+.item-variations .chip {
+    background: #f3f3f3;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.item-bottom {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.item-counter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ctr-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.ctr-input {
+    width: 30px;
+    text-align: center;
+    border: none;
+    font-size: 15px;
+}
+
+.item-price {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.continue-shopping {
+    display: inline-block;
+    margin-top: 20px;
+    color: #222;
+    font-weight: 500;
+}
+
+/* SUMMARY RIGHT */
+.summary-card {
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.summary-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.summary-row,
+.summary-total {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+}
+
+.summary-total span:last-child {
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.divider {
+    height: 1px;
+    background: #eee;
+    margin: 8px 0;
+}
+
+.btn-checkout {
+    width: 100%;
+    background: #27ae60;
+    color: white;
+    border: none;
+    padding: 14px;
+    font-size: 16px;
+    border-radius: 6px;
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+.feature {
+    display: flex;
+    align-items: center;
+    padding: 14px 6px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+}
+
+.feature span {
+    font-size: 15px;
+}
+
+.member-points {
+    border: 1px solid #eee;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+
+.mp-header {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+}
+
+.mp-body {
+    padding: 12px;
+    color: #444;
+}
+
+.mp-btn {
+    color: #1e88e5;
+}
+
+/* CROSS SELL */
+.cross-sell {
+    margin-top: 35px;
+}
+
+.section-title {
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+.product-slider {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+}
+
+.product-card {
+    width: 130px;
+    flex-shrink: 0;
+}
+
+.product-card img {
+    width: 100%;
+    border-radius: 6px;
+}
+
+.p-title {
+    font-size: 14px;
+    margin: 6px 0;
+}
+
+.p-price {
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.add-btn {
+    width: 100%;
+    padding: 8px;
+    background: #222;
+    color: white;
+    border: none;
+    border-radius: 4px;
+}
+
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+    /* ------------------------------------------------------
+       API HELPERS
+    ------------------------------------------------------*/
+    async function getOptionText(optionId) {
+        if (!optionId) return null;
+        const res = await fetch(`/api/products/option-info/${optionId}`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return `${data.attributeName}: ${data.optionValue}`;
+    }
+
+    async function getProductDetail(productId) {
+        const res = await fetch(`/api/products/detail/${productId}`);
+        if (!res.ok) return null;
+        return await res.json();
+    }
+
+    /* ------------------------------------------------------
+       SEPETİ YENİDEN ÇİZ (UI refresh)
+    ------------------------------------------------------*/
+    async function renderGuestCart() {
+        const itemsContainer = document.getElementById("guestBasketItems");
+        const title = document.querySelector(".basket-title");
+        const summaryTotal = document.querySelector(".summary-total span:last-child");
+        const summarySubTotal = document.querySelector(".summary-row span:last-child");
+
+        let cart = JSON.parse(localStorage.getItem("guestCart")) || [];
+
+        if (cart.length === 0) {
+            itemsContainer.innerHTML = `
+                <div style="padding:40px; text-align:center;">
+                    <h2>Sepetiniz boş</h2>
+                    <a href="/" class="continue-shopping">← Alışverişe Devam Et</a>
+                </div>`;
+            document.querySelector(".summary-card").style.display = "none";
+            return;
+        }
+
+        itemsContainer.innerHTML = "";
+        let total = 0;
+
+        for (const item of cart) {
+
+            const detail = await getProductDetail(item.productId);
+
+            const productName = detail?.name ?? `Ürün #${item.productId}`;
+            const productImage = detail?.mainPhoto ?? `/img/products/${item.productId}.jpg`;
+            const productPrice = detail?.discountPrice ?? item.price;
+
+            const lineTotal = productPrice * item.quantity;
+            total += lineTotal;
+
+            itemsContainer.insertAdjacentHTML("beforeend", `
+                <div class="basket-item" id="item-${item.productId}-${item.optionId}">
+                    <a class="item-image">
+                        <img src="${productImage}" />
+                    </a>
+
+                    <div class="item-info">
+                        <div class="item-top">
+                            <a target="_blank" href="${detail.slug}" class="item-name">${productName}</a>
+                        </div>
+
+                        <div class="item-variations">
+                            <span class="chip" id="chip-${item.productId}-${item.optionId}">
+                                ${item.optionId ? "Yükleniyor..." : "Tek Seçenek"}
+                            </span>
+                        </div>
+
+                        <div class="item-bottom">
+                            <div class="item-counter">
+
+                                <button class="ctr-btn" onclick="decreaseGuestItem(${item.productId}, ${item.optionId})">
+                                    <i class="mdi mdi-minus"></i>
+                                </button>
+
+                                <input class="ctr-input" value="${item.quantity}" readonly>
+                                <span class="ctr-unit">adet</span>
+
+                                <button class="ctr-btn" onclick="increaseGuestItem(${item.productId}, ${item.optionId})">
+                                    <i class="mdi mdi-plus"></i>
+                                </button>
+
+                                <button class="ctr-btn" onclick="removeGuestItem(${item.productId}, ${item.optionId})" style="margin-left:8px;">
+                                    <i class="mdi mdi-trash-can-outline"></i>
+                                </button>
+                            </div>
+
+                            <div class="item-price">
+                                ${productPrice.toLocaleString("tr-TR")} TL
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `);
+
+            // Varyant adı
+            if (item.optionId) {
+                getOptionText(item.optionId).then(text => {
+                    const chip = document.getElementById(`chip-${item.productId}-${item.optionId}`);
+                    if (chip && text) chip.innerHTML = text;
+                });
+            }
+        }
+
+        // Sayı ve fiyatlar
+        title.innerHTML = `Sepet (${cart.length})`;
+        summarySubTotal.textContent = total.toLocaleString("tr-TR") + " TL";
+        summaryTotal.textContent = total.toLocaleString("tr-TR") + " TL";
+    }
+
+    /* ------------------------------------------------------
+       SEPET İŞLEMLERİ
+    ------------------------------------------------------*/
+    function updateLocalCart(cart) {
+        localStorage.setItem("guestCart", JSON.stringify(cart));
+    }
+
+    /* Ürün Silme */
+    function removeGuestItem(productId, optionId) {
+        let cart = JSON.parse(localStorage.getItem("guestCart")) || [];
+        cart = cart.filter(x => !(x.productId === productId && x.optionId === optionId));
+        updateLocalCart(cart);
+        renderGuestCart();
+    }
+
+    /* Adet Artırma */
+    function increaseGuestItem(productId, optionId) {
+        let cart = JSON.parse(localStorage.getItem("guestCart")) || [];
+        let item = cart.find(x => x.productId === productId && x.optionId === optionId);
+        if (item) item.quantity++;
+        updateLocalCart(cart);
+        renderGuestCart();
+    }
+
+    /* Adet Azaltma */
+    function decreaseGuestItem(productId, optionId) {
+        let cart = JSON.parse(localStorage.getItem("guestCart")) || [];
+        let item = cart.find(x => x.productId === productId && x.optionId === optionId);
+
+        if (!item) return;
+
+        if (item.quantity > 1) {
+            item.quantity--;
+        } else {
+            // 0'a inince sil
+            cart = cart.filter(x => !(x.productId === productId && x.optionId === optionId));
+        }
+
+        updateLocalCart(cart);
+        renderGuestCart();
+    }
+
+    /* Sepeti Temizleme */
+    document.querySelector(".basket-clean").addEventListener("click", e => {
+        e.preventDefault();
+        localStorage.removeItem("guestCart");
+        renderGuestCart();
+    });
+
+    /* SAYFAYI İLK AÇTIĞINDA ÇALIŞTIR */
+    document.addEventListener("DOMContentLoaded", renderGuestCart);
+
+
+
+
+
+
+
+
+
+
+    const startCheckoutBtn = document.getElementById("guest-start-checkout");
+
+    startCheckoutBtn.addEventListener("click", function () {
+
+        document.querySelector(".basket-left .basket-header").style.display = "none";
+        document.querySelector("#guestBasketItems").style.display = "none";
+        document.querySelector(".continue-shopping").style.display = "none";
+
+        // adres alanı açılıyor
+        document.querySelector("#guestAddressStep").style.display = "block";
+    });
+
+
+
+
+
+
+
+
+
+        function submitGuestOrder() {
+
+        let data = {
+            email: document.getElementById("gEmail").value,
+            phone: document.getElementById("gPhone").value,
+            fullname: document.getElementById("gFullName").value,
+            city: document.getElementById("gCity").value,
+            district: document.getElementById("gDistrict").value,
+            neighborhood: document.getElementById("gNeighborhood").value,
+            address: document.getElementById("gAddress").value,
+            postal: document.getElementById("gPostal").value,
+            tc: document.getElementById("gTC").value,
+            terms: document.getElementById("gTerms").checked,
+            cart: JSON.parse(localStorage.getItem("guestCart") || "[]")
+        };
+
+        console.log("Gönderilecek Sipariş:", data);
+    }
+
+
+
+
+
+</script>

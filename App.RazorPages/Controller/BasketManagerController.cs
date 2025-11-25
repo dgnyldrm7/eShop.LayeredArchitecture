@@ -1,7 +1,7 @@
 ﻿using App.Core.Interfaces.Services.Attributes;
 using App.Core.Interfaces.Services.ProductManagement;
 using App.Core.Interfaces.Services.UserManagement;
-using App.Services.Services.Attributes;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace App.RazorPages.Controller
@@ -22,27 +22,44 @@ namespace App.RazorPages.Controller
 
         [HttpPost]
         [Route("product/add-basket")]
+        [AllowAnonymous]
         public async Task<ActionResult> AddBasketOnce([FromBody] AddToCartDto dto)
         {
             var product = await _productService.GetProductByIdAsync(dto.ProductId);
 
             if (product == null)
-            {
                 return NotFound();
-            }
 
-            // OptionId varsa fiyatı al, yani ilgili ürün eğer ölçüsü varsa optionId devreye girer!
-            decimal? price = null;
+            decimal? price = dto.OptionId.HasValue
+                ? await productPriceService.GetPriceAsync(dto.ProductId, dto.OptionId.Value)
+                : product.DiscountPrice;
 
-            if (dto.OptionId.HasValue)
+            //  Login kontrolü
+            bool isLoggedIn = User?.Identity?.IsAuthenticated == true;
+
+            string cartSessionId = Request.Cookies["Morlido_Cart_SessionID"]!;
+
+            if (!isLoggedIn)
             {
-                price = await productPriceService.GetPriceAsync(dto.ProductId, dto.OptionId.Value);
+                await _cartService.AddGuestCartAsync(
+                    cartSessionId,
+                    dto.ProductId,
+                    dto.OptionId,
+                    price,
+                    dto.Quantity
+                );
+
+                return Ok(new { isGuest = true });
+            }
+            else
+            {
+                await _cartService.AddCartAsync(dto.ProductId, dto.OptionId, price, dto.Quantity);
+                return Ok(new { isGuest = false });
             }
 
-            await _cartService.AddCartAsync(dto.ProductId, dto.OptionId, price, dto.Quantity);
-
-            return Ok();
         }
+
+
 
 
         public class AddToCartDto

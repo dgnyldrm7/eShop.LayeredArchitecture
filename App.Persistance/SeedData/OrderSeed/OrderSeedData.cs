@@ -18,9 +18,9 @@ namespace App.Persistance.SeedData.OrderSeed
                 TotalAmount = 100.00m,
                 OrderDate = new DateTime(2023, 1, 1),
                 PaymentId = 1,
-                ShippingId = 1,                
-            }
-                    
+                ShippingId = 1,
+                InvoiceType = 0
+            }                    
         );
         }
     }

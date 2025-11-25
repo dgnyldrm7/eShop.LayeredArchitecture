@@ -16,11 +16,6 @@ namespace App.RazorPages.Pages.Tracking
         }
 
         [BindProperty]
-        [Required(ErrorMessage = "E-posta gereklidir.")]
-        [EmailAddress(ErrorMessage = "Geçerli bir e-posta giriniz.")]
-        public string Email { get; set; }
-
-        [BindProperty]
         [Required(ErrorMessage = "Sipariş numarası gereklidir.")]
         public string OrderNumber { get; set; }
 
@@ -44,7 +39,7 @@ namespace App.RazorPages.Pages.Tracking
                 return Page();
             }
 
-            var shipping = await _shippingService.GetShippingByTrackingNumberAsync(OrderNumber, Email);
+            var shipping = await _shippingService.GetShippingByTrackingNumberAsync(OrderNumber);
 
             if (shipping?.Order != null)
             {

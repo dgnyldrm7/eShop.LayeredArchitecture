@@ -6,7 +6,9 @@ namespace App.Core.Entities.OrderManagment
 {
     public class Order : EntityBase<int>
     {
-        public string UserId { get; set; } = default!;
+        public string? UserId { get; set; }
+        public string? SessionId { get; set; }
+        public OrderInvoiceType InvoiceType { get; set; }
         public AppUser? AppUser { get; set; }
         public OrderStatus Status { get; set; } 
         public decimal TotalAmount { get; set; }

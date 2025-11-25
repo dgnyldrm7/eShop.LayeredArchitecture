@@ -9,6 +9,6 @@ namespace App.Core.Interfaces.Services.OrderManagement
         Task AddShippingAsync(Shipping shipping);
         Task UpdateShippingAsync(Shipping shipping);
         Task DeleteShippingAsync(int id);
-        Task<Shipping?> GetShippingByTrackingNumberAsync(string trackingNumber, string email);
+        Task<Shipping?> GetShippingByTrackingNumberAsync(string trackingNumber);
     }
 }

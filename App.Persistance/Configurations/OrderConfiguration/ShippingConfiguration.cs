@@ -11,6 +11,11 @@ namespace App.Persistance.Configurations.OrderConfiguration
             builder.HasKey(s => s.Id);
 
             builder.ToTable("Shippings");
+
+            builder.Property(x => x.IdentityNumber)
+                .HasMaxLength(11)
+                .IsRequired(false)
+                .IsUnicode(false); // sadece rakam, unicode gerekmez
         }
     }
 }

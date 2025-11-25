@@ -62,7 +62,21 @@
                         <div class="card-body">
                             <h5 class="card-title text-secondary-emphasis mb-3">🧾 Sipariş #@order.Id</h5>
                             <ul class="list-unstyled mb-3">
-                                <li><strong>👤 Müşteri:</strong> @order.AppUser!.Email</li>
+                            <li>
+                                <strong>👤 Müşteri:</strong>
+                                @{
+                                    if (!string.IsNullOrEmpty(order.UserId) && order.AppUser != null)
+                                    {
+                                        @order.AppUser.Email
+                                    }
+                                    else
+                                    {
+                                        @($"{order.Shipping?.CustomerName   ?? "Misafir Kullanıcı"} ({order.Shipping?.Email})")
+                                        <strong>- (Ziyaretçi siparişi)</strong>
+                                    }
+                                }
+                            </li>
+
                                 <li><strong>📅 Sipariş Tarihi:</strong> @order.CreatedAt</li>
                                 <li><strong>💰 Sipariş Tutarı:</strong> ₺@order.TotalAmount.ToString("N2")</li>
                                 <li>
@@ -71,15 +85,20 @@
                                         @GetStatusText(order.Status)
                                     </span>
                                 </li>
-                                 <li>
-                                    <strong>📦 Teslimat Bilgileri:</strong>
-                                    <ul class="list-unstyled ms-3 mb-0">
-                                        <li>📍 Adres: @order.Shipping.Address</li>
-                                        <li>📍 Adres (opsiyonel): @order.Shipping.Address2</li>
-                                        <li>🏙️ Şehir - İlçe: @order.Shipping.City / @order.Shipping.State</li>
-                                        <li>📞 Telefon: @order.Shipping.PhoneNumber</li>
-                                    </ul>
-                                </li>
+                            <li>
+                                <strong>📦 Teslimat Bilgileri:</strong>
+                                <ul class="list-unstyled ms-3 mb-0">
+                                    <li>📍 Adres: @(order.Shipping?.AddressHeaderName ?? "—")</li>
+                                    <li>📍 Adres (opsiyonel): @(order.Shipping?.AddressFullName ?? "—")</li>
+                                    <li>🏙️ Şehir - İlçe: @(order.Shipping?.City ?? "-") / @(order.Shipping?.State ?? "-")</li>
+                                    <li>📞 Telefon: @(order.Shipping?.PhoneNumber ?? "-")</li>
+                                    @if (string.IsNullOrEmpty(order.UserId))
+                                    {
+                                        <li>📧 Email: @(order.Shipping?.Email ?? "—")</li>
+                                    }
+                                </ul>
+                            </li>
+
                             </ul>
 
                             <!-- Durumu Değiştir -->

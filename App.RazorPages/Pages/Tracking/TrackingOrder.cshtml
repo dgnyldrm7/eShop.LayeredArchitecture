@@ -5,196 +5,200 @@
     ViewData["Title"] = "Sipariş Takibi";
 }
 
-<div class="container mt-5 animate__animated animate__fadeIn p-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow-lg rounded-4 border-0">
-                <div class="card-body">
-                    <h3 class="card-title text-center mb-4 fw-bold text-primary">Sipariş Takibi</h3>
 
-                    <form method="post" id="orderForm" novalidate>
-                        <div class="row">
-                            <div class="mb-3 col-md-6">
-                                <label asp-for="Email" class="form-label">E-Posta</label>
-                                <input asp-for="Email" class="form-control" placeholder="ornek@mail.com" />
-                                <span asp-validation-for="Email" class="text-danger small"></span>
-                            </div>
+<script src="https://cdn.tailwindcss.com"></script>
 
-                            <div class="mb-3 col-md-6">
-                                <label asp-for="OrderNumber" class="form-label">Sipariş Numarası</label>
-                                <input asp-for="OrderNumber" class="form-control" placeholder="123456789" />
-                                <span asp-validation-for="OrderNumber" class="text-danger small"></span>
-                            </div>
-                        </div>
+<div class="w-full max-w-3xl mx-auto py-10 px-4">
 
-                        <button type="submit" class="btn btn-primary w-100 fw-bold">
-                            Sorgula
-                        </button>
-                    </form>
+    <!-- CARD -->
+    <div class="bg-white shadow-lg rounded-2xl p-8 border border-gray-100">
+        <h3 class="text-center text-2xl font-semibold text-gray-900 mb-6">Sipariş Takibi</h3>
 
-                    <div id="loadingSpinner" class="text-center mt-4 d-none">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Yükleniyor...</span>
-                        </div>
-                        <p class="mt-2">Siparişler getiriliyor...</p>
-                    </div>
+        <!-- FORM -->
+        <form method="post" id="orderForm" novalidate class="space-y-6">
 
-                    @if (Model.orders?.Any() == true)
-                    {
-                        <div class="mt-5 animate__animated animate__fadeInUp">
-                            <h5 class="fw-bold text-success mb-3">Kargo Durumu</h5>
+            <div class="w-full">
+                <label asp-for="OrderNumber" class="text-sm font-medium text-gray-700">
+                    Sipariş Numarası
+                </label>
 
-                            <div class="table-responsive">
-                                <table class="table table-striped table-bordered align-middle shadow-sm rounded-3">
-                                    <thead class="table-primary text-center">
-                                        <tr>
-                                            <th scope="col">Sipariş No</th>
-                                            <th scope="col">Tarih</th>
-                                            <th scope="col">Durum</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var order in Model.orders ?? new List<Order>())
+                <p class="mt-1 text-xs text-gray-500 leading-relaxed">
+                    Eğer <span class="font-medium text-gray-700">üye olarak</span> sipariş verdiyseniz,
+                    morlido.com hesabınıza giriş yaparak
+                    <span class="font-semibold text-gray-700">Siparişlerim</span>
+                    sayfasından sipariş numaranızı görebilirsiniz.
+                    <br />
+                    Ziyaretçi olarak alışveriş yaptıysanız, morlido tarafından size gönderilen
+                    <span class="font-semibold text-gray-700">sipariş bildirimi maili</span> içindeki
+                    sipariş numarasını girerek kargo durumunuzu kolayca sorgulayabilirsiniz.
+                </p>
+
+
+                <input asp-for="OrderNumber"
+                       placeholder="91cExxxx-ef3e-xxxx-8391-xxxxxxxxxxxx"
+                       class="mt-2 w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black" />
+
+                <span asp-validation-for="OrderNumber" class="text-red-500 text-sm"></span>
+            </div>
+
+            <button type="submit"
+                    class="w-full h-12 bg-black text-white rounded-xl font-semibold hover:bg-gray-900 transition">
+                Sorgula
+            </button>
+        </form>
+
+        <!-- LOADING SPINNER -->
+        <div id="loadingSpinner" class="text-center mt-6 hidden">
+            <svg class="animate-spin h-8 w-8 text-black mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none"
+                 viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10"
+                        stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373
+                      0 0 5.373 0 12h4z"></path>
+            </svg>
+            <p class="mt-2 text-gray-600 text-sm">Siparişler getiriliyor...</p>
+        </div>
+
+        <!-- RESULT TABLE -->
+        @if (Model.orders?.Any() == true)
+        {
+            <div class="mt-10 animate__animated animate__fadeInUp">
+                <h5 class="text-lg font-semibold text-green-600 mb-3">Kargo Durumu</h5>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm border border-gray-200 rounded-xl overflow-hidden">
+                        <thead class="bg-gray-50 text-gray-700">
+                            <tr>
+                                <th class="py-3 px-4 text-center font-semibold">Sipariş No</th>
+                                <th class="py-3 px-4 text-center font-semibold">Tarih</th>
+                                <th class="py-3 px-4 text-center font-semibold">Durum</th>
+                            </tr>
+                        </thead>
+
+                        <tbody class="bg-white divide-y divide-gray-100">
+                            @foreach (var order in Model.orders ?? new List<Order>())
+                            {
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="py-3 px-4 text-center font-medium text-gray-900">
+                                        @order.Shipping!.TrackingNumber
+                                    </td>
+
+                                    <td class="py-3 px-4 text-center text-gray-700">
+                                        @order.OrderDate.ToString("dd.MM.yyyy")
+                                    </td>
+
+                                    <td class="py-3 px-4 text-center">
+                                        @if (order.Status == Core.Enums.OrderStatus.Pending)
                                         {
-                                            <tr>
-                                                <td class="text-center fw-semibold">@order.Shipping!.TrackingNumber</td>
-                                                <td class="text-center">@order.OrderDate.ToString("dd.MM.yyyy")</td>
-                                                <td class="text-center">
-                                                    @if (order.Status == Core.Enums.OrderStatus.Pending)
-                                                    {
-                                                        <span class="badge bg-warning text-dark">Hazırlanıyor</span>
-                                                    }
-                                                    else if (order.Status == Core.Enums.OrderStatus.Shipped)
-                                                    {
-                                                        <span class="badge bg-info text-dark">Kargoya Verildi</span>
-                                                    }
-                                                    else if (order.Status == Core.Enums.OrderStatus.Delivered)
-                                                    {
-                                                        <span class="badge bg-success">Teslim Edildi</span>
-                                                    }
-                                                    else
-                                                    {
-                                                        <span class="badge bg-secondary">@order.Status</span>
-                                                    }
-                                                </td>
-                                            </tr>
+                                            <span class="px-3 py-1 rounded-lg bg-yellow-100 text-yellow-800 text-xs font-semibold">
+                                                Hazırlanıyor
+                                            </span>
                                         }
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    }
+                                        else if (order.Status == Core.Enums.OrderStatus.Shipped)
+                                        {
+                                            <span class="px-3 py-1 rounded-lg bg-blue-100 text-blue-800 text-xs font-semibold">
+                                                Kargoya Verildi
+                                            </span>
+                                        }
+                                        else if (order.Status == Core.Enums.OrderStatus.Delivered)
+                                        {
+                                            <span class="px-3 py-1 rounded-lg bg-green-100 text-green-800 text-xs font-semibold">
+                                                Teslim Edildi
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="px-3 py-1 rounded-lg bg-gray-200 text-gray-700 text-xs font-semibold">
+                                                @order.Status
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             </div>
-        </div>
+        }
     </div>
 
+    <!-- FAQ -->
+    <div class="mt-12 space-y-4">
 
-
-
-
-
-    <!-- Frequently Asked Questions (FAQ) -->
-    <div class="container my-5">
-        <div class="accordion" id="faqAccordion">
-            <div class="accordion-item">
-                <h2 class="accordion-header" id="faqHeading1">
-                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse1" aria-expanded="true" aria-controls="faqCollapse1">
-                        Ürünün teslimat süresi ne kadar?
-                    </button>
-                </h2>
-                <div id="faqCollapse1" class="accordion-collapse collapse" aria-labelledby="faqHeading1" data-bs-parent="#faqAccordion">
-                    <div class="accordion-body">
-                        Siparişiniz 1-2 iş günü içinde kargoya verilmektedir.
-                    </div>
-                </div>
-            </div>
-
-            <div class="accordion-item">
-                <h2 class="accordion-header" id="faqHeading2">
-                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse2" aria-expanded="false" aria-controls="faqCollapse2">
-                        Ürün iade edilebilir mi?
-                    </button>
-                </h2>
-                <div id="faqCollapse2" class="accordion-collapse collapse" aria-labelledby="faqHeading2" data-bs-parent="#faqAccordion">
-                    <div class="accordion-body">
-                        Evet, ürün teslim tarihinden itibaren 14 gün içerisinde iade edilebilir. Detaylar iade politikamızda bulunmaktadır.
-                    </div>
-                </div>
-            </div>
-
-            <div class="accordion-item">
-                <h2 class="accordion-header" id="faqHeading3">
-                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse3" aria-expanded="false" aria-controls="faqCollapse3">
-                        Ürünün renk ve ölçü seçenekleri nelerdir?
-                    </button>
-                </h2>
-                <div id="faqCollapse3" class="accordion-collapse collapse" aria-labelledby="faqHeading3" data-bs-parent="#faqAccordion">
-                    <div class="accordion-body">
-                        Ürün, mevcut stok durumuna göre farklı renk ve ölçü seçenekleriyle sunulmaktadır. Detaylar ürün sayfasındaki seçeneklerden seçilebilir.
-                    </div>
-                </div>
-            </div>
-
-            <div class="accordion-item">
-                <h2 class="accordion-header" id="faqHeading4">
-                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse4" aria-expanded="false" aria-controls="faqCollapse4">
-                        Ödeme seçenekleri nelerdir?
-                    </button>
-                </h2>
-                <div id="faqCollapse4" class="accordion-collapse collapse" aria-labelledby="faqHeading4" data-bs-parent="#faqAccordion">
-                    <div class="accordion-body">
-                        Kredi kartı, havale/EFT seçenekleri mevcuttur.
-                    </div>
-                </div>
+        <!-- SORU -->
+        <div class="border border-gray-200 rounded-xl">
+            <button class="w-full flex justify-between items-center px-6 py-4 text-left font-medium text-gray-900 acc-btn">
+                Ürünün teslimat süresi ne kadar?
+                <span class="text-xl">+</span>
+            </button>
+            <div class="hidden px-6 pb-4 text-gray-600 acc-body">
+                Siparişiniz 1-2 iş günü içinde kargoya verilmektedir.
             </div>
         </div>
+
+        <div class="border border-gray-200 rounded-xl">
+            <button class="w-full flex justify-between items-center px-6 py-4 text-left font-medium text-gray-900 acc-btn">
+                Ürün iade edilebilir mi?
+                <span class="text-xl">+</span>
+            </button>
+            <div class="hidden px-6 pb-4 text-gray-600 acc-body">
+                Evet, ürün teslim tarihinden itibaren 14 gün içinde iade edilebilir.
+            </div>
+        </div>
+
+        <div class="border border-gray-200 rounded-xl">
+            <button class="w-full flex justify-between items-center px-6 py-4 text-left font-medium text-gray-900 acc-btn">
+                Renk ve ölçü seçenekleri nelerdir?
+                <span class="text-xl">+</span>
+            </button>
+            <div class="hidden px-6 pb-4 text-gray-600 acc-body">
+                Ürün stoklara göre farklı varyasyonlarda sunulabilir.
+            </div>
+        </div>
+
+        <div class="border border-gray-200 rounded-xl">
+            <button class="w-full flex justify-between items-center px-6 py-4 text-left font-medium text-gray-900 acc-btn">
+                Ödeme seçenekleri nelerdir?
+                <span class="text-xl">+</span>
+            </button>
+            <div class="hidden px-6 pb-4 text-gray-600 acc-body">
+                Kredi kartı ve havale/EFT seçenekleri mevcuttur.
+            </div>
+        </div>
+
     </div>
-
-
-
-
-
 
 </div>
 
-<!-- Toast Container -->
-<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999">
-    <div id="toastMessage" class="toast align-items-center text-bg-primary border-0" role="alert">
-        <div class="d-flex">
-            <div class="toast-body" id="toastBody">Mesaj burada görünecek.</div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-        </div>
+<!-- TOAST -->
+<div class="fixed bottom-5 right-5 z-50">
+    <div id="toastMessage"
+         class="hidden bg-black text-white px-5 py-3 rounded-xl shadow-lg text-sm">
+        <span id="toastBody"></span>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 
-    <script src="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css"></script>
     <script src="https://www.google.com/recaptcha/api.js?render=6LcKxVIrAAAAAO0vRoIxnl6SFsfm-PHQhADpMe06"></script>
 
     <script>
         const form = document.getElementById('orderForm');
         const spinner = document.getElementById('loadingSpinner');
-        const toastElement = new bootstrap.Toast(document.getElementById('toastMessage'));
+        const toast = document.getElementById('toastMessage');
 
         form.addEventListener('submit', function (e) {
             e.preventDefault();
 
-            const email = form.querySelector('input[name="Email"]').value.trim();
             const orderNumber = form.querySelector('input[name="OrderNumber"]').value.trim();
-
-            if (!email) {
-                showToast("Lütfen e-posta adresinizi giriniz.");
-                return;
-            }
             if (!orderNumber) {
                 showToast("Lütfen sipariş numaranızı giriniz.");
                 return;
             }
 
-            spinner.classList.remove('d-none');
+            spinner.classList.remove('hidden');
 
             grecaptcha.ready(function () {
                 grecaptcha.execute('6LcKxVIrAAAAAO0vRoIxnl6SFsfm-PHQhADpMe06', { action: 'submit' }).then(function (token) {
@@ -212,17 +216,28 @@
         });
 
         function showToast(message) {
+            toast.classList.remove("hidden");
             document.getElementById('toastBody').innerText = message;
-            toastElement.show();
-            spinner.classList.add('d-none');
+
+            setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 3000);
+
+            spinner.classList.add('hidden');
         }
+
+        // FAQ ACCORDION
+        document.querySelectorAll(".acc-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const body = btn.nextElementSibling;
+                body.classList.toggle("hidden");
+            });
+        });
 
         @if (!string.IsNullOrEmpty(Model.Message))
         {
                 <text>
-                    document.getElementById('toastBody').innerText = "@Model.Message";
-                    toastElement.show();
-                    spinner.classList.add('d-none');
+                    showToast("@Model.Message");
                 </text>
         }
     </script>

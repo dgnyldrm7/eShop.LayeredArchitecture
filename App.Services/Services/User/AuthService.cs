@@ -18,14 +18,18 @@ namespace App.Services.Services.User
         private readonly IUnitOfWork unitOfWork;
         private readonly IEmailService _emailService;
         private readonly IWebHostEnvironment _env;
+        private readonly ICartService _cartService;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public AuthService(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IUnitOfWork unitOfWork, IEmailService emailService, IWebHostEnvironment env)
+        public AuthService(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IUnitOfWork unitOfWork, IEmailService emailService, IWebHostEnvironment env, ICartService cartService, IHttpContextAccessor httpContextAccessor)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             this.unitOfWork = unitOfWork;
             _emailService = emailService;
             _env = env;
+            _cartService = cartService;
+            _httpContextAccessor = httpContextAccessor;
         }/// <summary>
          /// 
          /// Kullanıcı için geniş ölçekli bir login doğrulaması sağlar.
@@ -74,7 +78,20 @@ namespace App.Services.Services.User
                 // Claims ile giriş yaptır
                 await _signInManager.SignInWithClaimsAsync(user, isPersistent: loginDto.RememberMe, claims);
 
-                return ServiceResult.SuccessResult("Sisteme giriş yapıldı", user);
+                var sessionId = _httpContextAccessor.HttpContext.Request.Cookies["Morlido_Cart_SessionID"];
+                
+                if (!string.IsNullOrEmpty(sessionId))
+                {
+                    await _cartService.MergeGuestCartAsync(user.Id, sessionId);
+                }
+
+                return ServiceResult.SuccessResult("Sisteme giriş yapıldı", new LoginResponseDto
+                {
+                    FirstName = user.FirstName,
+                    LastName = user.LastName,
+                    Email = user.Email
+                });
+
             }
             else
             {

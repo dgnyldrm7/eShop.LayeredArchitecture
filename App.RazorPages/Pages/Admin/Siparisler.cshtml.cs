@@ -20,6 +20,7 @@ namespace App.RazorPages.Pages.Admin
         private readonly IProductAttributeValue productAttributeValue;
         private readonly IProductAttributeOption productAttributeOption;
 
+
         private readonly IUnitOfWork unitOfWork;
 
         public SiparislerModel(IOrderService orderService, IOrderItemService orderItemService, IProductAttributeValue productAttributeValue, IProductAttributeOption productAttributeOption, IUnitOfWork unitOfWork)
@@ -83,6 +84,17 @@ namespace App.RazorPages.Pages.Admin
 
 
         }
+
+
+        public string GetOrderCustomerName(Order order)
+        {
+            if (!string.IsNullOrEmpty(order.UserId) && order.AppUser != null)
+                return order.AppUser.Email;
+
+            // Guest sipariþ
+            return order.Shipping?.Email ?? "Misafir Kullanýcý";
+        }
+
 
 
 

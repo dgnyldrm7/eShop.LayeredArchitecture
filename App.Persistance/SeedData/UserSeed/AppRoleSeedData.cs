@@ -11,15 +11,15 @@ namespace App.Persistance.SeedData.UserSeed
             builder.HasData(
             new AppRole
             {
-                Id = "1",
+                Id = Guid.NewGuid().ToString(),
                 Name = "Admin",
                 NormalizedName = "ADMIN"
             },
             new AppRole
             {
-                Id = "2",
-                Name = "User",
-                NormalizedName = "USER"
+                Id = Guid.NewGuid().ToString(),
+                Name = "Customer",
+                NormalizedName = "CUSTOMER"
             }
             );
         }

@@ -14,15 +14,18 @@ namespace App.Core.DTOs
         public string Country { get; set; }
 
         [Required(ErrorMessage = "Adres alanı zorunludur.")]
-        public string Address1 { get; set; }
+        public string AddressHeaderName { get; set; }
 
-        public string Address2 { get; set; }
+        public string AddressFullName { get; set; }
 
         [Required(ErrorMessage = "Şehir alanı zorunludur.")]
         public string City { get; set; }
 
         [Required(ErrorMessage = "İl/eyalet alanı zorunludur.")]
         public string State { get; set; }
+
+        [Required(ErrorMessage = "mahalle alanı zorunludur.")]
+        public string Neighborhood { get; set; }
 
         [Required(ErrorMessage = "Posta kodu alanı zorunludur.")]
         public string ZipCode { get; set; }
@@ -38,5 +41,6 @@ namespace App.Core.DTOs
         [Required(ErrorMessage = "Lütfen bir ödeme yöntemi seçiniz.")]
         public string PaymentMethod { get; set; }
 
+        public string? IdentityNumber { get; set; }
     }
 }

@@ -1,5 +1,5 @@
-using App.Persistance.BackgroundServices;
 using App.Infrastructure.Iyzico;
+using App.Persistance.BackgroundServices;
 using App.Persistance.Extensions;
 using App.Persistance.Options;
 using App.RazorPages.Middlewares;
@@ -7,6 +7,7 @@ using App.Services.Extensions;
 using App.Services.Services;
 using FluentValidation.AspNetCore;
 using Iyzipay;
+using Microsoft.Extensions.FileProviders;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -121,11 +122,18 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseStaticFiles();
+
+
+app.UseStaticFiles();  // wwwroot çalışır
+
+
 
 app.UseRouting();
 
 app.UseMiddleware<NotFoundMiddleware>();
+
+//For Cart Session Middleware
+app.UseMiddleware<CartSessionMiddleware>();
 
 app.UseSession();
 
