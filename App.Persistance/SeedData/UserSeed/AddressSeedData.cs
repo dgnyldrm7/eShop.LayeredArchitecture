@@ -15,11 +15,13 @@ namespace App.Persistance.SeedData.UserSeed
                 UserId = "1",
                 City = "New York",
                 District = "Manhattan",
-                Street = "5th Avenue",
+                Neighborhood = "5th Avenue",
                 ZipCode = "10001",
                 PhoneNumber = "123-456-7890",
                 ReceiverName = "John Doe",
-                IsDefault = true,                
+                IsDefault = true,
+                EmailAddress = "dgn@gmail.com",
+                FullAddress = "Uzun adresimiz!"
             }
             );
         }

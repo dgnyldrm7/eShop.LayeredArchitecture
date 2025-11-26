@@ -6,10 +6,41 @@
     bool isSepetPage = string.IsNullOrEmpty(Request.Query["step"]);
 }
 
+<style>
+    .mobile-logo {
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+
+    .footer__logo
+    {
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+
+</style>
+
+
 <script src="https://cdn.tailwindcss.com"></script>
 
 
 <input type="hidden" id="hiddenCouponCode" value="@Model.AppliedCouponCode" />
+
+<!-- CENTER TOAST ERROR -->
+<div id="toastError"
+     class="hidden fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
+    
+    <div id="toastErrorBox"
+         class="bg-red-600 text-white text-sm px-6 py-4 rounded-2xl shadow-2xl
+                opacity-0 scale-95 transform transition-all duration-300 pointer-events-auto">
+        <span id="toastErrorMessage"></span>
+    </div>
+
+</div>
+
+
 
 
 
@@ -217,6 +248,8 @@
                                     Kayıtlı Adreslerim
                                 </h2>
 
+
+
                                 <a href="/User/Account#addresses"
                                    class="text-sm text-blue-600 font-medium hover:underline">
                                     + Yeni Adres Ekle
@@ -261,7 +294,7 @@
                                                 <!-- FULL ADDRESS -->
                                                 <p class="text-sm text-slate-700 leading-relaxed">
                                                     <span class="font-medium">@a.ReceiverName</span> <br />
-                                                    @a.Street <br />
+                                                    @a.Neighborhood <br />
                                                     @a.District / @a.City <br />
                                                     @if (!string.IsNullOrEmpty(a.ZipCode))
                                                     {
@@ -300,6 +333,8 @@
 
                                 <span>Seçili Adrese Teslim Et ve Devam Et</span>
 
+
+
                                 <span id="addressSelectLoader"
                                       class="hidden animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span>
                             </button>
@@ -320,7 +355,7 @@
                     <div class="bg-gray-50 border border-gray-200 px-4 py-3 rounded-lg">
                         <p class="text-xs text-slate-600 leading-relaxed">
                             Kayıtlı adreslerinizden birini seçmediyseniz veya ürünün farklı bir adrese gönderilmesini istiyorsanız,
-                            aşağıdaki teslimat adresi alanını doldurabilirsiniz.
+                            teslimat adresi alanını doldurabilirsiniz. Eğer kayıtlı adresinizden seçtiyseniz, seçiminizi iptal ederek teslimat adresini doldurabilirsiniz.
                         </p>
                     </div>
                 }
@@ -332,121 +367,149 @@
                     <div id="addressFormCard"
                          class="bg-white shadow-sm border border-gray-200 rounded-2xl p-6">
 
-                        <h2 class="text-lg font-semibold mb-6">Teslimat Adresi</h2>
+                        <!-- Title + Guest Load Action -->
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-semibold">Teslimat Adresi</h2>
 
-                        <!-- INFO BANNER (GENEL BİLGİ) -->
-                        <div class="mb-4 bg-blue-50 border border-blue-200 text-blue-700 text-xs px-4 py-3 rounded-lg leading-relaxed">
-                            Siparişinizin zamanında ve doğru adrese ulaşabilmesi için lütfen teslimat bilgilerinizi eksiksiz ve doğru şekilde doldurun.
+                            @if (!Model.IsUserLoggedIn)
+                            {
+                                <button type="button"
+                                        id="loadGuestAddressBtn"
+                                        class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-blue-200
+                                   bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-medium
+                                   transition-all duration-300 shadow-sm hover:shadow-md">
+
+                                    <i class="fa fa-cloud-download-alt text-blue-600 text-sm"></i>
+                                    <span id="loadGuestAddressText">Kayıtlı adresi getir</span>
+                                </button>
+                            }
                         </div>
 
+                        <!-- Info Banner -->
+                        <div class="mb-5 bg-blue-50 border border-blue-200 text-blue-700 text-xs px-4 py-3 rounded-lg">
+                            Siparişinizin zamanında ve doğru adrese ulaşabilmesi için lütfen teslimat bilgilerinizi eksiksiz doldurun.
+                        </div>
 
+ 
 
                         <!-- Email -->
                         <div class="flex flex-col mb-4">
-                            <label class="text-sm text-gray-600 mb-1">E-posta*</label>
-                            <input id="email"
-                                   type="email"
-                                   required
-                                   data-val="false"
-                                   data-rule-required="true"
-                                   data-rule-email="true"
-                                   class="h-11 rounded-xl border border-gray-300 px-3 text-sm"
-                                   placeholder="ornek@mail.com" />
+                            <label asp-for="AddressRequestInput.Email" class="text-sm text-gray-600 mb-1"></label>
+                            
+                            <!-- INFO TEXT -->
+                            <p class="text-[11px] text-gray-500 mb-1">
+                                Mail adresiniz sipariş bilgilendirmeleri için kullanılır. Lütfen doğru olduğuna emin olun.
+                            </p>
+                            
+                            <input asp-for="AddressRequestInput.Email"
+                                   class="h-11 rounded-xl border border-gray-300 px-3 text-sm" placeholder="mail@mail.com"/>
+                            <span asp-validation-for="AddressRequestInput.Email" class="text-xs text-red-500 mt-1"></span>
                         </div>
 
                         <!-- Telefon -->
                         <div class="flex flex-col mb-4">
-                            <label class="text-sm text-gray-600 mb-1">Telefon*</label>
+                            <label asp-for="AddressRequestInput.Phone" class="text-sm text-gray-600 mb-1">Telefon*</label>
 
                             <div class="flex gap-2">
-
-                                <!-- TÜRKİYE BAYRAĞI + +90 -->
-                                <div class="flex items-center gap-2 px-3 h-11 rounded-xl border border-gray-300 text-sm bg-gray-50">
-
+                                <div class="flex items-center gap-2 px-3 h-11 rounded-xl border border-gray-300 bg-gray-50">
                                     <svg xmlns="http://www.w3.org/2000/svg"
-                                         width="22" height="22"
-                                         viewBox="0 0 900 600">
-                                        <path d="M0 0h900v600H0z" fill="#e30a17" />
+                                         width="22" height="22" viewBox="0 0 900 600">
+                                        <path d="M0 0h900v600H0z" fill="#e30a17"></path>
                                         <path d="m417.504 300 135.68-44.078-83.86 115.41V228.668l83.86 115.41Zm9.25 80.21c-35.7 56.415-104.387 82.446-168.508 63.86C194.125 425.488 150 366.762 150 300s44.125-125.488 108.246-144.07c64.121-18.586 132.809 7.445 168.508 63.86-33.223-36.97-85.797-49.63-132.203-31.84C248.14 205.737 217.5 250.296 217.5 300s30.64 94.262 77.05 112.05c46.407 17.79 98.981 5.13 132.204-31.84"
-                                              fill="#fff" />
+                                              fill="#fff"></path>
                                     </svg>
-
-                                    <span class="text-sm font-medium text-gray-700">+90</span>
+                                    <span class="text-sm text-gray-700">+90</span>
                                 </div>
 
-                                <!-- INPUT -->
-                                <input id="phone"
-                                       type="text"
-                                       data-rule-required="true"
-                                       data-rule-phoneTR="true"
+                                <input asp-for="AddressRequestInput.Phone"
                                        class="h-11 flex-1 rounded-xl border border-gray-300 px-3 text-sm"
                                        placeholder="5XX XXX XX XX" />
                             </div>
+
+                            <span asp-validation-for="AddressRequestInput.Phone" class="text-xs text-red-500 mt-1"></span>
                         </div>
+
 
                         <!-- Fullname -->
                         <div class="flex flex-col mb-4">
-                            <label class="text-sm text-gray-600 mb-1">Ad Soyad*</label>
-                            <input id="fullname"
-                                   data-rule-required="true"
-                                   class="h-11 rounded-xl border border-gray-300 px-3 text-sm"
-                                   placeholder="Adınız Soyadınız" />
+                            <label asp-for="AddressRequestInput.Fullname" class="text-sm text-gray-600 mb-1"></label>
+                            <input asp-for="AddressRequestInput.Fullname"
+                                   class="h-11 rounded-xl border border-gray-300 px-3 text-sm" />
+                            <span asp-validation-for="AddressRequestInput.Fullname" class="text-xs text-red-500 mt-1"></span>
                         </div>
 
                         <!-- Title -->
                         <div class="flex flex-col mb-4">
-                            <label class="text-sm text-gray-600 mb-1">Adres Başlığı*</label>
-                            <input id="title"
-                                   data-rule-required="true"
+                            <label asp-for="AddressRequestInput.Title" class="text-sm text-gray-600 mb-1"></label>
+                            <input asp-for="AddressRequestInput.Title"
                                    class="h-11 rounded-xl border border-gray-300 px-3 text-sm"
                                    placeholder="Ev, Ofis vb." />
+                            <span asp-validation-for="AddressRequestInput.Title" class="text-xs text-red-500 mt-1"></span>
                         </div>
 
                         <!-- City / District / Neighborhood -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-                            <input id="city"
-                                   data-rule-required="true"
-                                   class="h-11 rounded-xl border border-gray-300 px-3 text-sm"
-                                   placeholder="İl*" />
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
 
-                            <input id="district"
-                                   data-rule-required="true"
-                                   class="h-11 rounded-xl border border-gray-300 px-3 text-sm"
-                                   placeholder="İlçe*" />
+                            <!-- City -->
+                            <div class="flex flex-col">
+                                <input asp-for="AddressRequestInput.City"
+                                       class="h-11 rounded-xl border border-gray-300 px-3 text-sm focus:border-black focus:ring-1 focus:ring-black transition"
+                                       placeholder="İl*" />
+                                <span asp-validation-for="AddressRequestInput.City"
+                                      class="text-xs text-red-500 mt-1"></span>
+                            </div>
 
-                            <input id="neighborhood"
-                                   data-rule-required="true"
-                                   class="h-11 rounded-xl border border-gray-300 px-3 text-sm"
-                                   placeholder="Mahalle*" />
+                            <!-- District -->
+                            <div class="flex flex-col">
+                                <input asp-for="AddressRequestInput.District"
+                                       class="h-11 rounded-xl border border-gray-300 px-3 text-sm focus:border-black focus:ring-1 focus:ring-black transition"
+                                       placeholder="İlçe*" />
+                                <span asp-validation-for="AddressRequestInput.District"
+                                      class="text-xs text-red-500 mt-1"></span>
+                            </div>
+
+                            <!-- Neighborhood -->
+                            <div class="flex flex-col">
+                                <input asp-for="AddressRequestInput.Neighborhood"
+                                       class="h-11 rounded-xl border border-gray-300 px-3 text-sm focus:border-black focus:ring-1 focus:ring-black transition"
+                                       placeholder="Mahalle*" />
+                                <span asp-validation-for="AddressRequestInput.Neighborhood"
+                                      class="text-xs text-red-500 mt-1"></span>
+                            </div>
+
                         </div>
+
 
                         <!-- Address -->
                         <div class="flex flex-col mb-4">
-                            <label class="text-sm text-gray-600 mb-1">Açık Adres*</label>
-                            <textarea id="address"
-                                  data-rule-required="true"
-                                  class="rounded-xl border border-gray-300 px-3 py-2 text-sm resize-none"
-                                  rows="3"></textarea>
+                            <label asp-for="AddressRequestInput.Address" class="text-sm text-gray-600 mb-1"></label>
+
+                            <!-- INFO TEXT -->
+                            <p class="text-[11px] text-gray-500 mb-1">
+                                Açık adresinizi detaylı yazmanız önemlidir. Lütfen doğru olduğuna emin olun.
+                            </p>
+
+                            <textarea asp-for="AddressRequestInput.Address"
+                                      class="rounded-xl border border-gray-300 px-3 py-2 text-sm resize-none"
+                                      rows="3"></textarea>
+                            <span asp-validation-for="AddressRequestInput.Address" class="text-xs text-red-500 mt-1"></span>
                         </div>
 
                         <!-- Zip -->
                         <div class="flex flex-col mb-4">
-                            <label class="text-sm text-gray-600 mb-1">Posta Kodu*</label>
-                            <input id="zipcode"
-                                   data-rule-required="true"
+                            <label asp-for="AddressRequestInput.Zipcode" class="text-sm text-gray-600 mb-1"></label>
+
+                            <p class="text-[11px] text-gray-500 mb-1">
+                                Posta kodu teslimat için zorunludur. Eğer kodu bilmiyorsanız  <strong>“İlçe ismi posta Kodu Sorgulama”</strong>  yazarak internetten kolayca bulabilirsiniz.
+                            </p>
+
+                            <input asp-for="AddressRequestInput.Zipcode"
                                    class="h-11 rounded-xl border border-gray-300 px-3 text-sm"
                                    placeholder="Örn: 34000" />
-
-                            <span class="text-xs text-slate-500 mt-1">
-                                Posta kodu yaşadığınız mahallenin resmi kodudur.
-                                Bilmiyorsanız Google'a
-                                <span class="font-medium text-slate-700">"Oturduğunuz ilçe Adı posta kodu"</span>
-                                şeklinde yazarak kolayca öğrenebilirsiniz.
-                            </span>
+                            <span asp-validation-for="AddressRequestInput.Zipcode" class="text-xs text-red-500 mt-1"></span>
                         </div>
 
-
-                        <!-- Invoice Type -->
+                         <!-- Invoice Type -->
                         <div class="flex flex-col mb-4">
                             <label class="text-sm text-gray-600 mb-2">Fatura Tipi</label>
 
@@ -462,45 +525,30 @@
                             </div>
                         </div>
 
-                        @if (!Model.IsUserLoggedIn)
-                        {
-                            <div class="flex flex-col mb-4">
-                                <label class="text-sm text-gray-600 mb-1">TC Kimlik No*</label>
-                                <input id="tc"
-                                       maxlength="11"
-                                       placeholder="11 haneli kimlik"
-                                       data-rule-required="true"
-                                       data-rule-tcKimlik="true"
-                                       class="h-11 rounded-xl border border-gray-300 px-3 text-sm" />
-                            </div>
-                        }
 
                         <!-- KVKK -->
                         <div class="flex items-start gap-3 mt-4">
-                            <input type="checkbox"
-                                   id="kvkkAccept"
-                                   data-rule-required="true"
+
+                            <input type="radio"
+                                   checked
                                    class="mt-1 w-4 h-4 accent-black" />
 
-
-                            <label for="kvkkAccept" class="text-sm text-gray-700 leading-relaxed">
+                            <label class="text-sm text-gray-700 leading-relaxed">
                                 Kişisel verilerimin işlenmesini ve
-                                <a href="/gizlilik-sozlesmesi"
-                                   target="_blank"
+                                <a href="/gizlilik-sozlesmesi" target="_blank"
                                    class="underline text-blue-600 hover:text-blue-800">
                                     Gizlilik Sözleşmesini
                                 </a>
-                                okuduğumu ve kabul ettiğimi beyan ediyorum.
+                                okuduğumu kabul ediyorum.
                             </label>
                         </div>
+
 
 
                         <!-- BUTTON -->
                         <button type="button"
                                 id="submitButton"
-                                disabled
-                                onclick="submitAddressForm()"
-                                class="mt-6 w-full h-12 rounded-xl bg-black text-white/50 font-semibold text-sm cursor-not-allowed bg-gray-700">
+                                class="mt-6 w-full h-12 rounded-xl bg-black text-white font-semibold text-sm">
                             Devam Et
                         </button>
 
@@ -512,33 +560,110 @@
 
 
 
+
                 <!-- 2) ADRES KARTI + KARGO + ÖDEME (TAM AKIŞ) -->
                 <!-- ========================================================= -->
 
                 <div id="addressSummaryCard" class="hidden bg-white shadow-sm border border-gray-200 rounded-2xl p-6 space-y-6">
 
-                    <h2 class="text-lg font-semibold text-slate-800">Teslimat Adresi</h2>
 
-                    <hr class="border-gray-200">
+
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-slate-800">Teslimat Adresi</h2>
+
+                        @if (Model.IsUserLoggedIn && Model.SavedAddresses.Any())
+                        {
+                            <button type="button"
+                                    onclick="goBackToAddressList()"
+                                    class="text-sm font-medium text-blue-600 hover:text-blue-800 transition">
+                                Adresi Değiştir
+                            </button>
+                        }
+
+         
+
+                    </div>
+
+                    <hr class="border-gray-200 my-3">
+
+                    @if (!Model.IsUserLoggedIn)
+                    {
+                        <button type="button"
+                                id="guestSaveButton"
+                                class="text-sm font-medium text-blue-600 hover:text-blue-800 transition">
+                            Bu adresi kaydet ve sonraki siparişlerde hızlıca kullanılsın
+                        </button>
+
+
+
+
+                        <!-- SUCCESS TOAST -->
+                        <div id="toastSuccess"
+                             class="hidden fixed top-4 right-4 z-50 bg-green-600 text-white text-sm px-4 py-3 rounded-xl shadow-lg
+                            transform transition-all duration-300 opacity-0">
+                            <span id="toastSuccessMessage"></span>
+                        </div>
+
+
+                    }
 
                     <!-- ADDRESS BLOCK -->
-                    <div class="border border-gray-200 rounded-2xl p-4 space-y-3 bg-gray-50/50">
+                    <div class="border border-gray-200 rounded-2xl p-4 bg-gray-50/50 space-y-4">
 
-                        <p class="text-xs text-slate-500 font-medium" id="summaryTitle">Ev</p>
+                        <!-- Başlık -->
+                        <p id="summaryTitle" class="text-xs text-slate-500 font-medium">
+                            Ev
+                        </p>
 
                         <div class="flex items-start gap-3">
 
-                            <input type="radio" checked class="mt-1 w-4 h-4 accent-blue-600">
+                            <!-- Selected Radio -->
+                            <span class="mt-1 w-4 h-4 flex items-center justify-center">
+                                <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span>
+                            </span>
 
-                            <div class="flex-1 text-sm leading-relaxed text-slate-800" id="summaryText"></div>
+                            <!-- Address Detail -->
+                            <div id="summaryText" class="flex-1 text-sm leading-relaxed text-slate-800"></div>
 
-                            <button type="button" onclick="editAddress()" class="flex items-center gap-1 text-xs bg-red-50 text-red-600 px-3 py-1 rounded-xl border border-red-100 hover:bg-red-100 transition">
-                                Düzenle
-                            </button>
+
+                            @if (!Model.IsUserLoggedIn)
+                            {
+                                 <!-- Geri Al Button -->
+                                <button type="button"
+                                        onclick="resetAddressFormAndGoBack()"
+                                        class="flex items-center gap-1 text-xs bg-red-50 text-red-600 px-3 py-1 rounded-xl border border-red-100 hover:bg-red-100 transition">
+                                    Geri Al
+                                </button>
+                            }
+
 
                         </div>
 
                     </div>
+
+
+                    @if (Model.IsUserLoggedIn && Model.SavedAddresses.Any())
+                    {
+                        <!-- CANCEL SELECTION BUTTON -->
+                        <button type="button"
+                                onclick="cancelSelectedAddress()"
+                                class="mt-3 w-full text-sm text-slate-700 px-4 py-2 rounded-xl border border-gray-200
+                           bg-white hover:bg-gray-100 transition font-medium shadow-sm">
+                            Seçimi İptal Et
+                        </button>
+                    }
+
+                    @if (Model.IsUserLoggedIn && !Model.SavedAddresses.Any())
+                    {
+                        <!-- Geri al  -->
+                        <button type="button"
+                                onclick="resetAddressFormAndGoBack()"
+                                class="flex items-center gap-1 text-xs bg-red-50 text-red-600 px-3 py-1 rounded-xl border border-red-100 hover:bg-red-100 transition">
+                            Geri Al
+                        </button>
+                    }
+
+
 
                     <!-- SHIPPING OPTIONS -->
                     <h3 class="text-lg font-semibold text-slate-800">Kargo Seçenekleri</h3>
@@ -632,7 +757,7 @@
                                     <p class="text-xs text-gray-500 mt-1">@product.CategoryName • Ölçü: STD • Adet: @product.Quantity</p>
                                     @if (!string.IsNullOrEmpty(product.AttributeOptionValue))
                                     {
-                                        <p class="text-xs text-gray-500 mt-1">Ölçü: @product.AttributeOptionValue • Adet: @product.Quantity</p>
+                                        <p class="text-xs text-gray-500 mt-1">Ölçü: @product.AttributeOptionValue</p>
                                     }
 
                                     <p class="text-green-600 font-semibold text-base mt-2">@product.UnitPrice.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</p>
@@ -1511,7 +1636,75 @@
             color: #000;
         }
 
+
+    /* lg: min-width 824px */
+    @@media (min-width: 124px) {
+
+        body {
+            margin-top: -30px !important;
+        }
+
+        .footer {
+            margin-top: -20px !important;
+        }
+    }
+
+
+    /* FORM FADE OUT + SCALE */
+    .fade-out-scale {
+        opacity: 0;
+        transform: scale(0.97);
+        transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    /* SUMMARY FADE IN + SCALE */
+    .fade-in-scale {
+        opacity: 0;
+        transform: scale(0.97);
+        animation: fadeInScale 0.35s forwards ease;
+    }
+
+    @@keyframes fadeInScale {
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    /* Kapanma (yükseklik küçülür) */
+    .collapse-out {
+        overflow: hidden;
+        opacity: 1;
+        transform: scale(1);
+        height: var(--full-height);
+        transition: height .45s ease, opacity .35s ease, transform .35s ease;
+    }
+
+    .collapse-out-active {
+        height: 0 !important;
+        opacity: 0;
+        transform: scale(0.98);
+    }
+
+    /* Açılma (yükseklik büyür) */
+    .collapse-in {
+        overflow: hidden;
+        opacity: 0;
+        transform: scale(0.98);
+        height: 0;
+        transition: height .45s ease, opacity .35s ease, transform .35s ease;
+    }
+
+    .collapse-in-active {
+        height: var(--full-height);
+        opacity: 1;
+        transform: scale(1);
+    }
+
+
+
 </style>
+
 
 
 

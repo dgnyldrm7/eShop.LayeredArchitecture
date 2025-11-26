@@ -72,14 +72,14 @@
                                             <div class="card saved-address-card saved-address p-3"
                                                  role="button"
                                                  data-receivername="@address.ReceiverName"
-                                                 data-street="@address.Street"
+                                                 data-street="@address.Neighborhood"
                                                  data-district="@address.District"
                                                  data-city="@address.City"
                                                  data-zipcode="@address.ZipCode"
                                                  data-phone="@address.PhoneNumber"
                                                  data-country="Türkiye">
                                                 <h6 class="mb-1 fw-bold">@address.Title</h6>
-                                                <small class="text-muted d-block">@address.Street, @address.District</small>
+                                                <small class="text-muted d-block">@address.Neighborhood, @address.District</small>
                                                 <small class="text-muted d-block">@address.City, Türkiye</small>
                                                 @if (!string.IsNullOrEmpty(address.ZipCode))
                                                 {

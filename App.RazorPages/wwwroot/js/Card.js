@@ -1,134 +1,99 @@
 ﻿
 
-$(document).ready(function () {
-
-    // === Global Required Mesajı ===
-    $.extend($.validator.messages, {
-        required: "Bu alanın doldurulması zorunludur.",
-        remote: "Lütfen bu alanı düzeltin.",
-        email: "Lütfen geçerli bir e-posta adresi girin.",
-        url: "Lütfen geçerli bir URL girin.",
-        date: "Lütfen geçerli bir tarih girin.",
-        dateISO: "Lütfen geçerli bir tarih girin (YYYY-MM-DD).",
-        number: "Lütfen geçerli bir sayı girin.",
-        digits: "Lütfen sadece rakam girin.",
-        creditcard: "Lütfen geçerli bir kredi kartı numarası girin.",
-        equalTo: "Lütfen aynı değeri tekrar girin.",
-        maxlength: $.validator.format("Lütfen en fazla {0} karakter girin."),
-        minlength: $.validator.format("Lütfen en az {0} karakter girin."),
-        rangelength: $.validator.format("Lütfen {0} ile {1} karakter arasında bir değer girin."),
-        range: $.validator.format("Lütfen {0} ile {1} arasında bir değer girin."),
-        max: $.validator.format("Lütfen {0} veya daha küçük bir değer girin."),
-        min: $.validator.format("Lütfen {0} veya daha büyük bir değer girin.")
-    });
+const LS_KEY = "morlido_address";
 
 
-    // === Custom Rules ===
-    $.validator.addMethod("phoneTR", function (value) {
-        return /^5\d{9}$/.test(value.replace(/\D/g, ""));
-    }, "Telefon 5XX XXX XX XX formatında olmalıdır.");
+async function loadGuestAddressFromStorage() {
 
-    $.validator.addMethod("tcKimlik", function (value) {
-        return /^[0-9]{11}$/.test(value);
-    }, "TC Kimlik 11 haneli olmalıdır.");
+    const saved = localStorage.getItem("Morlido_Guest_Address");
+    const btnText = document.getElementById("loadGuestAddressText");
 
-    // === FORM VALIDATION ===
-    $("#addressForm").validate({
-        errorClass: "text-xs text-red-500 mt-1",
-
-        // 🔥 Form ilk açıldığında validation çalışmasın!
-        onfocusout: function (element) {
-            if ($(element).val().trim().length > 0) {
-                this.element(element);
-            }
-        },
-
-
-        highlight: function (element) {
-            $(element).addClass("border-red-500");
-        },
-        unhighlight: function (element) {
-            $(element).removeClass("border-red-500");
-        },
-
-        errorPlacement: function (error, element) {
-
-            // 🔥 CHECKBOX İSE -> LABEL'IN ALTINA BAS
-            if (element.attr("type") === "checkbox") {
-                error.insertAfter(element.closest("div"));
-                return;
-            }
-
-            // 🔥 Normal input — input altına bas
-            error.insertAfter(element);
-        }
-    });
-
-});
-
-
-
-$(document).ready(function () {
-
-    if ($("#addressForm").length > 0) {
-
-        $("#addressForm input, #addressForm textarea").on("input change blur", function () {
-            updateSubmitButtonState();
-        });
-
-        updateSubmitButtonState();
+    if (!saved) {
+        btnText.textContent = "Kayıtlı adres bulunamadı ❌";
+        setTimeout(() => btnText.textContent = "Kayıtlı Adresimi Getir", 2000);
+        return;
     }
 
-});
+    const data = JSON.parse(saved);
+
+    // Forma bas
+    document.getElementById("AddressRequestInput_Email").value = data.email ?? "";
+    document.getElementById("AddressRequestInput_Fullname").value = data.fullname ?? "";
+    document.getElementById("AddressRequestInput_Title").value = data.title ?? "";
+    document.getElementById("AddressRequestInput_City").value = data.city ?? "";
+    document.getElementById("AddressRequestInput_District").value = data.district ?? "";
+    document.getElementById("AddressRequestInput_Neighborhood").value = data.neighborhood ?? "";
+    document.getElementById("AddressRequestInput_Address").value = data.address ?? "";
+    document.getElementById("AddressRequestInput_Zipcode").value = data.zipcode ?? "";
+    document.getElementById("AddressRequestInput_Phone").value = data.phone ?? "";
+
+    // UI feedback
+    btnText.textContent = "Adres getirildi ✔️";
+    setTimeout(() => btnText.textContent = "Kayıtlı Adresimi Getir", 2000);
+}
+
+
+function showSuccessToast(message) {
+    const toast = document.getElementById("toastSuccess");
+    const msg = document.getElementById("toastSuccessMessage");
+
+    msg.textContent = message;
+
+    toast.classList.remove("hidden", "opacity-0");
+    toast.classList.add("opacity-100");
+
+    setTimeout(() => {
+        toast.classList.add("opacity-0");
+        setTimeout(() => toast.classList.add("hidden"), 300);
+    }, 2500);
+}
 
 
 
 
 
+async function checkUserAuthenticated() {
+    try {
+        const res = await fetch("/api/auth/is-authenticated");
+        const data = await res.json();
+        return data.isAuthenticated === true;
+    }
+    catch (err) {
+        console.error("Auth kontrolü başarısız:", err);
+        return false;
+    }
+}
 
-function updateSubmitButtonState() {
 
-    // FORM VAR MI?
-    const form = $("#addressForm");
-    if (form.length === 0) return;  // ❗ Form yoksa valid çağrılmasın
 
-    const formValid = form.valid();
-    const kvkkChecked = $("#kvkkAccept").is(":checked");
 
-    const requiredFields = [
-        "#email",
-        "#phone",
-        "#fullname",
-        "#title",
-        "#city",
-        "#district",
-        "#neighborhood",
-        "#address",
-        "#zipcode"
-    ];
+async function saveGuestAddress() {
 
-    let allFilled = true;
-    requiredFields.forEach(selector => {
-        const value = $(selector).val()?.trim();
-        if (!value) allFilled = false;
-    });
+    const isLoggedIn = await checkUserAuthenticated();
 
-    const tcInput = $("#tc");
-    if (tcInput.length && !tcInput.val().trim()) {
-        allFilled = false;
+    if (isLoggedIn) {
+        console.warn("Kullanıcı giriş yapmış; guest adres kaydı yapılmaz.");
+        return;
     }
 
-    if (formValid && allFilled && kvkkChecked) {
-        $("#submitButton")
-            .prop("disabled", false)
-            .removeClass("cursor-not-allowed bg-gray-700 text-white/50")
-            .addClass("bg-black text-white");
-    } else {
-        $("#submitButton")
-            .prop("disabled", true)
-            .addClass("cursor-not-allowed bg-gray-700 text-white/50")
-            .removeClass("bg-black text-white");
-    }
+    const addressData = {
+        email: document.getElementById("AddressRequestInput_Email").value.trim(),
+        fullname: document.getElementById("AddressRequestInput_Fullname").value.trim(),
+        title: document.getElementById("AddressRequestInput_Title").value.trim(),
+        city: document.getElementById("AddressRequestInput_City").value.trim(),
+        district: document.getElementById("AddressRequestInput_District").value.trim(),
+        neighborhood: document.getElementById("AddressRequestInput_Neighborhood").value.trim(),
+        address: document.getElementById("AddressRequestInput_Address").value.trim(),
+        zipcode: document.getElementById("AddressRequestInput_Zipcode").value.trim(),
+        phone: normalizePhone(
+            document.getElementById("AddressRequestInput_Phone").value.trim()
+        )
+    };
+
+    localStorage.setItem("Morlido_Guest_Address", JSON.stringify(addressData));
+
+    const btn = document.getElementById("guestSaveButton");
+    if (btn) btn.textContent = "Adresiniz başarıyla kaydedildi ✔️";
 }
 
 
@@ -137,14 +102,31 @@ function updateSubmitButtonState() {
 
 
 
-const LS_KEY = "morlido_address";
-
-
 /* ============================
     SAYFA YÜKLENİNCE
 ============================== */
 document.addEventListener("DOMContentLoaded", async () => {
 
+    const loadBtn = document.getElementById("loadGuestAddressBtn");
+    if (loadBtn) {
+        loadBtn.addEventListener("click", loadGuestAddressFromStorage);
+    }
+
+
+    const guestBtn = document.getElementById("guestSaveButton");
+    if (guestBtn) {
+        guestBtn.addEventListener("click", saveGuestAddress);
+    }
+
+    const submitBtn = document.getElementById("submitButton");
+    if (submitBtn) {
+        submitBtn.addEventListener("click", validateAndProcessAddressForm);
+    }
+
+    const form = document.getElementById("addressForm");
+    if (form) {
+        form.addEventListener("submit", validateAndProcessAddressForm);
+    }
 
 
     const slider = document.getElementById("kasaSlider");
@@ -162,6 +144,31 @@ document.addEventListener("DOMContentLoaded", async () => {
         slider.scrollBy({ left: -scrollAmount, behavior: "smooth" });
     });
 
+
+    const isLoggedIn = await checkUserAuthenticated();
+
+    // Kullanıcı login ise guest adres sistemini tamamen devre dışı bırak
+    if (isLoggedIn) return;
+
+    const saved = localStorage.getItem("Morlido_Guest_Address");
+
+    if (!saved) return;
+
+    const data = JSON.parse(saved);
+
+    // Forma bas
+    if (data.email) document.getElementById("AddressRequestInput_Email").value = data.email;
+    if (data.fullname) document.getElementById("AddressRequestInput_Fullname").value = data.fullname;
+    if (data.title) document.getElementById("AddressRequestInput_Title").value = data.title;
+    if (data.city) document.getElementById("AddressRequestInput_City").value = data.city;
+    if (data.district) document.getElementById("AddressRequestInput_District").value = data.district;
+    if (data.neighborhood) document.getElementById("AddressRequestInput_Neighborhood").value = data.neighborhood;
+    if (data.address) document.getElementById("AddressRequestInput_Address").value = data.address;
+    if (data.zipcode) document.getElementById("AddressRequestInput_Zipcode").value = data.zipcode;
+    if (data.phone) document.getElementById("AddressRequestInput_Phone").value = data.phone;
+
+    const btn = document.getElementById("guestSaveButton");
+    if (btn) btn.textContent = "Adresiniz kayıt edildi. ✔️";
 
 
 
@@ -265,177 +272,155 @@ function fillSummaryCard(data) {
         ${data.address}, ${data.district}/${data.city} <br>
         <span class='font-medium'>${data.fullname}</span> – ${data.phone}
     `;
-}
+    }
 
 
 
+    function showErrorToast(message) {
+        const wrapper = document.getElementById("toastError");
+        const box = document.getElementById("toastErrorBox");
+        const msg = document.getElementById("toastErrorMessage");
 
+        msg.textContent = message;
 
+        wrapper.classList.remove("hidden");
 
-
-
-
-
-
-
-
-
-/* ============================================================
-   FORM SUBMIT (Guest)
-============================================================ */
-    /* ===========================================
-       GLOBAL VALIDATION HELPERS
-    =========================================== */
-
-    // toast gösterme
-    function showErrorToast(msg) {
-        const t = document.getElementById("errorToast");
-        t.textContent = msg;
-        t.classList.remove("opacity-0", "pointer-events-none");
-        t.classList.add("opacity-100");
-
+        // animasyon
         setTimeout(() => {
-            t.classList.add("opacity-0");
-            t.classList.remove("opacity-100");
+            box.classList.remove("opacity-0", "scale-95");
+            box.classList.add("opacity-100", "scale-100");
+        }, 10);
+
+        // kaybolma
+        setTimeout(() => {
+            box.classList.add("opacity-0", "scale-95");
+            box.classList.remove("opacity-100");
+
+            setTimeout(() => {
+                wrapper.classList.add("hidden");
+            }, 300);
+
         }, 2500);
     }
 
-    // input hata durumu ekleme
-    function setError(input, message) {
-        input.classList.add("border-red-500");
 
-        let errorSpan = input.parentElement.querySelector(".input-error");
-        if (!errorSpan) {
-            errorSpan = document.createElement("span");
-            errorSpan.className = "input-error text-xs text-red-500 mt-1";
-            input.parentElement.appendChild(errorSpan);
-        }
-        errorSpan.textContent = message;
+
+
+
+
+    function resetSubmitButton() {
+        const btn = document.getElementById("submitButton");
+        btn.disabled = false;
+        btn.textContent = "Devam Et";
+        btn.classList.remove("opacity-70", "cursor-not-allowed");
     }
 
-    // hata temizleme
-    function clearError(input) {
-        input.classList.remove("border-red-500");
 
-        const errorSpan = input.parentElement.querySelector(".input-error");
-        if (errorSpan) errorSpan.remove();
-    }
 
-    // Email check
-    function isValidEmail(email) {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    }
 
-    // Telefon check (5xx xxx xx xx)
-    function isValidPhone(phone) {
-        return /^5\d{9}$/.test(phone);
-    }
 
-    // TC Kimlik check
-    function isValidTc(tc) {
-        return /^[0-9]{11}$/.test(tc);
-    }
+
+
+
+
+
+
+
+
+
+
+
 
 
     /* ===========================================
-       FORM SUBMIT
+       FORM SUBMIT (TEK DOĞRU FONKSİYON)
     =========================================== */
+    function validateAndProcessAddressForm(event) {
+        if (event) event.preventDefault();
 
-    /* ===========================================
-       FORM SUBMIT
-    =========================================== */
-    function submitAddressForm() {
+        const email = document.getElementById("AddressRequestInput_Email").value.trim();
+        const fullname = document.getElementById("AddressRequestInput_Fullname").value.trim();
+        const title = document.getElementById("AddressRequestInput_Title").value.trim();
+        const city = document.getElementById("AddressRequestInput_City").value.trim();
+        const district = document.getElementById("AddressRequestInput_District").value.trim();
+        const neighborhood = document.getElementById("AddressRequestInput_Neighborhood").value.trim();
+        const address = document.getElementById("AddressRequestInput_Address").value.trim();
+        const zipcode = document.getElementById("AddressRequestInput_Zipcode").value.trim();
+        const phone = normalizePhone(
+            document.getElementById("AddressRequestInput_Phone").value.trim()
+        );
 
-        const tcInput = document.getElementById("tc"); // ✔ güvenli şekilde al
-
-        let hasError = false;
-
-        const requiredFields = [
-            { el: fullname, msg: "Ad soyad gerekli" },
-            { el: phone, msg: "Telefon numarası gerekli" },
-            { el: email, msg: "E-posta gerekli" },
-            { el: address, msg: "Adres gerekli" },
-            { el: city, msg: "Şehir gerekli" },
-            { el: district, msg: "İlçe gerekli" },
-        ];
-
-        // önce tüm hataları temizle
-        requiredFields.forEach(f => clearError(f.el));
-        clearError(tcInput);
-
-
-        /* ----------------------------------------
-           1) ZORUNLU ALANLAR
-        ---------------------------------------- */
-        requiredFields.forEach(f => {
-            if (!f.el.value.trim()) {
-                setError(f.el, f.msg);
-                hasError = true;
-            }
-        });
-
-        if (hasError) {
-            showErrorToast("Lütfen zorunlu alanları eksiksiz doldurun.");
-            return;
+        // Validation
+        if (!email || !fullname || !city || !district || !neighborhood || !address || !zipcode || !phone) {
+            showErrorToast("Lütfen tüm zorunlu alanları doldurun.");
+            return false;
         }
 
+        // Summary HTML
+        const htmlSummary = `
+        <span class='font-medium'>${fullname}</span><br/>
+        ${city} <br/>
+        ${district} / ${neighborhood} <br/>
+        ${address ? `Adres: ${address}<br/>` : ""}
+        PK: ${zipcode}<br/>
+        Telefon: ${phone}
+    `;
 
-        /* ----------------------------------------
-           2) FORMAT KONTROLLERİ
-        ---------------------------------------- */
+        document.getElementById("summaryTitle").textContent = title || "Adresim";
+        document.getElementById("summaryText").innerHTML = htmlSummary;
 
-        // Email
-        if (!isValidEmail(email.value.trim())) {
-            setError(email, "Geçerli bir e-posta giriniz.");
-            showErrorToast("E-posta formatı hatalı.");
-            return;
-        }
 
-        // Telefon
-        const rawPhone = phone.value.replace(/\D/g, "");
-        if (!isValidPhone(rawPhone)) {
-            setError(phone, "Telefon 5XX XXX XX XX formatında olmalı.");
-            showErrorToast("Telefon numarası hatalı.");
-            return;
-        }
+        /* ============================================
+           BUTON ANİMASYONLARI (2 SANİYELİK SÜREÇ)
+        ============================================ */
+        const btn = document.getElementById("submitButton");
 
-        // TC sadece guest ise kontrol edilecek
-        if (tcInput) {
-            if (!isValidTc(tcInput.value.trim())) {
-                setError(tcInput, "TC Kimlik 11 haneli olmalı.");
-                showErrorToast("TC kimlik numarası hatalı.");
-                return;
-            }
-        }
+        // 1) İlk animasyon → Yükleniyor
+        btn.disabled = true;
+        btn.textContent = "Yükleniyor...";
+        btn.classList.add("opacity-70", "cursor-not-allowed");
 
-        // KVKK check
-        if (!kvkkAccept.checked) {
-            showErrorToast("KVKK onayını işaretlemeden devam edemezsiniz.");
-            return;
-        }
+        // 2) 1.2 saniye sonra → Adres alınıyor
+        setTimeout(() => {
+            btn.textContent = "Adres alınıyor...";
+        }, 1200);
 
-        /* ----------------------------------------
-           3) BAŞARILI: KAYDET
-        ---------------------------------------- */
-        const data = {
-            email: email.value.trim(),
-            phone: phone.value.trim(),
-            fullname: fullname.value.trim(),
-            title: title.value.trim(),
-            city: city.value.trim(),
-            district: district.value.trim(),
-            neighborhood: neighborhood.value.trim(),
-            address: address.value.trim(),
-            zipcode: zipcode.value.trim(),
-            tc: tcInput ? tcInput.value.trim() : null,
-        };
+        // 3) 2 saniye sonra → Form kapat & Summary aç
+        setTimeout(() => {
 
-        localStorage.setItem(LS_KEY, JSON.stringify(data));
+            hideAddressForm();
+            showSummaryCard();
 
-        fillSummaryCard(data);
-        hideAddressForm();
-        showSummaryCard();
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+            resetSubmitButton();
+
+        }, 1500);
+
+        return false;
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 /* ============================================================
@@ -446,13 +431,54 @@ function showAddressForm() {
     document.getElementById("addressFormCard").classList.remove("hidden");
 }
 
-function hideAddressForm() {
-    document.getElementById("addressFormCard").classList.add("hidden");
-}
+    function hideAddressForm() {
+        const formCard = document.getElementById("addressFormCard");
 
-function showSummaryCard() {
-    document.getElementById("addressSummaryCard").classList.remove("hidden");
-}
+        // gerçek yüksekliği hesapla
+        const fullHeight = formCard.scrollHeight + "px";
+        formCard.style.setProperty("--full-height", fullHeight);
+
+        // kapanma animasyonu hazırlığı
+        formCard.classList.add("collapse-out");
+
+        // animasyonu tetikle
+        requestAnimationFrame(() => {
+            formCard.classList.add("collapse-out-active");
+        });
+
+        // animasyon bittikten sonra tamamen gizle
+        setTimeout(() => {
+            formCard.classList.add("hidden");
+            formCard.classList.remove("collapse-out", "collapse-out-active");
+        }, 1300);
+    }
+
+
+
+    function showSummaryCard() {
+        const card = document.getElementById("addressSummaryCard");
+
+        card.classList.remove("hidden");
+
+        // yüksekliğini hesapla
+        const fullHeight = card.scrollHeight + "px";
+        card.style.setProperty("--full-height", fullHeight);
+
+        // açılma animasyonu hazırlığı
+        card.classList.add("collapse-in");
+
+        // animasyonu tetikle
+        requestAnimationFrame(() => {
+            card.classList.add("collapse-in-active");
+        });
+
+        // animasyon bittikten sonra class’ı temizle
+        setTimeout(() => {
+            card.classList.remove("collapse-in", "collapse-in-active");
+        }, 1300);
+    }
+
+
 
 function hideSummaryCard() {
     document.getElementById("addressSummaryCard").classList.add("hidden");
@@ -462,10 +488,6 @@ function hideAddressSelect() {
     document.getElementById("addressSelectCard")?.classList.add("hidden");
 }
 
-function editAddress() {
-    hideSummaryCard();
-    showAddressForm();
-}
 
 
 
@@ -613,7 +635,7 @@ window.location.href = "/sepet";
 
 
     // =======================================
-    //  GLOBAL FONKSİYONLAR
+    //  Teslimat Adresi kısmı
     // =======================================
 
 function submitAddressForm() {
@@ -652,11 +674,6 @@ function submitAddressForm() {
 
 
 
-        function editAddress() {
-            addressSummaryCard.classList.add("hidden");
-        addressFormCard.classList.remove("hidden");
-}
-
 
 
 function getQueryParam(name) {
@@ -689,12 +706,28 @@ async function redirectToPayment() {
     try {
 
         // =============================
-        // 3) ADRES GETİR
+        // 3) ADRESİ FORM INPUTLARINDAN GETİR
         // =============================
-        const addressJson = localStorage.getItem("morlido_address");
-        if (!addressJson) throw new Error("Adres bilgileri eksik.");
+        const address = {
+            email: document.getElementById("AddressRequestInput_Email").value.trim(),
+            fullname: document.getElementById("AddressRequestInput_Fullname").value.trim(),
+            title: document.getElementById("AddressRequestInput_Title").value.trim(),
+            city: document.getElementById("AddressRequestInput_City").value.trim(),
+            district: document.getElementById("AddressRequestInput_District").value.trim(),
+            neighborhood: document.getElementById("AddressRequestInput_Neighborhood").value.trim(),
+            address: document.getElementById("AddressRequestInput_Address").value.trim(),
+            zipcode: document.getElementById("AddressRequestInput_Zipcode").value.trim(),
+            phone: normalizePhone(
+                document.getElementById("AddressRequestInput_Phone").value.trim()
+            )
+        };
 
-        const address = JSON.parse(addressJson);
+        // Zorunlu alan kontrolü
+        if (!address.email || !address.fullname || !address.city ||
+            !address.district || !address.neighborhood || !address.address ||
+            !address.zipcode || !address.phone) {
+            throw new Error("Adres bilgileri eksik veya hatalı.");
+        }
 
         // =============================
         // 4) CART SUMMARY GETİR
@@ -1588,7 +1621,57 @@ function showNewAddressForm() {
 
 
 
+function normalizePhone(phone) {
+    if (!phone) return "";
 
+    // Sadece rakamları al
+    let digits = phone.replace(/\D/g, "");
+
+    // Eğer +90 ile başlıyorsa → kaldır
+    if (digits.startsWith("90") && digits.length > 10) {
+        digits = digits.substring(2);
+    }
+
+    // Eğer 0 ile başlıyorsa → kaldır
+    if (digits.startsWith("0") && digits.length > 10) {
+        digits = digits.substring(1);
+    }
+
+    // Son durumda 10 haneliyse sorun yok
+    return digits;
+}
+
+
+
+
+function goBackToAddressList() {
+    document.getElementById("addressSelectCard").classList.remove("hidden");
+    document.getElementById("addressFormCard").classList.remove("hidden");
+    document.getElementById("addressSummaryCard").classList.add("hidden");
+}
+
+
+function cancelSelectedAddress() {
+
+    // 1) Seçili radio'yu temizle
+    const selectedRadio = document.querySelector(".address-radio:checked");
+    if (selectedRadio) {
+        selectedRadio.checked = false;
+    }
+
+    // 2) Formdaki tüm inputları temizle
+    const form = document.getElementById("addressForm");
+    if (form) {
+        form.reset(); // tüm inputları otomatik sıfırlar
+    }
+
+    // 3) Summary kartını kapat
+    document.getElementById("addressSummaryCard").classList.add("hidden");
+
+    // 4) Adres seçme & form alanını geri aç
+    document.getElementById("addressSelectCard").classList.remove("hidden");
+    document.getElementById("addressFormCard").classList.remove("hidden");
+}
 
 
 
@@ -1629,22 +1712,25 @@ async function selectAddressAndContinue() {
         const addr = result.data;
 
         // 3) Teslimat formunu API’den gelen bilgilerle dolduruyoruz
-        document.getElementById("email").value = addr.email ?? "";
-        document.getElementById("fullname").value = addr.receiverName ?? "";
-        document.getElementById("title").value = addr.title ?? "";
-        document.getElementById("city").value = addr.city ?? "";
-        document.getElementById("district").value = addr.district ?? "";
-        document.getElementById("neighborhood").value = addr.neighborhood ?? "";
-        document.getElementById("address").value = addr.street ?? "";
-        document.getElementById("zipcode").value = addr.zipCode ?? "";
-        document.getElementById("phone").value = addr.phoneNumber ?? "";
+        document.getElementById("AddressRequestInput_Email").value = addr.Email ?? "";
+        document.getElementById("AddressRequestInput_Fullname").value = addr.receiverName ?? "";
+        document.getElementById("AddressRequestInput_Title").value = addr.title ?? "";
+        document.getElementById("AddressRequestInput_City").value = addr.city ?? "";
+        document.getElementById("AddressRequestInput_District").value = addr.district ?? "";
+        document.getElementById("AddressRequestInput_Neighborhood").value = addr.Neighborhood ?? "";
+        document.getElementById("AddressRequestInput_Address").value = addr.fullAddress ?? "";
+        document.getElementById("AddressRequestInput_Zipcode").value = addr.zipCode ?? "";
+        document.getElementById("AddressRequestInput_Phone").value =
+            normalizePhone(addr.phoneNumber);
+
+
 
         // 4) Summary textini HTML formatında oluştur
         const htmlSummary = `
             <span class='font-medium'>${addr.receiverName}</span> <br />
-            ${addr.street} <br />
-            ${addr.district} / ${addr.city} <br />
-            ${addr.zipCode ? `PK: ${addr.zipCode}<br />` : ""}
+            ${addr.city} <br />
+            ${addr.district} / ${addr.Neighborhood} <br />
+            ${addr.fullAddress ? `Adres: ${addr.fullAddress}<br />` : ""}
             Telefon: ${addr.phoneNumber}
         `;
 
@@ -1665,6 +1751,13 @@ async function selectAddressAndContinue() {
         alert("Adres yüklenirken bir hata oluştu.");
         loader.classList.add("hidden");
     }
+}
+
+
+function goBackToAddressList() {
+    document.getElementById("addressSelectCard").classList.remove("hidden");
+    document.getElementById("addressFormCard").classList.remove("hidden");
+    document.getElementById("addressSummaryCard").classList.add("hidden");
 }
 
 
@@ -1732,4 +1825,49 @@ function validateTc() {
     tcInput.classList.remove("border-red-500");
     tcInput.classList.add("border-green-500");
     tcError.classList.add("hidden");
+}
+
+
+
+
+
+
+
+function resetAddressFormAndGoBack() {
+
+    // 1) Formdaki tüm inputları temizle
+    const ids = [
+        "AddressRequestInput_Email",
+        "AddressRequestInput_Fullname",
+        "AddressRequestInput_Title",
+        "AddressRequestInput_City",
+        "AddressRequestInput_District",
+        "AddressRequestInput_Neighborhood",
+        "AddressRequestInput_Address",
+        "AddressRequestInput_Zipcode",
+        "AddressRequestInput_Phone"
+    ];
+
+    ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+    });
+
+    // 2) Eğer login değilse TC de temizlensin
+    const tcEl = document.getElementById("AddressRequestInput_Tc");
+    if (tcEl) tcEl.value = "";
+
+    // 3) Summary ekranını kapat
+    document.getElementById("addressSummaryCard").classList.add("hidden");
+
+    // 4) Form ekranını geri aç
+    document.getElementById("addressFormCard").classList.remove("hidden");
+
+    // 5) Kayıtlı adresler listesi varsa onu da aç
+    const listCard = document.getElementById("addressSelectCard");
+    if (listCard) listCard.classList.remove("hidden");
+
+    // 6) Seçili radio varsa kaldır
+    const selected = document.querySelector(".address-radio:checked");
+    if (selected) selected.checked = false;
 }

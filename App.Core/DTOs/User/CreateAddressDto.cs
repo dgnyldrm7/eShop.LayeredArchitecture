@@ -11,15 +11,20 @@ namespace App.Core.DTOs.User
         [Required(ErrorMessage = "Şehir zorunludur")]
         [StringLength(100, ErrorMessage = "Şehir en fazla 100 karakter olabilir")]
         public string City { get; set; } = string.Empty;
-        
+
+        [Required(ErrorMessage = "Email zorunludur.")]
+        [StringLength(100, ErrorMessage = "Email en fazla 100 karakter olabilir.")]
+        [EmailAddress(ErrorMessage = "Geçerli bir email adresi giriniz.")]
+        public string Email { get; set; } = string.Empty;
+
         [Required(ErrorMessage = "İlçe zorunludur")]
         [StringLength(100, ErrorMessage = "İlçe en fazla 100 karakter olabilir")]
         public string District { get; set; } = string.Empty;
-        
-        [Required(ErrorMessage = "Sokak adresi zorunludur")]
-        [StringLength(250, ErrorMessage = "Sokak adresi en fazla 250 karakter olabilir")]
-        public string Street { get; set; } = string.Empty;
-        
+
+        [Required(ErrorMessage = "Mahalle adresi zorunludur")]
+        [StringLength(250, ErrorMessage = "Mahalle adresi en fazla 250 karakter olabilir")]
+        public string Neighborhood { get; set; } = string.Empty;
+
         [StringLength(10, ErrorMessage = "Posta kodu en fazla 10 karakter olabilir")]
         public string? ZipCode { get; set; }
         

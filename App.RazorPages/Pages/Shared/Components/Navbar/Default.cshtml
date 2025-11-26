@@ -70,10 +70,7 @@
                                     <path d="M9 9a3 3 0 0 1 6 0"/>
                                 </g>
                             </svg>
-                            @if (User.Identity.IsAuthenticated)
-                            {
-                                <span class="badge bg-warning js-cart-count rounded-circle position-absolute top-0 start-100 translate-middle p-1 small">@Model.BasketItemCount</span>
-                            }
+                               <span class="badge bg-warning js-cart-count rounded-circle position-absolute top-0 start-100 translate-middle p-1 small">@Model.BasketItemCount</span>
                         </a>
                     </div>
 

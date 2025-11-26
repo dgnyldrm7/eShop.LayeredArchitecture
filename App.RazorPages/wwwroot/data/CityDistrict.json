@@ -75,9 +75,799 @@
   "Tekirdağ": [ "Çerkezköy", "Çorlu", "Ergene", "Hayrabolu", "Kapaklı", "Malkara", "Marmaraereğlisi", "Muratlı", "Saray", "Süleymanpaşa", "Şarköy" ],
   "Balıkesir": [ "Altıeylül", "Ayvalık", "Balya", "Bandırma", "Bigadiç", "Burhaniye", "Dursunbey", "Edremit", "Erdek", "Gömeç", "Gönen", "Havran", "İvrindi", "Karesi", "Kepsut", "Manyas", "Marmara", "Savaştepe", "Sındırgı", "Susurluk" ],
   "Bilecik": [ "Bilecik Merkez", "Bozüyük", "Gölpazarı", "İnhisar", "Osmaneli", "Pazaryeri", "Söğüt", "Yenipazar" ],
-  "Bursa": [ "Büyükorhan", "Gemlik", "Gürsu", "Harmancık", "İnegöl", "İznik", "Karacabey", "Keles", "Kestel", "Mudanya", "Mustafakemalpaşa", "Nilüfer", "Orhaneli", "Orhangazi", "Osmangazi", "Yenişehir", "Yıldırım" ],
-  "Çanakkale": [ "Ayvacık", "Bayramiç", "Biga", "Bozcaada", "Çan", "Eceabat", "Ezine", "Gelibolu", "Gökçeada", "Lapseki", "Yenice", "Çanakkale Merkez" ],
-  "Edirne": [ "Edirne Merkez", "Enez", "Havsa", "İpsala", "Keşan", "Lalapaşa", "Meriç", "Süloğlu", "Uzunköprü" ],
-  "Amasya": [ "Amasya Merkez", "Göynücek", "Gümüşhacıköy", "Hamamözü", "Merzifon", "Suluova", "Taşova" ],
-  "Yalova": [ "Altınova", "Armutlu", "Çınarcık", "Çiftlikköy", "Termal", "Yalova Merkez" ]
+  "Bursa": {
+    "Büyükorhan": [
+      "Armutçuk Mahallesi",
+      "Balaban Mahallesi",
+      "Balköy",
+      "Belenören",
+      "Burunca",
+      "Danacılar",
+      "Döndürcek",
+      "Düğüncüler",
+      "Gündüzler",
+      "Hüyüklü",
+      "Karaağız",
+      "Kınık",
+      "Kocayayla",
+      "Mazlumlar",
+      "Sarnıç",
+      "Söğüt",
+      "Tekerler",
+      "Topsöğüt"
+    ],
+
+    "Gemlik": [
+      "Balıkpazarı Mahallesi",
+      "Demirsubaşı Mahallesi",
+      "Hamidiye Mahallesi",
+      "Hisar Mahallesi",
+      "Eşref Dinçer Mahallesi",
+      "Kumla Mahallesi",
+      "Kurşunlu Mahallesi",
+      "Umurbey Mahallesi",
+      "Cihatlı Mahallesi",
+      "Engürücük Köyü",
+      "Haydariye",
+      "Katırlı",
+      "Küçükkumla",
+      "Narlı Mahallesi"
+    ],
+
+    "Gürsu": [
+      "Adaköy",
+      "Ağaköy",
+      "Cumhuriyet Mahallesi",
+      "İpekyolu Mahallesi",
+      "Kurtuluş Mahallesi",
+      "Kocasınan Mahallesi",
+      "Zafer Mahallesi",
+      "Yenidoğan Mahallesi",
+      "Dışkayalar Mahallesi"
+    ],
+
+    "Harmancık": [
+      "Merkez Mahallesi",
+      "Balatdanişment",
+      "Bekdemir",
+      "Çakmak",
+      "Dedebalı",
+      "Esenköy",
+      "Gökçeler",
+      "Hacıköy",
+      "Kapıkaya",
+      "Kısacık",
+      "Kozluca",
+      "Nalbant",
+      "Sağırlar",
+      "Yayabaşı"
+    ],
+
+    "İnegöl": [
+      "Cumhuriyet Mahallesi",
+      "Burhaniye Mahallesi",
+      "Turgutalp Mahallesi",
+      "Hamidiye Mahallesi",
+      "Mesudiye Mahallesi",
+      "Süleymaniye Mahallesi",
+      "Alanyurt Mahallesi",
+      "Huzur Mahallesi",
+      "Hocaköy",
+      "Cerrah Beldesi",
+      "Kurşunlu",
+      "Yeniceköy",
+      "Osmaniye",
+      "Ertuğrulgazi Mahallesi"
+    ],
+
+    "İznik": [
+      "Selçuk Mahallesi",
+      "Eşrefzade Mahallesi",
+      "Mahmut Çelebi Mahallesi",
+      "Yeşil Cami Mahallesi",
+      "Beyler Mahallesi",
+      "Boyalıca",
+      "Derbent",
+      "Elbeyli",
+      "Hocaköy",
+      "Kaynarca",
+      "Mecidiye",
+      "Orhaniye Köyü"
+    ],
+
+    "Karacabey": [
+      "Sırabademler Mahallesi",
+      "Runguşpaşa Mahallesi",
+      "Gazi Mahallesi",
+      "Yeniköy Mahallesi",
+      "Kurşunlu Mahallesi",
+      "Ova Mahallesi",
+      "Hüdavendigar Mahallesi",
+      "Bakırköy",
+      "Beylik",
+      "Çamlıca",
+      "Ekinli",
+      "Karasu",
+      "Keşlik",
+      "Seyran",
+      "Uluabat",
+      "Yeşildere"
+    ],
+
+    "Keles": [
+      "Cuma Mahallesi",
+      "Baraklı",
+      "Akçapınar",
+      "Bıyıklıalan",
+      "Çayören",
+      "Dağdemirciler",
+      "Dedeler",
+      "Delice",
+      "Dudukören",
+      "Geçitköy",
+      "Haydar",
+      "Kemaliye",
+      "Kozağacı",
+      "Küçükkemaliye",
+      "Sorgun"
+    ],
+
+    "Kestel": [
+      "Vanimehmet Mahallesi",
+      "İsmail Hakkı Tunaboylu Mahallesi",
+      "Ahmet Vefik Paşa Mahallesi",
+      "Bağlaraltı Mahallesi",
+      "Barakfakih",
+      "Gölbaşı",
+      "Serme",
+      "Çataltepe",
+      "Saitabat",
+      "Karaçukur"
+    ],
+
+    "Mudanya": [
+      "Halitpaşa Mahallesi",
+      "Mütareke Mahallesi",
+      "Tirilye (Zeytinbağı)",
+      "Bademli",
+      "Kumyaka",
+      "Güzelyalı Burgaz",
+      "Güzelyalı Siteler",
+      "Çağrışan",
+      "Yeşilyayla"
+    ],
+
+    "Mustafakemalpaşa": [
+      "Atariye Mahallesi",
+      "Fevzidede Mahallesi",
+      "İstiklal Mahallesi",
+      "Lalaşahin Mahallesi",
+      "Melikşah Mahallesi",
+      "Şerefiye Mahallesi",
+      "Cumhuriyet Mahallesi",
+      "Yamanlı",
+      "Taşpınar",
+      "Karaoğlan",
+      "Soğucak",
+      "Tepecik"
+    ],
+
+    "Nilüfer": [
+      "Görükle",
+      "Beşevler",
+      "İhsaniye",
+      "Ataevler",
+      "Cumhuriyet Mahallesi",
+      "Odunluk",
+      "Balat",
+      "Hasanağa",
+      "Konak Mahallesi",
+      "Maksempınar",
+      "Üçevler",
+      "Yüzüncüyıl",
+      "Çamlıca Mahallesi"
+    ],
+
+    "Orhaneli": [
+      "Merkez Mahallesi",
+      "Akalan",
+      "Akharman",
+      "Altıntaş",
+      "Argın",
+      "Arapköy",
+      "Balıoğlu",
+      "Belenoluk",
+      "Çavdar",
+      "Çınarcık",
+      "Deliballılar",
+      "Fadıl",
+      "Gümüşpınar"
+    ],
+
+    "Orhangazi": [
+      "Muradiye Mahallesi",
+      "Gazi Paşa Mahallesi",
+      "Çakırlı",
+      "Hürriyet Mahallesi",
+      "Fatih Mahallesi",
+      "Yeniköy",
+      "Paşapınar",
+      "Örnekköy",
+      "Sölöz",
+      "Narlıca"
+    ],
+
+    "Osmangazi": [
+      "Alaaddin Mahallesi",
+      "Altıparmak Mahallesi",
+      "Bahariye Mahallesi",
+      "Bağlarbaşı Mahallesi",
+      "Çekirge",
+      "Dikkaldırım",
+      "Emek",
+      "Demirtaş",
+      "Hamitler",
+      "Hüdavendigar",
+      "Küplüpınar",
+      "Kelesbey",
+      "Maksem",
+      "Muradiye",
+      "Panayır",
+      "Siteler"
+    ],
+
+    "Yenişehir": [
+      "Gündoğan Mahallesi",
+      "Kurtuluş Mahallesi",
+      "Subaşı Mahallesi",
+      "Koyunhisar",
+      "Kızılhisar",
+      "Çayırlı",
+      "Toprakdere",
+      "Terziler",
+      "Söylemiş",
+      "Karaamca",
+      "Akbıyık"
+    ],
+
+    "Yıldırım": [
+      "152 Evler Mahallesi",
+      "Bağlaraltı Mahallesi",
+      "Davutkadı Mahallesi",
+      "Ertuğrulgazi Mahallesi",
+      "Hacivat Mahallesi",
+      "Millet Mahallesi",
+      "Mimar Sinan Mahallesi",
+      "Şirinevler Mahallesi",
+      "Ulus Mahallesi",
+      "Vatan Mahallesi",
+      "Zümrütevler Mahallesi"
+    ]
+  },
+  "Çanakkale": {
+    "Ayvacık": [
+      "Atatürk Mahallesi",
+      "Hamdibey Mahallesi",
+      "Babakale Köyü",
+      "Behram (Assos)",
+      "Gülpınar",
+      "Küçükkuyu Beldesi",
+      "Kösedere",
+      "Paşaköy",
+      "Sazlı Köyü",
+      "Tuzla Köyü",
+      "Yeşilyurt Köyü"
+    ],
+
+    "Bayramiç": [
+      "Camicedit Mahallesi",
+      "Camicuma Mahallesi",
+      "Menderes Mahallesi",
+      "Sazak Köyü",
+      "Çırpılar",
+      "Evciler",
+      "Emirhanlar",
+      "Güreci",
+      "Karıncalı",
+      "Karaköy",
+      "Muratlar"
+    ],
+
+    "Biga": [
+      "Hamdibey Mahallesi",
+      "İstiklal Mahallesi",
+      "Sakarya Mahallesi",
+      "Şirintepe Mahallesi",
+      "Aksaz",
+      "Ağaköy",
+      "Balıklıçeşme",
+      "Kemer Köyü",
+      "Yeniçiftlik",
+      "Bakacak",
+      "Elmalı"
+    ],
+
+    "Bozcaada": [
+      "Alaybey Mahallesi",
+      "Cumhuriyet Mahallesi",
+      "Sulubahçe",
+      "Tuzburnu",
+      "Habbele",
+      "Çayır"
+    ],
+
+    "Çan": [
+      "Atatürk Mahallesi",
+      "Karşıyaka Mahallesi",
+      "Fatih Mahallesi",
+      "Maltepe Mahallesi",
+      "Etili",
+      "Çakıl",
+      "Kocayayla",
+      "Terzialan Beldesi"
+    ],
+
+    "Eceabat": [
+      "Cumhuriyet Mahallesi",
+      "Kocadere Köyü",
+      "Bigalı Köyü",
+      "Kilidülbahir Köyü",
+      "Alçıtepe Köyü",
+      "Seddülbahir Köyü",
+      "Yalova Köyü",
+      "Küçükanafarta Köyü",
+      "Büyükanafarta Köyü"
+    ],
+
+    "Ezine": [
+      "Cumhuriyet Mahallesi",
+      "Geyikli Beldesi",
+      "Kumburun",
+      "Derbentbaşı",
+      "Pazarköy",
+      "Akköy",
+      "Aşağıseyit",
+      "Yukarıseyit",
+      "Çamköy"
+    ],
+
+    "Gelibolu": [
+      "Camikebir Mahallesi",
+      "Gazi Süleyman Paşa Mahallesi",
+      "Alaeddin Mahallesi",
+      "Bolayır",
+      "Bayırköy",
+      "Evreşe Beldesi",
+      "Koruköy",
+      "Demirtepe",
+      "Fındıklı",
+      "Yeniköy"
+    ],
+
+    "Gökçeada": [
+      "Yeni Bademli",
+      "Uğurlu Köyü",
+      "Şirinköy",
+      "Tepeköy",
+      "Kaleköy",
+      "Zeytinli Köyü",
+      "Dereköy",
+      "Eşelek"
+    ],
+
+    "Lapseki": [
+      "Cumhuriyet Mahallesi",
+      "Gazi Süleyman Paşa Mahallesi",
+      "Çardak Beldesi",
+      "Adatepe",
+      "Kemiklialan",
+      "Sultaniye",
+      "Umurbey Beldesi",
+      "Şevketiye"
+    ],
+
+    "Yenice": [
+      "Cumhuriyet Mahallesi",
+      "Esentepe Mahallesi",
+      "Çan Mahallesi",
+      "Aşağıbozlar",
+      "Karasu",
+      "Hamdibey",
+      "Kalkım Beldesi",
+      "Davutköy"
+    ],
+
+    "Çanakkale Merkez": [
+      "Cevatpaşa Mahallesi",
+      "Esenler Mahallesi",
+      "Barbaros Mahallesi",
+      "Fevzipaşa Mahallesi",
+      "Kemalpaşa Mahallesi",
+      "Kepez Beldesi",
+      "Güzelyalı",
+      "Dardanos",
+      "İntepe",
+      "Karacaören",
+      "Kalabaklı",
+      "Çınarlı"
+    ]
+  },
+  "Edirne": {
+    "Edirne Merkez": [
+      "Sabuni Mahallesi",
+      "İstasyon Mahallesi",
+      "Medrese Ali Bey Mahallesi",
+      "Umurbey Mahallesi",
+      "Dilaverbey Mahallesi",
+      "Babademirtaş Mahallesi",
+      "Mithatpaşa Mahallesi",
+      "Karaağaç Mahallesi",
+      "Yıldırım Hacı Sarraf Mahallesi",
+      "Yıldırım Beyazıt Mahallesi",
+      "Sarıcapaşa Mahallesi",
+      "1. Murat Mahallesi",
+      "Kıyık Mahallesi",
+      "Nişancıpaşa Mahallesi",
+      "Abdurrahman Mahallesi",
+      "Talatpaşa Mahallesi",
+      "Barutluk Mahallesi",
+      "Kocasinan Mahallesi",
+      "Fatih Mahallesi",
+      "Yeni İmaret Mahallesi",
+      "Uzunkaldırım Mahallesi",
+      "Elçili Köyü",
+      "Köşençiftliği Köyü",
+      "Değirmenyeni Köyü",
+      "Orhaniye Köyü",
+      "Karakasım Köyü",
+      "Korucu Köyü",
+      "Sarayyakup Köyü",
+      "Tayakadın Köyü",
+      "Yazır Köyü"
+    ],
+
+    "Enez": [
+      "Gaziömerbey Mahallesi",
+      "Yeni Mahalle",
+      "Karaincirli Köyü",
+      "Gülçavuş Köyü",
+      "Büyükevren Köyü",
+      "Hasköy",
+      "Sultaniçe Köyü",
+      "Sazak Köyü",
+      "Sütçüler Köyü",
+      "Yenice Köyü"
+    ],
+
+    "Havsa": [
+      "Camiikebir Mahallesi",
+      "Varoş Mahallesi",
+      "Hacıdanişment Mahallesi",
+      "Azatlı Köyü",
+      "Abalar Köyü",
+      "Bostanlı Köyü",
+      "Hasköy",
+      "Kabasakal Köyü",
+      "Karağaç Köyü",
+      "Musulca Köyü",
+      "Osmanlı Köyü",
+      "Ovacık Köyü",
+      "Taptık Köyü"
+    ],
+
+    "İpsala": [
+      "Kapucu Mahallesi",
+      "Bayrambey Mahallesi",
+      "Bozkurt Mahallesi",
+      "Saraç İlyas Mahallesi",
+      "Hacıhüseyin Köyü",
+      "Hacıdanişment Köyü",
+      "Kocahıdır Köyü",
+      "Koyuntepe Köyü",
+      "Paşaköy",
+      "Sarpdere Köyü",
+      "Yenikarpuzlu Beldesi",
+      "Esetçe Beldesi"
+    ],
+
+    "Keşan": [
+      "Aşağı Zaferiye Mahallesi",
+      "Yukarı Zaferiye Mahallesi",
+      "İspat Cami Mahallesi",
+      "Cumhuriyet Mahallesi",
+      "Büyük Cami Mahallesi",
+      "Yeni Mahalle",
+      "İnönü Mahallesi",
+      "Yayla Mahallesi",
+      "Beyendik Beldesi",
+      "Beğendik Köyü",
+      "Danişment Köyü",
+      "Karahisar Köyü",
+      "Kozköy",
+      "Pırnar Köyü",
+      "Sultanköy",
+      "Şükrüköy"
+    ],
+
+    "Lalapaşa": [
+      "Merkez Mahallesi",
+      "Saksağan Köyü",
+      "Hamzabeyli Köyü",
+      "Taşlımüsellim Köyü",
+      "Hacıyusuf Köyü",
+      "Kalkansöğüt Köyü",
+      "Kayalı Köyü",
+      "Küçünlü Köyü",
+      "Ömeroba Köyü"
+    ],
+
+    "Meriç": [
+      "Cumhuriyet Mahallesi",
+      "Adasarhanlı Köyü",
+      "Akçadam Köyü",
+      "Küplü Beldesi",
+      "Hasırcıarnavut Köyü",
+      "Karayusuf Köyü",
+      "Kavaklı Köyü",
+      "Nasuhbey Köyü",
+      "Olacak Köyü",
+      "Paşayenice Köyü"
+    ],
+
+    "Süloğlu": [
+      "Merkez Mahallesi",
+      "Akardere Köyü",
+      "Aşçıoğlu Köyü",
+      "Geçkinli Köyü",
+      "Keramettin Köyü",
+      "Küküler Köyü",
+      "Taşlısekban Köyü",
+      "Tatarlar Köyü"
+    ],
+
+    "Uzunköprü": [
+      "Cumhuriyet Mahallesi",
+      "Dere Üçler Mahallesi",
+      "Kavak Mahallesi",
+      "Halise Hatun Mahallesi",
+      "Kurtuluş Mahallesi",
+      "Mescit Mahallesi",
+      "Yeniköy Mahallesi",
+      "Altınyazı Köyü",
+      "Balabancık Köyü",
+      "Bostancı Köyü",
+      "Çalıköy",
+      "Gemici Köyü",
+      "Kırköy",
+      "Kırcasalih Beldesi",
+      "Köprü Köyü",
+      "Saçlımüsellim Köyü",
+      "Sipahi Köyü",
+      "Yağmurca Köyü"
+    ]
+  },
+  "Amasya": {
+    "Amasya Merkez": [
+      "Hacı İlyas Mahallesi",
+      "Mehmet Paşa Mahallesi",
+      "Nergiz Mahallesi",
+      "Bahçeleriçi Mahallesi",
+      "Yüzevler Mahallesi",
+      "Hatuniye Mahallesi",
+      "Kirazlıdere Mahallesi",
+      "Helvaci Mahallesi",
+      "Şamlar Mahallesi",
+      "Gökmedrese Mahallesi",
+      "Karasenir Mahallesi",
+      "Hızır Paşa Mahallesi",
+      "İhsaniye Mahallesi",
+      "Fethiye Mahallesi",
+      "Boğazköy",
+      "Vezirköy",
+      "Bağlıca",
+      "Hatunlar",
+      "Kızseki",
+      "Kızılca",
+      "Yeşilova",
+      "Yeşiltepe",
+      "Durucasu",
+      "Yayıbaşı",
+      "Kayacık",
+      "Karaköprü",
+      "Tepeköy"
+    ],
+
+    "Göynücek": [
+      "Merkez Mahallesi",
+      "Koyuncu Mahallesi",
+      "Çaybaşı Mahallesi",
+      "Asar Köyü",
+      "Çamlıgüney Köyü",
+      "Çaykıyı Köyü",
+      "Dutluk Köyü",
+      "Erimez Köyü",
+      "Fındıklı Köyü",
+      "Gürçam Köyü",
+      "Karkın Köyü",
+      "Sofular Köyü",
+      "Şarklı Köyü",
+      "Tencirli Köyü"
+    ],
+
+    "Gümüşhacıköy": [
+      "Yenimahalle",
+      "Maden Mahallesi",
+      "Kurtuluş Mahallesi",
+      "Bağlarbaşı Mahallesi",
+      "Çal Köyü",
+      "Çetmi Köyü",
+      "Derbent Köyü",
+      "İmirler Köyü",
+      "Hasabdal Köyü",
+      "Keltepe Köyü",
+      "Mehmet Paşa Köyü",
+      "Sarayözü Köyü",
+      "Sallar Köyü",
+      "Saraycık Köyü",
+      "Kılıçlı Köyü"
+    ],
+
+    "Hamamözü": [
+      "Merkez Mahallesi",
+      "Arpadere Köyü",
+      "Aşağıovacık Köyü",
+      "Çayköy",
+      "Gölköy",
+      "İğdeli Köyü",
+      "Kızılcaören Köyü",
+      "Tepeköy",
+      "Yukarıovacık Köyü"
+    ],
+
+    "Merzifon": [
+      "Cami-i Kebir Mahallesi",
+      "Harmancık Mahallesi",
+      "Bağlarbaşı Mahallesi",
+      "Bahçelievler Mahallesi",
+      "Gazi Mahallesi",
+      "Mahsen Mahallesi",
+      "Selimiye Mahallesi",
+      "Yeni Mahalle",
+      "Züfer Hatun Mahallesi",
+      "Alıcık Köyü",
+      "Aşağıbük Köyü",
+      "Çobanören Köyü",
+      "Çırakman Köyü",
+      "Hacet Köyü",
+      "Hırka Köyü",
+      "Kayadüzü",
+      "Karacakaya",
+      "Tavşan Mahallesi",
+      "Uzunyazı Köyü"
+    ],
+
+    "Suluova": [
+      "Mehmet Akif Ersoy Mahallesi",
+      "Cumhuriyet Mahallesi",
+      "Fatih Mahallesi",
+      "Fevzi Çakmak Mahallesi",
+      "İstiklal Mahallesi",
+      "Kerimoğlu Mahallesi",
+      "Saygı Mahallesi",
+      "Yeşilova Mahallesi",
+      "Akdağ Köyü",
+      "Armutlu Köyü",
+      "Aşağıkarasu Köyü",
+      "Dikenli Köyü",
+      "Eymir Köyü",
+      "Güzelyurt Köyü",
+      "Kazanasmaz Köyü",
+      "Kerimoğlu Köyü",
+      "Ortaova Köyü"
+    ],
+
+    "Taşova": [
+      "Çay Mahallesi",
+      "Yeni Mahalle",
+      "Yeşilırmak Mahallesi",
+      "Camikebir Mahallesi",
+      "Andıran Köyü",
+      "Alpaslan Köyü",
+      "Ballıdere Köyü",
+      "Belevi Köyü",
+      "Boraboy Köyü",
+      "Çaydibi Köyü",
+      "Dereköy",
+      "Esençay Köyü",
+      "Uluköy",
+      "Tekke Köyü",
+      "Türkeli Köyü"
+    ]
+  },
+  "Yalova": {
+    "Altınova": [
+      "Altınova",
+      "Hürriyet Mahallesi",
+      "Kaytazdere Mahallesi",
+      "Subaşı Mahallesi",
+      "Tokmak Köyü",
+      "Kavaklı Köyü",
+      "Ahmediye Köyü",
+      "Çavuşçiftliği Köyü",
+      "Fevziye Köyü",
+      "Gemiç Köyü",
+      "Havuzdere Köyü",
+      "Hersek Köyü",
+      "Karadere Köyü",
+      "Kurtköy",
+      "Macar Köyü",
+      "Soğuksu Köyü",
+      "Tavşanlı Köyü"
+    ],
+
+    "Armutlu": [
+      "Armutlu Merkez Mahallesi",
+      "Karşıyaka Mahallesi",
+      "Selimiye Mahallesi",
+      "Fıstıklı Mahallesi",
+      "Kapaklı Köyü",
+      "Hayriye Köyü"
+    ],
+
+    "Çınarcık": [
+      "Taşliman Mahallesi",
+      "Karpuzdere Mahallesi",
+      "Hasanbaba Mahallesi",
+      "Denizgören Mahallesi",
+      "Esenköy Beldesi",
+      "Teşvikiye Beldesi",
+      "Kocadere Köyü",
+      "Ortaburun Köyü"
+    ],
+
+    "Çiftlikköy": [
+      "Sultaniye Mahallesi",
+      "500 Evler Mahallesi",
+      "Siteler Mahallesi",
+      "Cumhuriyet Mahallesi",
+      "Denizçalı Köyü",
+      "Gacık Köyü",
+      "Laledere Köyü",
+      "Burhaniye Köyü",
+      "Kabaklı Köyü",
+      "Kılıç Köyü"
+    ],
+
+    "Termal": [
+      "Üvezpınar Mahallesi",
+      "Akköy Mahallesi",
+      "Gökçedere Mahallesi",
+      "Yenimahalle",
+      "Termal Merkez"
+    ],
+
+    "Yalova Merkez": [
+      "Bahçelievler Mahallesi",
+      "Bayraktepe Mahallesi",
+      "Beşköy Mahallesi",
+      "Kazım Karabekir Mahallesi",
+      "Bağlarbaşı Mahallesi",
+      "Fevzi Çakmak Mahallesi",
+      "İsmetpaşa Mahallesi",
+      "Adnan Menderes Mahallesi",
+      "Paşakent Mahallesi",
+      "Rüstempaşa Mahallesi",
+      "Süleymanbey Mahallesi",
+      "Dere Mahallesi",
+      "Yıldız Mahallesi",
+      "Mustafakemalpaşa Mahallesi",
+      "Kazimiye Köyü",
+      "Kadıköy Beldesi",
+      "Safran Köyü",
+      "Çukurköy",
+      "Elmalık Köyü",
+      "Kirazlı Köyü",
+      "Çınarcık Yolu Mahallesi"
+    ]
+  }
 }

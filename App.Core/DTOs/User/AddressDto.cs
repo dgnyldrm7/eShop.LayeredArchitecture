@@ -17,16 +17,23 @@ namespace App.Core.DTOs.User
         [StringLength(100, ErrorMessage = "Şehir en fazla 100 karakter olabilir")]
         [JsonPropertyName("city")]
         public string City { get; set; } = string.Empty;
-        
+
+        [Required(ErrorMessage = "Email zorunludur.")]
+        [StringLength(100, ErrorMessage = "Email en fazla 100 karakter olabilir.")]
+        [EmailAddress(ErrorMessage = "Geçerli bir email adresi giriniz.")]
+        [JsonPropertyName("Email")]
+        public string Email { get; set; } = string.Empty;
+
+
         [Required(ErrorMessage = "İlçe zorunludur")]
         [StringLength(100, ErrorMessage = "İlçe en fazla 100 karakter olabilir")]
         [JsonPropertyName("district")]
         public string District { get; set; } = string.Empty;
         
-        [Required(ErrorMessage = "Sokak adresi zorunludur")]
-        [StringLength(250, ErrorMessage = "Sokak adresi en fazla 250 karakter olabilir")]
-        [JsonPropertyName("street")]
-        public string Street { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Mahalle adresi zorunludur")]
+        [StringLength(250, ErrorMessage = "Mahalle adresi en fazla 250 karakter olabilir")]
+        [JsonPropertyName("Neighborhood")]
+        public string Neighborhood { get; set; } = string.Empty;
         
         [StringLength(10, ErrorMessage = "Posta kodu en fazla 10 karakter olabilir")]
         [JsonPropertyName("zipCode")]

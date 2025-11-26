@@ -1,4 +1,5 @@
 ﻿using App.Core.DTOs.Order;
+using App.Core.DTOs.Payment;
 using App.Core.DTOs.User;
 using App.Core.Entities.PromotionManagment;
 using App.Core.Interfaces.Services.Attributes;
@@ -92,20 +93,29 @@ namespace App.RazorPages.Pages
         [BindProperty(SupportsGet = true)]
         public bool IsUserLoggedIn { get; set; }
 
+
+
+
+
+
+        //Bu eski yapı!
         [BindProperty(SupportsGet = true)]
         public List<AddressDto> SavedAddresses { get; set; }
 
 
+        //Bu yeni yapı!
+        [BindProperty]
+        public AddressRequestInputDto AddressRequestInput { get; set; }
 
 
 
-        //Sepet içeriğini görüntülemeve yarar
-        //Sepet içeriğini görüntülemeve yarar
+
+
         public async Task<IActionResult> OnGet()
         {
-            // 👉 Query string değerleri (step, id, coupon) zaten
-            // [BindProperty(SupportsGet = true)] ile
-            // Step, Id ve Coupon property'lerine otomatik olarak bind ediliyor.
+
+
+
 
             var sessionId = Request.Cookies["Morlido_Cart_SessionID"];
 
@@ -118,6 +128,10 @@ namespace App.RazorPages.Pages
             if (!string.IsNullOrEmpty(Id))
             {
                 ViewData["CheckoutId"] = Id;
+
+
+                //İlk olarak boş adress oluşturuyoruz!
+                AddressRequestInput = new AddressRequestInputDto();
             }
 
             // Kullanıcı giriş durumu
@@ -199,6 +213,29 @@ namespace App.RazorPages.Pages
 
             return Page();
         }
+
+
+        //Eğer loginse ilgili user; TC zorunluluğunu kaldıralım!
+        public IActionResult OnPostAddress()
+        {
+
+            bool isLoggedIn = (bool)User.Identity?.IsAuthenticated!;
+
+            if(isLoggedIn)
+            {
+                ModelState.Remove("AddressRequestInputDto.Tc");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return Page();
+            }
+
+            // JSON olarak localStorage için döndürelim
+            return new JsonResult(AddressRequestInput);
+        }
+
+
 
 
 

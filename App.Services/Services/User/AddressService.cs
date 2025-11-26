@@ -44,9 +44,11 @@ namespace App.Services.Services.User
                 {
                     Id = a.Id,
                     Title = a.Title ?? string.Empty,
+
                     City = a.City ?? string.Empty,
                     District = a.District ?? string.Empty,
-                    Street = a.Street ?? string.Empty,
+                    Neighborhood = a.Neighborhood ?? string.Empty,
+
                     ZipCode = a.ZipCode,
                     PhoneNumber = a.PhoneNumber,
                     ReceiverName = a.ReceiverName ?? string.Empty,
@@ -54,7 +56,7 @@ namespace App.Services.Services.User
                     UserId = a.UserId,
                     // JavaScript ile uyumlu özellikler
                     RecipientName = a.ReceiverName ?? string.Empty,
-                    FullAddress = $"{a.Street ?? ""}, {a.District ?? ""}, {a.City ?? ""}".Trim(' ', ','),
+                    FullAddress = a.FullAddress ?? string.Empty,
                     PostalCode = a.ZipCode ?? string.Empty
                 });
 
@@ -75,13 +77,15 @@ namespace App.Services.Services.User
                 if (address == null)
                 {
                     return ServiceResult<AddressDto>.FailResult("Adres bulunamadı.");
-                }                var addressDto = new AddressDto
+                }
+                var addressDto = new AddressDto
                 {
                     Id = address.Id,
                     Title = address.Title ?? string.Empty,
                     City = address.City ?? string.Empty,
+                    Email = address.EmailAddress ?? string.Empty,
                     District = address.District ?? string.Empty,
-                    Street = address.Street ?? string.Empty,
+                    Neighborhood = address.Neighborhood ?? string.Empty,
                     ZipCode = address.ZipCode,
                     PhoneNumber = address.PhoneNumber,
                     ReceiverName = address.ReceiverName ?? string.Empty,
@@ -89,7 +93,7 @@ namespace App.Services.Services.User
                     UserId = address.UserId,
                     // JavaScript ile uyumlu özellikler
                     RecipientName = address.ReceiverName ?? string.Empty,
-                    FullAddress = $"{address.Street ?? ""}, {address.District ?? ""}, {address.City ?? ""}".Trim(' ', ','),
+                    FullAddress = address.FullAddress ?? string.Empty,
                     PostalCode = address.ZipCode ?? string.Empty
                 };
 
@@ -122,12 +126,14 @@ namespace App.Services.Services.User
                         defaultAddress.IsDefault = false;
                         _addressRepository.Update(defaultAddress);
                     }
-                }                var address = new Address
+                }                
+                var address = new Address
                 {
                     Title = createAddressDto.Title,
                     City = createAddressDto.City,
+                    EmailAddress = createAddressDto.Email,
                     District = createAddressDto.District,
-                    Street = createAddressDto.Street,
+                    Neighborhood = createAddressDto.Neighborhood,
                     ZipCode = createAddressDto.ZipCode,
                     PhoneNumber = createAddressDto.PhoneNumber,
                     ReceiverName = createAddressDto.ReceiverName,
@@ -139,9 +145,10 @@ namespace App.Services.Services.User
                 {
                     Id = address.Id,
                     Title = address.Title ?? string.Empty,
+                    Email = address.EmailAddress ?? string.Empty,
                     City = address.City ?? string.Empty,
                     District = address.District ?? string.Empty,
-                    Street = address.Street ?? string.Empty,
+                    Neighborhood = address.Neighborhood ?? string.Empty,
                     ZipCode = address.ZipCode,
                     PhoneNumber = address.PhoneNumber,
                     ReceiverName = address.ReceiverName ?? string.Empty,
@@ -149,7 +156,7 @@ namespace App.Services.Services.User
                     UserId = address.UserId,
                     // JavaScript ile uyumlu özellikler
                     RecipientName = address.ReceiverName ?? string.Empty,
-                    FullAddress = $"{address.Street ?? ""}, {address.District ?? ""}, {address.City ?? ""}".Trim(' ', ','),
+                    FullAddress = address.FullAddress ?? string.Empty,
                     PostalCode = address.ZipCode ?? string.Empty
                 };
 
@@ -187,10 +194,12 @@ namespace App.Services.Services.User
                         defaultAddress.IsDefault = false;
                         _addressRepository.Update(defaultAddress);
                     }
-                }                address.Title = updateAddressDto.Title;
+                } 
+                address.Title = updateAddressDto.Title;
+                address.EmailAddress = updateAddressDto.Email;
                 address.City = updateAddressDto.City;
                 address.District = updateAddressDto.District;
-                address.Street = updateAddressDto.Street;
+                address.Neighborhood = updateAddressDto.Neighborhood;
                 address.ZipCode = updateAddressDto.ZipCode;
                 address.PhoneNumber = updateAddressDto.PhoneNumber;
                 address.ReceiverName = updateAddressDto.ReceiverName;
@@ -201,9 +210,10 @@ namespace App.Services.Services.User
                 {
                     Id = address.Id,
                     Title = address.Title ?? string.Empty,
+                    Email = address.EmailAddress ?? string.Empty,
                     City = address.City ?? string.Empty,
                     District = address.District ?? string.Empty,
-                    Street = address.Street ?? string.Empty,
+                    Neighborhood = address.Neighborhood ?? string.Empty,
                     ZipCode = address.ZipCode,
                     PhoneNumber = address.PhoneNumber,
                     ReceiverName = address.ReceiverName ?? string.Empty,
@@ -211,7 +221,7 @@ namespace App.Services.Services.User
                     UserId = address.UserId,
                     // JavaScript ile uyumlu özellikler
                     RecipientName = address.ReceiverName ?? string.Empty,
-                    FullAddress = $"{address.Street ?? ""}, {address.District ?? ""}, {address.City ?? ""}".Trim(' ', ','),
+                    FullAddress = address.FullAddress ?? string.Empty,
                     PostalCode = address.ZipCode ?? string.Empty
                 };
 
