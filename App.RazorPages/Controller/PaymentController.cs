@@ -17,7 +17,7 @@ namespace App.RazorPages.Controller
 
 
         //canlıda olması lazım, istek atılacak!
-        private const string OkUrl = "https://localhost:7222/basarili-odeme";
+        private const string OkUrl = "https://morlido.com/basarili-odeme";
         private const string FailUrl = "https://morlido.com/odeme-hata";
 
         private const string PaymentsFolder = "wwwroot/_payments";

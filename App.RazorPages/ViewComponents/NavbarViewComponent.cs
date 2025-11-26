@@ -1,3 +1,4 @@
+using App.Core.DTOs.User;
 using App.Core.Interfaces.Services.ProductManagement;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Infrastructure.User;
@@ -11,20 +12,24 @@ namespace App.RazorPages.ViewComponents
         private readonly IProductService productService;
         private readonly IFavoriteService favoriteService;
         private readonly ICartItemService cartItemService;
+        private readonly ICartService cartService;
         private readonly UserService userService;
 
-        public NavbarViewComponent(IProductService productService, IFavoriteService favoriteService, ICartItemService cartItemService, UserService userService)
+        public NavbarViewComponent(IProductService productService, IFavoriteService favoriteService, ICartItemService cartItemService, UserService userService, ICartService cartService)
         {
             this.productService = productService;
             this.favoriteService = favoriteService;
             this.cartItemService = cartItemService;
             this.userService = userService;
+            this.cartService = cartService;
         }
 
         public async Task<IViewComponentResult> InvokeAsync()
         {
             int favoriteCount = 0;
             int cartItemCount = 0;
+            CartSummaryDto? cartSummary = null;
+            var sessionId = HttpContext.Request.Cookies["Morlido_Cart_SessionID"];
 
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
@@ -34,13 +39,21 @@ namespace App.RazorPages.ViewComponents
                 {
                     favoriteCount = await favoriteService.GetCountByUserAsync();
                     cartItemCount = await cartItemService.GetCartItemCountAsync();
+                    cartSummary = await cartService.GetCartSummaryAsync(null, null);
                 }
+            }
+            else
+            {
+                // guest kullanýcý ? sessionId al from cookieden
+
+                cartSummary = await cartService.GetCartSummaryAsync(sessionId, null);
             }
 
             var model = new NavbarViewModel
             {
                 FavoriteCount = favoriteCount,
-                BasketItemCount = cartItemCount
+                BasketItemCount = cartItemCount,
+                CartSummary = cartSummary
             };
 
             return View(model);

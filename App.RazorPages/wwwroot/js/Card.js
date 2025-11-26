@@ -5,6 +5,9 @@ const LS_KEY = "morlido_address";
 
 async function loadGuestAddressFromStorage() {
 
+
+
+
     const saved = localStorage.getItem("Morlido_Guest_Address");
     const btnText = document.getElementById("loadGuestAddressText");
 
@@ -106,6 +109,42 @@ async function saveGuestAddress() {
     SAYFA YÜKLENİNCE
 ============================== */
 document.addEventListener("DOMContentLoaded", async () => {
+
+    const btnToggle = document.getElementById("cartToggleBtn");
+    const wrapperCartContent = document.getElementById("cartContentWrapper");
+    const contentCart = document.getElementById("cartContent");
+    const arrowCart = document.getElementById("cartArrow");
+
+    let open = true;
+
+    btnToggle.addEventListener("click", () => {
+        open = !open;
+
+        if (open) {
+            wrapperCartContent.style.maxHeight = contentCart.scrollHeight + "px";
+            contentCart.classList.remove("opacity-0", "scale-95");
+            contentCart.classList.add("opacity-100", "scale-100");
+            arrowCart.classList.remove("rotate-180");
+        } else {
+            wrapperCartContent.style.maxHeight = "0px";
+            contentCart.classList.remove("opacity-100", "scale-100");
+            contentCart.classList.add("opacity-0", "scale-95");
+            arrowCart.classList.add("rotate-180");
+        }
+    });
+
+    // ilk yüklemede maxHeight doğru ayarlansın
+    wrapperCartContent.style.maxHeight = contentCart.scrollHeight + "px";
+
+
+
+
+
+
+
+
+
+
 
     const loadBtn = document.getElementById("loadGuestAddressBtn");
     if (loadBtn) {

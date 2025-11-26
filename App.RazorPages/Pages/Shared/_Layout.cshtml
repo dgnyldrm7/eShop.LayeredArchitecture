@@ -844,19 +844,28 @@
 
 
     <!-- 🍪 Cookie Policy Footer Banner -->
-    <div id="cookieBanner" class="cookie-banner-footer fixed-bottom w-100 py-3 px-4 d-flex flex-column flex-md-row align-items-center justify-content-between shadow-lg">
-        <div class="text-section mb-3 mb-md-0 text-center text-md-start">
-            <h6 class="fw-bold mb-1 text-white">Çerez Kullanımı</h6>
-            <p class="small text-white-50 mb-5">
-                Morlido.com, hizmetlerimizi güvenli ve etkin bir şekilde sunabilmek, kullanıcı deneyimini geliştirmek ve kişiselleştirilmiş içerik sağlamak amacıyla çerezler (cookies) kullanmaktadır. Çerezler, sadece gerekli bilgileri toplamakta ve üçüncü taraflarla paylaşılmamaktadır. Siteyi kullanmaya devam ederek çerez kullanımını kabul etmiş olursunuz.
+    <!-- 🍪 Cookie Policy Footer Banner -->
+    <div id="cookieBanner"
+         class="cookie-banner-footer fixed bottom-0 left-0 w-full py-4 px-5 flex flex-col md:flex-row items-center justify-between shadow-lg bg-gray-900 z-[9999]">
+
+        <div class="text-section mb-3 md:mb-0 text-center md:text-left">
+            <h6 class="font-bold text-white mb-1">Çerez Kullanımı</h6>
+
+            <p class="text-xs text-gray-300 mb-3 max-w-xl">
+                Morlido.com, hizmetlerimizi güvenli ve etkin bir şekilde sunabilmek, kullanıcı
+                deneyimini geliştirmek ve kişiselleştirilmiş içerik sağlamak amacıyla çerezler kullanır.
+                Siteyi kullanmaya devam ederek çerez kullanımını kabul etmiş olursunuz.
             </p>
         </div>
-        <div id="cookie-button-section" class="button-section text-center text-md-end">
-            <button id="acceptCookiesBtn" class="btn btn-warning fw-semibold px-4 shadow-sm">
+
+        <div id="cookie-button-section" class="text-center md:text-right">
+            <button id="acceptCookiesBtn"
+                    class="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold py-2 px-6 rounded-lg shadow-md transition">
                 Tamam
             </button>
         </div>
     </div>
+
 
 
 
@@ -927,14 +936,18 @@
             }
 
         #acceptCookiesBtn {
+            background-color: #f3c614;
+            color: #222;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
             border: none;
-            transition: all 0.25s ease;
-            bottom: 25px;
+            transition: all .25s ease;
         }
 
             #acceptCookiesBtn:hover {
                 background-color: #f1c40f;
-                color: #222;
                 transform: scale(1.05);
             }
 
@@ -952,11 +965,11 @@
             transform: translateY(0);
         }
 
-        #cookie-button-section
-        {
+        #cookie-button-section {
             visibility: visible;
-            opacity: 0;
+            opacity: 1;
         }
+
 
     </style>
 
