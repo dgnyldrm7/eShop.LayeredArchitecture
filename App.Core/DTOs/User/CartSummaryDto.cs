@@ -2,6 +2,7 @@
 {
     public class CartSummaryDto
     {
+        public int CartId { get; set; }
         public decimal Subtotal { get; set; }
         public decimal CargoFee { get; set; }
         public decimal DiscountAmount { get; set; }
@@ -16,7 +17,9 @@
     public class CartItemSummaryDto
     {
         public int CartItemId { get; set; }
+        public int CartId { get; set; }
         public int ProductId { get; set; }
+        public string Slug { get; set; }
         public string Name { get; set; }
         public string FirstPhotoUrl { get; set; }
         public string CategoryName { get; set; }

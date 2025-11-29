@@ -178,6 +178,7 @@ namespace App.RazorPages.Controller
         // -------------------------------
         // CART SUMMARY (PAYMENT için)
         // -------------------------------
+        //GET: api/cart/summary?coupon=CODE123
         [HttpGet("summary")]
         public async Task<IActionResult> GetSummary([FromQuery] string? coupon)
         {
@@ -203,7 +204,9 @@ namespace App.RazorPages.Controller
                 items = summary.Items.Select(i => new
                 {
                     cartItemId = i.CartItemId,
+                    cartId = summary.CartId,
                     productId = i.ProductId,
+                    slug = i.Slug,
                     name = i.Name,
                     firstPhotoUrl = i.FirstPhotoUrl,
                     categoryName = i.CategoryName,

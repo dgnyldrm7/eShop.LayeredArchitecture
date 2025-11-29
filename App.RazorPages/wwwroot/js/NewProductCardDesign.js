@@ -1,4 +1,11 @@
-﻿
+﻿const toastEl = document.getElementById("favoriteToast");
+const toastBody = document.getElementById("favoriteToastBody");
+
+
+
+
+
+
 // Ürünlere genel istek yapısını ele alalım!
 async function fetchProducts({ mode, count, pageSize, category }) {
 
@@ -405,7 +412,7 @@ function buildProductCardHtml(urun) {
         '★'.repeat(urun.yildiz) + '☆'.repeat(5 - urun.yildiz);
 
     const etiketTip = urun.kategori === 'premium' ? 'premium' : 'mini';
-    const etiketText = urun.kategori === 'premium' ? 'Avantajlı Ürün' : 'MİNİ ÇİÇEK';
+    const etiketText = urun.kategori === 'premium' ? 'Avantajlı Ürün' : 'Fırsat Ürünü';
 
     let fiyatHTML = `<span class="guncel-fiyat">${urun.fiyat.toFixed(2).replace('.', ',')} TL</span>`;
 
@@ -615,10 +622,10 @@ function baslat(icerikGridId) {
             const productId = this.dataset.productId;
             const categoryId = this.dataset.categoryId;
 
-            // 🔥 API + yazı değiştirme addToCart'ta yapılacak
+            //  API + yazı değiştirme addToCart'ta yapılacak
             addToCart(this, productId, categoryId);
 
-            // 🔥 Kart küçülme animasyonu
+            //  Kart küçülme animasyonu
             const card = this.closest('.urun-karti');
             if (card) {
                 card.style.transform = 'scale(0.96)';
@@ -643,45 +650,86 @@ function baslat(icerikGridId) {
 
             if (!productId) return;
 
+            const toastEl = document.getElementById("favoriteToast");
+            const toastBody = document.getElementById("favoriteToastBody");
+
+            // İkon: ♡ veya ♥ kullandığın için basit olacak
+            let iconBtn = this; // butonun kendisi
+
+            // Backend'e göndereceğimiz formData
+            const formData = new FormData();
+            formData.append("productId", productId);
+
             try {
-                const result = await apiToggleFavorite(productId);
+                const response = await fetch("/api/favoritemanager/product/add-favorite", {
+                    method: "POST",
+                    body: formData
+                });
 
-                if (!result) return;
 
-                const toastEl = document.getElementById("favoriteToast");
-                const toastBody = document.getElementById("favoriteToastBody");
+                // Navbar güncellemesi
+                if (typeof updateNavbarCounts === 'function') {
+                    updateNavbarCounts();
+                }
 
-                toastBody.textContent = result.message;
+                // Login yönlendirme
+                if ([401, 403, 500].includes(response.status)) {
+                    window.location.href = "/User/Login";
+                    return;
+                }
 
-                if (result.ok) {
-                    if (result.message.includes("eklendi")) {
-                        this.classList.add("aktif");
-                        this.textContent = "♥";
-                        this.style.color = "red";
+                const message = await response.text();
+
+                toastBody.textContent = message;
+
+                if (response.ok) {
+
+                    if (message.includes("eklendi")) {
+                        // Favoriye eklendi
+                        iconBtn.textContent = "♥";
+                        iconBtn.classList.add("aktif");
+                        iconBtn.style.color = "red";
 
                         toastEl.classList.remove("bg-danger");
                         toastEl.classList.add("bg-success");
-
-                    } else {
-                        this.classList.remove("aktif");
-                        this.textContent = "♡";
-                        this.style.color = "#333";
+                    }
+                    else if (message.includes("çıkarıldı")) {
+                        // Favoriden çıkarıldı
+                        iconBtn.textContent = "♡";
+                        iconBtn.classList.remove("aktif");
+                        iconBtn.style.color = "#333";
 
                         toastEl.classList.remove("bg-success");
                         toastEl.classList.add("bg-danger");
                     }
-                }
 
-                new bootstrap.Toast(toastEl).show();
-                if (typeof updateNavbarCounts === 'function')
-                    updateNavbarCounts();
+                    new bootstrap.Toast(toastEl).show();
+                }
+                else {
+                    toastBody.textContent = "Favori işleminde hata oluştu!";
+                    toastEl.classList.remove("bg-success");
+                    toastEl.classList.add("bg-danger");
+                    new bootstrap.Toast(toastEl).show();
+                }
 
             } catch (err) {
                 console.error(err);
-                alert("Favori işleminde hata oluştu!");
+                toastBody.textContent = "Beklenmeyen bir hata oluştu!";
+                toastEl.classList.remove("bg-success");
+                toastEl.classList.add("bg-danger");
+                new bootstrap.Toast(toastEl).show();
             }
         });
     });
+
+
+
+
+
+
+
+
+
 
 }
 
@@ -823,16 +871,25 @@ async function addToCart(button = null, productId, categoryId) {
 
             if (typeof updateNavbarCounts === "function") updateNavbarCounts();
 
+
             // 2SEPETE EKLENDİ
             button.innerHTML = `<i class="fas fa-check me-2"></i> Sepete Eklendi!`;
             button.style.backgroundColor = "#28a745";
             button.style.color = "#fff";
             button.style.borderColor = "#28a745";
 
+
             // 3️ 2 saniye sonra eski haline dön
             setTimeout(() => {
                 resetButton(button, originalText);
             }, 2000);
+
+            window.openMiniCart({
+                preventDefault() { },
+                stopPropagation() { }
+            });
+
+
 
         }).catch(err => {
             alert(err.message || "Beklenmeyen bir hata oluştu.");

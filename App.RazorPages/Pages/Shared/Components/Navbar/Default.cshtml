@@ -57,7 +57,7 @@
                             </svg>
                             @if (User.Identity.IsAuthenticated)
                             {
-                                <span class="badge bg-danger js-favorite-count rounded-circle position-absolute top-0 start-100 translate-middle p-1 small">@Model.FavoriteCount</span>
+                                <span class="badge bg-black js-favorite-count rounded-circle position-absolute top-0 start-100 translate-middle p-1 small">@Model.FavoriteCount</span>
                             }
                         </a>
            
@@ -70,7 +70,7 @@
                                     <path d="M9 9a3 3 0 0 1 6 0"/>
                                 </g>
                             </svg>
-                               <span class="badge bg-warning js-cart-count rounded-circle position-absolute top-0 start-100 translate-middle p-1 small">@Model.BasketItemCount</span>
+                               <span class="badge bg-black js-cart-count rounded-circle position-absolute top-0 start-100 translate-middle p-1 small">@Model.BasketItemCount</span>
                         </a>
                     </div>
 
@@ -307,177 +307,33 @@
 
 
 
-<!-- Mobile Mini Cart Overlay -->
+
+
+<!-- ⭐ PREMIUM MINI CART OVERLAY -->
 <div id="miniCartOverlay" class="mini-cart-overlay"></div>
 
-<!-- Mobile Mini Cart Panel -->
+<!-- ⭐ PREMIUM MINI CART PANEL -->
 <div id="miniCartPanel" class="mini-cart-panel">
 
+    <!-- Header -->
     <div class="mini-cart-header">
-        <span class="title">Sepet Özeti</span>
-
-        <button class="close-btn" id="miniCartCloseBtn">
-            ✕
-        </button>
+        <span class="title">Sepetim</span>
+        <button class="close-btn" id="miniCartCloseBtn">✕</button>
     </div>
 
-    <div class="mini-cart-content" id="miniCartContent">
-
-        @if (Model.CartSummary != null && Model.CartSummary.Items.Any())
-        {
-            foreach (var item in Model.CartSummary.Items)
-            {
-                <div class="mini-cart-item">
-
-                    <!-- Fotoğraf -->
-                    <img src="@item.FirstPhotoUrl" alt="@item.Name">
-
-                    <div class="info">
-
-                        <!-- Ürün adı -->
-                        <div class="name">@item.Name</div>
-
-                        <!-- Varyant varsa -->
-                        @if (!string.IsNullOrEmpty(item.AttributeOptionValue))
-                        {
-                            <div class="variant" style="font-size:12px; color:#666;">
-                                @item.AttributeOptionValue
-                            </div>
-                        }
-
-                        <!-- Fiyat -->
-                        <div class="price">@item.UnitPrice.ToString("N2") TL</div>
-
-                        <!-- Adet -->
-                        <div class="qty" style="font-size:12px; color:#777;">
-                            Adet: @item.Quantity
-                        </div>
-                    </div>
-
-                </div>
-
-                <hr />
-            }
-        }
-        else
-        {
-            <div class="text-center py-3 text-muted">
-                Sepetiniz boş.
-            </div>
-        }
-
+    <!-- Loading Overlay -->
+    <div id="miniCartLoading" class="mini-cart-loading">
+        Yükleniyor...
     </div>
 
-    <div class="mini-cart-footer" style="padding: 18px; border-top: 1px solid #eee;">
+    <!-- Items -->
+    <div class="mini-cart-content" id="miniCartContent"></div>
 
-        @if (Model.CartSummary != null)
-        {
-            <!-- Ara Toplam -->
-            <div class="flex justify-between mb-2 text-sm text-gray-700">
-                <span>Ara Toplam : </span>
-                <span>@Model.CartSummary.Subtotal.ToString("N2") TL</span>
-            </div>
-
-            <!-- İndirim -->
-            @if (Model.CartSummary.DiscountAmount > 0)
-            {
-                <div class="flex justify-between mb-2 text-sm" style="color:#d10042; font-weight:600;">
-                    <span>İndirim</span>
-                    <span>-@Model.CartSummary.DiscountAmount.ToString("N2") TL</span>
-                </div>
-            }
-
-            <!-- KARGO DURUMU -->
-            <div class="mb-4">
-
-                <div class="flex justify-between items-center text-sm text-gray-700 mb-1">
-
-
-                    @if (Model.CartSummary.CargoFee == 0 && Model.BasketItemCount > 0 )
-                    {
-                        <!-- Kargo Bedava Badge -->
-                        <div class="mt-2">
-                            <span class="inline-block text-white px-3 py-1 rounded-full text-xs font-semibold"
-                                  style="
-                                      background: linear-gradient(135deg, #16a34a, #22c55e);
-                                      box-shadow: inset 0 0 4px rgba(255,255,255,0.25);
-                                  ">
-                                ✓ Kargo Ücretsiz
-                            </span>
-                        </div>
-                    }
-
-
-                    @if (Model.CartSummary.CargoFee != 0 && Model.BasketItemCount > 0)
-                    {
-                        <span class="font-medium">Kargo Ücreti : @Model.CartSummary.CargoFee.ToString("N2") TL</span>
-                    }
-                </div>
-
-                <!-- ↳ Progress Bar veya Badge -->
-                @if (Model.CartSummary.CargoFee > 0)
-                {
-                    var kalan = 500 - Model.CartSummary.Subtotal;
-                    var progress = Math.Min((Model.CartSummary.Subtotal / 500m) * 100m, 100);
-
-                    <div class="mt-3 bg-white rounded-xl border border-gray-200 p-3 shadow-sm">
-
-                        <!-- Üst Başlık -->
-                        <div class="flex items-center gap-2 mb-2">
-                            <div class="w-2 h-2 bg-green-600 rounded-full animate-pulse"></div>
-                            <span class="text-xs font-semibold text-gray-800 tracking-wide">
-                                Kargo Bedava Fırsatı
-                            </span>
-                        </div>
-
-                        <!-- Açıklama -->
-                        <div class="text-xs text-gray-600 mb-2 leading-relaxed">
-                            <b class="text-gray-900">@kalan.ToString("N2") TL</b>
-                            daha alışveriş yap, <span class="font-semibold text-green-600">kargon ücretsiz olsun!</span>
-                        </div>
-
-                        <!-- Progress Bar Container -->
-                        <div class="w-full bg-gray-100 rounded-full h-3 relative overflow-hidden">
-
-                            <!-- Gradient Progress -->
-                            <div class="h-3 rounded-full transition-all duration-700 ease-out"
-                                 style="
-                             width:@progress%;
-                             background: linear-gradient(90deg, #16a34a 0%, #22c55e 50%, #4ade80 100%);
-                         ">
-                            </div>
-
-                            <!-- Glow layer (premium efekt) -->
-                            <div class="absolute inset-0"
-                                 style="
-                            background: radial-gradient(circle at center, rgba(255,255,255,0.45), transparent 70%);
-                            mix-blend-lighten;
-                         ">
-                            </div>
-                        </div>
-
-                    </div>
-                }
-
-            </div>
-
-
-            <!-- Genel Toplam -->
-            <div class="flex justify-between mb-4" style="font-size:17px; font-weight:700;">
-                <span>Toplam</span>
-                <span>@Model.CartSummary.Total.ToString("N2") TL</span>
-            </div>
-        }
-
-        <!-- Sepete Git Butonu -->
-        <a href="/sepet" class="go-cart-btn" style="display:block; text-align:center; padding:13px 0; background:#000; color:#fff; border-radius:999px; font-size:14px; text-decoration:none;">
-            SEPETİ GÖRÜNTÜLE
-        </a>
-
-    </div>
-
+    <!-- Footer -->
+    <div class="mini-cart-footer" id="miniCartFooter"></div>
 
 </div>
+
 
 
 
@@ -503,6 +359,208 @@
 
 
 <style>
+    /* ===== PREMIUM CART ITEM ===== */
+
+.cart-row {
+    display: flex;
+    gap: 12px;
+    padding: 13px 0;
+    animation: fadeIn .25s ease;
+    align-items: flex-start;
+        cursor: pointer;
+}
+
+@@keyframes fadeIn {
+    from {opacity: 0; transform: translateX(15px);}
+    to {opacity: 1; transform: translateX(0);}
+}
+
+.cart-img {
+    width: 70px;
+    height: 70px;
+    background: #f6f6f6;
+    border-radius: 8px;
+    object-fit: contain;
+}
+
+.cart-info { flex: 1; }
+
+.cart-name {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.cart-variant {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 6px;
+}
+
+.cart-price {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+/* Quantity Controls */
+.cart-qty-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.qty-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid #e5e5e5;
+    background: #fafafa;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #333;
+    transition: all 0.25s ease;
+}
+
+.qty-btn:hover {
+    background: #fff;
+    border-color: #cfcfcf;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+}
+
+.qty-btn:active {
+    transform: scale(0.92);
+}
+
+    /* Quantity number */
+.qty-number {
+    width: 28px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+    .remove-btn {
+        margin-left: auto;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 1px solid #f2c8c8;
+        background: #fff5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #d33; /* SVG rengini burası belirliyor */
+        transition: all 0.22s ease;
+    }
+
+        .remove-btn:hover {
+            background: #ffe5e5;
+            border-color: #ffbaba;
+            color: #b00;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 6px rgba(255, 0, 0, 0.14);
+        }
+
+        .remove-btn svg {
+            display: block;
+        }
+
+
+.remove-btn:hover svg {
+    stroke: #b00;
+    transform: scale(1.05);
+}
+
+/* Loading Overlay */
+.mini-cart-loading {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.6);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    opacity: 0;
+    visibility: hidden;
+    transition: .2s ease;
+}
+
+.mini-cart-loading.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+
+
+
+
+    .mini-cart-item.skeleton {
+        display: flex;
+        gap: 12px;
+        padding: 10px 0;
+    }
+
+    .img-skeleton {
+        width: 60px;
+        height: 60px;
+        background: #e2e2e2;
+        border-radius: 8px;
+        animation: shine 1.4s infinite linear;
+    }
+
+    .line-skeleton {
+        height: 10px;
+        background: #e2e2e2;
+        border-radius: 4px;
+        margin-bottom: 6px;
+        animation: shine 1.4s infinite linear;
+    }
+
+    .w50 {
+        width: 50%;
+    }
+
+    .w30 {
+        width: 30%;
+    }
+
+    .w20 {
+        width: 20%;
+    }
+
+    .w40 {
+        width: 40%;
+    }
+
+    @@keyframes shine {
+        0% {
+            background-color: #e2e2e2;
+        }
+
+        50% {
+            background-color: #f5f5f5;
+        }
+
+        100% {
+            background-color: #e2e2e2;
+        }
+    }
+
+
+
+
+
+
+
 
 
     /* Body scroll kilidi */
@@ -1065,6 +1123,13 @@
 
 
 
+
+
+
+
+
+
+
     /* 🌙 Minimalist & nazik görünüm */
 
     .mobile-logo-img {
@@ -1196,10 +1261,52 @@
 
 
 
+    .mini-cart-empty {
+        text-align: center;
+        padding: 32px 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
 
+    .empty-cart-img {
+        width: 110px;
+        height: auto;
+        margin-bottom: 16px;
+        opacity: 0.9;
+        animation: fadeIn .5s ease;
+    }
 
+    .empty-cart-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 6px;
+    }
 
+    .empty-cart-text {
+        font-size: 13px;
+        color: #666;
+        line-height: 1.35;
+        margin-bottom: 16px;
+    }
 
+    .empty-cart-btn {
+        display: inline-block;
+        padding: 10px 20px;
+        background: #000;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 20px;
+        text-decoration: none;
+        transition: .25s ease;
+    }
+
+        .empty-cart-btn:hover {
+            background: #333;
+            transform: translateY(-1px);
+        }
 
 
 
@@ -1220,23 +1327,44 @@
 
 
 <script>
-    document.addEventListener("DOMContentLoaded", () => {
+
+    let miniPanel = null;
+    let miniOverlay = null;
+    let miniClose = null;
+    let miniCartContent = null;
+    let miniCartFooter = null;
+    let miniCartReady = false;
+
+                // SKELETON
+            function generateSkeleton() {
+                return `
+                    <div class="mini-cart-item skeleton">
+                        <div class="img-skeleton"></div>
+                        <div class="info">
+                            <div class="line-skeleton w50"></div>
+                            <div class="line-skeleton w30"></div>
+                            <div class="line-skeleton w20"></div>
+                            <div class="line-skeleton w40"></div>
+                        </div>
+                    </div>
+                    <hr />
+                `.repeat(3);
+            }
 
 
-        const btn = document.getElementById("mobileCartBtn");
-        const miniPanel = document.getElementById("miniCartPanel");
-        const miniOverlay = document.getElementById("miniCartOverlay");
-        const miniClose = document.getElementById("miniCartCloseBtn");
 
+    window.openMiniCart = function (e) {
 
-        function openMiniCart(e) {
+        if (window.location.pathname.toLowerCase().startsWith("/sepet"))
+            return;
 
-        // ❌ Eğer URL /sepet ile başlıyorsa mini-cart açılmasın
-        if (window.location.pathname.toLowerCase().startsWith("/sepet")) {
+        // DOM yüklendiyse sorun yok, yüklenmediyse bir kez daha dene
+        if (!miniPanel || !miniOverlay || !miniCartContent) {
+            console.warn("MiniCart hazır değil, tekrar deniyor...");
+            setTimeout(() => window.openMiniCart(e), 50);
             return;
         }
 
-        // Sadece mobil
         if (window.innerWidth < 992) {
             e.preventDefault();
             e.stopPropagation();
@@ -1244,31 +1372,274 @@
             miniPanel.classList.add("active");
             miniOverlay.classList.add("active");
             document.body.classList.add("mini-cart-open");
+
+            miniCartContent.innerHTML = generateSkeleton();
+
+            loadCartSummary();
         }
+    };
+
+
+
+
+          // ÜRÜNLERİ RENDER
+             function renderMiniCart(data) {
+
+            if (!data.items || data.items.length === 0) {
+                miniCartContent.innerHTML = `
+                        <div class="mini-cart-empty">
+                        <img class="empty-cart-img"
+                             src="https://imgvisilabsnet.azureedge.net/banner/uploaded_images/308_1306_20250625090941200.jpg"
+                             alt="Boş Sepet">
+
+                        <div class="empty-cart-title">Sepetin Boş</div>
+
+                        <div class="empty-cart-text">
+                            Sana uygun fırsatları kaçırma<br>
+                            Yeni ürünleri ve indirimleri keşfet!
+                        </div>
+
+                        <a href="/" class="empty-cart-btn">Alışverişe Başla</a>
+                    </div>
+
+                `;
+
+                    miniCartFooter.style.display = "none";
+
+                return;
+            }
+
+            miniCartFooter.style.display = "block";
+
+            miniCartContent.innerHTML = data.items.map(i => `
+                <div class="cart-row"
+                     data-cart-id="${i.cartId}"
+                     data-item-id="${i.cartItemId}"
+                     data-slug="${i.slug}">
+
+                    <img class="cart-img" src="${i.firstPhotoUrl}" alt="${i.name}">
+
+                    <div class="cart-info">
+
+                        <div class="cart-name">${i.name}</div>
+
+                        ${i.attributeOptionValue
+                            ? `<div class="cart-variant">${i.attributeOptionValue}</div>`
+                            : ""}
+
+                        <div class="cart-price">${i.unitPrice.toFixed(2)} TL</div>
+
+                        <div class="cart-qty-wrapper">
+
+                            <button class="qty-btn minus" data-action="minus">−</button>
+                            <span class="qty-number">${i.quantity}</span>
+                            <button class="qty-btn plus" data-action="plus">+</button>
+
+                            <button class="remove-btn" data-action="remove">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                     stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <hr/>
+            `).join("");
+        }
+
+
+
+            // FOOTER RENDER
+            function renderMiniCartFooter(data) {
+
+                let html = `
+                    <div class="flex justify-between mb-2 text-sm text-gray-700">
+                        <span>Ara Toplam :</span>
+                        <span>${data.subtotal.toFixed(2)} TL</span>
+                    </div>
+                `;
+
+                if (data.discount > 0) {
+                    html += `
+                        <div class="flex justify-between mb-2 text-sm" style="color:#d10042; font-weight:600;">
+                            <span>İndirim</span>
+                            <span>-${data.discount.toFixed(2)} TL</span>
+                        </div>`;
+                }
+
+                if (data.cargo === 0 && data.items.length > 0) {
+                    html += `
+                        <div class="mt-2">
+                            <span class="inline-block text-white px-3 py-1 rounded-full text-xs font-semibold"
+                                  style="background: linear-gradient(135deg, #16a34a, #22c55e);">
+                                ✓ Kargo Ücretsiz
+                            </span>
+                        </div>`;
+                }
+
+                if (data.cargo > 0) {
+                    const kalan = 500 - data.subtotal;
+                    const progress = Math.min((data.subtotal / 500) * 100, 100);
+
+                    html += `
+                        <div class="flex justify-between mb-2 text-sm text-gray-700">
+                            <span>Kargo Ücreti :</span>
+                            <span>${data.cargo.toFixed(2)} TL</span>
+                        </div>
+
+                        <div class="mt-3 bg-white rounded-xl border border-gray-200 p-3 shadow-sm">
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="w-2 h-2 bg-green-600 rounded-full animate-pulse"></div>
+                                <span class="text-xs font-semibold text-gray-800 tracking-wide">
+                                    Kargo Bedava Fırsatı
+                                </span>
+                            </div>
+
+                            <div class="text-xs text-gray-600 mb-2">
+                                <b>${kalan.toFixed(2)} TL</b> daha alışveriş yap,
+                                <span class="font-semibold text-green-600">kargon ücretsiz olsun!</span>
+                            </div>
+
+                            <div class="w-full bg-gray-100 rounded-full h-3 relative overflow-hidden">
+                                <div class="h-3 rounded-full"
+                                     style="width:${progress}%; background: linear-gradient(90deg, #16a34a, #22c55e, #4ade80)">
+                                </div>
+                            </div>
+                        </div>`;
+                }
+
+                html += `
+                    <div class="flex justify-between mt-4 mb-4" style="font-size:17px; font-weight:700;">
+                        <span>Toplam</span>
+                        <span>${data.total.toFixed(2)} TL</span>
+                    </div>
+
+                    <a href="/sepet" class="go-cart-btn">
+                        SEPETİ GÖRÜNTÜLE
+                    </a>
+                `;
+
+                miniCartFooter.innerHTML = html;
+            }
+
+
+
+
+// API İSTEĞİ
+async function loadCartSummary() {
+    try {
+        const res = await fetch(`/api/cart/summary`);
+        if (!res.ok) throw new Error("API Error");
+
+        const json = await res.json();
+
+        renderMiniCart(json);
+        renderMiniCartFooter(json);
+
+        if (typeof updateNavbarCounts === 'function') {
+                updateNavbarCounts();
+            } else if (typeof this.updateCartCount === 'function') {
+                this.updateCartCount();
+            } else {
+                console.warn("Sepet güncelleme fonksiyonu bulunamadı.");
+            }
+
+    } catch (err) {
+        console.error("MiniCart Error:", err);
+
+        miniCartContent.innerHTML = `
+            <div class="text-center py-4 text-danger">
+                Sepet yüklenirken hata oluştu.
+            </div>`;
     }
+}
+
+        
+    document.addEventListener("DOMContentLoaded", () => {
+            document.addEventListener("click", function (e) {
+
+            const row = e.target.closest(".cart-row");
+            if (!row) return;
+
+            // butonlara basıldığında yönlendirme olmasın
+            if (e.target.closest(".qty-btn") ||
+                e.target.closest(".remove-btn")) {
+                return;
+            }
+
+            const slug = row.getAttribute("data-slug");
+            if (!slug) return;
+
+            window.location.href = "/" + slug;
+        });
+
+        const btn = document.getElementById("mobileCartBtn");
+
+        miniPanel = document.getElementById("miniCartPanel");
+        miniOverlay = document.getElementById("miniCartOverlay");
+        miniClose = document.getElementById("miniCartCloseBtn");
+        miniCartContent = document.getElementById("miniCartContent");
+        miniCartFooter = document.getElementById("miniCartFooter");
+
+        miniCartReady = true;
 
 
 
+
+            miniCartContent.addEventListener("click", async (e) => {
+
+            const btn = e.target.closest("button");
+            if (!btn) return;
+
+            const row = btn.closest(".cart-row");
+            const cartId = row.dataset.cartId;
+            const itemId = row.dataset.itemId;
+
+
+            const qtySpan = row.querySelector(".qty-number");
+            let qty = parseInt(qtySpan.textContent);
+
+            const loading = document.getElementById("miniCartLoading");
+
+            loading.classList.add("active");
+
+            if (btn.dataset.action === "plus") {
+                await updateQuantity(cartId, itemId, qty + 1);
+            }
+
+            if (btn.dataset.action === "minus" && qty > 1) {
+                await updateQuantity(cartId, itemId, qty - 1);
+            }
+
+            if (btn.dataset.action === "remove") {
+                await removeItem(cartId, itemId);
+            }
+
+            await loadCartSummary();
+
+            loading.classList.remove("active");
+        });
+
+
+
+        // MINI CART KAPAT
         function closeMiniCart() {
             miniPanel.classList.remove("active");
             miniOverlay.classList.remove("active");
             document.body.classList.remove("mini-cart-open");
         }
 
-        // Açma
-        if (btn) {
-            btn.addEventListener("click", openMiniCart);
-        }
+            if (btn) btn.addEventListener("click", window.openMiniCart);
+        if (miniOverlay) miniOverlay.addEventListener("click", closeMiniCart);
+        if (miniClose) miniClose.addEventListener("click", closeMiniCart);
 
-        // Kapatma — overlay
-        if (miniOverlay) {
-            miniOverlay.addEventListener("click", closeMiniCart);
-        }
 
-        // Kapatma — X butonu
-        if (miniClose) {
-            miniClose.addEventListener("click", closeMiniCart);
-        }
+
+
 
 
 
@@ -1398,5 +1769,40 @@
                 }
             }
         });
+
+
+
+
+
+    async function updateQuantity(cartId, itemId, quantity) {
+
+        const dto = {
+            cartId: Number(cartId),
+            cartItemId: Number(itemId),
+            quantity: Number(quantity)
+        };
+
+        const res = await fetch("/api/cart/update", {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(dto)
+        });
+
+        if (!res.ok) {
+            const err = await res.text();
+            console.error("Cart Update Error:", err);
+            throw new Error("Update failed");
+        }
+    }
+
+
+    async function removeItem(cartId, itemId) {
+        await fetch(`/api/cart/remove/${cartId}/${itemId}`, {
+            method: "DELETE"
+        });
+    }
+
 
 </script>

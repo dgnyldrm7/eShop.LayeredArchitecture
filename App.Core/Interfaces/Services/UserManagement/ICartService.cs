@@ -9,8 +9,9 @@ namespace App.Core.Interfaces.Services.UserManagement
         Task<IQueryable<Cart>> GetQueryableCartsAsync();
         Task<Cart?> GetCartByIdAsync(int id);
         Task<Cart?> GetCartByUserIdAsync(string userId);
-        
-        
+        Task<Cart?> GetCartBySessionIdAsync(string sessionId);
+
+
         Task AddCartAsync(int productId, int? optionId = null, decimal? price = null, int quantity = 1);
 
         Task AddGuestCartAsync(string sessionId, int productId, int? optionId, decimal? price, int quantity);

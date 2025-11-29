@@ -856,9 +856,22 @@ async function redirectToPayment() {
         // =============================
         // 9) SAYFA YENİLEMEDEN IFRAME AÇ
         // =============================
+
+
         document.getElementById("rightProductsArea").classList.add("hidden");
         document.getElementById("rightPaymentArea").classList.add("hidden");
         document.getElementById("paytrIframeWrapper").classList.remove("hidden");
+
+        document.getElementById("leftColumn").classList.remove("hidden");
+        document.getElementById("rightColumn").classList.remove("hidden");
+        document.getElementById("addressSummaryCard").classList.remove("hidden");
+        document.getElementById("mainCheckoutWrapper").classList.add("hidden");
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
 
         document.getElementById("paytrIframeArea").innerHTML = `
             <iframe

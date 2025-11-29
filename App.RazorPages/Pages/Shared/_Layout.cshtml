@@ -52,11 +52,6 @@
 
 <body>
 
-    <div id="favoriteToast"
-         class="toast position-fixed bottom-3 end-3 text-white bg-success p-3 rounded shadow"
-         role="alert">
-        <div id="favoriteToastBody" class="toast-body"></div>
-    </div>
 
 
 
@@ -1089,6 +1084,47 @@
     <script src="~/js/user-auth.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
+
+
+    <!-- FAVORİ TOAST -->
+    <div id="favoriteToast"
+         class="toast text-white"
+         role="alert"
+         aria-live="assertive"
+         aria-atomic="true">
+
+        <div class="d-flex">
+            <div class="toast-body" id="favoriteToastBody"></div>
+
+            <!-- KAPATMA BUTONU -->
+            <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast"
+                    aria-label="Close"></button>
+        </div>
+
+    </div>
+
+
+
+    <style>
+        #favoriteToast {
+            position: fixed;
+            top: 10%;
+            right: 20px;
+            transform: translateY(-50%);
+            z-index: 999999;
+            min-width: 260px;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+            #favoriteToast.show {
+                opacity: 1;
+            }
+
+    </style>
+
+
 </body>
 </html>
 

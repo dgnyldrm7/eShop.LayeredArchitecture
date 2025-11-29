@@ -8,6 +8,8 @@ using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Infrastructure.User;
+using Azure.Core;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -23,6 +25,7 @@ namespace App.Services.Services.User
         private readonly IProductPriceService productPriceService;
         private readonly IAllCouponService allCouponService;
         private readonly IProductAttributeOption productAttributeOption;
+        private readonly IHttpContextAccessor contextAccessor;
 
         public CartService(
             IGenericRepository<Cart> cartRepository,
@@ -32,7 +35,8 @@ namespace App.Services.Services.User
             IGenericRepository<Core.Entities.ProductManagment.Product> productRepository,
             IProductPriceService productPriceService,
             IAllCouponService allCouponService,
-            IProductAttributeOption productAttributeOption)
+            IProductAttributeOption productAttributeOption,
+            IHttpContextAccessor contextAccessor)
         {
             _cartRepository = cartRepository;
             _logger = logger;
@@ -42,6 +46,7 @@ namespace App.Services.Services.User
             this.productPriceService = productPriceService;
             this.allCouponService = allCouponService;
             this.productAttributeOption = productAttributeOption;
+            this.contextAccessor = contextAccessor;
         }
 
         //Kullanıcının kartını getirir.
@@ -54,50 +59,68 @@ namespace App.Services.Services.User
             return carts;
         }
 
+
+
+
         public async Task<Cart?> GetCartByIdAsync(int id)
         {
-            /*
-            var user = await userService.GetCurrentUserAsync();
-
-            if (user == null)
-            {
-                throw new UnauthorizedAccessException("Kullanıcı bulunamadı.");
-            }
-
             var cartQuery = await _cartRepository.GetQueryable();
 
-            var cart = await cartQuery
-                .Include(c => c.AppUser)
+            // 1) cartId ile direkt bul (UPDATE/REMOVE için ideal)
+            var cartById = await cartQuery
                 .Include(c => c.CartItems)!
                 .ThenInclude(ci => ci.Product)
-                .FirstOrDefaultAsync(c => c.AppUser!.Id == user.Id);
+                .FirstOrDefaultAsync(c => c.Id == id);
 
-            if (cart == null)
+            if (cartById != null)
+                return cartById;
+
+            // 2) Kullanıcı login mi?
+            var user = await userService.GetCurrentUserAsync();
+
+            if (user != null)
             {
-                cart = new Cart
+                // Login kullanıcıya ait cart getir
+                var userCart = await cartQuery
+                    .Include(c => c.CartItems)!
+                    .ThenInclude(ci => ci.Product)
+                    .FirstOrDefaultAsync(c => c.UserId == user.Id);
+
+                if (userCart != null)
+                    return userCart;
+
+                // Yoksa yeni user cart oluştur
+                userCart = new Cart
                 {
                     UserId = user.Id,
                     CreatedAt = DateTime.UtcNow,
                     CartItems = new List<CartItem>()
                 };
 
-                _cartRepository.Add(cart);
+                _cartRepository.Add(userCart);
+                await _unitOfWork.SaveChangesAsync();
+
+                return userCart;
             }
 
-            var existingItem = cart.CartItems!
-                .FirstOrDefault(ci => ci.ProductId == productId);
+            // 3) Login değil → Guest mi?
+            var sessionId = contextAccessor.HttpContext!.Request.Cookies["Morlido_Cart_SessionID"];
 
-            if (existingItem == null)
-            {
-                throw new UnauthorizedAccessException("Kullanıcı bulunamadı.");
-            }
+            if (string.IsNullOrEmpty(sessionId))
+                return null;
 
+            var guestCart = await cartQuery
+                .Include(c => c.CartItems)!
+                .ThenInclude(ci => ci.Product)
+                .FirstOrDefaultAsync(c => c.CartSessionId == sessionId);
 
-
-            */
-
-            return await _cartRepository.GetByIdAsync(id);
+            return guestCart;
         }
+
+
+
+
+
 
         /// <summary>
         /// Sepete ürün ekler. Eğer kullanıcı giriş yapmamışsa UnauthorizedAccessException fırlatır. ProductId ile belirtilen ürün sepete eklenir. Eğer sepet yoksa yeni bir sepet oluşturulur.
@@ -411,6 +434,8 @@ namespace App.Services.Services.User
             if (cart == null || cart.CartItems == null || !cart.CartItems.Any())
                 return result;
 
+            result.CartId = cart.Id;
+
             var items = new List<CartItemSummaryDto>();
 
             foreach (var ci in cart.CartItems)
@@ -452,7 +477,9 @@ namespace App.Services.Services.User
                 items.Add(new CartItemSummaryDto
                 {
                     CartItemId = ci.Id,
+                    CartId = ci.CartId,
                     ProductId = ci.ProductId,
+                    Slug = ci.Product!.Slug,
                     Name = ci.Product.Name,
                     FirstPhotoUrl = ci.Product.FirstPhotoUrl,
                     CategoryName = ci.Product.Category?.Name ?? "",
@@ -510,6 +537,10 @@ namespace App.Services.Services.User
             return result;
         }
 
-
+        public async Task<Cart?> GetCartBySessionIdAsync(string sessionId)
+        {
+            var queryTask = await _cartRepository.GetQueryable();
+            return await queryTask.FirstOrDefaultAsync(c => c.CartSessionId == sessionId);
+        }
     }
 }
