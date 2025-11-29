@@ -165,7 +165,8 @@
 @await Component.InvokeAsync("BannerAndProducts")
 
 
-@await Component.InvokeAsync("NewProductCardDesign", new { Mode = "paged", PageSize = 8 })
+
+@await Component.InvokeAsync("NewProductCardDesign", new { Mode = "paged_withLoad",  PageSize = 4 })
 
 
 

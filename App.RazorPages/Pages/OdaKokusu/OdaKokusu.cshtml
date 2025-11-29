@@ -40,9 +40,7 @@
 
 
 
-@await Component.InvokeAsync("NewProductCardDesign", new { Mode = "category", Category = "oda-kokusu",  PageSize = 16 })
-
-
+@await Component.InvokeAsync("NewProductCardDesign", new { Mode = "category_paged", Category = "oda-kokusu", PageSize = 4 })
 
 
 @section Scripts {

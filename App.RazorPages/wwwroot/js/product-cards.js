@@ -192,54 +192,43 @@ class ProductCardManager {
 
         const productId = button.getAttribute('data-product-id');
         const icon = button.querySelector('i');
-
         button.classList.add('animate-heart');
 
         try {
-            const formData = new FormData();
-            formData.append('productId', productId);
+            // 🔥 Tek API çağrısı → fetch buradan geliyor
+            const result = await apiToggleFavorite(productId);
 
-            const response = await fetch('/api/favoritemanager/product/add-favorite', {
-                method: 'POST',
-                body: formData
-            });
+            if (!result) return;
 
-            if (response.status === 500) {
-                window.location.href = "User/Login";
-                return;
-            }
+            const message = result.message.toLowerCase();
 
-            const result = await response.text();
-
-            if (!response.ok) throw new Error(result);
-
-            const isRemoving = result.toLowerCase().includes('çıkarıldı');
-            const isAdding = result.toLowerCase().includes('eklendi');
+            const isRemoving = message.includes("çıkarıldı");
+            const isAdding = message.includes("eklendi");
 
             if (isRemoving) {
                 button.classList.remove('favorited');
                 icon.classList.remove('fas');
                 icon.classList.add('far');
                 this.showSuccessMessage('Favorilerden Silindi :(');
-                this.trackEvent('remove_favorite', { product_id: productId });
                 this.saveFavoriteState(productId, false);
-                await updateNavbarCounts();
-
-            } else if (isAdding) {
+            }
+            else if (isAdding) {
                 button.classList.add('favorited');
                 icon.classList.remove('far');
                 icon.classList.add('fas');
                 this.showSuccessMessage('Favorilere Eklendi ❤️');
-                this.trackEvent('add_favorite', { product_id: productId });
                 this.saveFavoriteState(productId, true);
-                await updateNavbarCounts();
-
-            } else {
-                this.showSuccessMessage(result);
+            }
+            else {
+                this.showSuccessMessage(result.message);
             }
 
+            if (typeof updateNavbarCounts === "function")
+                updateNavbarCounts();
+
         } catch (error) {
-            this.showSuccessMessage('İşlem başarısız: Ürün bulunamadı!');
+            console.error(error);
+            this.showSuccessMessage('İşlem başarısız!');
         }
 
         setTimeout(() => {

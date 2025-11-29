@@ -14,6 +14,7 @@ namespace App.RazorPages.Controller
         }
 
 
+        // GET /api/product/paged?page=1&pageSize=8
         [HttpGet("paged")]
         public async Task<IActionResult> GetPaged(int page = 1, int pageSize = 8)
         {
@@ -27,6 +28,8 @@ namespace App.RazorPages.Controller
             });
         }
 
+
+        // GET /api/product (4 tane felan ürün çekiyor!)
         [HttpGet]
         public async Task<IActionResult> GetProducts()
         {
@@ -39,12 +42,30 @@ namespace App.RazorPages.Controller
         }
 
 
+        // GET /api/product/category?categorySlug=some-slug&page=1&pageSize=8
         [HttpGet("category")]
         public async Task<IActionResult> GetProductsWithCategoryAsync(
             string categorySlug, int page = 1, int pageSize = 8)
         {
             var (products, totalCount) =
                 await productService.GetProductsWithCategoryAsync(categorySlug, page, pageSize);
+
+            return Ok(new
+            {
+                total = totalCount,
+                page,
+                pageSize,
+                products
+            });
+        }
+
+
+        // GET /api/product/load?page=1&pageSize=8
+        [HttpGet("load")]
+        public async Task<IActionResult> GetProductsWithLoadAsync(int page = 1, int pageSize = 8)
+        {
+            var (products, totalCount) =
+                await productService.GetProductsWithLoadAsync(page, pageSize);
 
             return Ok(new
             {

@@ -455,5 +455,46 @@ namespace App.Services.Services.ProductManagmentService
 
             return (result, totalCount);
         }
+
+        public async Task<(IEnumerable<AllProductDto>, int totalCount)> GetProductsWithLoadAsync(int page, int pageSize)
+        {
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 8;
+
+            int skip = (page - 1) * pageSize;
+
+            var queryable = await _productRepository.GetQueryable();
+
+            // Total count burada alınır
+            int totalCount = await queryable
+                .Where(x => x.IsActive)
+                .CountAsync();
+
+            // Sayfalı ürünler
+            var products = await queryable
+                .Include(x => x.Category)
+                .Where(x => x.IsActive)
+                .OrderByDescending(x => x.CreatedAt)
+                .Skip(skip)
+                .Take(pageSize)
+                .ToListAsync();
+
+            var result = products.Select(p => new AllProductDto
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Slug = p.Slug,
+                Category = p.Category!.Name!,
+                CategoryId = p.CategoryId,
+                FirstPhotoUrl = p.FirstPhotoUrl,
+                RegularPrice = p.RegularPrice,
+                DiscountPrice = p.DiscountPrice,
+                Stock = p.Stock,
+                IsActive = p.IsActive,
+                CreatedDate = p.CreatedAt ?? DateTime.UtcNow
+            });
+
+            return (result, totalCount);
+        }
     }
 }

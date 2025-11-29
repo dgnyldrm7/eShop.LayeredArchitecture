@@ -1761,6 +1761,10 @@ document.addEventListener("click", async function (e) {
             body: formData
         });
 
+
+
+
+
         if ([401, 403, 500].includes(response.status)) {
             window.location.href = "/User/Login";
             return;

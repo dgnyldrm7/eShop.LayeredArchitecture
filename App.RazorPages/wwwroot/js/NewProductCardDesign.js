@@ -1,52 +1,32 @@
 ﻿
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // Ürünlere genel istek yapısını ele alalım!
 async function fetchProducts({ mode, count, pageSize, category }) {
 
     switch (mode) {
+        //Statik ürün çekme; Örnek olarak 4 ürün çekmek gibi!
         case "static":
             return await fetchStaticProducts(count);
-
+        //Normal ürün çekme - eski versiyon -> pagination var ama infinite scroll yok
         case "paged":
             return await fetchPagedProducts(pageSize);
 
+        //Normal ürün çekme - yeni eklenen fonksiyon -> pagination ve infinite scroll var
+        case "paged_withLoad":
+            return await fetchProductsPagedWithLoadEffect(1, pageSize);
+
+        //kategoriye göre ürün çekme - eski versiyon -> pagination var ama infinite scroll yok
         case "category":
             return await fetchCategoryProducts(category, pageSize);
+
+        //kategoriye göre ürün çekme - yeni eklenen fonksiyon -> pagination ve infinite scroll var
+        case "category_paged":
+            return await fetchCategoryProductsPaged(category, 1, pageSize);
 
         default:
             console.warn("Unknown mode:", mode);
             return [];
     }
+
 }
 
 
@@ -58,6 +38,7 @@ async function fetchStaticProducts(count) {
 }
 
 
+//Normal ürün çekme - eski versiyon
 async function fetchPagedProducts(pageSize) {
     const res = await fetch(`/api/product/paged?page=1&pageSize=${pageSize}`);
     const json = await res.json();
@@ -65,7 +46,20 @@ async function fetchPagedProducts(pageSize) {
     return json.data.map(p => convertToCardModel(p));
 }
 
-//kategoriye göre ürün çekme - eski versiyon
+//Normal ürün çekme load efektli! - yeni eklenen fonksiyon
+async function fetchProductsPagedWithLoadEffect(page, pageSize) {
+    const res = await fetch(`/api/product/load?page=${page}&pageSize=${pageSize}`);
+    const json = await res.json();
+
+    if (!json.products) return { total: 0, products: [] };
+
+    return {
+        total: json.total,
+        products: json.products.map(p => convertToCardModel(p))
+    }
+}
+
+//kategoriye göre ürün çekme - eski versiyon - load efekt yok!
 async function fetchCategoryProducts(category, pageSize) {
     const res = await fetch(`/api/product/category?categorySlug=${category}&page=1&pageSize=${pageSize}`);
     const json = await res.json();
@@ -73,7 +67,7 @@ async function fetchCategoryProducts(category, pageSize) {
     return json.products.map(p => convertToCardModel(p));
 }
 
-//kategoriye göre ürün çekme - yeni eklenen fonksiyon
+//kategoriye göre ürün çekme - yeni eklenen fonksiyon - load efektli!
 async function fetchCategoryProductsPaged(category, page, pageSize) {
     const res = await fetch(`/api/product/category?categorySlug=${category}&page=${page}&pageSize=${pageSize}`);
     const json = await res.json();
@@ -126,7 +120,7 @@ function convertToCardModel(p) {
 
 
 
-// 🔹 INSTANCE INIT – HER VIEWCOMPONENT BURAYI ÇAĞIRACAK
+// INSTANCE INIT – HER VIEWCOMPONENT BURAYI ÇAĞIRACAK
 async function initNewProductCard(
     uid,
     mode = "static",
@@ -142,11 +136,37 @@ async function initNewProductCard(
 
     try {
 
-        if (mode === "category" && category) {
+        // ----------------------------------------
+        // 🔥 MODE: paged_withLoad (infinite scroll var)
+        // ----------------------------------------
+        if (mode === "paged_withLoad") {
+            const result = await fetchProductsPagedWithLoadEffect(1, pageSize);
+            urunler = result.products;
+            total = result.total;
+        }
+
+        // ----------------------------------------
+        // 🔥 MODE: category_paged (infinite scroll var)
+        // ----------------------------------------
+        else if (mode === "category_paged") {
             const result = await fetchCategoryProductsPaged(category, 1, pageSize);
             urunler = result.products;
             total = result.total;
-        } else {
+        }
+
+        // ----------------------------------------
+        // 🔥 MODE: category (infinite scroll YOK)
+        // ----------------------------------------
+        else if (mode === "category" && category) {
+            const result = await fetchCategoryProducts(category, pageSize);
+            urunler = result;
+            total = result.length; // ilk yüklemede total yok → liste sayısı
+        }
+
+        // ----------------------------------------
+        // 🔥 static, paged (klasik modlar)
+        // ----------------------------------------
+        else {
             urunler = await fetchProducts({
                 mode,
                 count,
@@ -154,7 +174,6 @@ async function initNewProductCard(
                 category
             });
         }
-
 
     } catch (err) {
         console.error("Ürünler çekilemedi:", err);
@@ -174,6 +193,9 @@ async function initNewProductCard(
     }
 
 
+    // --------------------------------------------------
+    // ÜRÜNLERİ RENDER ET
+    // --------------------------------------------------
     urunleriRenderEt(urunler, icerikId);
 
     setTimeout(() => {
@@ -185,26 +207,42 @@ async function initNewProductCard(
     }, 800);
 
 
-    if (mode === "category" && category) {
 
-        if (!total || total <= pageSize) {
-            return;
-        }
+    // --------------------------------------------------
+    // 🔥 INFINITE SCROLL: category_paged
+    // --------------------------------------------------
+    if (mode === "category_paged") {
+
+        if (!total || total <= pageSize) return;
 
         ProductState.pages[uid] = 1;
         ProductState.loading[uid] = false;
         ProductState.finished[uid] = false;
         ProductState.totalPages[uid] = Math.ceil(total / pageSize);
 
-        setupInfiniteScroll(uid, category, pageSize, icerikId);
+        setupInfiniteScroll(uid, category, pageSize, icerikId, mode);
     }
 
+    // --------------------------------------------------
+    // 🔥 INFINITE SCROLL: paged_withLoad
+    // --------------------------------------------------
+    if (mode === "paged_withLoad") {
+
+        if (!total || total <= pageSize) return;
+
+        ProductState.pages[uid] = 1;
+        ProductState.loading[uid] = false;
+        ProductState.finished[uid] = false;
+        ProductState.totalPages[uid] = Math.ceil(total / pageSize);
+
+        setupInfiniteScroll(uid, null, pageSize, icerikId, mode);
+    }
 
 
 }
 
 
-async function setupInfiniteScroll(uid, category, pageSize, icerikGridId) {
+async function setupInfiniteScroll(uid, category, pageSize, icerikGridId, mode) {
 
     let debounceTimer = null;
 
@@ -218,60 +256,70 @@ async function setupInfiniteScroll(uid, category, pageSize, icerikGridId) {
 
             if (ProductState.loading[uid]) return;
 
+            // === YENİ: ÜRÜN GRID’İN ALTINA GELİNCE TETİKLE ===
+            const grid = document.getElementById(icerikGridId);
+            if (!grid) return;
+
+            const gridBottom = grid.getBoundingClientRect().bottom + window.scrollY;
+
             const nearBottom =
-                window.innerHeight + window.scrollY >=
-                document.body.offsetHeight - 300;
+                window.innerHeight + window.scrollY >= gridBottom - 350;
 
             if (!nearBottom) return;
+            // ===================================================
 
             const currentPage = ProductState.pages[uid] || 1;
             const totalPages = ProductState.totalPages[uid] || 1;
 
-            // ❌ TOTAL SAYFAYA ULAŞTIYSAN DUR
             if (currentPage >= totalPages) {
                 ProductState.finished[uid] = true;
-                hideScrollSkeleton();
+                hideScrollSkeleton(icerikGridId);
                 return;
             }
 
             ProductState.loading[uid] = true;
-
             showScrollSkeleton(icerikGridId);
 
             const nextPage = currentPage + 1;
             ProductState.pages[uid] = nextPage;
 
-            const result = await fetchCategoryProductsPaged(
-                category,
-                nextPage,
-                pageSize
-            );
+            let newProducts = [];
 
-            const newProducts = result.products || [];
+            // 🔥 paged_withLoad
+            if (mode === "paged_withLoad") {
+                const result = await fetchProductsPagedWithLoadEffect(nextPage, pageSize);
+                newProducts = result.products || [];
+            }
+
+            // 🔥 category_paged
+            if (mode === "category_paged") {
+                const result = await fetchCategoryProductsPaged(category, nextPage, pageSize);
+                newProducts = result.products || [];
+            }
 
             if (!newProducts.length) {
                 ProductState.finished[uid] = true;
-                hideScrollSkeleton();
+                hideScrollSkeleton(icerikGridId);
                 ProductState.loading[uid] = false;
                 return;
             }
 
+            await new Promise(res => setTimeout(res, 1000));
+
             appendProducts(icerikGridId, newProducts);
 
-            hideScrollSkeleton();
-
+            hideScrollSkeleton(icerikGridId);
             ProductState.loading[uid] = false;
 
-        }, 500);
+        }, 400);
     });
 }
 
 
 
-
 function renderSkeletonCard() {
     return `
-        <div class="urun-karti iskelet scroll-skeleton">
+        <div class="urun-karti iskelet scroll-skeleton" data-scroll-skeleton="true">
             <div class="urun-resim iskelet-resim"></div>
             <div class="urun-bilgi">
                 <div class="iskelet-teslimat iskelet-satir"></div>
@@ -286,31 +334,39 @@ function renderSkeletonCard() {
 }
 
 
+
 function showScrollSkeleton(icerikGridId) {
     const grid = document.getElementById(icerikGridId);
     if (!grid) return;
 
-    // Zaten skeleton ekliyse tekrar ekleme
-    if (grid.querySelector('.scroll-skeleton')) return;
-
-    let html = "";
-
-    // Grid yapısıyla uyumlu: 4 tane kart yan yana
-    for (let i = 0; i < 4; i++) {
-        html += renderSkeletonCard();
+    // Zaten skeleton varsa göster
+    const existing = grid.querySelectorAll('[data-scroll-skeleton="true"]');
+    if (existing.length > 0) {
+        existing.forEach(x => x.style.display = "block");
+        return;
     }
 
-    grid.insertAdjacentHTML("beforeend", html);
+    // 4 tane skeleton kart üret
+    const skeletonCount = 4;
+
+    for (let i = 0; i < skeletonCount; i++) {
+        const wrapper = document.createElement("div");
+        wrapper.innerHTML = renderSkeletonCard();
+        grid.appendChild(wrapper.firstElementChild);
+    }
 }
 
 
 
-function hideScrollSkeleton() {
-    const items = document.querySelectorAll('.urun-karti.iskelet.scroll-skeleton');
-    items.forEach(x => x.remove());
+
+
+
+function hideScrollSkeleton(icerikGridId) {
+    const grid = document.getElementById(icerikGridId);
+    if (!grid) return;
+
+    grid.querySelectorAll('[data-scroll-skeleton="true"]').forEach(s => s.remove());
 }
-
-
 
 
 
@@ -632,23 +688,7 @@ function baslat(icerikGridId) {
         });
     });
 
-    // Favori Ekle/Çıkar
-    favoriBtns.forEach(btn => {
-        btn.addEventListener('click', function (e) {
-            e.preventDefault();
-            this.classList.toggle('aktif');
 
-            if (this.classList.contains('aktif')) {
-                this.textContent = '♥';
-                this.style.animation = 'kalp-atisi 0.3s ease-in-out';
-                setTimeout(() => {
-                    this.style.animation = '';
-                }, 300);
-            } else {
-                this.textContent = '♡';
-            }
-        });
-    });
 }
 
 // Kalp Animasyon
@@ -781,6 +821,7 @@ async function apiToggleFavorite(productId, optionId = null) {
         body: formData
     });
 
+
     if ([401, 403].includes(res.status)) {
         window.location.href = "/User/Login";
         return;
@@ -855,6 +896,65 @@ function attachCardEvents(containerId, products) {
 
             addToCart(cartBtn, productId, categoryId);
         });
+
+
+
+
+
+        //------------------------------------------------
+        // 🔹 Favori butonu
+        //------------------------------------------------
+        const favBtnEl = card.querySelector(".favori-btn");
+
+        favBtnEl.addEventListener("click", async (e) => {
+            e.stopPropagation();
+
+            try {
+
+                const result = await apiToggleFavorite(productId);
+
+                if (!result) return;
+
+                // Toast mesajı
+                const toastEl = document.getElementById("favoriteToast");
+                const toastBody = document.getElementById("favoriteToastBody");
+
+                toastBody.textContent = result.message;
+
+                if (result.ok) {
+
+                    if (result.message.includes("eklendi")) {
+                        favBtnEl.classList.add("aktif");
+                        favBtnEl.textContent = "♥";
+                        favBtnEl.style.color = "red";
+
+                        toastEl.classList.remove("bg-danger");
+                        toastEl.classList.add("bg-success");
+                    }
+                    else if (result.message.includes("çıkarıldı")) {
+                        favBtnEl.classList.remove("aktif");
+                        favBtnEl.textContent = "♡";
+                        favBtnEl.style.color = "#333";
+
+                        toastEl.classList.remove("bg-success");
+                        toastEl.classList.add("bg-danger");
+                    }
+                }
+
+                new bootstrap.Toast(toastEl).show();
+
+                if (typeof updateNavbarCounts === 'function')
+                    updateNavbarCounts();
+
+            } catch (err) {
+                console.error(err);
+                alert("Favori işleminde hata oluştu!");
+            }
+        });
+
+
+
+
 
     });
 

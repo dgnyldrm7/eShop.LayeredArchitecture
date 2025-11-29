@@ -20,8 +20,11 @@ public interface IProductService
     //8 li çekelim
     Task<IEnumerable<AllProductDto>> GetPagedProductsAsync(int page, int pageSize);
 
-    //category e göre ürün çekme!
+    //Yüklenme efektli! category e göre ürün çekme!
     Task<(IEnumerable<AllProductDto>, int totalCount)> GetProductsWithCategoryAsync(string categorySlug, int page, int pageSize);
+    
+    //Yüklenme efektine göre ürün çekme
+    Task<(IEnumerable<AllProductDto>, int totalCount)> GetProductsWithLoadAsync(int page, int pageSize);
 
 
 
