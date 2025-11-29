@@ -203,7 +203,6 @@ async function initNewProductCard(
         lazyLoadResimleri(icerikId);
         baslat(icerikId);
         kartTiklamaAktifEt(icerikId);
-        attachCardEvents(icerikId, urunler);
     }, 800);
 
 
@@ -389,7 +388,6 @@ function appendProducts(icerikGridId, products) {
     lazyLoadResimleri(icerikGridId);
     kartTiklamaAktifEt(icerikGridId);
     baslat(icerikGridId);
-    attachCardEvents(icerikGridId, products);
 }
 
 
@@ -531,65 +529,6 @@ function urunleriRenderEt(urunler, icerikGridId) {
 
 
 
-function buildProductCardHtml(urun) {
-
-    const yildizlar =
-        '★'.repeat(urun.yildiz) + '☆'.repeat(5 - urun.yildiz);
-
-    const etiketTip = urun.kategori === 'premium' ? 'premium' : 'mini';
-    const etiketText = urun.kategori === 'premium' ? 'Avantajlı Ürün' : 'MİNİ ÇİÇEK';
-
-    let fiyatHTML = `<span class="guncel-fiyat">${urun.fiyat.toFixed(2).replace('.', ',')} TL</span>`;
-
-    if (urun.orijinal_fiyat) {
-        fiyatHTML = `
-            <span class="orijinal-fiyat">${urun.orijinal_fiyat.toFixed(2).replace('.', ',')} TL</span>
-            <span class="guncel-fiyat">${urun.fiyat.toFixed(2).replace('.', ',')} TL</span>
-            <span class="indirim-etiket">%${urun.indirim}</span>
-        `;
-    }
-
-    return `
-        <div class="urun-karti" data-link="${urun.link}">
-            <div class="urun-resim">
-                <img 
-                    class="urun-img"
-                    data-src="${urun.resim}"
-                    alt="${urun.ad}"
-                    onerror="this.classList.add('resim-hatasi'); this.alt='🖼️ Görsel Yüklenemedi'"
-                >
-                <span class="etiket ${etiketTip}">${etiketText}</span>
-                <button class="favori-btn">♡</button>
-            </div>
-
-            <div class="urun-bilgi">
-                <div class="ucretsiz-teslimat">${urun.teslimat}</div>
-
-                <h3 class="urun-baslik">${urun.ad}</h3>
-
-                <div class="degerlendirme">
-                    <div class="yildiz">${yildizlar}</div>
-                </div>
-
-                <div class="fiyat">${fiyatHTML}</div>
-
-                <button class="sepete-ekle-btn"
-                    data-product-id="${urun.id}"
-                    data-category-id="${urun.categoryId}">
-                    Sepete Ekle
-                </button>
-
-            </div>
-        </div>
-    `;
-}
-
-
-
-
-
-
-
 
 
 
@@ -661,35 +600,100 @@ function baslat(icerikGridId) {
     if (!container) return;
 
     const sepeteEkleBtns = container.querySelectorAll('.sepete-ekle-btn');
-    const favoriBtns = container.querySelectorAll('.favori-btn');
 
-    // Sepete Ekle
     sepeteEkleBtns.forEach(btn => {
-        btn.addEventListener('click', function () {
-            const originalText = this.textContent;
-            this.textContent = '✓ Sepete Eklendi';
-            this.style.backgroundColor = '#4caf50';
-            this.style.color = 'white';
-            this.style.borderColor = '#4caf50';
+        btn.replaceWith(btn.cloneNode(true));
+    });
 
-            setTimeout(() => {
-                this.textContent = originalText;
-                this.style.backgroundColor = '';
-                this.style.color = '';
-                this.style.borderColor = '';
-            }, 2000);
+    const cleanButtons = container.querySelectorAll('.sepete-ekle-btn');
 
-            // Animasyon
+    cleanButtons.forEach(btn => {
+
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+
+            const productId = this.dataset.productId;
+            const categoryId = this.dataset.categoryId;
+
+            // 🔥 API + yazı değiştirme addToCart'ta yapılacak
+            addToCart(this, productId, categoryId);
+
+            // 🔥 Kart küçülme animasyonu
             const card = this.closest('.urun-karti');
-            card.style.transform = 'scale(0.98)';
-            setTimeout(() => {
-                card.style.transform = '';
-            }, 200);
+            if (card) {
+                card.style.transform = 'scale(0.96)';
+                setTimeout(() => card.style.transform = '', 200);
+            }
         });
     });
 
 
+    // FAVORİ SİSTEMİ
+    const favoriBtns = container.querySelectorAll(".favori-btn");
+    favoriBtns.forEach(fav => fav.replaceWith(fav.cloneNode(true)));
+
+    const cleanFavs = container.querySelectorAll(".favori-btn");
+
+    cleanFavs.forEach(favBtn => {
+        favBtn.addEventListener('click', async function (e) {
+            e.stopPropagation();
+
+            const card = this.closest(".urun-karti");
+            const productId = card?.querySelector('.sepete-ekle-btn')?.dataset.productId;
+
+            if (!productId) return;
+
+            try {
+                const result = await apiToggleFavorite(productId);
+
+                if (!result) return;
+
+                const toastEl = document.getElementById("favoriteToast");
+                const toastBody = document.getElementById("favoriteToastBody");
+
+                toastBody.textContent = result.message;
+
+                if (result.ok) {
+                    if (result.message.includes("eklendi")) {
+                        this.classList.add("aktif");
+                        this.textContent = "♥";
+                        this.style.color = "red";
+
+                        toastEl.classList.remove("bg-danger");
+                        toastEl.classList.add("bg-success");
+
+                    } else {
+                        this.classList.remove("aktif");
+                        this.textContent = "♡";
+                        this.style.color = "#333";
+
+                        toastEl.classList.remove("bg-success");
+                        toastEl.classList.add("bg-danger");
+                    }
+                }
+
+                new bootstrap.Toast(toastEl).show();
+                if (typeof updateNavbarCounts === 'function')
+                    updateNavbarCounts();
+
+            } catch (err) {
+                console.error(err);
+                alert("Favori işleminde hata oluştu!");
+            }
+        });
+    });
+
 }
+
+
+
+
+
+
+
+
+
+
 
 // Kalp Animasyon
 const style = document.createElement('style');
@@ -767,238 +771,30 @@ function kartTiklamaAktifEt(icerikGridId) {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-//-------------------------------------
-//  FAVORİ & SEPET API ENTEGRASYONU
-//-------------------------------------
-
-async function apiAddToCart(productId, quantity = 1, optionId = null) {
-
-    const body = { productId, quantity };
-    if (optionId) body.optionId = optionId;
-
-    const res = await fetch("/api/basketmanager/product/add-basket", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-    });
-
-    if (!res.ok) {
-        const text = await res.text();
-        throw new Error(text || "Sepete ekleme hatası");
-    }
-
-    if (typeof updateNavbarCounts === 'function') {
-        updateNavbarCounts();
-    } else if (typeof this.updateCartCount === 'function') {
-        this.updateCartCount();
-    }
-
-    return await res.json().catch(() => ({}));
-}
-
-
-
-
-async function apiToggleFavorite(productId, optionId = null) {
-
-    const formData = new FormData();
-    formData.append("productId", productId);
-    if (optionId) formData.append("optionId", optionId);
-
-    const res = await fetch("/api/favoritemanager/product/add-favorite", {
-        method: "POST",
-        body: formData
-    });
-
-
-    if ([401, 403].includes(res.status)) {
-        window.location.href = "/User/Login";
-        return;
-    }
-
-    const text = await res.text();
-    return { ok: res.ok, message: text };
-}
-
-
-//----------------------------------------------------
-//  KART İÇİ EVENTLERİ TEK FONKSİYONDA TOPLU BAĞLA
-//----------------------------------------------------
-function attachCardEvents(containerId, products) {
-
-    const container = document.getElementById(containerId);
-    if (!container) return;
-
-    container.querySelectorAll(".urun-karti").forEach(card => {
-
-        const slug = card.dataset.link;
-        const product = products.find(p => p.slug === slug);
-
-        if (!product) return;
-
-        const productId = product.id;
-        const category = product.category;
-
-        //------------------------------------------------
-        // 🔹 Kart tıklayınca ürün detayına git
-        //------------------------------------------------
-        card.addEventListener("click", () => {
-            window.location.href = "/" + slug;
-        });
-
-        //------------------------------------------------
-        // 🔹 Favori butonu
-        //------------------------------------------------
-        const favBtn = card.querySelector(".favori-btn");
-        favBtn.addEventListener("click", async (e) => {
-            e.stopPropagation();
-
-            try {
-                const data = await apiToggleFavorite(productId);
-
-                if (data.ok) {
-                    // UI Güncelle
-                    if (favBtn.classList.contains("aktif")) {
-                        favBtn.classList.remove("aktif");
-                        favBtn.textContent = "♡";
-                    } else {
-                        favBtn.classList.add("aktif");
-                        favBtn.textContent = "♥";
-                    }
-                }
-
-            } catch (err) {
-                console.error(err);
-                alert("Favori işleminde hata oluştu!");
-            }
-        });
-
-        //------------------------------------------------
-        // 🔹 Sepete Ekle butonu
-        //------------------------------------------------
-        const cartBtn = card.querySelector(".sepete-ekle-btn");
-        cartBtn.addEventListener("click", async (e) => {
-            e.stopPropagation();
-
-            const productId = cartBtn.dataset.productId;
-            const categoryId = cartBtn.dataset.categoryId;
-
-            addToCart(cartBtn, productId, categoryId);
-        });
-
-
-
-
-
-        //------------------------------------------------
-        // 🔹 Favori butonu
-        //------------------------------------------------
-        const favBtnEl = card.querySelector(".favori-btn");
-
-        favBtnEl.addEventListener("click", async (e) => {
-            e.stopPropagation();
-
-            try {
-
-                const result = await apiToggleFavorite(productId);
-
-                if (!result) return;
-
-                // Toast mesajı
-                const toastEl = document.getElementById("favoriteToast");
-                const toastBody = document.getElementById("favoriteToastBody");
-
-                toastBody.textContent = result.message;
-
-                if (result.ok) {
-
-                    if (result.message.includes("eklendi")) {
-                        favBtnEl.classList.add("aktif");
-                        favBtnEl.textContent = "♥";
-                        favBtnEl.style.color = "red";
-
-                        toastEl.classList.remove("bg-danger");
-                        toastEl.classList.add("bg-success");
-                    }
-                    else if (result.message.includes("çıkarıldı")) {
-                        favBtnEl.classList.remove("aktif");
-                        favBtnEl.textContent = "♡";
-                        favBtnEl.style.color = "#333";
-
-                        toastEl.classList.remove("bg-success");
-                        toastEl.classList.add("bg-danger");
-                    }
-                }
-
-                new bootstrap.Toast(toastEl).show();
-
-                if (typeof updateNavbarCounts === 'function')
-                    updateNavbarCounts();
-
-            } catch (err) {
-                console.error(err);
-                alert("Favori işleminde hata oluştu!");
-            }
-        });
-
-
-
-
-
-    });
-
-}
-
-
-
-
-
-
-
+//Sepete ekleme sistemi!
 async function addToCart(button = null, productId, categoryId) {
 
-    let originalHTML = null;
-    if (button) {
-        originalHTML = button.innerHTML;
-        button.disabled = true;
-        button.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span> Ekleniyor...`;
-    }
+    const originalText = button.textContent;
+
+    // 1️⃣ EKLENİYOR…
+    button.disabled = true;
+    button.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span> Ekleniyor...`;
 
     const catId = parseInt(categoryId);
     const isTekstil = (catId === 1);
 
     let optionId = null;
 
-    // Eğer tekstil ise beden zorunlu
+    // Option kontrolü
     if (isTekstil) {
         const sizeSelect = document.getElementById("sizeSelect");
-
         if (!sizeSelect || !sizeSelect.value) {
-
-            console.warn("Ölçü seçilmemiş → otomatik en ucuz opsiyon bulunuyor…");
-
-            // 🔥 OTOMATİK EN UCUZ FİYAT FALLBACK
             optionId = await getCheapestOption(productId);
-
             if (!optionId) {
                 alert("Bu ürün için uygun bir ölçü bulunamadı!");
-                resetButton(button, originalHTML);
+                resetButton(button, originalText);
                 return;
             }
-
-            console.log("Otomatik seçilen option:", optionId);
-
         } else {
             optionId = parseInt(sizeSelect.value);
         }
@@ -1008,11 +804,7 @@ async function addToCart(button = null, productId, categoryId) {
         ? parseInt(document.getElementById("quantity").value)
         : 1;
 
-    const body = {
-        productId,
-        optionId,
-        quantity
-    };
+    const body = { productId, optionId, quantity };
 
     fetch("/api/basketmanager/product/add-basket", {
         method: "POST",
@@ -1025,30 +817,32 @@ async function addToCart(button = null, productId, categoryId) {
 
             if (!res.ok) throw new Error(data.message || "Sepete eklenirken hata oluştu.");
 
+            // Toast
             const toastEl = document.getElementById("addToCartToast");
             if (toastEl) new bootstrap.Toast(toastEl).show();
 
-            if (button) {
-                button.innerHTML = `<i class="fas fa-check me-2"></i> Sepete Eklendi!`;
-                button.style.backgroundColor = "#28a745";
-            }
-
             if (typeof updateNavbarCounts === "function") updateNavbarCounts();
 
-            resetButton(button, originalHTML);
+            // 2SEPETE EKLENDİ
+            button.innerHTML = `<i class="fas fa-check me-2"></i> Sepete Eklendi!`;
+            button.style.backgroundColor = "#28a745";
+            button.style.color = "#fff";
+            button.style.borderColor = "#28a745";
 
+            // 3️ 2 saniye sonra eski haline dön
+            setTimeout(() => {
+                resetButton(button, originalText);
+            }, 2000);
 
         }).catch(err => {
             alert(err.message || "Beklenmeyen bir hata oluştu.");
-            resetButton(button, originalHTML);
+            resetButton(button, originalText);
         });
 }
 
 
 
-
-
-
+//Sepet ekleme için en ucuz opsiyonu bulma işlemi
 async function getCheapestOption(productId) {
     try {
         const res = await fetch(`/api/products/${productId}/attributes`);
@@ -1078,13 +872,20 @@ async function getCheapestOption(productId) {
     }
 }
 
-
-
+//Sepete ekledikten sonra butonu güncelleme işlemi
 function resetButton(button, originalHTML) {
     if (!button) return;
+
     button.disabled = false;
     button.innerHTML = originalHTML;
+
+    // ✔ Stil sıfırla
+    button.style.backgroundColor = "";
+    button.style.color = "";
+    button.style.borderColor = "";
+    button.style.transition = ""; // varsa geçiş efekti de temizlenir
 }
+
 
 
 
