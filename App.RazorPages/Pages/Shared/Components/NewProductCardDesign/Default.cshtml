@@ -1,0 +1,71 @@
+﻿@{
+    var uid = ViewData["Uid"];
+    var mode = ViewData["Mode"]?.ToString();
+    var count = ViewData["Count"];
+    var pageSize = ViewData["PageSize"];
+    var category = ViewData["Category"];
+}
+
+
+<div class="container"
+     data-uid="@uid"
+     data-mode="@mode"
+     data-count="@count"
+     data-pagesize="@pageSize"
+     data-category="@category">
+
+    <!-- Skeleton Loading -->
+    <div class="urun-grid" id="iskeletGrid-@uid">
+        <!-- Skeleton Kartları -->
+        <div class="urun-karti iskelet">
+            <div class="urun-resim iskelet-resim"></div>
+            <div class="urun-bilgi">
+                <div class="iskelet-teslimat iskelet-satir"></div>
+                <div class="iskelet-baslik iskelet-satir"></div>
+                <div class="iskelet-baslik iskelet-satir" style="width: 80%;"></div>
+                <div class="iskelet-degerlendirme iskelet-satir"></div>
+                <div class="iskelet-fiyat iskelet-satir"></div>
+                <div class="iskelet-buton iskelet-satir"></div>
+            </div>
+        </div>
+        <div class="urun-karti iskelet">
+            <div class="urun-resim iskelet-resim"></div>
+            <div class="urun-bilgi">
+                <div class="iskelet-teslimat iskelet-satir"></div>
+                <div class="iskelet-baslik iskelet-satir"></div>
+                <div class="iskelet-baslik iskelet-satir" style="width: 80%;"></div>
+                <div class="iskelet-degerlendirme iskelet-satir"></div>
+                <div class="iskelet-fiyat iskelet-satir"></div>
+                <div class="iskelet-buton iskelet-satir"></div>
+            </div>
+        </div>
+        <div class="urun-karti iskelet">
+            <div class="urun-resim iskelet-resim"></div>
+            <div class="urun-bilgi">
+                <div class="iskelet-teslimat iskelet-satir"></div>
+                <div class="iskelet-baslik iskelet-satir"></div>
+                <div class="iskelet-baslik iskelet-satir" style="width: 80%;"></div>
+                <div class="iskelet-degerlendirme iskelet-satir"></div>
+                <div class="iskelet-fiyat iskelet-satir"></div>
+                <div class="iskelet-buton iskelet-satir"></div>
+            </div>
+        </div>
+        <div class="urun-karti iskelet">
+            <div class="urun-resim iskelet-resim"></div>
+            <div class="urun-bilgi">
+                <div class="iskelet-teslimat iskelet-satir"></div>
+                <div class="iskelet-baslik iskelet-satir"></div>
+                <div class="iskelet-baslik iskelet-satir" style="width: 80%;"></div>
+                <div class="iskelet-degerlendirme iskelet-satir"></div>
+                <div class="iskelet-fiyat iskelet-satir"></div>
+                <div class="iskelet-buton iskelet-satir"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gerçek İçerik (Başlangıçta Gizli - JavaScript'te Dinamik Olarak Dolacak) -->
+    <div class="urun-grid" id="icerikGrid-@uid" style="display: none;">
+        <!-- Ürünler buraya dinamik olarak yüklenecek -->
+    </div>
+</div>
+

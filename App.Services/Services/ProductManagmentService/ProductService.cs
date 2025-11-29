@@ -263,12 +263,13 @@ namespace App.Services.Services.ProductManagmentService
 
 
 
-        public async Task<IEnumerable<AllProductDto>> GetAllProductsForViewComponentAsync(int take = 6)
+        public async Task<IEnumerable<AllProductDto>> GetAllProductsForViewComponentAsync(int take = 4)
         {
             var querayble = await _productRepository.GetQueryable();
 
             var products = await querayble
                 .Where(x => x.IsActive)
+                .Include(x => x.Category)
                 .OrderBy(x => Guid.NewGuid())
                 .Take(take)
                 .ToListAsync();
@@ -281,6 +282,8 @@ namespace App.Services.Services.ProductManagmentService
                 FirstPhotoUrl = p.FirstPhotoUrl,
                 RegularPrice = p.RegularPrice,
                 DiscountPrice = p.DiscountPrice,
+                Category = p.Category!.Name,
+                CategoryId = p.CategoryId,
                 Stock = p.Stock,
                 IsActive = p.IsActive,
                 CreatedDate = p.CreatedAt ?? DateTime.UtcNow
@@ -374,8 +377,83 @@ namespace App.Services.Services.ProductManagmentService
         }
 
 
+        public async Task<IEnumerable<AllProductDto>> GetPagedProductsAsync(int page, int pageSize)
+        {
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 8;
+
+            int skip = (page - 1) * pageSize;
+
+            var queryable = await _productRepository.GetQueryable();
+
+            var products = await queryable
+                .Where(x => x.IsActive)
+                .Include(x => x.Category)
+                .OrderByDescending(x => x.CreatedAt) // en güncel önce
+                .Skip(skip)
+                .Take(pageSize)
+                .ToListAsync();
+
+            var result = products.Select(p => new AllProductDto
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Slug = p.Slug,
+                Category = p.Category.Name,
+                CategoryId = p.CategoryId,
+                FirstPhotoUrl = p.FirstPhotoUrl,
+                RegularPrice = p.RegularPrice,
+                DiscountPrice = p.DiscountPrice,
+                Stock = p.Stock,
+                IsActive = p.IsActive,
+                CreatedDate = p.CreatedAt ?? DateTime.UtcNow
+            });
+
+            return result;
+        }
 
 
-  
+        public async Task<(IEnumerable<AllProductDto>, int totalCount)> GetProductsWithCategoryAsync(string categorySlug,int page, int pageSize)
+        {
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 8;
+            if (string.IsNullOrEmpty(categorySlug))
+                return (Enumerable.Empty<AllProductDto>(), 0);
+
+            int skip = (page - 1) * pageSize;
+
+            var queryable = await _productRepository.GetQueryable();
+
+            // Total count burada alınır
+            int totalCount = await queryable
+                .Where(x => x.IsActive && x.Category!.Slug == categorySlug)
+                .CountAsync();
+
+            // Sayfalı ürünler
+            var products = await queryable
+                .Include(x => x.Category)
+                .Where(x => x.IsActive && x.Category!.Slug == categorySlug)
+                .OrderByDescending(x => x.CreatedAt)
+                .Skip(skip)
+                .Take(pageSize)
+                .ToListAsync();
+
+            var result = products.Select(p => new AllProductDto
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Slug = p.Slug,
+                Category = p.Category!.Name!,
+                CategoryId = p.CategoryId,
+                FirstPhotoUrl = p.FirstPhotoUrl,
+                RegularPrice = p.RegularPrice,
+                DiscountPrice = p.DiscountPrice,
+                Stock = p.Stock,
+                IsActive = p.IsActive,
+                CreatedDate = p.CreatedAt ?? DateTime.UtcNow
+            });
+
+            return (result, totalCount);
+        }
     }
 }

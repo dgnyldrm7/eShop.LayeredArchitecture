@@ -4,13 +4,11 @@
 
 @{
     ViewData["Title"] = Model.Product.Name;
-
-    ViewData["AdditionalCSS"] = "/css/product-cards.css?v=" + DateTime.Now.Ticks;
-    ViewData["AdditionalJS"] = "/js/product-cards.js?v=" + DateTime.Now.Ticks;
 }
 
-<link rel="stylesheet" href="~/css/product-cards.css?v=@DateTime.Now.Ticks" />
-
+@section Styles {
+    <link rel="stylesheet" href="~/css/NewProductCardDesign.css" />
+}
 
 
 <!-- FAVORİ TOAST -->
@@ -581,80 +579,7 @@
 
 
 
-
-
-
-    <section id="tum-urunler" class="hot-deals-section"
-         data-user-logged-in="@User.Identity.IsAuthenticated.ToString().ToLower()">
-        <div class="container">
-        <div class="products-grid">
-            @foreach (var product in Model.RecommendedProducts)
-            {
-                var delay = Model.RecommendedProducts.IndexOf(product) * 100;
-                <div class="product-card" data-category="@product.Category"
-                     data-aos="fade-up" data-aos-duration="600" data-aos-delay="@delay">
-
-                    <!-- Ürün Resmi -->
-                    <div class="product-image-container">
-                        <a href="@product.ProductUrl">
-                            <img src="@product.ImageUrl" alt="@product.Name" 
-                                 class="product-image" loading="lazy" style="cursor:pointer;" />
-                        </a>
-
-                        <!-- Badge Alanı -->
-                        <div class="product-badges">
-                            @if (product.IsNew)
-                            {
-                                <span class="badge badge-new">YENİ ÜRÜN</span>
-                            }
-                            @if (product.IsOnSale && product.DiscountPercentage.HasValue)
-                            {
-                                <span class="badge badge-sale">İNDİRİM</span>
-                                <span class="badge badge-discount">-@product.DiscountPercentage%</span>
-                            }
-                        </div>
-
-                        <!-- Favori Butonu -->
-                        <div class="favorite-button-container">
-                          <button class="btn-favorite" data-product-id="@product.Id">
-                                <i class="far fa-heart"></i>
-                            </button>
-                        </div>
-
-                    </div>
-
-                    <!-- Ürün Bilgisi -->
-                    <div class="product-info">
-                        <div class="product-content">
-                            <h3 class="product-title">
-                                <a href="@product.ProductUrl">@product.Name</a>
-                            </h3>
-
-                            <!-- Rating -->
-                            <div class="product-rating">
-                                <span class="stars" title="@product.Rating out of 5 stars">
-                                    @for (int i = 0; i < 5; i++)
-                                    {
-                                        <i class="@(i < product.Rating ? "fas fa-star" : "far fa-star")"></i>
-                                    }
-                                </span>
-                            </div>
-
-                            <!-- Fiyat -->
-                            <div class="product-price">
-                                @if (product.OldPrice.HasValue)
-                                {
-                                        <span class="price-old">@product.OldPrice.Value.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
-                                }
-                                    <span class="price-current">@product.Price.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            }
-        </div>
-    </div>
-    </section>
+ @await Component.InvokeAsync("NewProductCardDesign", new { Mode = "static", Count = 4 })
 
 
 
@@ -705,6 +630,89 @@
 
 <style>
  
+    /* Quantity Selector Genel Tasarım */
+    .quantity-selector .input-group {
+        display: flex;
+        align-items: center;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+        /* Butonlar */
+        .quantity-selector .input-group .btn {
+            width: 42px;
+            height: 42px;
+            border: none;
+            background: #f7f7f7;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+            .quantity-selector .input-group .btn:hover {
+                background: #ececec;
+            }
+
+        /* Input */
+        .quantity-selector .input-group input {
+            width: 60px;
+            height: 42px;
+            text-align: center;
+            border: none;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+    /* 🟧 Tablet için optimize */
+    @@media (max-width: 992px) {
+        .quantity-selector .input-group {
+            border-radius: 8px;
+        }
+
+            .quantity-selector .input-group .btn {
+                width: 40px;
+                height: 40px;
+            }
+
+            .quantity-selector .input-group input {
+                width: 50px;
+                height: 40px;
+                font-size: 16px;
+            }
+    }
+
+    /* 🟩 Mobil için optimize */
+    @@media (max-width: 576px) {
+        .quantity-selector {
+            margin-bottom: 12px;
+        }
+
+            .quantity-selector label {
+                font-size: 14px;
+            }
+
+            .quantity-selector .input-group {
+                width: 100%;
+                max-width: 260px;
+                margin: 0 auto;
+            }
+
+                .quantity-selector .input-group .btn {
+                    width: 38px;
+                    height: 38px;
+                    font-size: 14px;
+                }
+
+                .quantity-selector .input-group input {
+                    width: 40px;
+                    height: 38px;
+                    font-size: 15px;
+                }
+    }
 
 
 
@@ -1207,13 +1215,25 @@
 
 
 
+@section Scripts {
+    <script src="~/js/NewProductCardDesign.js"></script>
+    <script src="~/js/product-card.js"></script>
+
+    <script>
+        document.querySelectorAll(".container[data-uid]").forEach(x => {
+            initNewProductCard(
+            x.dataset.uid,
+            x.dataset.mode,
+            x.dataset.count,
+            x.dataset.pagesize,
+            x.dataset.category
+        );
+        });
+    </script>
 
 
-<script>
-
-
-
-
+    <script>
+        
 
 
 
@@ -1787,5 +1807,7 @@ document.addEventListener("click", async function (e) {
 });
 
 
+    </script>
+}
 
-</script>
+

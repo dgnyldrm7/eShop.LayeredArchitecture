@@ -164,6 +164,9 @@
 
 
 <script>
+
+
+
 function initAnnouncementBars() {
     const bars = [
         { textsId: 'announcement-texts-top', barId: 'announcement-bar-top' },
@@ -217,28 +220,33 @@ window.addEventListener('resize', initAnnouncementBars);
 
 
 
-
-
-
 <div id="customslider-main" class="customslider-home-main">
-
     <div class="customslider-slick-slider">
         <div class="customslider-slick-list">
             <div class="customslider-slick-track">
-                    <div class="customslider-slick-slide">
-                        <a href="@Model.Mid.Link">
-                            <div class="customslider-grid-main">
-                                <div class="customslider-grid">
-                                    <div class="customslider-mobile-image">
-                                    <img src="/siteimage/@Model.Mid.ImageUrl" alt="slider" class="customslider-image" loading="lazy" />
-                                    </div>
-                                    <div class="customslider-desktop-image">
-                                    <img src="/siteimage/@Model.Mid.ImageUrl" alt="slider" class="customslider-image" loading="lazy" />
-                                    </div>
+                <div class="customslider-slick-slide">
+                    <a href="@Model.Mid.Link">
+                        <div class="customslider-grid-main">
+                            <div class="customslider-grid">
+
+                                <div class="customslider-mobile-image">
+                                    <img src="/siteimage/@Model.Mid.ImageUrl"
+                                         alt="slider"
+                                         class="customslider-image"
+                                         loading="lazy" />
                                 </div>
+
+                                <div class="customslider-desktop-image">
+                                    <img src="/siteimage/@Model.Mid.ImageUrl"
+                                         alt="slider"
+                                         class="customslider-image"
+                                         loading="lazy" />
+                                </div>
+
                             </div>
-                        </a>
-                    </div>
+                        </div>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
@@ -248,6 +256,11 @@ window.addEventListener('resize', initAnnouncementBars);
 
 
 <style>
+  
+
+
+
+
     /* Ana slider ayarları */
     .customslider-home-main {
         width: 100%;

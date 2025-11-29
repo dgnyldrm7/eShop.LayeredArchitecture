@@ -257,14 +257,17 @@
 
     </style>
 
-    
-    <div id="navbar-container">
-        @await Component.InvokeAsync("Navbar")
+    <div class="global-wrapper">
+        <div id="navbar-container">
+            @await Component.InvokeAsync("Navbar")
+        </div>
+
+        <main role="main" class="mt-5">
+            @RenderBody()
+        </main>
+
     </div>
 
-    <main role="main" class="mt-5">
-        @RenderBody()
-    </main>
 
 
 
@@ -386,7 +389,6 @@
             </div>
         </div>
     </div>
-
 
 
 
@@ -827,26 +829,14 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
     @await Component.InvokeAsync("Footer")
 
 
-
-    <!-- 🍪 Cookie Policy Footer Banner -->
     <!-- 🍪 Cookie Policy Footer Banner -->
     <div id="cookieBanner"
+         style="display:none";
          class="cookie-banner-footer fixed bottom-0 left-0 w-full py-4 px-5 flex flex-col md:flex-row items-center justify-between shadow-lg bg-gray-900 z-[9999]">
+
 
         <div class="text-section mb-3 md:mb-0 text-center md:text-left">
             <h6 class="font-bold text-white mb-1">Çerez Kullanımı</h6>
@@ -896,7 +886,9 @@
                 return;
             }
 
-            // Cookie yoksa → banner'ı aç
+            // Cookie yoksa → önce display aç, sonra animasyonla göster
+            banner.style.display = "flex";
+
             requestAnimationFrame(() => {
                 banner.classList.add("show");
             });
@@ -909,8 +901,13 @@
                     "cookiesAccepted=true; expires=" + d.toUTCString() + "; path=/; SameSite=Lax";
 
                 banner.classList.remove("show");
+
+                setTimeout(() => {
+                    banner.style.display = "none";
+                }, 400);
             });
         });
+
 
 
 
@@ -1095,6 +1092,7 @@
 
 
 <style>
+
 
 
 

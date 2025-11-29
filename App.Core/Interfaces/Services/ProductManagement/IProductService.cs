@@ -17,11 +17,18 @@ public interface IProductService
     //Ürünün tüm özelliklerini günceller!
     Task UpdateProductAllFeatureAsync(UpdateAllProductFeatureDto dto, int productId);
 
+    //8 li çekelim
+    Task<IEnumerable<AllProductDto>> GetPagedProductsAsync(int page, int pageSize);
+
+    //category e göre ürün çekme!
+    Task<(IEnumerable<AllProductDto>, int totalCount)> GetProductsWithCategoryAsync(string categorySlug, int page, int pageSize);
+
+
 
     Task AddProductAsync(Product product);
     Task DeleteProductAsync(int id);
     Task<IEnumerable<HotDealProductDto>> GetHotDealProductsAsync(int take = 20);
-    Task<IEnumerable<AllProductDto>> GetAllProductsForViewComponentAsync(int take = 6);
+    Task<IEnumerable<AllProductDto>> GetAllProductsForViewComponentAsync(int take = 4);
     Task<IEnumerable<AllProductDto>> GetFourProductForBannerViewComponent(int take = 4);
     Task<IEnumerable<AllProductDto>> SearchProductsAsync(string keyword);
 }

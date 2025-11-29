@@ -1,254 +1,405 @@
 ﻿@page
 @model IndexModel
+
 @{
     ViewData["Title"] = "Daha az, daha çok.";
 }
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/NewProductCardDesign.css" />
+}
+
 
 <!-- Include Product Cards CSS -->
 <link rel="stylesheet" href="~/css/product-cards.css" />
 
 
-<div class="container-fluid p-0" style="margin-top: -50px">
+<div class="container-fluid p-0" style="margin-top: -50px; margin-bottom: 10px;">
     @await Component.InvokeAsync("OneBannerNewSlider")
 </div>
 
 
 
+@await Component.InvokeAsync("NewProductCardDesign", new { Mode = "static", Count = 4 })
 
 
 
+<!-- İKİLİ PROMO ALANI -->
+<div class="container my-4" id="promoSection">
 
+    <!-- SKELETON -->
+    <div class="row g-3 promo-skeleton">
 
-
-
-
-
-<div class="hero-slider-container">
-    <div class="container my-4">
-        <div class="row g-3">
-            <!-- Kart 1 -->
-            <div class="col-12 col-md-6">
-                <div class="promo-card d-flex flex-column flex-md-row">
-                    <!-- Sol taraf resim -->
-                    <div class="promo-img">
-                        <img src="/siteimage/indirimYılSonu.png" alt="Yıl Sonu İndirim">
-                    </div>
-
-                    <!-- Sağ taraf yazılar -->
-                    <div class="promo-content d-flex flex-column justify-content-center">
-                        <h5 class="fw-bold">YIL SONU FIRSATLARI</h5>
-                        <p>
-                            Tüm Morlido ürünlerinde <br>
-                            3000 TL Alışverişlerinde Minimum Sepette<b> %15 İNDİRİM!</b>
-                        </p>
-                        <a href="/en-yeniler" class="promo-btn text-center">KEŞFET</a>
-                        <small>
-                            * 2025 son gününe kadar 3000TL ve üzeri alışverişlerde geçerlidir.
-                            Ürünler stoklarla sınırlıdır.
-                        </small>
-                    </div>
+        <!-- Skeleton Kart 1 -->
+        <div class="col-12 col-md-6">
+            <div class="promo-card skeleton-card">
+                <div class="skeleton-img"></div>
+                <div class="skeleton-content">
+                    <div class="skeleton-line w-50"></div>
+                    <div class="skeleton-line w-75"></div>
+                    <div class="skeleton-btn"></div>
+                    <div class="skeleton-line w-25"></div>
                 </div>
             </div>
+        </div>
 
-            <!-- Kart 2 -->
-            <div class="col-12 col-md-6">
-                <div class="promo-card d-flex flex-column flex-md-row">
-                    <!-- Sol taraf resim -->
-                    <div class="promo-img">
-                        <img src="/siteimage/bestMoment.png" alt="MASA ÖRTÜSÜ">
-                    </div>
-
-                    <!-- Sağ taraf yazılar -->
-                    <div class="promo-content d-flex flex-column justify-content-center">
-                        <h5 class="fw-bold">DESEN ZERAFETİ</h5>
-                        <p>
-                            Monokrom. Minimalist. Sade. Etkileyici. <br>
-                            Buluşmalar, geziler ve gözler için.
-                        </p>
-                        <a href="/masa-ortusu" class="promo-btn text-center">KEŞFET</a>
-                        <small>
-                            <br />
-                           * Ürünler stoklarla sınırlıdır.
-                        </small>
-                    </div>
+        <!-- Skeleton Kart 2 -->
+        <div class="col-12 col-md-6">
+            <div class="promo-card skeleton-card">
+                <div class="skeleton-img"></div>
+                <div class="skeleton-content">
+                    <div class="skeleton-line w-50"></div>
+                    <div class="skeleton-line w-80"></div>
+                    <div class="skeleton-btn"></div>
+                    <div class="skeleton-line w-30"></div>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- GERÇEK KARTLAR -->
+    <div class="row g-3 promo-real d-none">
 
-
-
-
-    @await Component.InvokeAsync("AllProductsForSite")
-
-
-
-    <!-- KATEGORİ ALANI - 2 Lİ GÖRSEL -->
-    <section class="bannerBlockSection">
-        <div class="ticiContainer hazirBlokContent">
-            <ul class="bannerBlock">
-                <!--  Örtü -->
-                <li>
-                    <img src="/siteimage/solAna.png"
-                         alt="Masa Örtüsü" />
-                    <div class="bannerDetail">
-                        <span>DESENLİ ÖRTÜ</span>
-                        <a href="/masa-ortusu">ŞİMDİ KEŞFET</a>
-                    </div>
-                </li>
-
-                <!-- Mum-->
-                <li>
-                    <img src="/siteimage/sagAna.png"
-                         alt="Dekoratif Mum" />
-                    <div class="bannerDetail">
-                        <span>DEKORATİF MUM</span>
-                        <a href="/dekoratif-mum">ŞİMDİ KEŞFET</a>
-                    </div>
-                </li>
-            </ul>
+        <!-- Kart 1 -->
+        <div class="col-12 col-md-6">
+            <div class="promo-card d-flex flex-column flex-md-row">
+                <div class="promo-img">
+                    <img src="/siteimage/indirimYılSonu.png" alt="Yıl Sonu İndirim">
+                </div>
+                <div class="promo-content d-flex flex-column justify-content-center">
+                    <h5 class="fw-bold">YIL SONU FIRSATLARI</h5>
+                    <p>
+                        Tüm Morlido ürünlerinde <br>
+                        3000 TL Alışverişlerinde Minimum Sepette<b> %15 İNDİRİM!</b>
+                    </p>
+                    <a href="/en-yeniler" class="promo-btn text-center">KEŞFET</a>
+                    <small>* 2025 son gününe kadar 3000TL ve üzeri alışverişlerde geçerlidir.</small>
+                </div>
+            </div>
         </div>
-    </section>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    <!-- 💎 MORLIDO Üyelik Popup -->
-    <div id="morlidoModal" class="modal fade morlido-uyelik-popup" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg" style="background-color:#111; color:#fff; position:relative;">
-
-                <!-- 🔸 Kapatma Butonu -->
-                <button type="button"
-                        class="btn-close position-absolute top-0 end-0 m-3 bg-white rounded-circle p-2 shadow"
-                        data-bs-dismiss="modal"
-                        aria-label="Kapat"
-                        style="width:35px; height:35px; opacity:1; z-index:10;">
-                </button>
-
-                <div class="row g-0 align-items-stretch">
-
-                    <!-- Sol Görsel -->
-                    <div class="col-md-6 p-0 d-flex align-items-stretch">
-                        <img src="/siteimage/welcome.png"
-                             alt="Morlido temsil görseli"
-                             class="w-100 h-100 object-fit-cover rounded-start">
-                    </div>
-
-                    <!-- Sağ İçerik -->
-                    <div class="col-md-6 p-5 bg-light text-dark d-flex flex-column justify-content-center">
-                        <div class="text-center mb-4">
-                            <img src="https://morlido.com/siteimage/morlido-logotype-gold@4x.png"
-                                 alt="Morlido Logosu"
-                                 class="img-fluid"
-                                 style="max-height:60px;">
-                        </div>
-
-                        <h4 class="fw-bold text-uppercase mb-2 text-center">
-                            Üye Ol, Sana Özel Fırsatları Kaçırma!
-                        </h4>
-                        <hr class="opacity-25 my-3">
-
-                        <ul class="list-unstyled small mb-4">
-                            <li class="mb-2"><i class="fa-solid fa-gift me-2 text-warning"></i> Üye ol, ilk alışverişine özel <strong>%10 indirim</strong></li>
-                            <li class="mb-2"><i class="fa-solid fa-tags me-2 text-warning"></i> Özel kampanyalar ve öncelikli erişim</li>
-                            <li class="mb-2"><i class="fa-solid fa-truck me-2 text-warning"></i> <strong>1900 TL</strong> üzeri ücretsiz kargo</li>
-                        </ul>
-
-                        <div class="d-grid">
-                                <button class="btn fw-bold text-white py-2 rounded-3" style="background-color:#ff4d00;">
-                                <a style="text-decoration: none;" href="/user/register">
-                                    Hemen Üye Ol
-                                </a>
-                                </button>
-                        </div>
-
-                        <p class="small text-muted mt-3 mb-0 text-center">
-                            Zaten hesabın var mı?
-                            <a href="/User/Login" class="text-dark fw-semibold text-decoration-none">Giriş yap</a>
-                        </p>
-                    </div>
+        <!-- Kart 2 -->
+        <div class="col-12 col-md-6">
+            <div class="promo-card d-flex flex-column flex-md-row">
+                <div class="promo-img">
+                    <img src="/siteimage/bestMoment.png" alt="MASA ÖRTÜSÜ">
+                </div>
+                <div class="promo-content d-flex flex-column justify-content-center">
+                    <h5 class="fw-bold">DESEN ZERAFETİ</h5>
+                    <p>
+                        Monokrom. Minimalist. Sade. Etkileyici. <br>
+                        Buluşmalar, geziler ve gözler için.
+                    </p>
+                    <a href="/masa-ortusu" class="promo-btn text-center">KEŞFET</a>
+                    <small>* Ürünler stoklarla sınırlıdır.</small>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
 
 
 
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-          const modal = new bootstrap.Modal(document.getElementById("morlidoModal"));
-          const popupKey = "morlido_popup_lastShown";
-          const now = Date.now();
-          const cooldown = 10 * 60 * 1000; // 10 dakika = 600000 ms
+<!-- 💎 MORLIDO Üyelik Popup -->
+<div id="morlidoModal" class="modal fade morlido-uyelik-popup" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg" style="background-color:#111; color:#fff; position:relative;">
 
-          // Son gösterim zamanını kontrol et
-          const lastShown = localStorage.getItem(popupKey);
+            <!-- 🔸 Kapatma Butonu -->
+            <button type="button"
+                    class="btn-close position-absolute top-0 end-0 m-3 bg-white rounded-circle p-2 shadow"
+                    data-bs-dismiss="modal"
+                    aria-label="Kapat"
+                    style="width:35px; height:35px; opacity:1; z-index:10;">
+            </button>
 
-          // Eğer hiç gösterilmediyse veya 10 dakika geçtiyse
-          if (!lastShown || now - parseInt(lastShown) > cooldown) {
-            setTimeout(() => {
-              modal.show();
-              localStorage.setItem(popupKey, now.toString()); // Zamanı kaydet
-            }, 1500);
-          }
-        });
-    </script>
+            <div class="row g-0 align-items-stretch">
+
+                <!-- Sol Görsel -->
+                <div class="col-md-6 p-0 d-flex align-items-stretch">
+                    <img src="/siteimage/welcome.png"
+                         alt="Morlido temsil görseli"
+                         class="w-100 h-100 object-fit-cover rounded-start">
+                </div>
+
+                <!-- Sağ İçerik -->
+                <div class="col-md-6 p-5 bg-light text-dark d-flex flex-column justify-content-center">
+                    <div class="text-center mb-4">
+                        <img src="https://morlido.com/siteimage/morlido-logotype-gold@4x.png"
+                             alt="Morlido Logosu"
+                             class="img-fluid"
+                             style="max-height:60px;">
+                    </div>
+
+                    <h4 class="fw-bold text-uppercase mb-2 text-center">
+                        Üye Ol, Sana Özel Fırsatları Kaçırma!
+                    </h4>
+                    <hr class="opacity-25 my-3">
+
+                    <ul class="list-unstyled small mb-4">
+                        <li class="mb-2"><i class="fa-solid fa-gift me-2 text-warning"></i> Üye ol, ilk alışverişine özel <strong>%10 indirim</strong></li>
+                        <li class="mb-2"><i class="fa-solid fa-tags me-2 text-warning"></i> Özel kampanyalar ve öncelikli erişim</li>
+                        <li class="mb-2"><i class="fa-solid fa-truck me-2 text-warning"></i> <strong>500 TL</strong> üzeri ücretsiz kargo</li>
+                    </ul>
+
+                    <div class="d-grid">
+                        <button class="btn fw-bold text-white py-2 rounded-3" style="background-color:#ff4d00;">
+                            <a style="text-decoration: none;" href="/user/register">
+                                Hemen Üye Ol
+                            </a>
+                        </button>
+                    </div>
+
+                    <p class="small text-muted mt-3 mb-0 text-center">
+                        Zaten hesabın var mı?
+                        <a href="/User/Login" class="text-dark fw-semibold text-decoration-none">Giriş yap</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@await Component.InvokeAsync("BannerAndProducts")
+
+
+@await Component.InvokeAsync("NewProductCardDesign", new { Mode = "paged", PageSize = 8 })
+
+
+
+<!-- Services Section End -->
+@await Component.InvokeAsync("PopularItems")
 
 
 
 
+<section id="resimblok_24" class="guven-seridi">
+    <div class="container">
+        <a href="#!" title="Güven Şeridi">
+            <img src="https://static.ticimax.cloud/cdn-cgi/image/width=720,quality=99/45364/uploads/sayfatasarim/sayfa28/guven-seridi-a704.jpg"
+                 alt="Güven Şeridi" class="guven-seridi-img">
+        </a>
+    </div>
+</section>
 
 
-    <style>
-        .modal-content {
-            animation: fadeInScale 0.5s ease;
+
+
+<style>
+    /* ------------------------ */
+    /* 🔥 PREMIUM SHIMMER SKELETON */
+    /* ------------------------ */
+
+    .skeleton-card {
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        background: #fff;
+        overflow: hidden;
+        padding: 0;
+    }
+
+    .skeleton-img {
+        height: 180px;
+        width: 100%;
+        background: linear-gradient(90deg, #f0f0f0 0%, #e6e6e6 50%, #f0f0f0 100%);
+        background-size: 200% 100%;
+        animation: shimmer 1.6s infinite;
+    }
+
+    .skeleton-content {
+        padding: 20px;
+    }
+
+    .skeleton-line {
+        height: 14px;
+        background: linear-gradient(90deg, #f0f0f0 0%, #e5e5e5 50%, #f0f0f0 100%);
+        background-size: 200% 100%;
+        animation: shimmer 1.6s infinite;
+        border-radius: 6px;
+        margin-bottom: 12px;
+    }
+
+    .skeleton-btn {
+        width: 120px;
+        height: 34px;
+        margin-top: 10px;
+        border-radius: 6px;
+        background: linear-gradient(90deg, #ececec 0%, #dedede 50%, #ececec 100%);
+        background-size: 200% 100%;
+        animation: shimmer 1.6s infinite;
+    }
+
+    .w-50 {
+        width: 50%;
+    }
+
+    .w-75 {
+        width: 75%;
+    }
+
+    .w-80 {
+        width: 80%;
+    }
+
+    .w-25 {
+        width: 25%;
+    }
+
+    .w-30 {
+        width: 30%;
+    }
+
+    /* Shimmer animasyonu */
+    @@keyframes shimmer {
+        0% {
+            background-position: 200% 0;
         }
 
-        .morlido-uyelik-popup {
-            z-index: 9999999 !important;
+        100% {
+            background-position: -200% 0;
+        }
+    }
+
+    /* ------------------------ */
+    /* 🌿 GERÇEK KARTLAR */
+    /* ------------------------ */
+    .promo-card {
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .promo-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .promo-content {
+        padding: 20px;
+    }
+
+    .promo-btn {
+        display: inline-block;
+        padding: 10px 25px;
+        border: 1px solid #000;
+        border-radius: 5px;
+        text-decoration: none;
+        color: #000;
+        transition: 0.2s ease;
+    }
+
+        .promo-btn:hover {
+            background: #000;
+            color: #fff;
         }
 
-        @@keyframes fadeInScale {
-            from {
-                transform: scale(0.95);
-                opacity: 0;
+    /* Responsive Düzen */
+    @@media (max-width: 768px) {
+        .promo-card {
+            flex-direction: column;
+        }
+
+        .skeleton-img {
+            height: 150px;
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /* 🔹 Genel hizalama ve görünüm */
+    .guven-seridi {
+        width: 100%;
+        display: flex;
+        justify-content: center; /* yatay ortalama */
+        align-items: center; /* dikey ortalama */
+        background-color: #fff; /* isteğe bağlı */
+        padding: 20px 0;
+    }
+
+    /* 🔹 Görselin responsive davranışı */
+    .guven-seridi img.guven-seridi-img {
+        width: 720px; /* varsayılan genişlik */
+        height: auto; /* oranı koru */
+        max-width: 100%; /* ekrana sığmazsa küçült */
+        display: block;
+        margin: 0 auto; /* ortala */
+        border-radius: 4px; /* isteğe bağlı: yumuşak köşe */
+    }
+
+    /* 🔹 Mobil uyum (tam genişlikte gözüksün) */
+    @@media (max-width: 768px) {
+        .guven-seridi {
+            padding: 10px 0;
+        }
+
+            .guven-seridi img.guven-seridi-img {
+                width: 100%;
             }
+    }
 
-            to {
-                transform: scale(1);
-                opacity: 1;
-            }
+
+    .modal-content {
+        animation: fadeInScale 0.5s ease;
+    }
+
+    .morlido-uyelik-popup {
+        z-index: 9999999 !important;
+    }
+
+    @@keyframes fadeInScale {
+        from {
+            transform: scale(0.95);
+            opacity: 0;
         }
 
-        .btn:hover {
-            background-color: #ff6a33 !important;
-            transform: translateY(-2px);
-            transition: all 0.25s ease;
+        to {
+            transform: scale(1);
+            opacity: 1;
         }
+    }
 
-        .object-fit-cover {
-            object-fit: cover;
+    .btn:hover {
+        background-color: #ff6a33 !important;
+        transform: translateY(-2px);
+        transition: all 0.25s ease;
+    }
+
+    .object-fit-cover {
+        object-fit: cover;
+    }
+
+    @@media (max-width: 768px) {
+        .modal-content .col-md-6:first-child {
+            display: none; /* Mobilde sadece içerik */
         }
-
-        @@media (max-width: 768px) {
-            .modal-content .col-md-6:first-child {
-                display: none; /* Mobilde sadece içerik */
-            }
-        }
+    }
 
 
 
@@ -262,34 +413,34 @@
 
 
 
-        /* 🌿 GENEL YAPI */
-        * {
-            box-sizing: border-box;
-            outline: 0;
-        }
+    /* 🌿 GENEL YAPI */
+    * {
+        box-sizing: border-box;
+        outline: 0;
+    }
 
-        .bannerBlockSection {
-            margin: 0;
-            padding: 40px 0;
-            background-color: #fff;
-        }
+    .bannerBlockSection {
+        margin: 0;
+        padding: 40px 0;
+        background-color: #fff;
+    }
 
-        .hazirBlokContent {
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+    .hazirBlokContent {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
 
-        /* 🔲 UL LİSTESİ */
-        .bannerBlock {
-            list-style: none;
-            display: flex;
-            gap: 40px;
-            padding: 0;
-            margin: 0;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
+    /* 🔲 UL LİSTESİ */
+    .bannerBlock {
+        list-style: none;
+        display: flex;
+        gap: 40px;
+        padding: 0;
+        margin: 0;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
 
         .bannerBlock li {
             position: relative;
@@ -298,32 +449,32 @@
             border-radius: 8px;
         }
 
-        .bannerBlock li img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            transition: transform 0.4s ease;
-        }
+            .bannerBlock li img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+                transition: transform 0.4s ease;
+            }
 
-        .bannerBlock li:hover img {
-            transform: scale(1.05);
-        }
+            .bannerBlock li:hover img {
+                transform: scale(1.05);
+            }
 
-        /* 🎯 DETAY YAZILAR */
-        .bannerDetail {
-            position: absolute;
-            left: 0;
-            right: 0;
-            top: 0;
-            bottom: 80px;
-            display: flex;
-            align-items: center;
-            justify-content: end;
-            flex-direction: column;
-            gap: 40px;
-            transition: all 0.3s ease;
-        }
+    /* 🎯 DETAY YAZILAR */
+    .bannerDetail {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        bottom: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: end;
+        flex-direction: column;
+        gap: 40px;
+        transition: all 0.3s ease;
+    }
 
         .bannerDetail span {
             font-size: 1.5rem;
@@ -344,39 +495,39 @@
             text-decoration: none;
         }
 
-        .bannerDetail a:hover {
-            background: transparent;
-            color: #fff;
-            background-color: black;
-        }
-
-        /* 📱 TABLET */
-        @@media (min-width: 768px) and (max-width: 2500px) {
-            .bannerDetail {
-                bottom: 20px;
-                gap: 10px;
+            .bannerDetail a:hover {
+                background: transparent;
+                color: #fff;
+                background-color: black;
             }
+
+    /* 📱 TABLET */
+    @@media (min-width: 768px) and (max-width: 2500px) {
+        .bannerDetail {
+            bottom: 20px;
+            gap: 10px;
+        }
 
             .bannerDetail a {
                 padding: 8px 16px;
             }
-        }
+    }
 
-        /* 📱 MOBİL */
-        @@media (max-width: 767px) {
-            .bannerBlock {
-                flex-direction: column;
-                gap: 20px;
-            }
+    /* 📱 MOBİL */
+    @@media (max-width: 767px) {
+        .bannerBlock {
+            flex-direction: column;
+            gap: 20px;
+        }
 
             .bannerBlock li {
                 flex: 1 1 100%;
             }
 
-            .bannerDetail {
-                bottom: 10px;
-                gap: 8px;
-            }
+        .bannerDetail {
+            bottom: 10px;
+            gap: 8px;
+        }
 
             .bannerDetail span {
                 font-size: 1.2rem;
@@ -386,129 +537,11 @@
                 padding: 6px 14px;
                 font-size: 13px;
             }
-        }
-    </style>
+    }
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    @await Component.InvokeAsync("HotDealProducts")
-
-
-
-    @await Component.InvokeAsync("BannerAndProducts")
-
-
-
-
-
-    <!-- Services Section End -->
-    @await Component.InvokeAsync("PopularItems")
-
-
-
-
-
-
-    <section id="resimblok_24" class="guven-seridi">
-        <div class="container">
-            <a href="#!" title="Güven Şeridi">
-                <img src="https://static.ticimax.cloud/cdn-cgi/image/width=720,quality=99/45364/uploads/sayfatasarim/sayfa28/guven-seridi-a704.jpg"
-                     alt="Güven Şeridi" class="guven-seridi-img">
-            </a>
-        </div>
-    </section>
-
-
-
-    <style>
-        /* 🔹 Genel hizalama ve görünüm */
-        .guven-seridi {
-            width: 100%;
-            display: flex;
-            justify-content: center; /* yatay ortalama */
-            align-items: center; /* dikey ortalama */
-            background-color: #fff; /* isteğe bağlı */
-            padding: 20px 0;
-        }
-
-            /* 🔹 Görselin responsive davranışı */
-            .guven-seridi img.guven-seridi-img {
-                width: 720px; /* varsayılan genişlik */
-                height: auto; /* oranı koru */
-                max-width: 100%; /* ekrana sığmazsa küçült */
-                display: block;
-                margin: 0 auto; /* ortala */
-                border-radius: 4px; /* isteğe bağlı: yumuşak köşe */
-            }
-
-        /* 🔹 Mobil uyum (tam genişlikte gözüksün) */
-        @@media (max-width: 768px) {
-            .guven-seridi {
-                padding: 10px 0;
-            }
-
-                .guven-seridi img.guven-seridi-img {
-                    width: 100%;
-                }
-        }
-
-    </style>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-</div>
-
-
-
-<!-- Popular Items Section -->
-
-<style>
 
 
 
@@ -791,10 +824,54 @@
 
 
 
-
 @section Scripts {
     <!-- Include Product Cards JavaScript -->
     <script src="~/js/product-cards.js"></script>
+    <script src="~/js/NewProductCardDesign.js"></script>
+
+<script>
+    document.querySelectorAll(".container[data-uid]").forEach(x => {
+        initNewProductCard(
+                    x.dataset.uid,
+                    x.dataset.mode,
+                    x.dataset.count,
+                    x.dataset.pagesize,
+                    x.dataset.category
+                );
+    });
+</script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+          const modal = new bootstrap.Modal(document.getElementById("morlidoModal"));
+          const popupKey = "morlido_popup_lastShown";
+          const now = Date.now();
+          const cooldown = 10 * 60 * 1000; // 10 dakika
+
+          const lastShown = localStorage.getItem(popupKey);
+
+          if (!lastShown || now - parseInt(lastShown) > cooldown) {
+            setTimeout(() => {
+              modal.show();
+              localStorage.setItem(popupKey, now.toString());
+            }, 1500);
+          }
+        });
+    </script>
+
+
+    <!-- 🔥 PROMO SKELETON SCRIPT (BURAYA EKLE) -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const skeleton = document.querySelector(".promo-skeleton");
+            const realContent = document.querySelector(".promo-real");
+
+            setTimeout(() => {
+                skeleton?.classList.add("d-none");
+                realContent?.classList.remove("d-none");
+            }, 700);
+        });
+    </script>
 
 
 }

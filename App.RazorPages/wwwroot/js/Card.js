@@ -470,52 +470,52 @@ function showAddressForm() {
     document.getElementById("addressFormCard").classList.remove("hidden");
 }
 
-    function hideAddressForm() {
-        const formCard = document.getElementById("addressFormCard");
+function hideAddressForm() {
+    const formCard = document.getElementById("addressFormCard");
 
-        // gerçek yüksekliği hesapla
-        const fullHeight = formCard.scrollHeight + "px";
-        formCard.style.setProperty("--full-height", fullHeight);
+    // gerçek yüksekliği hesapla
+    const fullHeight = formCard.scrollHeight + "px";
+    formCard.style.setProperty("--full-height", fullHeight);
 
-        // kapanma animasyonu hazırlığı
-        formCard.classList.add("collapse-out");
+    // kapanma animasyonu hazırlığı
+    formCard.classList.add("collapse-out");
 
-        // animasyonu tetikle
-        requestAnimationFrame(() => {
-            formCard.classList.add("collapse-out-active");
-        });
+    // animasyonu tetikle
+    requestAnimationFrame(() => {
+        formCard.classList.add("collapse-out-active");
+    });
 
-        // animasyon bittikten sonra tamamen gizle
-        setTimeout(() => {
-            formCard.classList.add("hidden");
-            formCard.classList.remove("collapse-out", "collapse-out-active");
-        }, 1300);
-    }
+    // animasyon bittikten sonra tamamen gizle
+    setTimeout(() => {
+        formCard.classList.add("hidden");
+        formCard.classList.remove("collapse-out", "collapse-out-active");
+    }, 1300);
+}
 
 
 
-    function showSummaryCard() {
-        const card = document.getElementById("addressSummaryCard");
+function showSummaryCard() {
+    const card = document.getElementById("addressSummaryCard");
 
-        card.classList.remove("hidden");
+    card.classList.remove("hidden");
 
-        // yüksekliğini hesapla
-        const fullHeight = card.scrollHeight + "px";
-        card.style.setProperty("--full-height", fullHeight);
+    // yüksekliğini hesapla
+    const fullHeight = card.scrollHeight + "px";
+    card.style.setProperty("--full-height", fullHeight);
 
-        // açılma animasyonu hazırlığı
-        card.classList.add("collapse-in");
+    // açılma animasyonu hazırlığı
+    card.classList.add("collapse-in");
 
-        // animasyonu tetikle
-        requestAnimationFrame(() => {
-            card.classList.add("collapse-in-active");
-        });
+    // animasyonu tetikle
+    requestAnimationFrame(() => {
+        card.classList.add("collapse-in-active");
+    });
 
-        // animasyon bittikten sonra class’ı temizle
-        setTimeout(() => {
-            card.classList.remove("collapse-in", "collapse-in-active");
-        }, 1300);
-    }
+    // animasyon bittikten sonra class’ı temizle
+    setTimeout(() => {
+        card.classList.remove("collapse-in", "collapse-in-active");
+    }, 1300);
+}
 
 
 
@@ -1513,7 +1513,7 @@ async function addToCart(button = null, productId, categoryId) {
 
             console.warn("Ölçü seçilmemiş → otomatik en ucuz opsiyon bulunuyor…");
 
-            // 🔥 OTOMATİK EN UCUZ FİYAT FALLBACK
+            // OTOMATİK EN UCUZ FİYAT FALLBACK
             optionId = await getCheapestOption(productId);
 
             if (!optionId) {
@@ -1563,6 +1563,8 @@ async function addToCart(button = null, productId, categoryId) {
             if ('scrollRestoration' in history) {
                 history.scrollRestoration = 'manual';
             }
+
+            resetButton(button, originalHTML);
 
             setTimeout(() => {
                 location.reload();
@@ -1806,38 +1808,6 @@ function getCookie(name) {
     if (parts.length === 2) return parts.pop().split(';').shift();
     return null;
 }
-
-
-
-
-
-
-
-
-async function finalizePayment() {
-
-    const params = new URLSearchParams(window.location.search);
-    const merchantOid = params.get("merchant_oid");
-
-    if (!merchantOid) {
-        alert("Ödeme bilgisi bulunamadı.");
-        return;
-    }
-
-    await fetch("/api/payment/finalize", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ merchantOid })
-    });
-
-    window.location.href = "/siparis-basarili";
-}
-
-
-
-
-
-
 
 
 

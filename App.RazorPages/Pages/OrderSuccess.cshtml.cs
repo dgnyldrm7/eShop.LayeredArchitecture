@@ -5,19 +5,37 @@ namespace App.RazorPages.Pages
 {
     public class OrderSuccessModel : PageModel
     {
-        public bool IsSuccess { get; set; }
+
+        private readonly IWebHostEnvironment _env;
+
+        public OrderSuccessModel(IWebHostEnvironment env)
+        {
+            _env = env;
+        }
+
+
+        public string? OrderId { get; set; }
 
         public IActionResult OnGet()
         {
-            if (TempData["OrderSuccess"]?.ToString() == "true")
-            {
-                IsSuccess = true;
-                return Page(); // Artýk bu satýr hata vermez
-            }
+            string merchantOid = Request.Query["merchant_oid"];
 
-            // Eðer doðrudan girilmeye çalýþýlýrsa yönlendir:
+            if (string.IsNullOrEmpty(merchantOid))
+                return Redirect("/");
+
+            // doðru yol:
+            string folderPath = Path.Combine(_env.WebRootPath, "_payments");
+            string tokenFile = Path.Combine(folderPath, merchantOid + "_success.txt");
+
+            if (!System.IO.File.Exists(tokenFile))
+                return Redirect("/");
+
+            OrderId = merchantOid;
+
+            System.IO.File.Delete(tokenFile);
+
             return Page();
-
         }
     }
+
 }

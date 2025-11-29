@@ -11,6 +11,13 @@ namespace App.RazorPages.Controller
     [ApiController]
     public class PaymentController : ControllerBase
     {
+
+        private readonly IWebHostEnvironment _env;
+        public PaymentController(IWebHostEnvironment env)
+        {
+            _env = env;
+        }
+
         private const string MerchantId = "641244";
         private const string MerchantKey = "ArLGNrhKG8Eo7Ep9";
         private const string MerchantSalt = "CQFJGDS9ZbXYbQgM";
@@ -20,7 +27,8 @@ namespace App.RazorPages.Controller
         private const string OkUrl = "https://morlido.com/basarili-odeme";
         private const string FailUrl = "https://morlido.com/odeme-hata";
 
-        private const string PaymentsFolder = "wwwroot/_payments";
+        private string PaymentsFolderPath =>
+            Path.Combine(_env.WebRootPath, "_payments");
 
         // ============================================
         // 1) TOKEN OLUŞTUR – PAYTR ÖDEME BAŞLAT
@@ -68,32 +76,32 @@ namespace App.RazorPages.Controller
             );
 
             var data = new Dictionary<string, string>
-    {
-        { "merchant_id", MerchantId },
-        { "user_ip", user_ip },
-        { "merchant_oid", merchant_oid },
+            {
+                { "merchant_id", MerchantId },
+                { "user_ip", user_ip },
+                { "merchant_oid", merchant_oid },
 
-        { "email", model.Email },
-        { "user_name", model.UserName },
-        { "user_address", model.UserAddress },
-        { "user_phone", model.UserPhone },
+                { "email", model.Email },
+                { "user_name", model.UserName },
+                { "user_address", model.UserAddress },
+                { "user_phone", model.UserPhone },
 
-        { "payment_amount", payment_amount.ToString() },
-        { "user_basket", user_basket },
-        { "paytr_token", token },
+                { "payment_amount", payment_amount.ToString() },
+                { "user_basket", user_basket },
+                { "paytr_token", token },
 
-        { "merchant_ok_url", OkUrl },
-        { "merchant_fail_url", FailUrl },
+                { "merchant_ok_url", OkUrl },
+                { "merchant_fail_url", FailUrl },
 
-        { "debug_on", "1" },
-        { "test_mode", test_mode },
+                { "debug_on", "1" },
+                { "test_mode", test_mode },
 
-        { "no_installment", model.NoInstallment.ToString() },
-        { "max_installment", model.MaxInstallment.ToString() },
-        { "currency", model.Currency },
-        { "timeout_limit", "30" },
-        { "lang", "tr" }
-    };
+                { "no_installment", model.NoInstallment.ToString() },
+                { "max_installment", model.MaxInstallment.ToString() },
+                { "currency", model.Currency },
+                { "timeout_limit", "30" },
+                { "lang", "tr" }
+            };
 
             using var client = new HttpClient();
             var response = await client.PostAsync(
@@ -124,14 +132,13 @@ namespace App.RazorPages.Controller
         // 2) TEMP PAYMENT DATA KAYDET
         // ============================================
         [HttpPost("save-temp-payment")]
+        [HttpPost("save-temp-payment")]
         public IActionResult SaveTempPayment([FromBody] TempPaymentDto dto)
         {
-            string folderPath = Path.Combine(Directory.GetCurrentDirectory(), PaymentsFolder);
+            if (!Directory.Exists(PaymentsFolderPath))
+                Directory.CreateDirectory(PaymentsFolderPath);
 
-            if (!Directory.Exists(folderPath))
-                Directory.CreateDirectory(folderPath);
-
-            string filePath = Path.Combine(folderPath, dto.MerchantOid + ".json");
+            string filePath = Path.Combine(PaymentsFolderPath, dto.MerchantOid + ".json");
 
             System.IO.File.WriteAllText(filePath, JsonConvert.SerializeObject(dto.PaymentData));
 
@@ -170,8 +177,7 @@ namespace App.RazorPages.Controller
 
             if (status == "success")
             {
-                string folderPath = Path.Combine(Directory.GetCurrentDirectory(), PaymentsFolder);
-                string filePath = Path.Combine(folderPath, merchant_oid + ".json");
+                string filePath = Path.Combine(PaymentsFolderPath, merchant_oid + ".json");
 
                 if (!System.IO.File.Exists(filePath))
                     return Content("PAYMENT FILE NOT FOUND");
@@ -180,6 +186,13 @@ namespace App.RazorPages.Controller
 
                 var request = JsonConvert.DeserializeObject<GeneralPaymentRequestDto>(json);
 
+                string successToken = Guid.NewGuid().ToString("N");
+
+                System.IO.File.WriteAllText(
+                    Path.Combine(PaymentsFolderPath, merchant_oid + "_success.txt"),
+                    successToken
+                );
+
                 await generalPayment.PaymentTransactionAsync(
                     request.ShippingInfo,
                     request.TotalAmount,
@@ -187,7 +200,6 @@ namespace App.RazorPages.Controller
                     request.CouponCode
                 );
 
-                // 🔥 TEMP DOSYAYI SİL (en temizi)
                 System.IO.File.Delete(filePath);
             }
 
@@ -195,45 +207,8 @@ namespace App.RazorPages.Controller
         }
 
 
-        // ============================================
-        // 4) MANUEL FİNALLEME (PAYTR CALLBACK GİBİ ÇALIŞSIN)
-        // ============================================
-        [HttpPost("finalize")]
-        public async Task<IActionResult> FinalizePayment(
-            [FromBody] dynamic body,
-            [FromServices] GeneralPayment generalPayment)
-        {
-            try
-            {
-                string merchantOid = body.merchantOid;
-                string folderPath = Path.Combine(Directory.GetCurrentDirectory(), PaymentsFolder);
-                string filePath = Path.Combine(folderPath, merchantOid + ".json");
 
-                if (!System.IO.File.Exists(filePath))
-                    return BadRequest(new { message = "Payment file not found" });
 
-                string json = System.IO.File.ReadAllText(filePath);
-                var request = JsonConvert.DeserializeObject<GeneralPaymentRequestDto>(json);
-
-                var ok = await generalPayment.PaymentTransactionAsync(
-                    request.ShippingInfo,
-                    request.TotalAmount,
-                    request.SessionId,
-                    request.CouponCode
-                );
-
-                if (!ok)
-                    return BadRequest(new { message = "PaymentTransactionAsync failed" });
-
-                System.IO.File.Delete(filePath);
-
-                return Ok(new { isSuccess = true });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { error = ex.Message });
-            }
-        }
 
 
     }

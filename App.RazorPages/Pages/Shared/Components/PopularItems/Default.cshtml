@@ -1,29 +1,204 @@
-@using App.RazorPages.Viewmodels
-@model PopularItemsViewModel
-<div class="popular-items">
-    <div class="container-fluid">
-        <div class="row g-4">
-            @foreach (var item in Model.Items)
-            {
-                <div class="col-12 col-sm-6 col-lg-3">
-                    <div class="single-popular-items text-center" 
-                         data-aos="fade-up" 
-                         data-aos-duration="1000" 
-                         data-aos-delay="@item.AosDelay">
-                        <div class="popular-img-wrapper">
-                            <div class="skeleton"></div>
-                            <img src="@item.ImageUrl" alt="@item.Name" class="popular-img" 
-                                 onload="this.previousElementSibling.style.display='none';" />
-                            <div class="img-cap">
-                                <span>@item.Name</span>
-                            </div>
-                            <div class="favorit-items">
-                                <a href="@item.ShopUrl" class="btn btn-primary">Alışverişe Başla</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            }
+<div class="text-block-wrapper" id="morlidoAboutSection">
+
+    <!-- SKELETON LOADING -->
+    <div class="text-block-skeleton">
+        <div class="skeleton-title"></div>
+
+        <div class="skeleton-paragraph">
+            <div class="skeleton-line long"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line medium"></div>
+        </div>
+
+        <div class="skeleton-paragraph">
+            <div class="skeleton-line long"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line medium"></div>
+        </div>
+
+        <div class="skeleton-paragraph">
+            <div class="skeleton-line long"></div>
+            <div class="skeleton-line"></div>
+        </div>
+
+        <div class="skeleton-paragraph">
+            <div class="skeleton-line long"></div>
+            <div class="skeleton-line medium"></div>
         </div>
     </div>
+
+    <!-- GERÇEK İÇERİK -->
+    <div class="text-block-content is-hidden">
+        <h2>Türkiye'nin En Büyük Masa Örtüsü Tedarikçisi ve Ev Dekorasyon Platformu</h2>
+
+        <p>Morlido, Türkiye’nin dört bir yanına ulaşan geniş ürün ağı ve Trendyol’da elde ettiği yüksek müşteri memnuniyetiyle masa örtüsü ve ev dekorasyon kategorisinin lider tedarikçilerinden biridir. Özellikle yüksek kaliteli desenli masa örtüleri ve dayanıklı şeffaf PVC masa örtüleri ile binlerce evde güvenle tercih edilen Morlido, yıllara dayalı üretim deneyimi ve hızlı teslimat anlayışıyla yaşam alanlarınıza estetik ve pratik çözümler sunar.</p>
+
+        <p>Morlido olarak evlerinizi daha şık, daha kullanışlı ve daha modern bir hale getirmek için seçkin ürün koleksiyonumuzu titizlikle oluşturuyoruz. Desenli masa örtülerimizle sofralarınıza canlılık, şeffaf PVC masa örtülerimizle pratik kullanım ve uzun ömür kazandırıyoruz. Harici olarak sunduğumuz oda kokuları, dekoratif mumlar, şamdanlar ve ev aksesuarları ile evinizin atmosferini yenilemenize yardımcı oluyoruz.</p>
+
+        <p>Türkiye genelinde güçlü lojistik ağımız ve yüksek stok kapasitemiz sayesinde hem Trendyol üzerinden hem de Morlido.com üzerinden verdiğiniz siparişlerde hızlı kargo, güvenilir paketleme ve sorunsuz teslimat hizmeti sunuyoruz. Tedarikçi kimliğimizle sektörün profesyonellerine de uygun fiyat avantajları ve sürekli güncellenen ürün çeşitliliği sağlıyoruz.</p>
+
+        <p>Morlido, her zevke uygun masa örtüsü modelleri, PVC koruyucular ve dekoratif ev ürünleri ile yaşam alanlarınızı güzelleştirmeye devam ediyor. Siz de kaliteli ürünleri hızlı teslimat avantajıyla keşfetmek için Morlido’nun geniş ürün yelpazesine göz atabilirsiniz.</p>
+    </div>
 </div>
+
+
+
+
+
+
+
+
+
+
+
+<style>
+    .text-block-wrapper {
+        max-width: 1100px; /* Çiçeksepeti ölçüsü */
+        margin: 60px auto; /* Üst-alt boşluk + ortalama */
+        padding: 0 40px; /* Sol-sağ boşluk */
+        line-height: 1.75;
+        font-size: 17px;
+        color: #333;
+        position: relative;
+    }
+
+        /* Başlık */
+        .text-block-wrapper h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.3;
+            color: #111;
+        }
+
+        /* Paragraflar arası boşluk */
+        .text-block-wrapper p {
+            margin-bottom: 18px;
+        }
+
+    /* Gerçek içerik gizleme helper'ı */
+    .text-block-content.is-hidden {
+        display: none;
+    }
+
+    /* =============== SKELETON =============== */
+
+    .text-block-skeleton {
+        display: block;
+    }
+
+    .skeleton-title {
+        width: 70%;
+        height: 28px;
+        border-radius: 8px;
+        margin-bottom: 24px;
+        background: linear-gradient(90deg, #f2f2f2 0%, #e4e4e4 40%, #f2f2f2 80%);
+        background-size: 200% 100%;
+        animation: skeleton-shimmer 1.4s ease-in-out infinite;
+    }
+
+    .skeleton-paragraph {
+        margin-bottom: 18px;
+    }
+
+    .skeleton-line {
+        height: 14px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+        background: linear-gradient(90deg, #f2f2f2 0%, #e4e4e4 40%, #f2f2f2 80%);
+        background-size: 200% 100%;
+        animation: skeleton-shimmer 1.4s ease-in-out infinite;
+        width: 100%;
+    }
+
+        .skeleton-line.long {
+            width: 95%;
+        }
+
+        .skeleton-line.medium {
+            width: 70%;
+        }
+
+    /* Shimmer animasyonu */
+    @@keyframes skeleton-shimmer {
+        0% {
+            background-position: 200% 0;
+        }
+
+        100% {
+            background-position: -200% 0;
+        }
+    }
+
+    /* Tablet görünümü */
+    @@media (max-width: 992px) {
+        .text-block-wrapper {
+            max-width: 90%;
+            padding: 0 20px;
+            font-size: 16px;
+        }
+
+            .text-block-wrapper h2 {
+                font-size: 26px;
+            }
+
+        .skeleton-title {
+            height: 24px;
+        }
+
+        .skeleton-line {
+            height: 12px;
+        }
+    }
+
+    /* Mobil görünümü */
+    @@media (max-width: 576px) {
+        .text-block-wrapper {
+            max-width: 100%;
+            padding: 0 16px;
+            margin: 40px 0;
+            font-size: 15px;
+            line-height: 1.65;
+        }
+
+            .text-block-wrapper h2 {
+                font-size: 22px;
+                margin-bottom: 14px;
+            }
+
+        .skeleton-title {
+            width: 80%;
+            height: 22px;
+        }
+
+        .skeleton-line {
+            height: 11px;
+        }
+    }
+
+</style>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const wrapper = document.getElementById("morlidoAboutSection");
+        const skeleton = wrapper.querySelector(".text-block-skeleton");
+        const content = wrapper.querySelector(".text-block-content");
+
+        // Örnek olarak 800ms sonra skeleton'u kapatalım
+        // Gerçekte burayı API fetch tamamlandığında tetikleyebilirsin.
+        setTimeout(function () {
+            if (skeleton) skeleton.style.display = "none";
+            if (content) content.classList.remove("is-hidden");
+        }, 800);
+    });
+</script>

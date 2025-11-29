@@ -5,7 +5,6 @@
 @{
     ViewData["Title"] = "Masa Örtüsü";
     ViewData["AdditionalCSS"] = "/css/product-cards.css?v=" + DateTime.Now.Ticks;
-    ViewData["AdditionalJS"] = "/js/product-cards.js?v=" + DateTime.Now.Ticks;
 }
 
 @{
@@ -18,9 +17,11 @@
 
 <link rel="stylesheet" href="~/css/product-cards.css?v=@DateTime.Now.Ticks" />
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/NewProductCardDesign.css" />
+}
 
-
-<div class="category-banner">
+<div class="category-banner" style="margin-bottom: 10px;">
     <div class="category-banner-img">
         <img src="/siteimage/masaOrtusuSayfasıKapakGorseli.png" alt="Masa Örtüsü">
     </div>
@@ -45,158 +46,27 @@
 
 
 
-
-@if (TempData["NotProducts"]?.ToString() == "true")
-{
-    <div class="container">
-        <div class="d-flex flex-column align-items-center justify-content-center mt-5 p-4 border rounded bg-light shadow-sm" style="min-height: 300px;">
-            <svg width="120" height="120" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity: 0.6;">
-                <path d="M20 40 h80 v60 h-80 z" fill="#d1d5db" stroke="#9ca3af" stroke-width="2" />
-                <path d="M20 40 l40 -25 l40 25" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2" />
-                <text x="60" y="80" text-anchor="middle" fill="#6b7280" font-size="12">404</text>
-            </svg>
-            <h4 class="mt-4 text-secondary">Bu kategoride ürün bulunmamaktadır</h4>
-            <p class="text-muted">Yeni ürünler eklendiğinde burada görünecek.</p>
-            <a href="/" class="btn btn-outline-primary mt-3">Anasayfaya Dön</a>
-        </div>
-    </div>
-}
-else if (Model.Products != null && Model.Products.Any())
-{
-    <section id="tum-urunler" class="hot-deals-section">
-        <div class="container">
-            <div class="row">
+@await Component.InvokeAsync("NewProductCardDesign", new { Mode = "category", Category = "tekstil",  PageSize = 4 })
 
 
-                <!-- Sol filtre alanı -->
-                <aside class="col-lg-3 mb-4">
-                    <div class="p-3 border rounded shadow-sm bg-white" style="top: 80px;">
-                        <h5 class="mb-3">Filtrele</h5>
-                        <hr />
-
-                        <!-- Kategoriler (Gizli) -->
-                        <div class="mb-4 d-none">
-                            <h6>Kategoriler</h6>
-                            <div>
-                                <input type="checkbox" id="categoryAll" class="filter-category" checked />
-                                <label for="categoryAll" class="ms-1">Tümü</label>
-                            </div>
-                            @foreach (var category in categories)
-                            {
-                                var categoryId = "category_" + category.Replace(" ", "_");
-                                <div>
-                                    <input type="checkbox" id="@categoryId" class="filter-category" checked />
-                                    <label for="@categoryId" class="ms-1">@category</label>
-                                </div>
-                            }
-                        </div>
-
-                        <!-- Fiyat aralığı -->
-                        <div class="mb-4">
-                            <h6>Fiyat Aralığı (TL)</h6>
-                            <div class="d-flex gap-2">
-                                <input type="number" class="form-control" id="priceMin" placeholder="Min" min="0" />
-                                <input type="number" class="form-control" id="priceMax" placeholder="Max" min="0" />
-                            </div>
-                        </div>
-
-                        <!-- Stok durumu -->
-                        <div class="mb-4">
-                            <h6>Stok Durumu</h6>
-                            <div>
-                                <input type="checkbox" id="stockIn" class="filter-stock" checked />
-                                <label for="stockIn" class="ms-1">Stokta Olanlar</label>
-                            </div>
-                            <div>
-                                <input type="checkbox" id="stockOut" class="filter-stock" checked />
-                                <label for="stockOut" class="ms-1">Stokta Olmayanlar</label>
-                            </div>
-                        </div>
-
-                        <button class="btn btn-primary w-100" id="applyFilters">Filtrele</button>
-                    </div>
-                </aside>
-
-                <!-- Ürünler grid alanı -->
-                <main class="col-lg-9">
-                    <div class="products-grid row g-4">
-                        @foreach (var product in Model.Products)
-                        {
-                            <div class="col-12 col-sm-6 col-md-4 col-lg-6 product-card"
-                                 data-category="@product.Category"
-                                 data-price="@product.Price"
-                                 data-stock="@product.Stock"
-                                 data-aos="fade-up"
-                                 data-aos-duration="600"
-                                 data-aos-delay="@(Model.Products.IndexOf(product) * 100)">
-                                <div class="product-image-container">
-                                    <a href="/@product.Slug">
-                                        <img src="@product.ProductUrl" alt="@product.Name" class="product-image" loading="lazy" style="cursor: pointer;" />
-                                    </a>
-             
-
-                                    <!-- Badges Overlay - SOL ÜST KÖŞE -->
-                                    <div class="product-badges">
-                                        @if (product.IsOutOfStock)
-                                        {
-                                            <span class="badge badge-out-of-stock">STOK TÜKENDİ</span>
-                                        }
-                                        else
-                                        {
-                                            @if (product.IsNew)
-                                            {
-                                                <span class="badge badge-new">YENİ ÜRÜN</span>
-                                            }
-                                            @if (product.IsOnSale)
-                                            {
-                                                <span class="badge badge-sale">İNDİRİM</span>
-                                                @if (product.DiscountPercentage.HasValue)
-                                                {
-                                                    <span class="badge badge-discount">-@product.DiscountPercentage%</span>
-                                                }
-                                            }                        
-                                        }
-                                    </div>
-
-                                    <!-- Favorite Button - SAĞ ÜST KÖŞE -->
-                                    <div class="favorite-button-container">
-                                        <button class="btn-favorite" data-product-id="@product.Id" title="Favoriye Ekle">
-                                            <i class="far fa-heart"></i>
-                                        </button>
-                                    </div>
 
 
-                                </div>
-                                <div class="product-info">
-                                    <div class="product-content">
-                                        <h3 class="product-title">
-                                            <a href="@product.Slug">@product.Name</a>
-                                        </h3>
-                                        <div class="product-price">
-                                            @if (product.OldPrice.HasValue)
-                                            {
-                                                <span class="price-old">@product.OldPrice.Value.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
-                                                <span class="price-current">@product.Price.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
-                                            }
-                                            else
-                                            {
-                                                <span class="price-current">@product.Price.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
-                                            }
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        }
-                    </div>
+@section Scripts {
+    <script src="~/js/NewProductCardDesign.js"></script>
+    <script src="~/js/product-card.js"></script>
 
-                    <!-- Ürün yoksa filtre sonucu mesajı -->
-                    <div id="noProductsMessage" class="alert alert-warning text-center mt-4 d-none">
-                        <i class="fas fa-exclamation-circle me-2"></i> Filtreleme sonucunda hiçbir ürün bulunamadı.
-                    </div>
-                </main>
-            </div>
-        </div>
-    </section>
+    <script>
+        document.querySelectorAll(".container[data-uid]").forEach(x => {
+            initNewProductCard(
+            x.dataset.uid,
+            x.dataset.mode,
+            x.dataset.count,
+            x.dataset.pagesize,
+            x.dataset.category
+        );
+        });
+    </script>
+
 
     <script src="~/js/product-cards.js?v=@DateTime.Now.Ticks"></script>
 
@@ -266,8 +136,6 @@ else if (Model.Products != null && Model.Products.Any())
         });
     </script>
 }
-
-
 
 
 
