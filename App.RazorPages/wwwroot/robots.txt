@@ -1,0 +1,32 @@
+User-agent: *
+
+# --- Yönetim Paneli ---
+Disallow: /admin/
+Disallow: /admin/login
+
+# --- Kullanýcý Ýþlemleri ---
+Disallow: /user/login
+Disallow: /user/register
+Disallow: /user/account
+Disallow: /user/reset-password
+Disallow: /basket
+Disallow: /sepet
+Disallow: /basarili-odeme
+Disallow: /checkout
+Disallow: /order
+Disallow: /siparis
+
+# --- Checkout API / Callback ---
+Disallow: /api/
+Disallow: /payment/
+Disallow: /*callback*
+
+# --- Parametreli URL'leri engelle ---
+Disallow: /*?*
+Disallow: /*&*
+
+# --- Tüm site taranabilsin ---
+Allow: /
+
+# --- Sitemap ---
+Sitemap: https://morlido.com/sitemap.xml

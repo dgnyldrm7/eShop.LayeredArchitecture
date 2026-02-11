@@ -3,7 +3,7 @@ using App.Persistance.DbContext;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace App.RazorPages.Controller
+namespace App.RazorPages.Controllers
 {
     [ApiController]
     [Route("api/attributes")]

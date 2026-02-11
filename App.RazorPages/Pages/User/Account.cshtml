@@ -6,6 +6,9 @@
     Layout = "_Layout";
 }
 
+<meta charset="UTF-8">
+
+
 @section Styles {
     <link rel="stylesheet" href="~/css/account-management.css" asp-append-version="true" />
 }
@@ -759,7 +762,7 @@
                                     <i class="fas fa-envelope"></i>
                                     Email <span class="required">*</span>
                                 </label>
-                                <input type="text" id="address-recipient" name="recipientName" class="form-control"
+                                <input type="text" id="address-email" name="email" class="form-control"
                                        placeholder="Email" required maxlength="100">
                                 <div class="invalid-feedback"></div>
                             </div>
@@ -768,56 +771,59 @@
 
 
 
+
+
+
+
+
                     <div class="row">
-                        
+                        <!-- IL -->
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label for="address-city" class="form-label">
-                                    <i class="fas fa-city"></i>
                                     İl <span class="required">*</span>
                                 </label>
 
                                 <select id="address-city" name="city" class="form-select" required>
                                     <option value="">İl Seçiniz*</option>
                                 </select>
-
-                                <div class="invalid-feedback"></div>
-
                             </div>
                         </div>
 
+                        <!-- ILCE -->
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label for="address-district" class="form-label">
-                                    <i class="fas fa-map"></i>
                                     İlçe <span class="required">*</span>
                                 </label>
-                                
-                                <select id="address-district" name="district" class="form-select" required>
+
+                                <select id="address-district" name="district" class="form-select" required disabled>
                                     <option value="">İlçe Seçiniz*</option>
                                 </select>
-
-                                <div class="invalid-feedback"></div>
                             </div>
                         </div>
 
+                        <!-- MAHALLE -->
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label for="address-district" class="form-label">
-                                    <i class="fas fa-map"></i>
+                                <label for="address-neighborhood" class="form-label">
                                     Mahalle <span class="required">*</span>
                                 </label>
 
-                                <select id="address-district" name="district" class="form-select" required>
+                                <select id="address-neighborhood" name="neighborhood" class="form-select" required disabled>
                                     <option value="">Mahalle Seçiniz*</option>
                                 </select>
-
-                                <div class="invalid-feedback"></div>
                             </div>
                         </div>
 
-
                     </div>
+
+
+
+
+
+
+
 
                     <div class="form-group">
                         <label for="address-full" class="form-label">
@@ -961,43 +967,94 @@
         })
 
 
+  
 
 
-                document.addEventListener("DOMContentLoaded", function () {
-            const citySelect = document.getElementById("address-city");
-            const districtSelect = document.getElementById("address-district");
 
-            // JSON dosyasını çek
-            fetch('/data/CityDistrict.json') // wwwroot/data/CityDistrict.json
-                .then(response => response.json())
-                .then(cityDistrictMap => {
-                    // 🔹 Şehirleri dropdown'a ekle
-                    Object.keys(cityDistrictMap).forEach(city => {
-                        const option = document.createElement('option');
-                        option.value = city;
-                        option.textContent = city;
-                        citySelect.appendChild(option);
-                    });
+        
 
-                    // 🔹 Şehir değişince ilçeleri doldur
-                    citySelect.addEventListener("change", function () {
-                        const selectedCity = this.value;
-                        const districts = cityDistrictMap[selectedCity] || [];
 
-                        // Öncekileri temizle
-                        districtSelect.innerHTML = '<option value="">İlçe Seçiniz*</option>';
 
-                        // Yeni ilçeleri ekle
-                        districts.forEach(district => {
-                            const option = document.createElement('option');
-                            option.value = district;
-                            option.textContent = district;
-                            districtSelect.appendChild(option);
-                        });
-                    });
-                })
-                .catch(err => console.error("CityDistrict.json yüklenemedi:", err));
+
+
+
+
+
+
+
+
+            document.addEventListener("DOMContentLoaded", function () {
+
+
+            // ======================
+            // IL SECILDI
+            // ======================
+            citySelect.addEventListener("change", function () {
+
+                const cityId = this.value;
+
+                districtSelect.innerHTML = '<option value="">İlçe Seçiniz*</option>';
+                neighborhoodSelect.innerHTML = '<option value="">Mahalle Seçiniz*</option>';
+
+                neighborhoodSelect.disabled = true;
+
+                if (!cityId) {
+                    districtSelect.disabled = true;
+                    return;
+                }
+
+                districtSelect.disabled = false;
+
+                const filteredDistricts = districtsData.filter(
+                    d => d.sehir_id === cityId
+                );
+
+                filteredDistricts.forEach(district => {
+
+                    const option = document.createElement('option');
+                    option.value = district.ilce_id;
+                    option.textContent = district.ilce_adi;
+
+                    districtSelect.appendChild(option);
+                });
+            });
+
+
+            // ======================
+            // ILCE SECILDI
+            // ======================
+            districtSelect.addEventListener("change", function () {
+
+                const districtId = this.value;
+
+                neighborhoodSelect.innerHTML = '<option value="">Mahalle Seçiniz*</option>';
+
+                if (!districtId) {
+                    neighborhoodSelect.disabled = true;
+                    return;
+                }
+
+                neighborhoodSelect.disabled = false;
+
+                const filteredNeighborhoods = neighborhoodsData.filter(
+                    n => n.ilce_id === districtId
+                );
+
+                filteredNeighborhoods.forEach(neighborhood => {
+
+                    const option = document.createElement('option');
+                    option.value = neighborhood.mahalle_id;
+                    option.textContent = neighborhood.mahalle_adi;
+
+                    neighborhoodSelect.appendChild(option);
+                });
+            });
+
         });
+
+
+
+
 
     </script>
 }

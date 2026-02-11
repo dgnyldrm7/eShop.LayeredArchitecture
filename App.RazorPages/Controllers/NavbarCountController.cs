@@ -5,7 +5,7 @@ using App.Core.Interfaces.Services.ProductManagement;
 using App.Infrastructure.User;
 using Microsoft.AspNetCore.Authorization;
 
-namespace App.RazorPages.Controller
+namespace App.RazorPages.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]

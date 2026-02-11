@@ -193,8 +193,28 @@ async function initNewProductCard(
     if (!urunler || urunler.length === 0) {
         const iskeletGrid = document.getElementById(iskeletId);
         if (iskeletGrid) {
-            iskeletGrid.innerHTML =
-                '<div style="grid-column: 1 / -1; text-align: center; padding: 40px;"><h2>❌ Ürünler yüklenemedi. Lütfen sayfayı yenileyin.</h2></div>';
+            iskeletGrid.innerHTML = `
+    <div class="w-full flex flex-col items-center justify-center py-10 text-center text-slate-700">
+
+        <!-- Başlık -->
+        <h2 class="text-lg font-semibold mb-1">
+            Ürünler yüklenemedi
+        </h2>
+
+        <!-- Açıklama -->
+        <p class="text-sm text-slate-500 mb-4">
+            İnternet bağlantınız yavaş olabilir veya bu sayfada henüz ürün yüklenmemiş olabilir.
+        </p>
+
+        <!-- Yenileme -->
+        <button onclick="location.reload()"
+            class="px-4 py-2 text-sm font-medium bg-black text-white rounded-lg shadow hover:bg-slate-800 transition">
+            Yeniden Dene
+        </button>
+
+    </div>
+`;
+
         }
         return;
     }
@@ -310,7 +330,6 @@ async function setupInfiniteScroll(uid, category, pageSize, icerikGridId, mode) 
                 return;
             }
 
-            await new Promise(res => setTimeout(res, 1000));
 
             appendProducts(icerikGridId, newProducts);
 

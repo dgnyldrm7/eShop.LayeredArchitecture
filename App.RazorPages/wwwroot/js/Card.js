@@ -1,12 +1,106 @@
-﻿
+﻿let cities = [];
+let districts = [];
+let neighborhoods = [];
+
+const citySelect = document.getElementById("citySelect");
+const districtSelect = document.getElementById("districtSelect");
+const neighborhoodSelect = document.getElementById("neighborhoodSelect");
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+    // İlk state
+    disableSelect(districtSelect, "Önce il seçiniz");
+    disableSelect(neighborhoodSelect, "Önce ilçe seçiniz");
+
+    cities = await fetch("/data/Cities.json").then(r => r.json());
+    districts = await fetch("/data/Districts.json").then(r => r.json());
+    neighborhoods = await fetch("/data/Neighborhoods.json").then(r => r.json());
+
+    fillCities();
+});
+
+function fillCities() {
+
+    citySelect.innerHTML = `<option value="">İl seçiniz*</option>`;
+
+    cities.forEach(city => {
+        citySelect.innerHTML += `
+            <option value="${city.sehir_adi}" data-id="${city.sehir_id}">
+                ${city.sehir_adi}
+            </option>`;
+    });
+}
+
+function disableSelect(select, message) {
+    select.disabled = true;
+    select.innerHTML = `<option>${message}</option>`;
+    select.classList.add("bg-gray-100", "cursor-not-allowed");
+}
+
+function enableSelect(select) {
+    select.disabled = false;
+    select.classList.remove("bg-gray-100", "cursor-not-allowed");
+}
+
+citySelect.addEventListener("change", function () {
+
+    const cityId = this.options[this.selectedIndex]?.dataset.id;
+
+    // Her durumda mahalle reset
+    disableSelect(neighborhoodSelect, "Önce ilçe seçiniz");
+
+    if (!cityId) {
+        disableSelect(districtSelect, "Önce il seçiniz");
+        return;
+    }
+
+    enableSelect(districtSelect);
+
+    districtSelect.innerHTML = `<option value="">İlçe seçiniz*</option>`;
+
+    const filteredDistricts = districts.filter(x => x.sehir_id == cityId);
+
+    filteredDistricts.forEach(d => {
+        districtSelect.innerHTML += `
+            <option value="${d.ilce_adi}" data-id="${d.ilce_id}">
+                ${d.ilce_adi}
+            </option>`;
+    });
+});
+
+districtSelect.addEventListener("change", function () {
+
+    const districtId = this.options[this.selectedIndex]?.dataset.id;
+
+    if (!districtId) {
+        disableSelect(neighborhoodSelect, "Önce ilçe seçiniz");
+        return;
+    }
+
+    enableSelect(neighborhoodSelect);
+
+    neighborhoodSelect.innerHTML = `<option value="">Mahalle seçiniz*</option>`;
+
+    const filteredNeighborhoods = neighborhoods.filter(x => x.ilce_id == districtId);
+
+    filteredNeighborhoods.forEach(n => {
+        neighborhoodSelect.innerHTML += `
+            <option value="${n.mahalle_adi}">
+                ${n.mahalle_adi}
+            </option>`;
+    });
+});
+
+
+
+
+
+
 
 const LS_KEY = "morlido_address";
 
 
 async function loadGuestAddressFromStorage() {
-
-
-
 
     const saved = localStorage.getItem("Morlido_Guest_Address");
     const btnText = document.getElementById("loadGuestAddressText");
@@ -19,21 +113,46 @@ async function loadGuestAddressFromStorage() {
 
     const data = JSON.parse(saved);
 
-    // Forma bas
+    // Normal inputlar
     document.getElementById("AddressRequestInput_Email").value = data.email ?? "";
     document.getElementById("AddressRequestInput_Fullname").value = data.fullname ?? "";
     document.getElementById("AddressRequestInput_Title").value = data.title ?? "";
-    document.getElementById("AddressRequestInput_City").value = data.city ?? "";
-    document.getElementById("AddressRequestInput_District").value = data.district ?? "";
-    document.getElementById("AddressRequestInput_Neighborhood").value = data.neighborhood ?? "";
     document.getElementById("AddressRequestInput_Address").value = data.address ?? "";
     document.getElementById("AddressRequestInput_Zipcode").value = data.zipcode ?? "";
     document.getElementById("AddressRequestInput_Phone").value = data.phone ?? "";
+
+    /* ============================
+       CITY → DISTRICT → NEIGHBORHOOD
+    ============================ */
+
+    // 1️⃣ City
+    citySelect.value = data.city;
+    citySelect.dispatchEvent(new Event("change"));
+
+    // küçük bekleme → district listesi dolsun
+    await wait(50);
+
+    // 2️⃣ District
+    districtSelect.value = data.district;
+    districtSelect.dispatchEvent(new Event("change"));
+
+    await wait(50);
+
+    // 3️⃣ Neighborhood
+    neighborhoodSelect.value = data.neighborhood;
 
     // UI feedback
     btnText.textContent = "Adres getirildi ✔️";
     setTimeout(() => btnText.textContent = "Kayıtlı Adresimi Getir", 2000);
 }
+
+
+function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+
+
 
 
 function showSuccessToast(message) {
@@ -83,9 +202,11 @@ async function saveGuestAddress() {
         email: document.getElementById("AddressRequestInput_Email").value.trim(),
         fullname: document.getElementById("AddressRequestInput_Fullname").value.trim(),
         title: document.getElementById("AddressRequestInput_Title").value.trim(),
-        city: document.getElementById("AddressRequestInput_City").value.trim(),
-        district: document.getElementById("AddressRequestInput_District").value.trim(),
-        neighborhood: document.getElementById("AddressRequestInput_Neighborhood").value.trim(),
+
+        city: document.getElementById("citySelect").value.trim(),
+        district: document.getElementById("districtSelect").value.trim(),
+        neighborhood: document.getElementById("neighborhoodSelect").value.trim(),
+
         address: document.getElementById("AddressRequestInput_Address").value.trim(),
         zipcode: document.getElementById("AddressRequestInput_Zipcode").value.trim(),
         phone: normalizePhone(
@@ -199,9 +320,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (data.email) document.getElementById("AddressRequestInput_Email").value = data.email;
     if (data.fullname) document.getElementById("AddressRequestInput_Fullname").value = data.fullname;
     if (data.title) document.getElementById("AddressRequestInput_Title").value = data.title;
-    if (data.city) document.getElementById("AddressRequestInput_City").value = data.city;
-    if (data.district) document.getElementById("AddressRequestInput_District").value = data.district;
-    if (data.neighborhood) document.getElementById("AddressRequestInput_Neighborhood").value = data.neighborhood;
+
+    if (data.city) document.getElementById("citySelect").value = data.city;
+    if (data.district) document.getElementById("districtSelect").value = data.district;
+    if (data.neighborhood) document.getElementById("neighborhoodSelect").value = data.neighborhood;
+
     if (data.address) document.getElementById("AddressRequestInput_Address").value = data.address;
     if (data.zipcode) document.getElementById("AddressRequestInput_Zipcode").value = data.zipcode;
     if (data.phone) document.getElementById("AddressRequestInput_Phone").value = data.phone;
@@ -380,14 +503,14 @@ function fillSummaryCard(data) {
         const email = document.getElementById("AddressRequestInput_Email").value.trim();
         const fullname = document.getElementById("AddressRequestInput_Fullname").value.trim();
         const title = document.getElementById("AddressRequestInput_Title").value.trim();
-        const city = document.getElementById("AddressRequestInput_City").value.trim();
-        const district = document.getElementById("AddressRequestInput_District").value.trim();
-        const neighborhood = document.getElementById("AddressRequestInput_Neighborhood").value.trim();
+
+        const city = document.getElementById("citySelect").value;
+        const district = document.getElementById("districtSelect").value;
+        const neighborhood = document.getElementById("neighborhoodSelect").value;
+
         const address = document.getElementById("AddressRequestInput_Address").value.trim();
         const zipcode = document.getElementById("AddressRequestInput_Zipcode").value.trim();
-        const phone = normalizePhone(
-            document.getElementById("AddressRequestInput_Phone").value.trim()
-        );
+        const phone = normalizePhone(document.getElementById("AddressRequestInput_Phone").value.trim());
 
         // Validation
         if (!email || !fullname || !city || !district || !neighborhood || !address || !zipcode || !phone) {
@@ -414,6 +537,8 @@ function fillSummaryCard(data) {
         ============================================ */
         const btn = document.getElementById("submitButton");
 
+        const addressSelectedCard = document.getElementById("addressSelectCard");
+
         // 1) İlk animasyon → Yükleniyor
         btn.disabled = true;
         btn.textContent = "Yükleniyor...";
@@ -429,6 +554,7 @@ function fillSummaryCard(data) {
 
             hideAddressForm();
             showSummaryCard();
+            hideAddressSelect();
 
             window.scrollTo({
                 top: 0,
@@ -641,7 +767,7 @@ const response = await fetch("/api/payment/paytr/create-payment", {
     method: "POST",
 headers: {"Content-Type": "application/json" },
 body: JSON.stringify({
-    email: data.email,
+email: data.email,
 userName: data.fullname,
 userAddress: `${data.address} ${data.district}/${data.city}`,
 userPhone: data.phone,
@@ -751,15 +877,19 @@ async function redirectToPayment() {
             email: document.getElementById("AddressRequestInput_Email").value.trim(),
             fullname: document.getElementById("AddressRequestInput_Fullname").value.trim(),
             title: document.getElementById("AddressRequestInput_Title").value.trim(),
-            city: document.getElementById("AddressRequestInput_City").value.trim(),
-            district: document.getElementById("AddressRequestInput_District").value.trim(),
-            neighborhood: document.getElementById("AddressRequestInput_Neighborhood").value.trim(),
+
+            city: citySelect?.value.trim(),
+            district: districtSelect?.value.trim(),
+            neighborhood: neighborhoodSelect?.value.trim(),
+
             address: document.getElementById("AddressRequestInput_Address").value.trim(),
             zipcode: document.getElementById("AddressRequestInput_Zipcode").value.trim(),
             phone: normalizePhone(
                 document.getElementById("AddressRequestInput_Phone").value.trim()
             )
         };
+
+        console.log(address)
 
         // Zorunlu alan kontrolü
         if (!address.email || !address.fullname || !address.city ||
@@ -828,6 +958,7 @@ async function redirectToPayment() {
         });
 
         let result = await payRes.json();
+
         if (typeof result === "string") result = JSON.parse(result);
 
         const token =
@@ -837,6 +968,37 @@ async function redirectToPayment() {
 
         if (!token) throw new Error("PayTR token oluşturulamadı.");
 
+        // ============================
+        //Burada ShippingInfo üretelim:
+        //
+        //
+        // =============================
+        const shippingInfo = {
+            firstName: address.fullname.split(" ")[0],
+            lastName: address.fullname.split(" ").slice(1).join(" "),
+            country: "Türkiye",
+            addressHeaderName: address.title,
+            addressFullName: `${address.address} ${address.district}/${address.city}`,
+            city: address.city,
+            state: address.district,
+            neighborhood: address.neighborhood,
+            zipCode: address.zipcode,
+            phone: address.phone,
+            email: address.email,
+            paymentMethod: "PayTR",
+            identityNumber: null
+        };
+
+        //Müşterinin eğer sessionId'si varsa alalım
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+            return null;
+        }
+
+
+
         // =============================
         // 8) GEÇİCİ ÖDEME KAYDET (GUID ile)
         // =============================
@@ -844,11 +1006,13 @@ async function redirectToPayment() {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                merchantOid: guid,
+                merchantOid: result.merchant_oid,
                 paymentData: {
-                    finalTotal,
-                    address,
-                    couponCode: cartSummary.couponCode ?? null
+                    shippingInfo: shippingInfo,
+                    totalAmount: finalTotal,
+                    sessionId: getCookie("Morlido_Cart_SessionID") ?? null,
+                    couponCode: cartSummary.couponCode ?? null,
+                    trackingNumber: null
                 }
             })
         });
@@ -888,7 +1052,8 @@ async function redirectToPayment() {
 
         window.history.replaceState({}, "", newUrl);
 
-    } catch (err) {
+    }
+    catch (err) {
 
         console.error("redirectToPayment HATA:", err);
         alert(err.message || "Ödeme başlatılamadı.");
@@ -1444,10 +1609,6 @@ async function updateQuantity(id, quantity) {
 
 
 
-
-
-
-
 const offerSlider = document.getElementById("offerSlider");
 
 document.getElementById("offerNext")?.addEventListener("click", () => {
@@ -1457,13 +1618,6 @@ document.getElementById("offerNext")?.addEventListener("click", () => {
 document.getElementById("offerPrev")?.addEventListener("click", () => {
     offerSlider.scrollBy({ left: -260, behavior: "smooth" });
 });
-
-
-
-
-
-
-
 
 
 
@@ -1494,10 +1648,6 @@ function setCheckoutRedirect(baseHref) {
     // Redirect yap
     window.location.href = goUrl;
 }
-
-
-
-
 
 
 
@@ -1594,7 +1744,6 @@ async function addToCart(button = null, productId, categoryId) {
 
 
 
-
 async function getCheapestOption(productId) {
     try {
         const res = await fetch(`/api/products/${productId}/attributes`);
@@ -1631,15 +1780,6 @@ function resetButton(button, originalHTML) {
     button.disabled = false;
     button.innerHTML = originalHTML;
 }
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1713,16 +1853,33 @@ function cancelSelectedAddress() {
         selectedRadio.checked = false;
     }
 
-    // 2) Formdaki tüm inputları temizle
+    // 2) Form inputlarını temizle
     const form = document.getElementById("addressForm");
     if (form) {
-        form.reset(); // tüm inputları otomatik sıfırlar
+        form.reset();
     }
 
-    // 3) Summary kartını kapat
+    // 3) Dropdownları manuel sıfırla
+    const citySelect = document.getElementById("citySelect");
+    const districtSelect = document.getElementById("districtSelect");
+    const neighborhoodSelect = document.getElementById("neighborhoodSelect");
+
+    if (citySelect) citySelect.selectedIndex = 0;
+
+    if (districtSelect) {
+        districtSelect.innerHTML = `<option value="">İlçe Seçiniz</option>`;
+        districtSelect.disabled = true;
+    }
+
+    if (neighborhoodSelect) {
+        neighborhoodSelect.innerHTML = `<option value="">Mahalle Seçiniz</option>`;
+        neighborhoodSelect.disabled = true;
+    }
+
+    // 4) Summary kartını kapat
     document.getElementById("addressSummaryCard").classList.add("hidden");
 
-    // 4) Adres seçme & form alanını geri aç
+    // 5) Adres seçme & form alanını geri aç
     document.getElementById("addressSelectCard").classList.remove("hidden");
     document.getElementById("addressFormCard").classList.remove("hidden");
 }
@@ -1732,15 +1889,18 @@ function cancelSelectedAddress() {
 
 
 
-/* Kullanıcı "Seçili Adrese Teslim Et ve Devam Et" butonuna basınca */
+
 async function selectAddressAndContinue() {
 
-    // 1) Radio kontrolü
     const selected = document.querySelector(".address-radio:checked");
+
     if (!selected) {
-        alert("Lütfen bir adres seçiniz.");
+        const toastEl = document.getElementById('addressWarningToast');
+        const toast = new bootstrap.Toast(toastEl);
+        toast.show();
         return;
     }
+
 
     const addressId = selected.value;
     const loader = document.getElementById("addressSelectLoader");
@@ -1748,15 +1908,9 @@ async function selectAddressAndContinue() {
 
     try {
 
-        // 2) API’den seçili adresi çekiyoruz
-        const res = await fetch(`/api/UserAddress/${addressId}`, {
-            method: "GET",
-            headers: { "Content-Type": "application/json" }
-        });
-
+        const res = await fetch(`/api/UserAddress/${addressId}`);
         const result = await res.json();
 
-        // API ServiceResult döndüğü için Data burada result.data olacak
         if (!result.isSuccess || !result.data) {
             alert("Adres bilgisi getirilemedi.");
             loader.classList.add("hidden");
@@ -1765,34 +1919,49 @@ async function selectAddressAndContinue() {
 
         const addr = result.data;
 
-        // 3) Teslimat formunu API’den gelen bilgilerle dolduruyoruz
-        document.getElementById("AddressRequestInput_Email").value = addr.Email ?? "";
+        // INPUTLAR
+        document.getElementById("AddressRequestInput_Email").value = addr.email ?? "";
         document.getElementById("AddressRequestInput_Fullname").value = addr.receiverName ?? "";
         document.getElementById("AddressRequestInput_Title").value = addr.title ?? "";
-        document.getElementById("AddressRequestInput_City").value = addr.city ?? "";
-        document.getElementById("AddressRequestInput_District").value = addr.district ?? "";
-        document.getElementById("AddressRequestInput_Neighborhood").value = addr.Neighborhood ?? "";
+
         document.getElementById("AddressRequestInput_Address").value = addr.fullAddress ?? "";
         document.getElementById("AddressRequestInput_Zipcode").value = addr.zipCode ?? "";
-        document.getElementById("AddressRequestInput_Phone").value =
-            normalizePhone(addr.phoneNumber);
+        document.getElementById("AddressRequestInput_Phone").value = normalizePhone(addr.phoneNumber);
 
+        /* =========================================
+           ADRES SELECT FLOW (KRİTİK KISIM)
+        ========================================= */
 
+        // 1) City seç
+        citySelect.value = addr.city ?? "";
+        citySelect.dispatchEvent(new Event("change"));
 
-        // 4) Summary textini HTML formatında oluştur
+        // 2) District seç (liste dolması için küçük delay)
+        setTimeout(() => {
+
+            districtSelect.value = addr.district ?? "";
+            districtSelect.dispatchEvent(new Event("change"));
+
+            // 3) Neighborhood seç
+            setTimeout(() => {
+                neighborhoodSelect.value = addr.neighborhood ?? addr.Neighborhood ?? "";
+            }, 100);
+
+        }, 100);
+
+        /* ========================================= */
+
         const htmlSummary = `
             <span class='font-medium'>${addr.receiverName}</span> <br />
             ${addr.city} <br />
-            ${addr.district} / ${addr.Neighborhood} <br />
+            ${addr.district} / ${addr.neighborhood ?? addr.Neighborhood ?? ""} <br />
             ${addr.fullAddress ? `Adres: ${addr.fullAddress}<br />` : ""}
             Telefon: ${addr.phoneNumber}
         `;
 
-        // 5) Summary kartını doldur
         document.getElementById("summaryTitle").textContent = addr.title;
         document.getElementById("summaryText").innerHTML = htmlSummary;
 
-        // 6) UI geçişleri
         setTimeout(() => {
             document.getElementById("addressSelectCard").classList.add("hidden");
             document.getElementById("addressFormCard").classList.add("hidden");
@@ -1806,6 +1975,7 @@ async function selectAddressAndContinue() {
         loader.classList.add("hidden");
     }
 }
+
 
 
 function goBackToAddressList() {
@@ -1852,44 +2022,80 @@ function validateTc() {
 
 
 
-
-
-
 function resetAddressFormAndGoBack() {
 
-    // 1) Formdaki tüm inputları temizle
-    const ids = [
+    /* =========================
+       1) SADECE TEXT INPUTLARI TEMİZLE
+    ========================= */
+
+    const inputIds = [
         "AddressRequestInput_Email",
         "AddressRequestInput_Fullname",
         "AddressRequestInput_Title",
-        "AddressRequestInput_City",
-        "AddressRequestInput_District",
-        "AddressRequestInput_Neighborhood",
         "AddressRequestInput_Address",
         "AddressRequestInput_Zipcode",
         "AddressRequestInput_Phone"
     ];
 
-    ids.forEach(id => {
+    inputIds.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = "";
     });
 
-    // 2) Eğer login değilse TC de temizlensin
+    // TC (login değilse)
     const tcEl = document.getElementById("AddressRequestInput_Tc");
     if (tcEl) tcEl.value = "";
 
-    // 3) Summary ekranını kapat
-    document.getElementById("addressSummaryCard").classList.add("hidden");
+    /* =========================
+       2) ADDRESS SELECT FLOW'U RESTORE ET
+       (SIFIRLAMA YOK!)
+    ========================= */
 
-    // 4) Form ekranını geri aç
-    document.getElementById("addressFormCard").classList.remove("hidden");
+    restoreAddressSelectFlow();
 
-    // 5) Kayıtlı adresler listesi varsa onu da aç
+    /* =========================
+       3) UI EKRAN GEÇİŞLERİ
+    ========================= */
+
+    document.getElementById("addressSummaryCard")?.classList.add("hidden");
+    document.getElementById("addressFormCard")?.classList.remove("hidden");
+
     const listCard = document.getElementById("addressSelectCard");
     if (listCard) listCard.classList.remove("hidden");
 
-    // 6) Seçili radio varsa kaldır
+    /* =========================
+       4) SEÇİLİ ADRES RADIO TEMİZLE
+    ========================= */
+
     const selected = document.querySelector(".address-radio:checked");
     if (selected) selected.checked = false;
+}
+
+
+
+
+function restoreAddressSelectFlow() {
+
+    if (!window.addressState) return;
+
+    const citySelect = document.getElementById("citySelect");
+    const districtSelect = document.getElementById("districtSelect");
+    const neighborhoodSelect = document.getElementById("neighborhoodSelect");
+
+    // City restore
+    if (addressState.city) {
+        citySelect.value = addressState.city;
+        enableDistrictByCity(addressState.city);
+    }
+
+    // District restore
+    if (addressState.district) {
+        districtSelect.value = addressState.district;
+        enableNeighborhoodByDistrict(addressState.district);
+    }
+
+    // Neighborhood restore
+    if (addressState.neighborhood) {
+        neighborhoodSelect.value = addressState.neighborhood;
+    }
 }

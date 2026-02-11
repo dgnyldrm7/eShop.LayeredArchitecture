@@ -48,6 +48,7 @@ namespace App.Services.Services.User
                     City = a.City ?? string.Empty,
                     District = a.District ?? string.Empty,
                     Neighborhood = a.Neighborhood ?? string.Empty,
+                    Email = a.EmailAddress ?? string.Empty,
 
                     ZipCode = a.ZipCode,
                     PhoneNumber = a.PhoneNumber,
@@ -138,8 +139,10 @@ namespace App.Services.Services.User
                     PhoneNumber = createAddressDto.PhoneNumber,
                     ReceiverName = createAddressDto.ReceiverName,
                     IsDefault = createAddressDto.IsDefault,
-                    UserId = userId
-                };                _addressRepository.Add(address);
+                    UserId = userId,
+                    FullAddress = createAddressDto.FullAddress
+                };                
+                _addressRepository.Add(address);
                 await _unitOfWork.SaveChangesAsync();
                 var addressDto = new AddressDto
                 {
@@ -171,6 +174,7 @@ namespace App.Services.Services.User
 
         public async Task<ServiceResult<AddressDto>> UpdateAddressAsync(int id, string userId, CreateAddressDto updateAddressDto)
         {
+
             try
             {
                 var address = await _addressRepository.GetByIdAsync(id);
@@ -197,9 +201,12 @@ namespace App.Services.Services.User
                 } 
                 address.Title = updateAddressDto.Title;
                 address.EmailAddress = updateAddressDto.Email;
+
                 address.City = updateAddressDto.City;
                 address.District = updateAddressDto.District;
                 address.Neighborhood = updateAddressDto.Neighborhood;
+
+                address.FullAddress = updateAddressDto.FullAddress;
                 address.ZipCode = updateAddressDto.ZipCode;
                 address.PhoneNumber = updateAddressDto.PhoneNumber;
                 address.ReceiverName = updateAddressDto.ReceiverName;

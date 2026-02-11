@@ -18,5 +18,7 @@ namespace App.Core.Entities.OrderManagment
         public List<OrderItem>? OrderItems { get; set; }
         public int? ShippingId { get; set; }
         public Shipping? Shipping { get; set; }
+
+
     }
 }

@@ -57,6 +57,31 @@
 </div>
 
 
+@if (Request.Path == "/sepet" && !Request.QueryString.HasValue)
+{
+    <a href="/user/register"
+       class="block w-full overflow-hidden"
+       aria-label="Özel Fiyatlar Kampanyası">
+
+        <!-- Desktop Image -->
+        <img src="/siteimage/1920X250.png"
+             alt="Morlido Özel Fiyatlar Kampanyası"
+             class="hidden w-full object-cover md:block"
+             loading="lazy" />
+
+        <!-- Mobile Image -->
+        <img src="/siteimage/1920x500.png"
+             alt="Morlido Özel Fiyatlar Kampanyası"
+             class="block w-full object-cover md:hidden"
+             loading="lazy" />
+    </a>
+}
+
+
+
+
+
+
 @if (Model.ItemCount == 0)
 {
     <!-- Sepetiniz boş ekranı -->
@@ -186,6 +211,42 @@
                 </a>
 
 
+                <!-- ========================================================= -->
+                <!-- 1) ADRES FORMU (başta görünür, Devam Et ile kaybolur) -->
+                <!-- USER-RELATED INFO (EĞER GİRİŞ YAPMIŞSA) -->
+                @if (Model.IsUserLoggedIn)
+                {
+                    <div class="flex items-start gap-3 bg-blue-50 border border-blue-200 rounded-xl p-4">
+
+                        <!-- Icon -->
+                        <div class="mt-0.5">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 class="w-5 h-5 text-blue-600"
+                                 fill="none"
+                                 viewBox="0 0 24 24"
+                                 stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M13 16h-1v-4h-1m1-4h.01M12 8v.01M12 3a9 9 0 110 18 9 9 0 010-18z" />
+                            </svg>
+                        </div>
+
+                        <!-- Text -->
+                        <div class="text-sm text-slate-700 leading-relaxed">
+                            <p class="font-medium text-slate-900 mb-1">
+                                Sipariş teslimat adresinizi seçin
+                            </p>
+
+                            <p>
+                                Kayıtlı adreslerinizden birini seçebilir ya da siparişi farklı bir adrese göndermek için, kayıtlı adreslerin altında yer alan adres formunu doldurabilirsiniz.
+                            </p>
+
+                            <p class="mt-1 text-xs text-slate-500">
+                                Farklı bir adres girmek isterseniz mevcut seçimi kaldırmanız yeterlidir.
+                            </p>
+                        </div>
+
+                    </div>
+                }
 
 
                 @if (Model.IsUserLoggedIn)
@@ -252,7 +313,7 @@
 
                                 <a href="/User/Account#addresses"
                                    class="text-sm text-blue-600 font-medium hover:underline">
-                                    + Yeni Adres Ekle
+                                    + Yeni Kayıtlı Adres Ekle
                                 </a>
 
                             </div>
@@ -286,7 +347,7 @@
                                                     @if (a.IsDefault)
                                                     {
                                                         <span class="px-2 py-0.5 rounded-lg bg-blue-600 text-white text-[10px] font-semibold">
-                                                            Varsayılan
+                                                            Varsayılan Adresim
                                                         </span>
                                                     }
                                                 </div>
@@ -320,10 +381,42 @@
                                 }
                             </div>
 
-                            <!-- INFO TEXT -->
-                            <p class="text-sm text-slate-600 leading-relaxed mb-2">
-                                Eğer teslimat adresi, kayıtlı adresiniz ile aynı olacaksa bu kısmı seçmeniz ve aşağıdaki butona basmanız yeterlidir.
-                            </p>
+                            <!-- INFO BOX -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4 mb-4">
+
+                                <!-- Title -->
+                                <p class="text-sm sm:text-base font-semibold text-slate-900 mb-2 sm:mb-3">
+                                    Teslimat adresi seçimi
+                                </p>
+
+                                <!-- Content -->
+                                <ul class="space-y-2 sm:space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-1.5 h-1.5 w-1.5 rounded-full bg-slate-400 flex-shrink-0"></span>
+                                        <span>
+                                            Teslimat adresi kayıtlı adresiniz ile aynıysa, ilgili adresi seçip
+                                            <span class="font-medium text-slate-800">
+                                                “Seçili adrese teslim et ve devam et”
+                                            </span>
+                                            butonuna basmanız yeterlidir.
+                                        </span>
+                                    </li>
+
+                                    <li class="flex items-start gap-2">
+                                        <span class="mt-1.5 h-1.5 w-1.5 rounded-full bg-slate-400 flex-shrink-0"></span>
+                                        <span>
+                                            Farklı bir adrese gönderim yapmak istiyorsanız, aşağıdaki teslimat bilgilerini doldurup
+                                            <span class="font-medium text-slate-800">Devam Et</span>
+                                            butonuna basabilirsiniz.
+                                        </span>
+                                    </li>
+
+                                </ul>
+
+                            </div>
+
+
 
                             <!-- DEVAM BUTONU -->
                             <button type="button"
@@ -347,18 +440,8 @@
                 }
 
 
-                <!-- ========================================================= -->
-                <!-- 1) ADRES FORMU (başta görünür, Devam Et ile kaybolur) -->
-                <!-- USER-RELATED INFO (EĞER GİRİŞ YAPMIŞSA) -->
-                @if (Model.IsUserLoggedIn)
-                {
-                    <div class="bg-gray-50 border border-gray-200 px-4 py-3 rounded-lg">
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Kayıtlı adreslerinizden birini seçmediyseniz veya ürünün farklı bir adrese gönderilmesini istiyorsanız,
-                            teslimat adresi alanını doldurabilirsiniz. Eğer kayıtlı adresinizden seçtiyseniz, seçiminizi iptal ederek teslimat adresini doldurabilirsiniz.
-                        </p>
-                    </div>
-                }
+
+
 
                 <!-- ========================================================= -->
                 <!-- ADRES FORMU (FORM TAG EKLENDİ) -->
@@ -447,37 +530,50 @@
                             <span asp-validation-for="AddressRequestInput.Title" class="text-xs text-red-500 mt-1"></span>
                         </div>
 
-                        <!-- City / District / Neighborhood -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
 
-                            <!-- City -->
-                            <div class="flex flex-col">
-                                <input asp-for="AddressRequestInput.City"
-                                       class="h-11 rounded-xl border border-gray-300 px-3 text-sm focus:border-black focus:ring-1 focus:ring-black transition"
-                                       placeholder="İl*" />
-                                <span asp-validation-for="AddressRequestInput.City"
-                                      class="text-xs text-red-500 mt-1"></span>
-                            </div>
-
-                            <!-- District -->
-                            <div class="flex flex-col">
-                                <input asp-for="AddressRequestInput.District"
-                                       class="h-11 rounded-xl border border-gray-300 px-3 text-sm focus:border-black focus:ring-1 focus:ring-black transition"
-                                       placeholder="İlçe*" />
-                                <span asp-validation-for="AddressRequestInput.District"
-                                      class="text-xs text-red-500 mt-1"></span>
-                            </div>
-
-                            <!-- Neighborhood -->
-                            <div class="flex flex-col">
-                                <input asp-for="AddressRequestInput.Neighborhood"
-                                       class="h-11 rounded-xl border border-gray-300 px-3 text-sm focus:border-black focus:ring-1 focus:ring-black transition"
-                                       placeholder="Mahalle*" />
-                                <span asp-validation-for="AddressRequestInput.Neighborhood"
-                                      class="text-xs text-red-500 mt-1"></span>
-                            </div>
-
+                        <!-- City -->
+                        <div class="flex flex-col">
+                            <label class="text-xs font-medium text-gray-600 mb-1">İl</label>
+                            <select id="citySelect"
+                                    asp-for="AddressRequestInput.City"
+                                    class="h-11 rounded-xl border border-gray-300 px-3 text-sm
+                                           focus:border-black focus:ring-1 focus:ring-black transition">
+                                <option value="">İl seçiniz*</option>
+                            </select>
+                            <span asp-validation-for="AddressRequestInput.City"
+                                  class="text-xs text-red-500 mt-1"></span>
                         </div>
+
+                        <!-- District -->
+                        <div class="flex flex-col">
+                            <label class="text-xs font-medium text-gray-400 mb-1">İlçe</label>
+                            <select id="districtSelect"
+                                    disabled
+                                    class="h-11 rounded-xl border border-gray-200 bg-gray-100
+                                           px-3 text-sm cursor-not-allowed">
+                                <option>Önce il seçiniz</option>
+                            </select>
+                            <span asp-validation-for="AddressRequestInput.District"
+                                  class="text-xs text-red-500 mt-1"></span>
+                        </div>
+
+                        <!-- Neighborhood -->
+                        <div class="flex flex-col">
+                            <label class="text-xs font-medium text-gray-400 mb-1">Mahalle</label>
+                            <select id="neighborhoodSelect"
+                                    disabled
+                                    class="h-11 rounded-xl border border-gray-200 bg-gray-100
+                                           px-3 text-sm cursor-not-allowed">
+                                <option>Önce ilçe seçiniz</option>
+                            </select>
+                            <span asp-validation-for="AddressRequestInput.Neighborhood"
+                                  class="text-xs text-red-500 mt-1"></span>
+                        </div>
+
+                    </div>
+
+
 
 
                         <!-- Address -->
@@ -500,7 +596,7 @@
                             <label asp-for="AddressRequestInput.Zipcode" class="text-sm text-gray-600 mb-1"></label>
 
                             <p class="text-[11px] text-gray-500 mb-1">
-                                Posta kodu teslimat için zorunludur. Eğer kodu bilmiyorsanız  <strong>“İlçe ismi posta Kodu Sorgulama”</strong>  yazarak internetten kolayca bulabilirsiniz.
+                                Posta kodu teslimat için zorunludur. Eğer kodu bilmiyorsanız  <strong>“İlçe ismi posta Kodu Sorgulama”</strong>  yazarak internetten kolayca bulabilirsiniz. Bilmiyorsanız 00000 yazabilirsiniz.
                             </p>
 
                             <input asp-for="AddressRequestInput.Zipcode"
@@ -754,10 +850,121 @@
             <div class="w-full lg:w-[40%] space-y-6 top-16 sticky h-fit" id="rightColumn">
 
  
+
+                <!-- Summary -->
+                <div id="rightPaymentArea" class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 space-y-6">
+
+                    <!-- Başlık -->
+                    <h3 class="text-[17px] font-medium tracking-tight text-slate-800 mb-3" id="rightTitle">
+                        Sipariş Özeti
+                    </h3>
+
+                    <!-- Normal özet -->
+                    <div id="rightCartSummary" class="space-y-3 text-sm">
+
+                        <!-- Ara Toplam -->
+                        <div class="flex justify-between">
+                            <span>Ara Toplam</span>
+                            <span class="font-medium text-slate-700">@Model.CurrentSubtotal.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
+                        </div>
+
+
+                        @if (Model.HasCoupon)
+                        {
+                            <div class="flex justify-between py-2 text-rose-600">
+                                <span class="text-sm font-medium">
+                                    Kupon İndirim <span class="font-semibold">(@Model.AppliedCouponCode)</span>
+                                </span>
+                                <span class="text-sm font-semibold">
+                                    -@Model.DiscountAmount.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL
+                                </span>
+                            </div>
+                        }
+
+
+                        <!-- Kargo -->
+                        <div class="flex justify-between items-center py-3 border-b border-slate-100">
+                            <div class="flex flex-col">
+                                <span class="text-sm text-slate-600">Kargo</span>
+                                <span class="text-[11px] text-slate-400">500 TL üzeri ücretsiz</span>
+                            </div>
+
+                            @if (Model.CurrentSubtotal < 500)
+                            {
+                                <span class="text-slate-900 font-medium text-sm">85,00 TL</span>
+                            }
+                            else
+                            {
+                                <span class="inline-flex items-center gap-1 text-emerald-600 font-semibold text-sm">
+                                    Ücretsiz
+                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                </span>
+                            }
+                        </div>
+
+
+
+                        @if (Model.IsFirstOrder && !Model.HasCoupon)
+                        {
+                            <div class="mb-3 w-full">
+                                <div class="flex items-start sm:items-center gap-3 p-3 sm:p-4
+                                    rounded-xl
+                                    bg-gradient-to-r from-emerald-500 to-green-600
+                                    text-white shadow-md">
+
+                                    <!-- Icon -->
+                                    <div class="flex items-center justify-center
+                                        w-9 h-9 sm:w-10 sm:h-10
+                                        rounded-full bg-white/20 text-lg sm:text-xl shrink-0">
+                                        🎁
+                                    </div>
+
+                                    <!-- Text -->
+                                    <div class="flex-1">
+                                        <p class="text-xs sm:text-sm opacity-90">
+                                            Hoş Geldin!
+                                        </p>
+
+                                        <p class="text-sm sm:text-base font-medium leading-snug">
+                                            İlk siparişine özel
+                                            <span class="font-bold">%10 indirim</span>
+                                            uygulandı
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <br />
+
+                            <div class="flex items-center justify-between text-base font-semibold">
+                                <span>Toplam</span>
+                                <span>
+                                    @Model.CurrentTotal.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL
+                                </span>
+                            </div>
+
+                        }
+                        else
+                        {
+
+                            <!-- Toplam -->
+                            <div class="flex justify-between text-base font-semibold">
+                                <span>Toplam</span>
+                                <span>@Model.CurrentTotal.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
+                            </div>
+                        }
+
+
+                    </div>
+
+                </div>
+
+
+
                 <!-- Products Card -->
                 <div id="rightProductsArea" class="bg-white shadow-sm border border-gray-200 rounded-2xl p-6">
 
-                    <!-- Header -->
+                    <!-- Header - Sepet Özeti -->
                     <button id="cartToggleBtn"
                             class="w-full flex items-center justify-between mb-3 group">
 
@@ -817,73 +1024,6 @@
                 </div>
 
 
-
-
-    
-
-
-
-
-                <!-- Summary -->
-                <div id="rightPaymentArea" class="bg-white border border-gray-200 rounded-2xl shadow-sm p-6 space-y-6">
-
-                    <!-- Başlık -->
-                    <h3 class="text-[17px] font-medium tracking-tight text-slate-800 mb-3" id="rightTitle">
-                        Sipariş Özeti
-                    </h3>
-
-                    <!-- Normal özet -->
-                    <div id="rightCartSummary" class="space-y-3 text-sm">
-
-                        <!-- Ara Toplam -->
-                        <div class="flex justify-between">
-                            <span>Ara Toplam</span>
-                            <span class="font-medium text-slate-700">@Model.CurrentSubtotal.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
-                        </div>
-
-
-                        @if (Model.HasCoupon)
-                        {
-                            <div class="flex justify-between py-2 text-rose-600">
-                                <span class="text-sm font-medium">
-                                    Kupon İndirim <span class="font-semibold">(@Model.AppliedCouponCode)</span>
-                                </span>
-                                <span class="text-sm font-semibold">
-                                    -@Model.DiscountAmount.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL
-                                </span>
-                            </div>
-                        }
-
-
-                        <!-- Kargo -->
-                        <div class="flex justify-between items-center py-3 border-b border-slate-100">
-                            <div class="flex flex-col">
-                                <span class="text-sm text-slate-600">Kargo</span>
-                                <span class="text-[11px] text-slate-400">500 TL üzeri ücretsiz</span>
-                            </div>
-
-                            @if (Model.CurrentSubtotal < 500)
-                            {
-                                <span class="text-slate-900 font-medium text-sm">85,00 TL</span>
-                            }
-                            else
-                            {
-                                <span class="inline-flex items-center gap-1 text-emerald-600 font-semibold text-sm">
-                                    Ücretsiz
-                                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                                </span>
-                            }
-                        </div>
-
-
-                        <!-- Toplam -->
-                        <div class="flex justify-between text-base font-semibold">
-                            <span>Toplam</span>
-                            <span>@Model.CurrentTotal.ToString("N2", new System.Globalization.CultureInfo("tr-TR")) TL</span>
-                        </div>
-                    </div>
-
-                </div>
             </div>
 
         </div>
@@ -1237,6 +1377,38 @@
                     }
                 </div>
 
+                @if (Model.IsFirstOrder && !Model.HasCoupon)
+                {
+                    <div class="flex items-start sm:items-center gap-3 p-4 rounded-xl
+                        bg-gradient-to-r from-emerald-500 to-green-600
+                        text-white shadow-md
+                        max-w-md w-full">
+
+                        <!-- Icon -->
+                        <div class="flex items-center justify-center
+                            w-10 h-10 shrink-0
+                            rounded-full bg-white/20 text-xl">
+                            🎁
+                        </div>
+
+                        <!-- Text -->
+                        <div class="flex-1">
+                            <p class="text-xs sm:text-sm opacity-90">
+                                Hoş Geldin!
+                            </p>
+
+                            <p class="text-sm sm:text-base font-medium leading-tight">
+                                İlk siparişine özel
+                                <span class="font-bold">%10 indirim</span>
+                                uygulandı
+                            </p>
+                        </div>
+                    </div>
+                }
+
+
+
+
                 <!-- Toplam -->
                 <div class="flex justify-between items-center py-3 border-b border-slate-200">
                     <div class="flex flex-col">
@@ -1473,6 +1645,19 @@
         </div>
     </section>
 }
+
+
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    <div id="addressWarningToast" class="toast align-items-center text-bg-danger border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body">
+                Lütfen bir adres seçiniz.
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
 
 
 

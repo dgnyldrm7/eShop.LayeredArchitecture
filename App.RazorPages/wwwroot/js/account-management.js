@@ -1,7 +1,56 @@
 // Account Management JavaScript
+let citySelect = null;
+let districtSelect = null;
+let neighborhoodSelect = null;
+let districtsData = [];
+let neighborhoodsData = [];
 
-document.addEventListener('DOMContentLoaded', function() {
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    citySelect = document.getElementById("address-city");
+    districtSelect = document.getElementById("address-district");
+    neighborhoodSelect = document.getElementById("address-neighborhood");
+
+    clearInvalidOnChange(citySelect);
+    clearInvalidOnChange(districtSelect);
+    clearInvalidOnChange(neighborhoodSelect);
+
+    // Verileri yükle
+    Promise.all([
+        fetch('/data/Cities.json').then(res => res.json()),
+        fetch('/data/Districts.json').then(res => res.json()),
+        fetch('/data/Neighborhoods.json').then(res => res.json())
+    ]).then(([cities, districts, neighborhoods]) => {
+        districtsData = districts;
+        neighborhoodsData = neighborhoods;
+
+        // Şehirleri doldur
+        if (citySelect) {
+            cities.forEach(city => {
+                const option = document.createElement('option');
+                option.value = city.sehir_id;
+                option.textContent = city.sehir_adi;
+                citySelect.appendChild(option);
+            });
+        }
+    }).catch(err => console.error("Veri yükleme hatası:", err));
+
+    // Event Listener'lar
+    if (citySelect) {
+        citySelect.addEventListener("change", function () {
+            loadDistricts(this.value);
+        });
+    }
+
+    if (districtSelect) {
+        districtSelect.addEventListener("change", function () {
+            loadNeighborhoods(this.value);
+        });
+    }
+
     initializeAccountManagement();
+
 });
 
 function initializeAccountManagement() {
@@ -614,73 +663,208 @@ function showAddAddressModal() {
     bsModal.show();
 }
 
+
+function selectByText(selectElement, text) {
+    if (!selectElement || !text) return;
+
+    const options = Array.from(selectElement.options);
+    const match = options.find(o => o.text.trim() === text.trim());
+
+    if (match) {
+        selectElement.value = match.value;
+    }
+}
+
+
+
+function loadDistricts(cityId, selectedDistrictId = null) {
+    if (!districtSelect) return;
+
+    districtSelect.innerHTML = '<option value="">İlçe Seçiniz*</option>';
+
+    // EĞER selectedDistrictId GELMİŞSE (yani Düzenleme modundaysak) 
+    // mahalleyi hemen temizleme, çünkü birazdan loadNeighborhoods dolacak.
+    if (!selectedDistrictId && neighborhoodSelect) {
+        neighborhoodSelect.innerHTML = '<option value="">Mahalle Seçiniz*</option>';
+        neighborhoodSelect.disabled = true;
+    }
+
+    if (!cityId) {
+        districtSelect.disabled = true;
+        return;
+    }
+
+    districtSelect.disabled = false;
+
+    const filteredDistricts = districtsData.filter(d => String(d.sehir_id) === String(cityId));
+
+    filteredDistricts.forEach(district => {
+        const option = document.createElement('option');
+        option.value = district.ilce_id;
+        option.textContent = district.ilce_adi;
+        districtSelect.appendChild(option);
+    });
+
+    if (selectedDistrictId) {
+        districtSelect.value = selectedDistrictId;
+    }
+}
+
+function loadNeighborhoods(districtId, selectedNeighborhoodId = null) {
+    if (!neighborhoodSelect) return;
+
+    neighborhoodSelect.innerHTML = '<option value="">Mahalle Seçiniz*</option>';
+
+    if (!districtId) {
+        neighborhoodSelect.disabled = true;
+        return;
+    }
+
+    const filteredNeighborhoods = neighborhoodsData.filter(n => String(n.ilce_id) === String(districtId));
+
+    console.log(filteredNeighborhoods)
+
+    filteredNeighborhoods.forEach(neighborhood => {
+        const option = document.createElement('option');
+        option.value = neighborhood.mahalle_id;
+        option.textContent = neighborhood.mahalle_adi;
+        neighborhoodSelect.appendChild(option);
+    });
+
+    neighborhoodSelect.disabled = false;
+
+    // Test için console'a yazdırma
+    console.log('Filtered neighborhoods:', filteredNeighborhoods);
+    console.log('Selected neighborhood ID:', selectedNeighborhoodId);
+
+    if (selectedNeighborhoodId) {
+        neighborhoodSelect.value = selectedNeighborhoodId;
+        console.log('Neighborhood select value after setting:', neighborhoodSelect.value);
+    }
+}
+
+
 // Edit address
 function editAddress(addressId) {
-    console.log('Editing address:', addressId);
-    editingAddressId = addressId;
-    
     const address = currentAddresses.find(a => a.id === addressId);
     if (!address) {
         showAlert('error', 'Adres bulunamadı.');
         return;
     }
-    
+
+    // Modal elementlerini hazırla
     const modal = document.getElementById('addressModal');
-    const modalTitle = document.getElementById('addressModalLabel');
-    const form = document.getElementById('address-form');
-    const saveText = document.getElementById('save-address-text');
-    
-    modalTitle.textContent = 'Adres Düzenle';
-    saveText.textContent = 'Güncelle';
-    
-    // Populate form with address data
+    document.getElementById('addressModalLabel').textContent = 'Adres Düzenle';
+    document.getElementById('save-address-text').textContent = 'Güncelle';
+
+    // Temel bilgileri doldur
     document.getElementById('address-id').value = address.id;
     document.getElementById('address-title').value = address.title;
     document.getElementById('address-recipient').value = address.recipientName;
     document.getElementById('address-phone').value = address.phoneNumber;
-    document.getElementById('address-city').value = address.city;
-    document.getElementById('address-district').value = address.district;
+    document.getElementById('address-email').value = address.email;
     document.getElementById('address-full').value = address.fullAddress;
     document.getElementById('address-postal').value = address.postalCode || '';
     document.getElementById('address-default').checked = address.isDefault;
-    
+
+    // --- KRİTİK BÖLÜM: Şehir, İlçe, Mahalle Zinciri ---
+
+    console.log(address)
+
+    // 1️ Şehir (TEXT → VALUE eşleştir)
+    selectByText(citySelect, address.city);
+
+    // 2️ İlçeleri yükle → sonra TEXT ile seç
+    loadDistricts(citySelect.value);
+
+    setTimeout(() => {
+        selectByText(districtSelect, address.district);
+
+        // 3️⃣ Mahalleleri yükle → sonra TEXT ile seç
+        loadNeighborhoods(districtSelect.value);
+
+        setTimeout(() => {
+            selectByText(neighborhoodSelect, address.Neighborhood);
+        }, 0);
+
+    }, 0);
+
+
     clearFormValidation();
-    
-    // Show modal
+
     const bsModal = new bootstrap.Modal(modal);
     bsModal.show();
 }
 
+function clearInvalidOnChange(element) {
+    if (!element) return;
+
+    element.addEventListener('change', () => {
+        element.classList.remove('is-invalid');
+        element.classList.add('is-valid');
+
+        const feedback = element.closest('.form-group')
+            ?.querySelector('.invalid-feedback');
+
+        if (feedback) {
+            feedback.textContent = '';
+        }
+    });
+}
+
+
 // Save address (add or update)
 async function saveAddress() {
     console.log('Saving address...');
-    
+
     const form = document.getElementById('address-form');
     const formData = new FormData(form);
-      const addressData = {
+
+
+    const addressData = {
         id: parseInt(formData.get('id')) || 0,
         title: formData.get('title')?.trim(),
-        // Map HTML field names to DTO property names
         receiverName: formData.get('recipientName')?.trim(),  // recipientName -> ReceiverName
         phoneNumber: formData.get('phoneNumber')?.trim(),
-        city: formData.get('city')?.trim(),
-        district: formData.get('district')?.trim(),
-        street: formData.get('fullAddress')?.trim(),         // fullAddress -> Street
+        email: formData.get('email')?.trim(),
+
+        // ⚡ Metin olarak select değerleri al
+        city: citySelect.selectedIndex > 0
+            ? citySelect.options[citySelect.selectedIndex].text
+            : '',
+
+        district: districtSelect.selectedIndex > 0
+            ? districtSelect.options[districtSelect.selectedIndex].text
+            : '',
+
+        neighborhood: neighborhoodSelect.selectedIndex > 0
+            ? neighborhoodSelect.options[neighborhoodSelect.selectedIndex].text
+            : '',
+
+        street: formData.get('street')?.trim() || '',   // street alanı ayrıysa
+        fullAddress: formData.get('fullAddress')?.trim() || '',
         zipCode: formData.get('postalCode')?.trim() || null, // postalCode -> ZipCode
         isDefault: formData.get('isDefault') === 'on'
     };
-    
+
+
+
     console.log('Address data being sent:', addressData);
-    
+
+    console.log('Sisteme giriliyor');
     // Client-side validation
     if (!validateAddressData(addressData)) {
         return;
     }
+
+    console.log('Sisteme girmiyor!');
     
     const isUpdate = addressData.id > 0;
     const handler = isUpdate ? 'UpdateAddress' : 'AddAddress';
     
     try {
+        console.log(form);
+
         const saveButton = document.querySelector('#addressModal .btn-primary');
         showLoadingState(saveButton);
         
@@ -734,30 +918,40 @@ async function saveAddress() {
     }
 }
 
+
+
+
+
+
 // Validate address data
 function validateAddressData(addressData) {
     clearFormValidation();
     let isValid = true;
       // Field mapping to match HTML form IDs with new DTO field names
-    const fieldIdMap = {
-        'title': 'address-title',
-        'receiverName': 'address-recipient',  // Updated to match new DTO field
-        'phoneNumber': 'address-phone',
-        'city': 'address-city',
-        'district': 'address-district',
-        'street': 'address-full',             // Updated to match new DTO field
-        'zipCode': 'address-postal'           // Updated to match new DTO field
-    };
+        const fieldIdMap = {
+            title: 'address-title',
+            receiverName: 'address-recipient',
+            phoneNumber: 'address-phone',
+            city: 'address-city',
+            email: 'address-email',
+            district: 'address-district',
+            neighborhood: 'address-neighborhood',
+            fullAddress: 'address-full',   // 🔥 street değil
+            zipCode: 'address-postal'
+        };
+
     
     // Required field validations with updated field names
     const requiredFields = [
         { field: 'title', name: 'Adres başlığı', maxLength: 50 },
-        { field: 'receiverName', name: 'Alıcı adı', maxLength: 100 },  // Updated field name
+        { field: 'receiverName', name: 'Alıcı adı', maxLength: 100 },
         { field: 'phoneNumber', name: 'Telefon', maxLength: 20 },
-        { field: 'city', name: 'İl', maxLength: 50 },
-        { field: 'district', name: 'İlçe', maxLength: 50 },
-        { field: 'street', name: 'Tam adres', maxLength: 500 }         // Updated field name
+        { field: 'city', name: 'İl', maxLength: 100 },
+        { field: 'district', name: 'İlçe', maxLength: 100 },
+        { field: 'neighborhood', name: 'Mahalle', maxLength: 250 }, // 🔥 EKLE
+        { field: 'fullAddress', name: 'Tam adres', maxLength: 250 } //  street yerine
     ];
+
     
     requiredFields.forEach(field => {
         const value = addressData[field.field];
@@ -825,14 +1019,16 @@ function clearFormValidation() {
 function showValidationErrors(errors) {
     // Field mapping to match HTML form IDs
     const fieldIdMap = {
-        'title': 'address-title',
-        'recipientName': 'address-recipient',
-        'phoneNumber': 'address-phone',
-        'city': 'address-city',
-        'district': 'address-district',
-        'fullAddress': 'address-full',
-        'postalCode': 'address-postal'
+        title: 'address-title',
+        receiverName: 'address-recipient',
+        phoneNumber: 'address-phone',
+        city: 'address-city',
+        district: 'address-district',
+        neighborhood: 'address-neighborhood', // 🔥
+        fullAddress: 'address-full',           // 🔥
+        zipCode: 'address-postal'
     };
+
     
     Object.keys(errors).forEach(fieldName => {
         const inputId = fieldIdMap[fieldName] || `address-${fieldName.toLowerCase()}`;
@@ -1295,3 +1491,11 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+
+
+
+
+
+
+
+

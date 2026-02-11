@@ -1,6 +1,9 @@
 @using App.RazorPages.ViewModels
 @model NavbarViewModel
 
+
+
+
 <header class="header">
     <div class="container-fluid">
         <div class="row align-items-center">
@@ -29,18 +32,29 @@
                     <!-- Sol: Hamburger -->
                     <div class="mobile-right d-flex justify-content-end align-items-center">
                         <button id="mobile-menu-trigger" class="hamburger-btn" aria-label="Menüyü Aç/Kapat">
-                            <span class="hamburger-line"></span>
-                            <span class="hamburger-line"></span>
-                            <span class="hamburger-line"></span>
+
+                            <svg viewBox="0 0 24 24"
+                                 xmlns="http://www.w3.org/2000/svg"
+                                 fill="currentColor"
+                                 style="transform: scale(1.8); transform-origin: center;">
+                                <path d="M3 4h18v2H3V4zm0 7h12v2H3v-2zm0 7h18v2H3v-2z" />
+                            </svg>
+
                         </button>
                     </div>
+
+
 
 
 
                     <!-- Orta: Logo -->
                     <div class="mobile-logo text-center flex-grow-1">
                         <a href="/">
-                            <img src="/siteimage/morlido-logotype-gold@4x.png" alt="Morlido Logo" class="mobile-logo-img">
+                            <img src="/siteimage/morlido-logotype-gold@4x.png"
+                                 alt="Morlido Logo"
+                                 class="mobile-logo-img"
+                                 style="transform: scale(0.75); transform-origin: center;">
+
                         </a>
                     </div>
 
@@ -50,28 +64,63 @@
 
                     <!-- Sağ ikonlar -->
                     <div class="mobile-left-icons d-flex align-items-center">
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <a href="/favoriler" class="position-relative me-3 mobile-icon" style="display: inline-block; width: 26px; height: 26px;">
 
-                        <a href="/favoriler" class="position-relative me-3 mobile-icon">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M19 5a5 5 0 0 0-7 0l-.5.5L11 5a5 5 0 0 0-7 7l8 8 8-8a5 5 0 0 0-1-7z"/>
-                            </svg>
-                            @if (User.Identity.IsAuthenticated)
-                            {
-                                <span class="badge bg-black js-favorite-count rounded-circle position-absolute top-0 start-100 translate-middle p-1 small">@Model.FavoriteCount</span>
-                            }
-                        </a>
-           
+                                <!-- Kalp İkonu -->
+                                <svg viewBox="0 0 24 24" fill="none"
+                                     xmlns="http://www.w3.org/2000/svg"
+                                     style="width: 100%; height: 100%;">
+                                    <path fill-rule="evenodd" clip-rule="evenodd"
+                                          d="M12 6.00019C10.2006 3.90317 7.19377 3.2551 4.93923 5.17534C2.68468 7.09558 2.36727 10.3061 4.13778 12.5772C5.60984 14.4654 10.0648 18.4479 11.5249 19.7369C11.6882 19.8811 11.7699 19.9532 11.8652 19.9815C11.9483 20.0062 12.0393 20.0062 12.1225 19.9815C12.2178 19.9532 12.2994 19.8811 12.4628 19.7369C13.9229 18.4479 18.3778 14.4654 19.8499 12.5772C21.6204 10.3061 21.3417 7.07538 19.0484 5.17534C16.7551 3.2753 13.7994 3.90317 12 6.00019Z"
+                                          stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    </path>
+                                </svg>
+
+                                <!-- Favori Badge -->
+                                    <span class="favorite-badge js-favorite-count">
+                                        @Model.FavoriteCount
+                                    </span>
+
+                            </a>
+
+                        }
+                        else
+                        {
+                            <a href="/User/Login" class="position-relative me-3 mobile-icon">
+
+                                <svg width="23" height="23" viewBox="0 0 448 512" fill="#000" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M313.6 304c-28.7 0-42.5 16-89.6 16-47.1 0-60.8-16-89.6-16C60.2 304 0 364.2 0 438.4V464c0 26.5
+                                    21.5 48 48 48h352c26.5 0 48-21.5 48-48v-25.6c0-74.2-60.2-134.4-134.4-134.4zM400 464H48v-25.6c0-47.6
+                                    38.8-86.4 86.4-86.4 14.6 0 38.3 16 89.6 16 51.7 0 74.9-16 89.6-16 47.6 0 86.4 38.8 86.4 86.4V464zM224
+                                    288c79.5 0 144-64.5 144-144S303.5 0 224 0 80 64.5 80 144s64.5 144 144 144zm0-240c52.9 0 96 43.1
+                                    96 96s-43.1 96-96 96-96-43.1-96-96 43.1-96 96-96z" />
+                                </svg>
+                            </a>
+                        }
+
+
+
+
+
 
                         <a href="/sepet" id="mobileCartBtn" class="position-relative mobile-icon">
-                                <svg width="23" height="23" viewBox="0 0 24 24" fill="none"
-                                    stroke="#111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <g transform="scale(1.28) translate(-2.2 -2.2)">
-                                    <path d="M6 9l1 10h10l1-10H6z"/>
-                                    <path d="M9 9a3 3 0 0 1 6 0"/>
-                                </g>
+
+                            <svg width="23" height="23" viewBox="-1.5 0 13 13"
+                                 xmlns="http://www.w3.org/2000/svg" fill="#000000">
+                                <path d="M80.974,837h-10V825.969h1.989A2.023,2.023,0,0,1,75,824H76.88a2.021,2.021,0,0,1,2.042,1.969h2.052Zm-5-12.011c-1.374,0-2.015.339-2.033.98h4.035C77.961,825.368,77.207,824.978,75.974,824.989Zm4,2.011H78.926v.994h-.943V827H73.934v.994H72.96V827H71.943v9h8.031Z"
+                                      transform="translate(-70.974 -824)"></path>
                             </svg>
-                               <span class="badge bg-black js-cart-count rounded-circle position-absolute top-0 start-100 translate-middle p-1 small">@Model.BasketItemCount</span>
+
+                            <span class="favorite-badge badge bg-black js-cart-count rounded-circle position-absolute
+                                top-0 start-100 translate-middle p-1 small">
+                                @Model.BasketItemCount
+                            </span>
+
                         </a>
+
+
                     </div>
 
 
@@ -112,9 +161,12 @@
                             <div class="user-menu-wrapper">
 
                                 <div class="user-icon">
-                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="12" cy="7" r="4"/>
-                                        <path d="M4 20c0-4 3-7 8-7s8 3 8 7"/>
+                                    <svg width="23" height="23" viewBox="0 0 448 512" fill="#000" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M313.6 304c-28.7 0-42.5 16-89.6 16-47.1 0-60.8-16-89.6-16C60.2 304 0 364.2 0 438.4V464c0 26.5
+            21.5 48 48 48h352c26.5 0 48-21.5 48-48v-25.6c0-74.2-60.2-134.4-134.4-134.4zM400 464H48v-25.6c0-47.6
+            38.8-86.4 86.4-86.4 14.6 0 38.3 16 89.6 16 51.7 0 74.9-16 89.6-16 47.6 0 86.4 38.8 86.4 86.4V464zM224
+            288c79.5 0 144-64.5 144-144S303.5 0 224 0 80 64.5 80 144s64.5 144 144 144zm0-240c52.9 0 96 43.1
+            96 96s-43.1 96-96 96-96-43.1-96-96 43.1-96 96-96z" />
                                     </svg>
                                 </div>
 
@@ -151,34 +203,27 @@
                     <ul class="header__right__widget">
                         <li>
                             <span class="search-switch" onclick="openSearchOverlay()">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="11" cy="11" r="7"/>
                                     <line x1="16.65" y1="16.65" x2="21" y2="21"/>
                                 </svg>
                             </span>
                         </li>
-                       <li>
-                            <a href="/favoriler">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M19 5a5 5 0 0 0-7 0l-.5.5L11 5a5 5 0 0 0-7 7l8 8 8-8a5 5 0 0 0-1-7z"/>
-                                </svg>
-                                @if (User.Identity.IsAuthenticated)
-                                {
-                                    <div class="tip js-favorite-count">@Model.FavoriteCount</div>
-                                }
-                            </a>
-                        </li>
                         <li>
-                            <a href="/sepet">
-                                <svg width="23" height="23" viewBox="0 0 24 24" fill="none"
-                                    stroke="#111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-                                <g transform="scale(1.28) translate(-2.2 -2.2)">
-                                    <path d="M6 9l1 10h10l1-10H6z"/>
-                                    <path d="M9 9a3 3 0 0 1 6 0"/>
-                                </g>
-                            </svg>
 
-                                <div class="tip js-cart-count">@Model.BasketItemCount</div>
+                            <a href="/sepet" id="mobileCartBtn" class="position-relative mobile-icon">
+
+                                <svg width="23" height="23" viewBox="-1.5 0 13 13"
+                                     xmlns="http://www.w3.org/2000/svg" fill="#000000">
+                                    <path d="M80.974,837h-10V825.969h1.989A2.023,2.023,0,0,1,75,824H76.88a2.021,2.021,0,0,1,2.042,1.969h2.052Zm-5-12.011c-1.374,0-2.015.339-2.033.98h4.035C77.961,825.368,77.207,824.978,75.974,824.989Zm4,2.011H78.926v.994h-.943V827H73.934v.994H72.96V827H71.943v9h8.031Z"
+                                          transform="translate(-70.974 -824)"></path>
+                                </svg>
+
+                                <span class="badge bg-black js-cart-count rounded-circle position-absolute
+                                top-0 start-100 translate-middle p-1 small">
+                                    @Model.BasketItemCount
+                                </span>
+
                             </a>
                         </li>
 
@@ -988,6 +1033,19 @@
 
 
 
+    .discount-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 12px;
+        border-radius: 9999px;
+        background-color: #ecfdf5; /* soft yeşil */
+        color: #047857; /* koyu yeşil */
+
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1;
+        border: 1px solid #a7f3d0;
+    }
 
 
 
@@ -1311,6 +1369,36 @@
 
 
 
+
+    .favorite-badge {
+        position: absolute;
+        top: -6px;
+        right: -8px;
+        background: #000;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+        border-radius: 50%;
+        min-width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2px;
+        border: 2px solid #fff; /* daha premium görüntü */
+    }
+
+    @@media (max-width: 768px) {
+        .favorite-badge {
+            min-width: 20px;
+            height: 20px;
+            font-size: 12px;
+            top: -7px;
+            right: -9px;
+        }
+    }
+
+
 </style>
 
 
@@ -1463,6 +1551,10 @@
                     </div>
                 `;
 
+
+
+
+
                 if (data.discount > 0) {
                     html += `
                         <div class="flex justify-between mb-2 text-sm" style="color:#d10042; font-weight:600;">
@@ -1511,6 +1603,16 @@
                             </div>
                         </div>`;
                 }
+                
+                if (data.isFirstOrder) {
+                    html += `
+                        <span class="discount-badge">
+                            %10 ilk sipariş indirimi uygulandı
+                        </span>
+
+                    `;
+                }
+
 
                 html += `
                     <div class="flex justify-between mt-4 mb-4" style="font-size:17px; font-weight:700;">

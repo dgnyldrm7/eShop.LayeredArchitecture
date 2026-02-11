@@ -1,10 +1,9 @@
-﻿using App.Core.Result;
-using App.Core.Interfaces.Services.UserManagement;
-using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
+﻿using App.Core.Interfaces.Services.UserManagement;
+using App.Core.Result;
 using App.Infrastructure.User;
+using Microsoft.AspNetCore.Mvc;
 
-namespace App.RazorPages.Controller
+namespace App.RazorPages.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -198,6 +197,7 @@ namespace App.RazorPages.Controller
                 discount = summary.DiscountAmount,
                 total = summary.Total,
                 isFreeShipping = summary.IsFreeShipping,
+                isFirstOrder = summary.IsFirstOrder,
                 hasCoupon = summary.HasCoupon,
                 couponCode = summary.CouponCode,
 

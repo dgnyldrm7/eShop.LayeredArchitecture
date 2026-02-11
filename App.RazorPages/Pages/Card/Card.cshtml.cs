@@ -12,6 +12,7 @@ using App.Services.Services.User;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace App.RazorPages.Pages
 {
@@ -28,10 +29,12 @@ namespace App.RazorPages.Pages
         private readonly IProductService productService;
         private readonly UserService userService;
         private readonly IAddressService addressService;
+        private readonly IOrderService orderService;
+        private readonly ILogger<CardModel> logger;
 
         private readonly IAllCouponService allCouponService;
 
-        public CardModel(ICartItemService cartItemService, ICouponService couponService, IProductPriceService productPriceService, IProductAttributeOption productAttributeOption, IOrderSummary orderSummary, IAllCouponService allCouponService, ICartService cartService, IProductAttributeValue productAttributeValue, IProductService productService, UserService userService, IAddressService addressService)
+        public CardModel(ICartItemService cartItemService, ICouponService couponService, IProductPriceService productPriceService, IProductAttributeOption productAttributeOption, IOrderSummary orderSummary, IAllCouponService allCouponService, ICartService cartService, IProductAttributeValue productAttributeValue, IProductService productService, UserService userService, IAddressService addressService, IOrderService orderService, ILogger<CardModel> logger)
         {
             _cartItemService = cartItemService;
             _couponService = couponService;
@@ -44,6 +47,8 @@ namespace App.RazorPages.Pages
             this.productService = productService;
             this.userService = userService;
             this.addressService = addressService;
+            this.orderService = orderService;
+            this.logger = logger;
         }
 
 
@@ -93,6 +98,9 @@ namespace App.RazorPages.Pages
         [BindProperty(SupportsGet = true)]
         public bool IsUserLoggedIn { get; set; }
 
+        [BindProperty]
+        public bool IsFirstOrder { get; set; }
+
 
 
 
@@ -109,48 +117,77 @@ namespace App.RazorPages.Pages
 
 
 
-
-
         public async Task<IActionResult> OnGet()
         {
-
-
-
+            logger.LogInformation("Checkout sayfasına girildi");
 
             var sessionId = Request.Cookies["Morlido_Cart_SessionID"];
+
+            logger.LogInformation(
+                "Cart session alındı | SessionId: {SessionId} | Coupon: {Coupon}",
+                sessionId,
+                Coupon
+            );
 
             var summary = await _cartService.GetCartSummaryAsync(sessionId, Coupon);
 
             if (!string.IsNullOrEmpty(Coupon))
                 EnteredCoupon = Coupon;
 
-            // CheckoutId'yi ViewData'ya ata (id query'si property Id'ye bindi)
             if (!string.IsNullOrEmpty(Id))
             {
                 ViewData["CheckoutId"] = Id;
-
-
-                //İlk olarak boş adress oluşturuyoruz!
                 AddressRequestInput = new AddressRequestInputDto();
+
+                logger.LogInformation(
+                    "CheckoutId bulundu | CheckoutId: {CheckoutId}",
+                    Id
+                );
             }
 
-            // Kullanıcı giriş durumu
             IsUserLoggedIn = User.Identity?.IsAuthenticated == true;
+
+            logger.LogInformation(
+                "Kullanıcı giriş durumu | IsAuthenticated: {IsAuthenticated}",
+                IsUserLoggedIn
+            );
 
             if (IsUserLoggedIn)
             {
                 var user = await userService.GetCurrentUserAsync();
 
-                // Kullanıcının kayıtlı adreslerini çek
-                var addressResult = await addressService.GetUserAddressesAsync(user!.Id);
+                logger.LogInformation(
+                    "Giriş yapan kullanıcı | UserId: {UserId}",
+                    user!.Id
+                );
+
+                var addressResult = await addressService.GetUserAddressesAsync(user.Id);
+
+                logger.LogInformation(
+                    "Kullanıcı adresleri alındı | AddressCount: {Count}",
+                    addressResult.Data?.Count() ?? 0
+                );
+
                 if (addressResult.isSuccess && addressResult.Data != null)
                     SavedAddresses = addressResult.Data.ToList();
+
+                var usersOrder = await orderService.GetOrdersByUserIdAsync(user.Id);
+
+                IsFirstOrder = !usersOrder.Any();
+
+                logger.LogInformation(
+                    "Sipariş geçmişi kontrol edildi | IsFirstOrder: {IsFirstOrder} | OrderCount: {OrderCount}",
+                    IsFirstOrder,
+                    usersOrder.Count()
+                );
             }
 
-
-            // Step de property'den geliyor (SupportsGet = true)
-
             var data = await productService.GetAllProductsAsync();
+
+            logger.LogInformation(
+                "Önerilen ürünler hazırlanıyor | TotalProductCount: {Count}",
+                data.Count()
+            );
 
             SuggProductDto = data
                 .OrderBy(x => Guid.NewGuid())
@@ -161,16 +198,18 @@ namespace App.RazorPages.Pages
                     Slug = x.Slug,
                     FirstPhotoUrl = x.FirstPhotoUrl,
                     CategoryId = x.CategoryId,
-
-                    // Dinamik fiyat
                     Price = (x.AttributePrices != null && x.AttributePrices.Any())
-                        ? x.AttributePrices.Min(a => a.Price)   // varyant varsa → en ucuz attribute fiyatı
-                        : x.DiscountPrice                                // varyant yoksa → regular price
+                        ? x.AttributePrices.Min(a => a.Price)
+                        : x.DiscountPrice
                 })
                 .ToList();
 
-
             var cartItems = await _cartItemService.GetAllCartItemsAsync();
+
+            logger.LogInformation(
+                "Sepet ürünleri alındı | ItemCount: {ItemCount}",
+                cartItems.Count()
+            );
 
             var productIds = cartItems.Select(ci => ci.ProductId).ToList();
 
@@ -199,20 +238,76 @@ namespace App.RazorPages.Pages
                     CategoryName = ci.Product.Category?.Name ?? "",
                     AttributeOptionValue = selectedAttr?.ProductAttributeOption?.Value
                 };
-
             }).ToList();
 
             AppliedCouponCode = summary.CouponCode;
-            DiscountAmount = summary.DiscountAmount;
             CargoFee = summary.CargoFee;
             HasCoupon = summary.HasCoupon;
-            CurrentSubtotal = summary.Subtotal;
-            CurrentTotal = summary.Total;
 
+            CurrentSubtotal = summary.Subtotal;
             ItemCount = Items.Count;
+
+            logger.LogInformation(
+                "Sepet özeti | Subtotal: {Subtotal} | HasCoupon: {HasCoupon} | CouponCode: {CouponCode} | CargoFee: {CargoFee}",
+                CurrentSubtotal,
+                HasCoupon,
+                AppliedCouponCode,
+                CargoFee
+            );
+
+            decimal totalDiscount = 0m;
+            decimal runningTotal = CurrentSubtotal;
+
+            if (HasCoupon && summary.DiscountAmount > 0)
+            {
+                var couponDiscount = Math.Min(summary.DiscountAmount, runningTotal);
+
+                totalDiscount += couponDiscount;
+                runningTotal -= couponDiscount;
+
+                logger.LogInformation(
+                    "Kupon indirimi uygulandı | Discount: {Discount}",
+                    couponDiscount
+                );
+            }
+            else if (IsFirstOrder && runningTotal > 0)
+            {
+                const decimal firstOrderDiscountRate = 0.10m;
+                var firstOrderDiscount = runningTotal * firstOrderDiscountRate;
+
+                totalDiscount += firstOrderDiscount;
+                runningTotal -= firstOrderDiscount;
+
+                logger.LogInformation(
+                    "İlk sipariş indirimi uygulandı | Discount: {Discount}",
+                    firstOrderDiscount
+                );
+            }
+
+            runningTotal += CargoFee;
+            runningTotal = Math.Max(runningTotal, 0);
+
+            if (runningTotal == 0)
+            {
+                logger.LogWarning(
+                    "Toplam tutar 0 geldi, ödeme kuralı gereği 1 TL set edildi"
+                );
+                runningTotal = 1;
+            }
+
+            CurrentTotal = runningTotal;
+            DiscountAmount = totalDiscount;
+
+            logger.LogInformation(
+                "Checkout hesaplama tamamlandı | ItemCount: {ItemCount} | Discount: {Discount} | FinalTotal: {FinalTotal}",
+                ItemCount,
+                DiscountAmount,
+                CurrentTotal
+            );
 
             return Page();
         }
+
 
 
         //Eğer loginse ilgili user; TC zorunluluğunu kaldıralım!

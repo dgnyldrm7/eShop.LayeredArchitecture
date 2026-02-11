@@ -1,4 +1,5 @@
 using App.Infrastructure.Iyzico;
+using App.Infrastructure.Logging;
 using App.Persistance.BackgroundServices;
 using App.Persistance.Extensions;
 using App.Persistance.Options;
@@ -7,9 +8,13 @@ using App.Services.Extensions;
 using App.Services.Services;
 using FluentValidation.AspNetCore;
 using Iyzipay;
-using Microsoft.Extensions.FileProviders;
+using Serilog;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+
+SerilogConfiguration.Configure(builder.Environment);
+builder.Host.UseSerilog();
+
 
 // Add services to the container.
 builder.Services.AddRazorPages();
@@ -142,6 +147,19 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapRazorPages();
+
+
+app.MapControllerRoute(
+    name: "sitemap",
+    pattern: "sitemap.xml",
+    defaults: new { controller = "Sitemap", action = "Generate" });
+
+app.MapControllerRoute(
+    name: "productfeed",
+    pattern: "product-feed.xml",
+    defaults: new { controller = "ProductFeed", action = "Generate" });
+
+
 
 app.MapControllers();
 

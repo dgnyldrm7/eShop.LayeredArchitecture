@@ -8,6 +8,8 @@ namespace App.Core.Enums
         CreditCard,
 
         [Display(Name = "Banka Kartı")]
-        DebitCard
+        DebitCard,
+
+        PayTR
     }
 }

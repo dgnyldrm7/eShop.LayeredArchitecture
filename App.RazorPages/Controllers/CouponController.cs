@@ -4,7 +4,7 @@ using App.Core.Interfaces.Services.PromotionManagement;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-namespace App.RazorPages.Controller
+namespace App.RazorPages.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

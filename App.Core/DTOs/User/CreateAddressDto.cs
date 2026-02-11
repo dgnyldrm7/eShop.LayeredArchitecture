@@ -12,6 +12,11 @@ namespace App.Core.DTOs.User
         [StringLength(100, ErrorMessage = "Şehir en fazla 100 karakter olabilir")]
         public string City { get; set; } = string.Empty;
 
+
+        [Required(ErrorMessage = "Adres zorunludur")]
+        [StringLength(100, ErrorMessage = "Adres en fazla 100 karakter olabilir")]
+        public string FullAddress { get; set; } = string.Empty;
+
         [Required(ErrorMessage = "Email zorunludur.")]
         [StringLength(100, ErrorMessage = "Email en fazla 100 karakter olabilir.")]
         [EmailAddress(ErrorMessage = "Geçerli bir email adresi giriniz.")]

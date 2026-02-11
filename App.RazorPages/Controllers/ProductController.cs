@@ -1,7 +1,7 @@
 ﻿using App.Core.Interfaces.Services.ProductManagement;
 using Microsoft.AspNetCore.Mvc;
 
-namespace App.RazorPages.Controller
+namespace App.RazorPages.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

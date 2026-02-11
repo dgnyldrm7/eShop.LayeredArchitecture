@@ -290,12 +290,20 @@ namespace App.Services.Services
             // =========================================================
             // 1) KULLANICIYI BUL + GUEST MI LOGIN MI AYIRT ET
             // =========================================================
-            var user = await _userService.GetCurrentUserAsync();
+            var user = await _userService.GetCurrentUserAsync(); // -> null
             bool isGuest = user == null;
             string? userId = user?.Id;
 
+            _logger.LogInformation(
+                  "Payment başladı | IsGuest: {IsGuest} | UserId: {UserId} | SessionId: {SessionId} | Coupon: {Coupon}",
+                  isGuest,
+                  userId,
+                  sessionId,
+                  couponCode
+              );
+
             // SessionId yoksa CartService üzerinden üret
-            if (string.IsNullOrWhiteSpace(sessionId))
+            if (isGuest && string.IsNullOrWhiteSpace(sessionId))
                 throw new Exception("Guest checkout için sessionId zorunludur.");
 
             // =========================================================
@@ -304,10 +312,18 @@ namespace App.Services.Services
             var customersCart = await _cartService.GetCurrentCartAsync(userId, sessionId);
 
             if (customersCart == null || customersCart.CartItems == null || !customersCart.CartItems.Any())
+            {
+                _logger.LogWarning(
+                       "Payment iptal | Cart bulunamadı veya boş | UserId: {UserId} | SessionId: {SessionId}",
+                       userId,
+                       sessionId
+                   );
                 return false;
+            }
 
             // Cart item’ları include edilmiş şekilde al
             var cartItemQuery = await _cartItemService.GetQueryableCartItemsAsync();
+            
             var customersCartItems = await cartItemQuery
                 .Where(x => x.CartId == customersCart.Id)
                 .Include(x => x.Product)
@@ -338,6 +354,13 @@ namespace App.Services.Services
 
                 await _orderService.AddOrderAsync(order);
                 await unitOfWork.SaveChangesAsync();
+
+                _logger.LogInformation(
+                    "Order oluşturuldu | OrderId: {OrderId} | UserId: {UserId} | SessionId: {SessionId}",
+                    order.Id,
+                    userId,
+                    sessionId
+                );
 
                 // =========================================================
                 // 4) ORDER ITEMS
@@ -379,7 +402,7 @@ namespace App.Services.Services
                 var payment = new Payment
                 {
                     OrderId = order.Id,
-                    PaymentMethod = Enum.Parse<PaymentMethod>(shippingInputModelDto.PaymentMethod),
+                    PaymentMethod = PaymentMethod.PayTR,
                     Status = PaymentStatus.Success,
                     PaymentDate = DateTime.UtcNow.AddHours(3),
                     CreatedAt = DateTime.UtcNow.AddHours(3),
@@ -393,6 +416,13 @@ namespace App.Services.Services
                 newTransaction.PaymentId = payment.Id;
                 await _transactionService.UpdateTransactionAsync(newTransaction);
                 await unitOfWork.SaveChangesAsync();
+
+                _logger.LogInformation(
+                    "Payment tamamlandı | OrderId: {OrderId} | PaymentId: {PaymentId} | TransactionId: {TransactionId}",
+                    order.Id,
+                    payment.Id,
+                    newTransaction.Id
+                );
 
                 // =========================================================
                 // 7) SHIPPING
@@ -539,6 +569,11 @@ namespace App.Services.Services
                 // =========================================================
                 await transaction.CommitAsync();
 
+                _logger.LogInformation(
+                    "Transaction commit edildi | OrderId: {OrderId}",
+                    order.Id
+                );
+
                 // =========================================================
                 // 10) CART SİL (UserId + SessionId)
                 // =========================================================
@@ -549,7 +584,17 @@ namespace App.Services.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Payment işleminde hata oluştu.");
+
+                _logger.LogError(
+                    ex,
+                    "Payment HATASI | UserId: {UserId} | SessionId: {SessionId} | Coupon: {Coupon}",
+                    userId,
+                    sessionId,
+                    couponCode
+                );
+
                 await transaction.RollbackAsync();
+
                 return false;
             }
         }

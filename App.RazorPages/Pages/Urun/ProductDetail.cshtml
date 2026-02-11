@@ -3,7 +3,15 @@
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 
 @{
-    ViewData["Title"] = Model.Product.Name;
+    ViewData["Title"] = $"{Model.Product.Name} - Uygun Fiyat & Hızlı Teslimat";
+
+    ViewData["MetaDescription"] = !string.IsNullOrWhiteSpace(Model.Product.Description)
+        ? Model.Product.Description
+        : $"{Model.Product.Name} uygun fiyat, hızlı kargo ve kaliteli hizmet ile Morlido’da. Şimdi incele!";
+
+    ViewData["CanonicalUrl"] = $"https://morlido.com/{Model.Product.Slug}";
+
+    ViewData["Image"] = $"https://morlido.com{Model.Product.FirstPhotoUrl}";
 }
 
 @section Styles {
@@ -1218,6 +1226,33 @@
 @section Scripts {
     <script src="~/js/NewProductCardDesign.js"></script>
     <script src="~/js/product-card.js"></script>
+
+
+    <script type="application/ld+json">
+        {
+          "@@context": "https://schema.org",
+          "@@type": "Product",
+          "name": "@Model.Product.Name",
+          "description": "@Model.Product.Description",
+          "slug": "@Model.Product.Slug",
+          "brand": {
+            "@@type": "Brand",
+            "name": "Morlido"
+          },
+          "image": [
+            @@foreach(var img in Model.ProductPhotos) {
+                "@@img"@@((img == Model.ProductPhotos.Last()) ? "" : ",")
+            }
+          ],
+          "offers": {
+            "@@type": "Offer",
+            "priceCurrency": "TRY",
+            "price": "@Model.Product.DiscountPrice",
+            "availability": "https://schema.org/@(Model.Product.Stock > 0 ? "InStock" : "OutOfStock")",
+            "url": "https://morlido.com/urun/@Model.Product.Slug"
+          }
+        }
+    </script>
 
     <script>
         document.querySelectorAll(".container[data-uid]").forEach(x => {

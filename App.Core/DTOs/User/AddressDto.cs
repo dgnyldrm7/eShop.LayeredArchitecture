@@ -21,7 +21,7 @@ namespace App.Core.DTOs.User
         [Required(ErrorMessage = "Email zorunludur.")]
         [StringLength(100, ErrorMessage = "Email en fazla 100 karakter olabilir.")]
         [EmailAddress(ErrorMessage = "Geçerli bir email adresi giriniz.")]
-        [JsonPropertyName("Email")]
+        [JsonPropertyName("email")]
         public string Email { get; set; } = string.Empty;
 
 

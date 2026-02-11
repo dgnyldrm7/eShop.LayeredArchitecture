@@ -74,7 +74,35 @@
   "Sakarya": [ "Adapazarı", "Akyazı", "Arifiye", "Erenler", "Ferizli", "Geyve", "Hendek", "Karapürçek", "Karasu", "Kaynarca", "Kocaali", "Pamukova", "Sapanca", "Serdivan", "Söğütlü", "Taraklı" ],
   "Tekirdağ": [ "Çerkezköy", "Çorlu", "Ergene", "Hayrabolu", "Kapaklı", "Malkara", "Marmaraereğlisi", "Muratlı", "Saray", "Süleymanpaşa", "Şarköy" ],
   "Balıkesir": [ "Altıeylül", "Ayvalık", "Balya", "Bandırma", "Bigadiç", "Burhaniye", "Dursunbey", "Edremit", "Erdek", "Gömeç", "Gönen", "Havran", "İvrindi", "Karesi", "Kepsut", "Manyas", "Marmara", "Savaştepe", "Sındırgı", "Susurluk" ],
-  "Bilecik": [ "Bilecik Merkez", "Bozüyük", "Gölpazarı", "İnhisar", "Osmaneli", "Pazaryeri", "Söğüt", "Yenipazar" ],
+  "Bilecik": {
+    "Bilecik Merkez": [
+      "Bilecik Merkez",
+      "Bayırköy",
+      "Vezirhan"
+    ],
+    "Bozüyük": [
+      "Bozüyük Merkez",
+      "Dodurga"
+    ],
+    "Gölpazarı": [
+      "Gölpazarı Merkez"
+    ],
+    "İnhisar": [
+      "İnhisar Merkez"
+    ],
+    "Osmaneli": [
+      "Osmaneli Merkez"
+    ],
+    "Pazaryeri": [
+      "Pazaryeri Merkez"
+    ],
+    "Söğüt": [
+      "Söğüt Merkez"
+    ],
+    "Yenipazar": [
+      "Yenipazar Merkez"
+    ]
+  },
   "Bursa": {
     "Büyükorhan": [
       "Armutçuk Mahallesi",

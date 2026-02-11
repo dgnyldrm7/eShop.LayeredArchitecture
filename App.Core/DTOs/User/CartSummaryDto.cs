@@ -9,6 +9,7 @@
         public decimal Total { get; set; }
         public bool IsFreeShipping => CargoFee == 0;
         public bool HasCoupon { get; set; }
+        public bool IsFirstOrder { get; set; }
         public string? CouponCode { get; set; }
 
         public List<CartItemSummaryDto> Items { get; set; } = new();

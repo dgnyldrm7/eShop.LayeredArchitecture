@@ -3,7 +3,7 @@ using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Result;
 using Microsoft.AspNetCore.Mvc;
 
-namespace App.RazorPages.Controller
+namespace App.RazorPages.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]

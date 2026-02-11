@@ -4,6 +4,7 @@ using App.Core.Entities.PromotionManagment;
 using App.Core.Entities.UserManagment;
 using App.Core.Interfaces;
 using App.Core.Interfaces.Services.Attributes;
+using App.Core.Interfaces.Services.OrderManagement;
 using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
@@ -26,6 +27,7 @@ namespace App.Services.Services.User
         private readonly IAllCouponService allCouponService;
         private readonly IProductAttributeOption productAttributeOption;
         private readonly IHttpContextAccessor contextAccessor;
+        private readonly IOrderService orderService;
 
         public CartService(
             IGenericRepository<Cart> cartRepository,
@@ -36,7 +38,8 @@ namespace App.Services.Services.User
             IProductPriceService productPriceService,
             IAllCouponService allCouponService,
             IProductAttributeOption productAttributeOption,
-            IHttpContextAccessor contextAccessor)
+            IHttpContextAccessor contextAccessor,
+            IOrderService orderService)
         {
             _cartRepository = cartRepository;
             _logger = logger;
@@ -47,6 +50,7 @@ namespace App.Services.Services.User
             this.allCouponService = allCouponService;
             this.productAttributeOption = productAttributeOption;
             this.contextAccessor = contextAccessor;
+            this.orderService = orderService;
         }
 
         //Kullanıcının kartını getirir.
@@ -522,20 +526,44 @@ namespace App.Services.Services.User
                 }
             }
 
-            // Toplam hesaplamaları; Eğer siparişe kupon kullanılınca 0 ->0 olursa, tutarı 2 tl yap!
+            // Toplam (kupon + kargo sonrası)
             var total = (result.Subtotal - result.DiscountAmount) + result.CargoFee;
 
-            if(total >= 1)
+            // Minimum tutar kontrolü (kupon sonrası)
+            if (total < 1)
+                total = 1;
+
+            // İlk sipariş kontrolü
+            if (user != null)
             {
-                result.Total = total;
+                var usersOrders = await orderService.GetOrdersByUserIdAsync(user.Id);
+
+                if (usersOrders.Count() == 0)
+                    result.IsFirstOrder = true;
+                else
+                    result.IsFirstOrder = false;
+
+                if (result.IsFirstOrder)
+                {
+                    // %10 indirim
+                    total = total * 0.90m;
+
+                    // İndirim sonrası tekrar minimum kontrol
+                    if (total < 1)
+                        total = 1;
+                }
+                
             }
-            else
-            {
-                result.Total = 1;
-            }
+
+            // En son TOTAL set edilir
+            result.Total = total;
 
             return result;
         }
+
+
+
+
 
         public async Task<Cart?> GetCartBySessionIdAsync(string sessionId)
         {

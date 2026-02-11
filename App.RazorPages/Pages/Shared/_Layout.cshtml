@@ -1,10 +1,20 @@
 ﻿<!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="utf-8" />
+    <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] | Morlido.com</title>
 
+
+
+    <meta property="og:title" content="@ViewData["Title"]" />
+    <meta property="og:description" content="@ViewData["MetaDescription"]" />
+    <meta property="og:url" content="@ViewData["CanonicalUrl"]" />
+    <meta property="og:type" content="product" />
+    <meta property="og:image" content="@ViewData["Image"]" />
+
+    <meta name="google-site-verification" content="UxfgwaOQRbaZ6lI8TvStnVU8dvmCtLnt-cbKf96mJhI" />
 
 
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -277,8 +287,8 @@
        target="_blank"
        style="
         position: fixed;
-        bottom: 60px;
-        left: 20px;
+        bottom: 120px;
+        right: 30px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -299,8 +309,6 @@
         <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"
              alt="WhatsApp"
              style="width:24px; height:24px; margin-bottom:4px;">
-        <span>WhatsApp'tan</span>
-        <span>İletişime Geç</span>
     </a>
 
 
@@ -334,7 +342,7 @@
             </div>
 
             <div class="subscribe-popup-content">
-                <div class="subscribe-popup-title">ÜYE OL BÜLTENİ</div>
+                <div class="subscribe-popup-title">KAMPANYA BÜLTENİ</div>
                 <p class="subscribe-popup-subtitle">
                     Telefon numaranı girerek sana özel kampanyalardan haberdar ol.
                 </p>
@@ -834,7 +842,7 @@
     @await Component.InvokeAsync("Footer")
 
 
-    <!-- 🍪 Cookie Policy Footer Banner -->
+    <!--  Cookie Policy Footer Banner -->
     <div id="cookieBanner"
          style="display:none";
          class="cookie-banner-footer fixed bottom-0 left-0 w-full py-4 px-5 flex flex-col md:flex-row items-center justify-between shadow-lg bg-gray-900 z-[9999]">
@@ -858,6 +866,25 @@
         </div>
     </div>
 
+
+    <!-- Meta Pixel Code -->
+    <script>
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '1506561283752100');
+        fbq('track', 'PageView');
+    </script>
+    <noscript>
+        <img height="1" width="1" style="display:none"
+             src="https://www.facebook.com/tr?id=1506561283752100&ev=PageView&noscript=1" />
+    </noscript>
+    <!-- End Meta Pixel Code -->
 
 
 
@@ -1003,6 +1030,37 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+
+    <script type="application/ld+json">
+        {
+          "@@context": "https://schema.org",
+          "@@type": "WebSite",
+          "url": "https://morlido.com",
+          "name": "Morlido",
+          "potentialAction": {
+            "@@type": "SearchAction",
+            "target": "https://morlido.com/arama?query={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        }
+    </script>
+
+    <script type="application/ld+json">
+        {
+          "@@context": "https://schema.org",
+          "@@type": "Organization",
+          "name": "Morlido",
+          "url": "https://morlido.com",
+          "logo": "https://morlido.com/siteimage/morlido-logotype-gold@4x.png",
+          "sameAs": [
+            "https://www.instagram.com/morlido",
+            "https://www.tiktok.com/morlido",
+            "https://www.facebook.com/morlido",
+            "https://www.youtube.com/morlido"
+          ]
+        }
+    </script>
 
 
 

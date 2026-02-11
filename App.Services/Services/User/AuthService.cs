@@ -386,5 +386,9 @@ namespace App.Services.Services.User
                 return ServiceResult.FailResult("Profil güncellenirken hata oluştu: " + ex.Message);
             }
         }
+
+
+
+
     }
 }

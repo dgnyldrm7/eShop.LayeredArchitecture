@@ -1,7 +1,7 @@
 ﻿using App.Infrastructure.User;
 using Microsoft.AspNetCore.Mvc;
 
-namespace App.RazorPages.Controller
+namespace App.RazorPages.Controllers
 {
     [Route("api/auth")]
     [ApiController]
