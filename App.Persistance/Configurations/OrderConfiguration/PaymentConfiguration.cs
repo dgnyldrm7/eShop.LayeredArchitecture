@@ -17,8 +17,10 @@ namespace App.Persistance.Configurations.OrderConfiguration
                    .HasForeignKey<Payment>(p => p.TransactionId)
                    .OnDelete(DeleteBehavior.Cascade);
 
+            /*
             builder.HasIndex(p => p.MerchantOid)
                 .IsUnique();
+            */
         }
     }
 }

@@ -1,4 +1,4 @@
-using App.Core.DTOs.User;
+ï»¿using App.Core.DTOs.User;
 using App.Core.Interfaces.Services.ProductManagement;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Infrastructure.User;
@@ -15,13 +15,14 @@ namespace App.RazorPages.ViewComponents
         private readonly ICartService cartService;
         private readonly UserService userService;
 
-        public NavbarViewComponent(IProductService productService, IFavoriteService favoriteService, ICartItemService cartItemService, UserService userService, ICartService cartService)
+
+        public NavbarViewComponent(IProductService productService, IFavoriteService favoriteService, ICartItemService cartItemService, ICartService cartService, UserService userService)
         {
             this.productService = productService;
             this.favoriteService = favoriteService;
             this.cartItemService = cartItemService;
-            this.userService = userService;
             this.cartService = cartService;
+            this.userService = userService;
         }
 
         public async Task<IViewComponentResult> InvokeAsync()
@@ -44,7 +45,7 @@ namespace App.RazorPages.ViewComponents
             }
             else
             {
-                // guest kullanýcý ? sessionId al from cookieden
+                // guest kullanÄ±cÄ± ? sessionId al from cookieden
 
                 cartSummary = await cartService.GetCartSummaryAsync(sessionId, null);
             }

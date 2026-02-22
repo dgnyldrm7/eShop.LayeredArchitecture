@@ -2,20 +2,6 @@
 
 
 
-
-
-<!-- Üst kayan duyuru -->
-@if (Model.Start != null && Model.Start.IsActive)
-{
-    <div id="announcement-bar-top" class="announcement-bar">
-        <div id="announcement-texts-top">
-            <div class="announcement-item-top">
-                @Model.Start.ContentText
-            </div>
-        </div>
-    </div>
-}
-
 <!-- Alt sabit duyuru -->
 @if (Model.StartsEnd != null && Model.StartsEnd.IsActive)
 {
@@ -220,41 +206,6 @@ window.addEventListener('resize', initAnnouncementBars);
 
 
 
-<div id="customslider-main" class="customslider-home-main">
-    <div class="customslider-slick-slider">
-        <div class="customslider-slick-list">
-            <div class="customslider-slick-track">
-                <div class="customslider-slick-slide">
-                    <a href="@Model.Mid.Link">
-                        <div class="customslider-grid-main">
-                            <div class="customslider-grid">
-
-                                <div class="customslider-mobile-image">
-                                    <img src="/siteimage/@Model.Mid.ImageUrl"
-                                         alt="slider"
-                                         class="customslider-image"
-                                         loading="lazy" />
-                                </div>
-
-                                <div class="customslider-desktop-image">
-                                    <img src="/siteimage/@Model.Mid.ImageUrl"
-                                         alt="slider"
-                                         class="customslider-image"
-                                         loading="lazy" />
-                                </div>
-
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-
-
 <style>
   
 
@@ -373,20 +324,6 @@ window.addEventListener('resize', initAnnouncementBars);
 
 
 
-
-
-
-
-
-<!-- Banner! -->
-@if (Model.End != null && Model.End!.IsActive)
-{
-    <div id="top-banner" class="top-banner-container">
-        <img class="top-banner-image"
-             alt="Kampanya Banner"
-             src="/siteimage/@Model.End!.ImageUrl">
-    </div>
-}
 
 
 

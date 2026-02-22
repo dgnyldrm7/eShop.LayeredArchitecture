@@ -14,14 +14,8 @@
 <link rel="stylesheet" href="~/css/product-cards.css" />
 
 
-<div class="container-fluid p-0" style="margin-top: -50px; margin-bottom: 10px;">
-    @await Component.InvokeAsync("OneBannerNewSlider")
-</div>
 
-
-
-@await Component.InvokeAsync("NewProductCardDesign", new { Mode = "static", Count = 4 })
-
+@await Component.InvokeAsync("Slider")
 
 
 <!-- İKİLİ PROMO ALANI -->
@@ -64,16 +58,16 @@
         <div class="col-12 col-md-6">
             <div class="promo-card d-flex flex-column flex-md-row">
                 <div class="promo-img">
-                    <img src="/siteimage/indirimYılSonu.png" alt="Yıl Sonu İndirim">
+                    <img src="/siteimage/10Indırım.png" alt="Kampanya">
                 </div>
                 <div class="promo-content d-flex flex-column justify-content-center">
-                    <h5 class="fw-bold">YIL SONU FIRSATLARI</h5>
+                    <h5 class="fw-bold">İLK SİPARİŞİNE ÖZEL</h5>
                     <p>
                         Tüm Morlido ürünlerinde <br>
-                        3000 TL Alışverişlerinde Minimum Sepette<b> %15 İNDİRİM!</b>
+                        Yeni kayıt olmuş ve ilk siparişini verecek kullanıcılara sepette<b> %10 İNDİRİM!</b>
                     </p>
                     <a href="/en-yeniler" class="promo-btn text-center">KEŞFET</a>
-                    <small>* 2025 son gününe kadar 3000TL ve üzeri alışverişlerde geçerlidir.</small>
+                    <small>* 2026 son gününe kadar tüm alışverişlerde geçerlidir.</small>
                 </div>
             </div>
         </div>
@@ -88,25 +82,33 @@
                     <h5 class="fw-bold">DESEN ZERAFETİ</h5>
                     <p>
                         Monokrom. Minimalist. Sade. Etkileyici. <br>
-                        Buluşmalar, geziler ve gözler için.
+                        Buluşmalar, geziler ve gözler için. 
                     </p>
                     <a href="/masa-ortusu" class="promo-btn text-center">KEŞFET</a>
-                    <small>* Ürünler stoklarla sınırlıdır.</small>
+                    <small>* Ürünler stoklarla sınırlıdır.  <br>
+                        Daha fazlası için takipte kalın.</small>
                 </div>
             </div>
         </div>
+
+
     </div>
 </div>
 
 
 
 
+
+@await Component.InvokeAsync("NewProductCardDesign", new { Mode = "static", Count = 4 })
+
+@await Component.InvokeAsync("BottomAnnouncementBar")
+
+
 <!-- 💎 MORLIDO Üyelik Popup -->
 <div id="morlidoModal" class="modal fade morlido-uyelik-popup" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg" style="background-color:#111; color:#fff; position:relative;">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px; margin-left: auto; margin-right: auto;">
+        <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg" style="background-color: transparent; position: relative;">
 
-            <!-- 🔸 Kapatma Butonu -->
             <button type="button"
                     class="btn-close position-absolute top-0 end-0 m-3 bg-white rounded-circle p-2 shadow"
                     data-bs-dismiss="modal"
@@ -114,49 +116,13 @@
                     style="width:35px; height:35px; opacity:1; z-index:10;">
             </button>
 
-            <div class="row g-0 align-items-stretch">
+            <a href="/user/register" style="display: block; cursor: point; width: 100%;">
+                <img src="~/img/MorlidoPopup.jpeg"
+                     alt="Morlido Fırsatları"
+                     class="img-fluid w-100"
+                     style="display: block; object-fit: contain;">
+            </a>
 
-                <!-- Sol Görsel -->
-                <div class="col-md-6 p-0 d-flex align-items-stretch">
-                    <img src="/siteimage/welcome.png"
-                         alt="Morlido temsil görseli"
-                         class="w-100 h-100 object-fit-cover rounded-start">
-                </div>
-
-                <!-- Sağ İçerik -->
-                <div class="col-md-6 p-5 bg-light text-dark d-flex flex-column justify-content-center">
-                    <div class="text-center mb-4">
-                        <img src="https://morlido.com/siteimage/morlido-logotype-gold@4x.png"
-                             alt="Morlido Logosu"
-                             class="img-fluid"
-                             style="max-height:60px;">
-                    </div>
-
-                    <h4 class="fw-bold text-uppercase mb-2 text-center">
-                        Üye Ol, Sana Özel Fırsatları Kaçırma!
-                    </h4>
-                    <hr class="opacity-25 my-3">
-
-                    <ul class="list-unstyled small mb-4">
-                        <li class="mb-2"><i class="fa-solid fa-gift me-2 text-warning"></i> Üye ol, ilk alışverişine özel <strong>%10 indirim</strong></li>
-                        <li class="mb-2"><i class="fa-solid fa-tags me-2 text-warning"></i> Özel kampanyalar ve öncelikli erişim</li>
-                        <li class="mb-2"><i class="fa-solid fa-truck me-2 text-warning"></i> <strong>500 TL</strong> üzeri ücretsiz kargo</li>
-                    </ul>
-
-                    <div class="d-grid">
-                        <button class="btn fw-bold text-white py-2 rounded-3" style="background-color:#ff4d00;">
-                            <a style="text-decoration: none;" href="/user/register">
-                                Hemen Üye Ol
-                            </a>
-                        </button>
-                    </div>
-
-                    <p class="small text-muted mt-3 mb-0 text-center">
-                        Zaten hesabın var mı?
-                        <a href="/User/Login" class="text-dark fw-semibold text-decoration-none">Giriş yap</a>
-                    </p>
-                </div>
-            </div>
         </div>
     </div>
 </div>

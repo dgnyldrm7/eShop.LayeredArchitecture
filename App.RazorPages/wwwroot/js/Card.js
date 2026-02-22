@@ -1235,16 +1235,13 @@ function showCouponSuccess(discount) {
 
 
 
-
 async function openCheckoutModal(anchor) {
 
-    // ✔ Yönlendirmeyi durdur (event yok → native şekilde engelliyoruz)
-    if (anchor && anchor.tagName === "A") {
-        // Browser’ın default action’ını engellemek için
-        // anchor'ın href'ine gitmesini durduruyoruz
-        // (event gerekmez)
-        window.event?.preventDefault(); // Varsa çalışır, yoksa görmezden gelir
-    }
+    // ⭐ double click guard
+    if (anchor.classList.contains("loading")) return;
+
+    // ⭐ loading ver
+    anchor.classList.add("loading");
 
     const targetUrl = anchor.dataset.targetUrl;
 
@@ -1252,35 +1249,51 @@ async function openCheckoutModal(anchor) {
         const res = await fetch("/api/auth/is-authenticated", { cache: "no-cache" });
         const data = await res.json();
 
-        // ✔ Login kullanıcı → direkt yönlendir
+        // ✔ Login kullanıcı → redirect
         if (data.isAuthenticated === true) {
-            // Kupon parametresini koru
+
             const currentUrl = new URL(window.location.href);
             const coupon = currentUrl.searchParams.get("coupon");
 
-            let goUrl = targetUrl; // /sepet?step=payment ama biz geliştireceğiz
+            let goUrl = targetUrl;
 
-            if (coupon) goUrl += `&coupon=${coupon}`;
+            if (coupon) {
+                goUrl += (goUrl.includes("?") ? "&" : "?") + "coupon=" + coupon;
+            }
 
-            window.location.href = goUrl;
+            // ⭐ redirect delay
+            setTimeout(() => {
+                window.location.href = goUrl;
+            }, 1000);
 
             return;
         }
 
-        // ❗ Guest → modal aç
-        const modal = new bootstrap.Modal(document.getElementById("loginRequiredModal"));
+        // ❗ Guest → loading göster → sonra modal aç
+        setTimeout(() => {
 
-        modal.show();
+            anchor.classList.remove("loading");
+
+            const modal = new bootstrap.Modal(document.getElementById("loginRequiredModal"));
+            modal.show();
+
+        }, 1200);
 
     } catch (error) {
+
         console.error("Auth kontrolü hatası:", error);
 
-        // Fail-safe
-        const modal = new bootstrap.Modal(document.getElementById("loginRequiredModal"));
-        modal.show();
+        // hata durumunda da aynı UX
+        setTimeout(() => {
+
+            anchor.classList.remove("loading");
+
+            const modal = new bootstrap.Modal(document.getElementById("loginRequiredModal"));
+            modal.show();
+
+        }, 1200);
     }
 }
-
 
 
 
@@ -1625,19 +1638,21 @@ document.getElementById("offerPrev")?.addEventListener("click", () => {
 
 
 
+function setCheckoutRedirect(el) {
 
-function setCheckoutRedirect(baseHref) {
+    // ⭐ loading state ver
+    el.classList.add("loading");
+
+    // ⭐ href yerine data-url al
+    const baseHref = el.dataset.url;
 
     // Şu anki URL'deki kuponu al
     const url = new URL(window.location.href);
     const coupon = url.searchParams.get("coupon");
 
-    // Gideceğimiz yeni URL'i oluştur
     let goUrl = baseHref;
 
-    // Eğer kupon varsa → ekle
     if (coupon) {
-        // Eğer baseHref'de zaten query varsa & ekle, yoksa ?
         if (goUrl.includes("?")) {
             goUrl += `&coupon=${coupon}`;
         } else {
@@ -1645,11 +1660,11 @@ function setCheckoutRedirect(baseHref) {
         }
     }
 
-    // Redirect yap
-    window.location.href = goUrl;
+    // ⭐ 1.2 sn bekle → redirect
+    setTimeout(() => {
+        window.location.href = goUrl;
+    }, 1200);
 }
-
-
 
 
 

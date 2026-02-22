@@ -7,6 +7,37 @@
     <title>@ViewData["Title"] | Morlido.com</title>
 
 
+    <script type="text/javascript">
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "vlc36c974d");
+    </script>
+
+
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2VQH0HST9D"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-2VQH0HST9D');
+    </script>
+
+
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-5GDMT4D9');</script>
+    <!-- End Google Tag Manager -->
+
+
+
 
     <meta property="og:title" content="@ViewData["Title"]" />
     <meta property="og:description" content="@ViewData["MetaDescription"]" />
@@ -64,31 +95,11 @@
 
 
 
+    @await Component.InvokeAsync("Navbar")
 
-    <div id="top-bar">
-        <div class="top-bar-container">
-            <div class="top-bar-left">
-                <a href="/siparis-takibi" class="top-bar-link">
-                    <svg height="13" viewBox="0 0 11 13" width="11" xmlns="http://www.w3.org/2000/svg">
-                        <g transform="translate(-5.1 -2.5)">
-                            <path d="M17.5,12.5a2,2,0,1,1-2-2A2,2,0,0,1,17.5,12.5Z" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" transform="translate(-4.9 -4.5)" />
-                            <path d="M11,3A4.9,4.9,0,0,0,6,7.8a3.765,3.765,0,0,0,.937,2.7L11,15l4.063-4.5A3.765,3.765,0,0,0,16,7.8,4.9,4.9,0,0,0,11,3Z" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" transform="translate(-0.4)" />
-                        </g>
-                    </svg>
-                    <span>SİPARİŞ TAKİP</span>
-                </a>
-            </div>
 
-            <div class="top-bar-center">
-                <div class="text-container">
-                    <div id="typewriter"></div>
-                </div>
-            </div>
 
-            <div class="top-bar-right"></div>
-        </div>
-    </div>
-
+    
 
 
 
@@ -97,6 +108,9 @@
        
 
 
+        body {
+            padding-top: 160px; /* navbar height */
+        }
 
 
 
@@ -254,9 +268,6 @@
                 font-size: 12px;
             }
 
-            body {
-                margin-top: 10px;
-            }
 
             .top-bar-container {
                 padding: 0 15px;
@@ -270,14 +281,9 @@
     </style>
 
     <div class="global-wrapper">
-        <div id="navbar-container">
-            @await Component.InvokeAsync("Navbar")
-        </div>
-
-        <main role="main" class="mt-5">
+        <main role="main">
             @RenderBody()
         </main>
-
     </div>
 
 
@@ -886,10 +892,55 @@
     </noscript>
     <!-- End Meta Pixel Code -->
 
+    <!-- End Meta Pixel Code Track -->
+    <script>
+    document.addEventListener("click", function (e) {
+
+        const el = e.target.closest("[data-analytics]");
+        if (!el) return;
+
+        const eventName = el.dataset.analytics;
+        const value = el.dataset.analyticsValue;
+
+        // context
+        const container = el.closest("[data-analytics-context]");
+
+        const payload = {};
+
+        if (value) payload.value = value;
+
+        if (container) {
+            if (container.dataset.analyticsContext)
+                payload.context = container.dataset.analyticsContext;
+
+            if (container.dataset.productId)
+                payload.productId = container.dataset.productId;
+
+            if (container.dataset.category)
+                payload.category = container.dataset.category;
+        }
+
+        if (typeof fbq !== "undefined") {
+            fbq("trackCustom", eventName, payload);
+        }
+
+        if (typeof gtag !== "undefined") {
+            gtag("event", eventName, payload);
+        }
+
+    });
+    </script>
+
+
+
 
 
 
     <script>
+
+
+
+
         document.getElementById('closeSubscribePopup').addEventListener('click', () => {
         document.getElementById('subscribePopup').style.display = 'none';
         });

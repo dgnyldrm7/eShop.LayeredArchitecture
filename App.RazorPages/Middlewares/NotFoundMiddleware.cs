@@ -80,7 +80,7 @@
                         </div>
                         <h1>- 404 -</h1>
                         <br/>
-                        <h2>Sanırım yanlış bir arama yaptınız,</h2>
+                        <h2>Sanırım yanlış bir sayfadasınız,</h2>
                         <p>Aradığınız sayfa bulunamadı.<br/>Ama binlerce ürün sizi bekliyor! 🛍️</p>
                         <a href=""/"">Ana Sayfaya Dön</a>
                     </div>
