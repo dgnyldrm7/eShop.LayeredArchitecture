@@ -94,13 +94,8 @@
 <body>
 
 
-
-    @await Component.InvokeAsync("Navbar")
-
-
-
     
-
+@await Component.InvokeAsync("Navbar")
 
 
 
@@ -1148,13 +1143,8 @@
                 console.error("Navbar sayıları güncellenirken hata:", error);
             }
         }
-
-        // Sayfa her yüklendiğinde çalışsın
         document.addEventListener("DOMContentLoaded", updateNavbarCounts);
-
-
-
-             
+ 
     </script>
 
 

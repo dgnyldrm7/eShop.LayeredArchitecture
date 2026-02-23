@@ -3,75 +3,295 @@
 
 @{
     ViewData["Title"] = "Sipariş Başarılı";
+    Layout = null;
 }
 
-<script src="https://cdn.tailwindcss.com"></script>
 
-<div class="min-h-screen bg-gray-50 flex items-center justify-center px-4 pt-10 pb-16">
 
-    <div id="successBox"
-         class="w-full max-w-lg bg-white shadow-xl rounded-3xl p-10 text-center
-                opacity-0 translate-y-4 transition-all duration-700">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<link rel="stylesheet" href="~/css/OrderSuccess.css" />
 
-        <!-- Check Animation -->
-        <div class="flex justify-center mb-6">
-            <div class="w-24 h-24 rounded-full bg-green-100 flex items-center justify-center animate-[pop_0.5s_ease]">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-14 h-14 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M5 13l4 4L19 7" />
-                </svg>
-            </div>
-        </div>
 
-        <!-- MAIN TITLE -->
-        <h1 class="text-2xl sm:text-3xl font-semibold text-gray-800 mb-3">
-            Siparişiniz Başarıyla Oluşturuldu 🎉
-        </h1>
 
-        <!-- SUB TEXT -->
-        <p class="text-gray-600 text-sm leading-relaxed mb-6">
-            Ödemeniz başarılı! Siparişiniz işleme alındı ve hazırlanmaya başladı.
-            <br /><br />
-            Üyeliksiz sipariş verdiyseniz, e-postanıza gelen bilgileri kullanarak
-            <b>Sipariş Takip</b> sayfasından durumunuzu sorgulayabilirsiniz.
-        </p>
 
-        <!-- ACTION BUTTONS -->
-        <div class="flex flex-col gap-3 mt-6">
 
-            <a href="/siparis-takibi"
-               class="w-full bg-black text-white py-3 rounded-xl font-medium text-sm hover:bg-slate-900 transition">
-                Siparişimi Takip Et
-            </a>
 
-            <a href="/"
-               class="w-full bg-gray-100 text-gray-900 py-3 rounded-xl font-semibold text-sm hover:bg-gray-200 transition">
-                Alışverişe Devam Et
-            </a>
-        </div>
+<canvas id="confetti-canvas"></canvas>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="https://morlido.com" class="navbar-logo">
+        <img src="https://morlido.com/siteimage/morlido-logotype-gold@4x.png" alt="Morlido" />
+      </a>
+      <a href="https://morlido.com" class="navbar-back">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Siteye Dön</span>
+      </a>
     </div>
-</div>
+  </nav>
 
-<script>
-    // Animasyonlu giriş
-    window.addEventListener("DOMContentLoaded", () => {
-        const box = document.getElementById("successBox");
-        setTimeout(() => {
-            box.classList.remove("opacity-0", "translate-y-4");
-        }, 150);
-    });
-</script>
+  <div class="page-wrapper">
 
-<style>
-    @@keyframes pop {
-        0% {
-            transform: scale(0.6);
-            opacity: 0;
-        }
+    <!-- Hero -->
+    <section class="success-hero">
+      <div class="success-icon-wrapper">
+        <div class="success-icon-ring"></div>
+        <div class="success-icon-ring"></div>
+        <div class="success-icon-ring"></div>
+        <div class="success-icon-bg">
+          <svg class="success-checkmark" viewBox="0 0 52 52">
+            <path class="checkmark-path" d="M14 27 l8 8 16-16" />
+          </svg>
+        </div>
+      </div>
+      <h1>Siparişiniz Başarıyla Alındı! 🎉</h1>
+      <p class="subtitle">Siparişiniz onaylandı ve hazırlanmaya başlanacak. Detayları aşağıdan inceleyebilirsiniz.</p>
+    </section>
 
-        100% {
-            transform: scale(1);
-            opacity: 1;
-        }
-    }
-</style>
+    <!-- Meta -->
+    <div class="order-meta-bar animate-on-scroll">
+      <div class="meta-item">
+        <div class="label">Sipariş No</div>
+        <div class="value copyable" data-copy="SP-2026-847291">#SP-2026-847291 <i
+            class="fa-regular fa-copy copy-icon"></i></div>
+      </div>
+      <div class="meta-item">
+        <div class="label">Tarih</div>
+        <div class="value">23 Şubat 2026</div>
+      </div>
+      <div class="meta-item">
+        <div class="label">Ödeme</div>
+        <div class="value">💳 Kredi Kartı</div>
+      </div>
+      <div class="meta-item">
+        <div class="label">Toplam</div>
+        <div class="value" style="color:var(--success)">₺2.847,90</div>
+      </div>
+    </div>
+
+    <!-- Products -->
+    <div class="card collapsible open animate-on-scroll">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-icon purple"><i class="fa-solid fa-bag-shopping"></i></div>
+        <h2>Sipariş Edilen Ürünler</h2>
+        <span class="card-badge">3 Ürün</span>
+        <i class="fa-solid fa-chevron-down toggle-arrow"></i>
+      </div>
+      <div class="card-body">
+        <div class="product-list">
+          <div class="product-item">
+            <div class="product-image"><span class="product-emoji">👟</span></div>
+            <div class="product-details">
+              <div class="product-name">Nike Air Max 270 React — Siyah/Beyaz</div>
+              <div class="product-variant">Beden: 42 · Siyah · 1 Adet</div>
+            </div>
+            <div class="product-price">
+              <div class="current">₺1.299,00</div>
+              <div class="original">₺1.599,00</div>
+              <span class="discount-badge">%19</span>
+            </div>
+          </div>
+          <div class="product-item">
+            <div class="product-image"><span class="product-emoji">🎧</span></div>
+            <div class="product-details">
+              <div class="product-name">Sony WH-1000XM5 Kablosuz Kulaklık</div>
+              <div class="product-variant">Gümüş · 2 Yıl Garanti · 1 Adet</div>
+            </div>
+            <div class="product-price">
+              <div class="current">₺1.399,00</div>
+            </div>
+          </div>
+          <div class="product-item">
+            <div class="product-image"><span class="product-emoji">🧢</span></div>
+            <div class="product-details">
+              <div class="product-name">Premium Pamuklu Şapka — Limited Edition</div>
+              <div class="product-variant">Lacivert · Standart · 1 Adet</div>
+            </div>
+            <div class="product-price">
+              <div class="current">₺149,90</div>
+              <div class="original">₺199,90</div>
+              <span class="discount-badge">%25</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delivery -->
+    <div class="card collapsible open animate-on-scroll">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-icon blue"><i class="fa-solid fa-truck-fast"></i></div>
+        <h2>Teslimat & Kargo Takip</h2>
+        <span class="card-badge">Hızlı Teslimat</span>
+        <i class="fa-solid fa-chevron-down toggle-arrow"></i>
+      </div>
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-row">
+            <div class="row-icon">📍</div>
+            <div>
+              <div class="row-label">Teslimat Adresi</div>
+              <div class="row-value">Atatürk Mah. Cumhuriyet Cad. No:42/5, Kadıköy, İstanbul</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="row-icon">📅</div>
+            <div>
+              <div class="row-label">Tahmini Teslimat</div>
+              <div class="row-value">26 Şubat 2026, Perşembe</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="row-icon">🚚</div>
+            <div>
+              <div class="row-label">Kargo Firması</div>
+              <div class="row-value">Yurtiçi Kargo (Hızlı Gönderi)</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="row-icon">📦</div>
+            <div>
+              <div class="row-label">Kargo Takip No</div>
+              <div class="row-value">Hazırlanınca bildirilecek</div>
+            </div>
+          </div>
+        </div>
+        <div class="progress-tracker">
+          <div class="progress-bar-fill"></div>
+          <div class="tracker-step completed">
+            <div class="step-dot"><i class="fa-solid fa-check" style="font-size:.5rem"></i></div>
+            <span class="step-label">Sipariş Alındı</span>
+          </div>
+          <div class="tracker-step completed">
+            <div class="step-dot"><i class="fa-solid fa-check" style="font-size:.5rem"></i></div>
+            <span class="step-label">Onaylandı</span>
+          </div>
+          <div class="tracker-step active">
+            <div class="step-dot">3</div>
+            <span class="step-label">Hazırlanıyor</span>
+          </div>
+          <div class="tracker-step">
+            <div class="step-dot">4</div>
+            <span class="step-label">Kargoda</span>
+          </div>
+          <div class="tracker-step">
+            <div class="step-dot">5</div>
+            <span class="step-label">Teslim Edildi</span>
+          </div>
+        </div>
+        <div class="countdown-section">
+          <div class="countdown-title">Tahmini Teslimat Geri Sayımı</div>
+          <div class="countdown-grid">
+            <div class="countdown-box">
+              <div class="cd-value" id="cd-days">00</div>
+              <div class="cd-label">Gün</div>
+            </div>
+            <div class="countdown-box">
+              <div class="cd-value" id="cd-hours">00</div>
+              <div class="cd-label">Saat</div>
+            </div>
+            <div class="countdown-box">
+              <div class="cd-value" id="cd-mins">00</div>
+              <div class="cd-label">Dakika</div>
+            </div>
+            <div class="countdown-box">
+              <div class="cd-value" id="cd-secs">00</div>
+              <div class="cd-label">Saniye</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment + Invoice -->
+    <div class="card collapsible animate-on-scroll">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-icon gold"><i class="fa-solid fa-receipt"></i></div>
+        <h2>Ödeme & Fatura</h2>
+        <i class="fa-solid fa-chevron-down toggle-arrow"></i>
+      </div>
+      <div class="card-body">
+        <div class="payment-rows">
+          <div class="payment-row"><span class="pay-label">Ara Toplam (3 ürün)</span><span
+              class="pay-value">₺3.047,90</span></div>
+          <div class="payment-row discount"><span class="pay-label">İndirim</span><span class="pay-value">-
+              ₺350,00</span></div>
+          <div class="payment-row shipping-free"><span class="pay-label">Kargo Ücreti</span><span
+              class="pay-value">ÜCRETSİZ 🎁</span></div>
+          <div class="payment-divider"></div>
+          <div class="payment-row total"><span class="pay-label">Genel Toplam</span><span
+              class="pay-value">₺2.847,90</span></div>
+        </div>
+        <div class="payment-method-box">
+          <span>💳</span>
+          <span><strong>Kredi Kartı</strong> · **** 4827 · Tek Çekim · Bireysel Fatura · Ahmet Yılmaz</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Notes -->
+    <div class="card collapsible animate-on-scroll">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-icon green"><i class="fa-solid fa-circle-info"></i></div>
+        <h2>Bilgilendirme</h2>
+        <i class="fa-solid fa-chevron-down toggle-arrow"></i>
+      </div>
+      <div class="card-body">
+        <div class="info-notes">
+          <p>📧 Sipariş onayınız <strong>ahmet.y***gmail.com</strong> adresine gönderildi.</p>
+          <p>📱 Her aşamada SMS ve e-posta ile bilgilendirileceksiniz.</p>
+          <p>🔄 <strong>24 saat içinde</strong> ücretsiz iptal · 📦 <strong>14 gün içinde</strong> ücretsiz iade</p>
+          <p>🛡️ Tüm ürünler <strong>orijinal</strong> ve <strong>garantili</strong>dir.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-section animate-on-scroll">
+      <a href="#" class="btn btn-primary"><i class="fa-solid fa-box"></i> Siparişlerimi Görüntüle</a>
+      <a href="#" class="btn btn-secondary"><i class="fa-solid fa-cart-shopping"></i> Alışverişe Devam Et</a>
+    </div>
+
+    <!-- Support -->
+    <div class="card collapsible animate-on-scroll">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-icon pink"><i class="fa-solid fa-headset"></i></div>
+        <h2>Yardım & Destek</h2>
+        <i class="fa-solid fa-chevron-down toggle-arrow"></i>
+      </div>
+      <div class="card-body">
+        <div class="support-grid">
+          <a href="#" class="support-item">
+            <div class="support-icon">💬</div><span class="support-text">Canlı Destek</span>
+          </a>
+          <a href="tel:08508501234" class="support-item">
+            <div class="support-icon">📞</div><span class="support-text">0850 850 12 34</span>
+          </a>
+          <a href="mailto:destek@eticaret.com" class="support-item">
+            <div class="support-icon">📧</div><span class="support-text">E-Posta Gönder</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thank You -->
+    <section class="thank-you-section animate-on-scroll">
+      <span class="ty-emoji">💛</span>
+      <h3>Bizi Tercih Ettiğiniz İçin Teşekkürler!</h3>
+      <p>Sizi tekrar aramızda görmekten mutluluk duyarız.</p>
+      <div class="social-share">
+        <a href="#" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" class="social-btn"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="#" class="social-btn"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="#" class="social-btn"><i class="fa-brands fa-whatsapp"></i></a>
+      </div>
+    </section>
+
+  </div>
+ 
+
+
+
+
+<script src="~/js/OrderSuccess.js"></script>

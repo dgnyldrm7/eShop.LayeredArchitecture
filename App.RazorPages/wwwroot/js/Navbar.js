@@ -430,16 +430,19 @@ init();
     const header = document.querySelector('.main-header');
     let lastScrollY = window.scrollY;
 
+    const hideAfter = 80;
+
     window.addEventListener('scroll', () => {
         const currentScrollY = window.scrollY;
 
-        // yukarı scroll
-        if (currentScrollY < lastScrollY) {
+        if (currentScrollY <= hideAfter) {
             header.classList.remove('navbar-hidden');
         }
-        // aşağı scroll
         else if (currentScrollY > lastScrollY) {
             header.classList.add('navbar-hidden');
+        }
+        else if (currentScrollY < lastScrollY) {
+            header.classList.remove('navbar-hidden');
         }
 
         lastScrollY = currentScrollY;

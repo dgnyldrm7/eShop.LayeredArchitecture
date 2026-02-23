@@ -20,7 +20,63 @@
         align-items: center !important;
     }
 
+
+    /* ── Navbar ── */
+.navbar-card {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding-top: 0px;
+    z-index: 100;
+}
+
+.navbar-inner-card {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.navbar-logo-card {
+    display: flex;
+    align-items: center;
+}
+
+    .navbar-logo-card img {
+        height: 28px;
+        width: auto;
+        object-fit: contain;
+    }
+
+    .navbar-back-card {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: .78rem;
+        font-weight: 600;
+        color: var(--text-sec);
+        text-decoration: none;
+        padding: 6px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg-soft);
+        transition: all .25s ease;
+    }
+
+    .navbar-back-card:hover {
+        background: var(--border-light);
+        color: var(--text);
+        border-color: var(--border);
+    }
+
+    .navbar-back-card i {
+        font-size: .7rem;
+    }
+
 </style>
+
+
 
 
 <script src="https://cdn.tailwindcss.com"></script>
@@ -594,19 +650,7 @@
                             <span asp-validation-for="AddressRequestInput.Address" class="text-xs text-red-500 mt-1"></span>
                         </div>
 
-                        <!-- Zip -->
-                        <div class="flex flex-col mb-4">
-                            <label asp-for="AddressRequestInput.Zipcode" class="text-sm text-gray-600 mb-1"></label>
-
-                            <p class="text-[11px] text-gray-500 mb-1">
-                                Posta kodu teslimat için zorunludur. Eğer kodu bilmiyorsanız  <strong>“İlçe ismi posta Kodu Sorgulama”</strong>  yazarak internetten kolayca bulabilirsiniz. Bilmiyorsanız 00000 yazabilirsiniz.
-                            </p>
-
-                            <input asp-for="AddressRequestInput.Zipcode"
-                                   class="h-11 rounded-xl border border-gray-300 px-3 text-sm"
-                                   placeholder="Örn: 34000" />
-                            <span asp-validation-for="AddressRequestInput.Zipcode" class="text-xs text-red-500 mt-1"></span>
-                        </div>
+                        <input type="hidden" asp-for="AddressRequestInput.Zipcode" value="00000" />
 
                          <!-- Invoice Type -->
                         <div class="flex flex-col mb-4">
@@ -1035,7 +1079,7 @@
 
 
         <!-- PayTr Iframe -->
-    <div id="paytrIframeWrapper" class="bg-white shadow-sm border border-gray-200 rounded-2xl my-4 p-4">
+    <div id="paytrIframeWrapper" class="my-4 p-4">
         <div id="paytrIframeArea" class="w-full"></div>
     </div>
 }

@@ -83,8 +83,9 @@
                     <path d="M16 10a4 4 0 0 1-8 0"></path>
                 </svg>
 
-                <span class="cart-badge js-cart-count">@Model.BasketItemCount</span>
+                <span class="js-cart-count">@Model.BasketItemCount</span>
             </a>
+
         </div>
 
 
@@ -115,17 +116,17 @@
 
 
 
-<!-- PREMIUM MINI CART OVERLAY - for cart slider on mobile screen -->
-<!-- ⭐ PREMIUM MINI CART OVERLAY -->
 <div id="miniCartOverlay" class="mini-cart-overlay"></div>
-
-<!-- ⭐ PREMIUM MINI CART PANEL -->
 <div id="miniCartPanel" class="mini-cart-panel" data-analytics="mini-cart">
 
     <!-- Header -->
     <div class="mini-cart-header">
         <span class="title">Sepetim</span>
-        <button class="close-btn" id="miniCartCloseBtn">✕</button>
+        <button class="close-btn" id="miniCartCloseBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24">
+                <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+        </button>
     </div>
 
     <!-- Loading Overlay -->
