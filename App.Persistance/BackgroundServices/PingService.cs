@@ -25,7 +25,6 @@ namespace App.Persistance.BackgroundServices
                 try
                 {
                     var response = await client.GetAsync("https://morlido.com/", stoppingToken);
-                    Console.WriteLine($"Ping atıldı: {DateTime.Now}, Status: {response.StatusCode}");
 
                     using (var scope = _serviceProvider.CreateScope())
                     {
@@ -35,7 +34,6 @@ namespace App.Persistance.BackgroundServices
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Ping/Warm-up hatası: {ex.Message}");
                 }
 
                 // 4 dakika bekle

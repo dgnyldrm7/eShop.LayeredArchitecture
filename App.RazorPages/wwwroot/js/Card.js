@@ -854,8 +854,6 @@ async function redirectToPayment() {
     const guid = self.crypto.randomUUID();
     const coupon = getQueryParam("coupon");
 
-    console.log("Ödeme GUID:", guid);
-
     // =============================
     // 2) UI – Yükleniyor durumu
     // =============================
@@ -1012,7 +1010,7 @@ async function redirectToPayment() {
                     totalAmount: finalTotal,
                     sessionId: getCookie("Morlido_Cart_SessionID") ?? null,
                     couponCode: cartSummary.couponCode ?? null,
-                    trackingNumber: null
+                    trackingNumber: result.merchant_oid
                 }
             })
         });

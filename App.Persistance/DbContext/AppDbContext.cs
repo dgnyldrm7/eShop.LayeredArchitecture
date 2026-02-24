@@ -23,6 +23,7 @@ namespace App.Persistance.DbContext
         public DbSet<Payment> payments { get; set; }
         public DbSet<Shipping> shippings { get; set; }
         public DbSet<Transaction> transactions { get; set; }
+        public DbSet<TempPaymentSession> TempPaymentSessions { get; set; }
 
         //Product Management
         public DbSet<Answer> answers { get; set; }

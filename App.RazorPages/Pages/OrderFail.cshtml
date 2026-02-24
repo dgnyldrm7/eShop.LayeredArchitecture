@@ -1,0 +1,120 @@
+﻿@page "/hatali-odeme"
+@model App.RazorPages.Pages.OrderFailModel
+@{
+    ViewData["Title"] = "Hatalı Ödeme İşlemi";
+
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | Morlido</title>
+    <link rel="stylesheet" href="~/css/OrderFail.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+
+
+@if (string.IsNullOrEmpty(Model.MerchantOid))
+{
+    <div style="text-align: center; padding: 10vh 20px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+        <h1 style="font-size: 5rem; color: #ef4444; margin: 0;">404</h1>
+        <p style="font-size: 1.2rem; color: #6b7280; margin-top: 10px;">
+            Aradığınız işlem kaydı bulunamadı veya süresi doldu.
+        </p>
+        <a href="/" style="margin-top: 20px; padding: 10px 20px; background-color: #2563eb; color: #fff; text-decoration: none; border-radius: 8px;">
+            Ana Sayfaya Dön
+        </a>
+    </div>
+}
+
+
+   @if (!string.IsNullOrEmpty(Model.MerchantOid))
+    {
+         Layout = null;
+
+        <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="https://morlido.com" class="navbar-logo">
+                <img src="https://morlido.com/siteimage/morlido-logotype-gold@4x.png" alt="Morlido" />
+            </a>
+            <a href="https://morlido.com" class="navbar-back">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Siteye Dön</span>
+            </a>
+        </div>
+    </nav>
+
+    <main class="page">
+        <div class="content">
+
+            <div class="hero">
+                <!-- Decorative BG glow -->
+                <div class="glow"></div>
+
+                <div class="icon-wrap">
+                    <div class="icon-ring"></div>
+                    <div class="icon-ring"></div>
+                    <div class="icon-outer">
+                        <div class="icon-bg">
+                            <svg viewBox="0 0 52 52">
+                                <path class="xp1" d="M18 18 L34 34" />
+                                <path class="xp2" d="M34 18 L18 34" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <h1>Ödeme Alınamadı</h1>
+                <p>Ödeme işleminiz gerçekleştirilemedi.<br>Lütfen tekrar deneyiniz.</p>
+
+                <div class="status-chip">
+                    <span class="chip-dot"></span>
+                    İşlem Başarısız
+                </div>
+            </div>
+
+            <div class="reasons">
+                <div class="reason">
+                    <div class="reason-num">1</div>
+                    <span>Kart limitiniz yetersiz olabilir</span>
+                </div>
+                <div class="reason">
+                    <div class="reason-num">2</div>
+                    <span>3D Secure doğrulaması tamamlanamamış olabilir</span>
+                </div>
+                <div class="reason">
+                    <div class="reason-num">3</div>
+                    <span>Bankanız online işlemleri kısıtlamış olabilir</span>
+                </div>
+                <div class="reason">
+                    <div class="reason-num">4</div>
+                    <span>İnternet bağlantınızda kesinti yaşanmış olabilir</span>
+                </div>
+            </div>
+
+            <div class="footer-row">
+                <a href="tel:05331306309" class="link-item"><i class="fa-solid fa-phone"></i> 0533 130 63 09</a>
+                <span class="dot">·</span>
+                <a href="mailto:destek@morlido.com" class="link-item"><i class="fa-solid fa-envelope"></i> E-Posta</a>
+            </div>
+
+        </div>
+    </main>
+
+
+    }
+
+
+
+ 
+
+
+
+    <script src="~/js/OrderFail.js"></script>
+
+
+</body>
+</html>
