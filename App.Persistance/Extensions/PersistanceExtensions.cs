@@ -1,6 +1,7 @@
 ﻿using App.Core.Entities.UserManagment;
 using App.Core.Interfaces;
 using App.Infrastructure.Caching;
+using App.Persistance.BackgroundServices;
 using App.Persistance.DbContext;
 using App.Persistance.Repositories;
 using Microsoft.AspNetCore.Builder;
@@ -67,6 +68,12 @@ namespace App.Persistance.Extensions
         public static void AddPersistanceDIContainer(this WebApplicationBuilder builder)
         {
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
+            builder.Services.AddScoped<OrderMail>();
+            builder.Services.AddScoped<OrderMailJob>();
+
+            builder.Services.AddScoped<TempPaymentSessionCleanupJob>();
+            builder.Services.AddScoped<LogCleanupJob>();
         }
     }
 }

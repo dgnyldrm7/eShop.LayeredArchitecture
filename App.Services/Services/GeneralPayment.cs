@@ -8,6 +8,8 @@ using App.Core.Interfaces.Services.PromotionManagement;
 using App.Core.Interfaces.Services.UserManagement;
 using App.Core.Interfaces.UnitOfWork;
 using App.Infrastructure.User;
+using App.Persistance.BackgroundServices;
+using Hangfire;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -16,7 +18,6 @@ namespace App.Services.Services
     public class GeneralPayment
     {
         private readonly UserService _userService;
-        private readonly OrderMail orderMail;
         private readonly ICartService _cartService;
         private readonly ICartItemService _cartItemService;
         private readonly IOrderService _orderService;
@@ -39,7 +40,6 @@ namespace App.Services.Services
             IUnitOfWork unitOfWork,
             ICartItemService cartItemService,
             IOrderItemService orderItemService,
-            OrderMail orderMail,
             ILogger<GeneralPayment> logger,
             IAllCouponService allCouponService)
         {
@@ -52,7 +52,6 @@ namespace App.Services.Services
             this.unitOfWork = unitOfWork;
             _cartItemService = cartItemService;
             _orderItemService = orderItemService;
-            this.orderMail = orderMail;
             _logger = logger;
             this.allCouponService = allCouponService;
         }
@@ -65,15 +64,23 @@ namespace App.Services.Services
         decimal? totalPriceFromCheckout,
         string? sessionId, // Guest checkout için zorunlu!
         string? couponCode,
-        string? merchantOid
+        string? merchantOid,
+        string? userId
             )
         {
             // =========================================================
             // 1) KULLANICIYI BUL + GUEST MI LOGIN MI AYIRT ET
             // =========================================================
+            /*
             var user = await _userService.GetCurrentUserAsync(); // -> null
             bool isGuest = user == null;
             string? userId = user?.Id;
+            */
+
+            bool isGuest = string.IsNullOrEmpty(userId);
+
+
+            App.Core.Entities.UserManagment.AppUser? user = null;
 
             _logger.LogInformation(
                   "Payment başladı | IsGuest: {IsGuest} | UserId: {UserId} | SessionId: {SessionId} | Coupon: {Coupon}",
@@ -330,24 +337,6 @@ namespace App.Services.Services
                         ? $"{user.FirstName} {user.LastName}"
                         : $"{shippingInputModelDto.FirstName} {shippingInputModelDto.LastName}";
 
-
-                // =============================================
-                // MAİL GÖNDER
-                // =============================================
-                var mailState = await orderMail.SendOrderInfoEmailAsync(
-                    toEmail: targetEmail,
-                    userFullName: targetFullName,
-                    orderNumber: order.Shipping!.TrackingNumber,
-                    orderDate: order.OrderDate,
-                    totalAmount: totalPriceFromCheckout ?? order.TotalAmount,
-                    orderDetailsHtml: orderDetailsHtml
-                );
-
-                if (mailState)
-                    _logger.LogInformation("Sipariş maili başarıyla gönderildi.");
-                else
-                    _logger.LogInformation("Sipariş maili gönderilemedi.");
-
                 // =========================================================
                 // 9) TRANSACTION COMMIT
                 // =========================================================
@@ -362,6 +351,19 @@ namespace App.Services.Services
                 // 10) CART SİL (UserId + SessionId)
                 // =========================================================
                 await _cartService.DeleteCartAsync(userId, sessionId);
+
+
+                // =============================================
+                // MAİL GÖNDER
+                // =============================================
+                BackgroundJob.Enqueue<OrderMailJob>(x =>
+                    x.SendOrderMailAsync(
+                        targetEmail,
+                        targetFullName,
+                        order.Shipping!.TrackingNumber,
+                        order.OrderDate,
+                        totalPriceFromCheckout ?? order.TotalAmount,
+                        orderDetailsHtml));
 
                 return true;
             }

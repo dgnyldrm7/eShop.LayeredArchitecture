@@ -14,6 +14,9 @@
         /// </summary>
         public string? SessionId { get; set; }
 
+        //Giriş yapmışsa userId sini alıyoruz!
+        public string? UserId { get; set; }
+
         public string? CouponCode { get; set; }
         public string? TrackingNumber { get; set; }
     }

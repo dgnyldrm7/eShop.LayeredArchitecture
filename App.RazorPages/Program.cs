@@ -1,16 +1,28 @@
 using App.Infrastructure.Iyzico;
 using App.Infrastructure.Logging;
+using App.Persistance;
 using App.Persistance.BackgroundServices;
 using App.Persistance.Extensions;
 using App.Persistance.Options;
+using App.RazorPages;
 using App.RazorPages.Middlewares;
 using App.Services.Extensions;
 using App.Services.Services;
 using FluentValidation.AspNetCore;
+using Hangfire;
 using Iyzipay;
 using Serilog;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+
+string connectionString = "server=78.142.210.82,1433;database=EcommerceDataBase;user=morlidoecom;password=61884063Aa*;TrustServerCertificate=True";
+
+builder.Services.AddHangfire(config =>
+{
+    config.UseSqlServerStorage(connectionString);
+});
+
+builder.Services.AddHangfireServer();
 
 SerilogConfiguration.Configure(builder.Environment);
 builder.Host.UseSerilog();
@@ -25,7 +37,7 @@ builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddFluentValidationClientsideAdapters();
 
 //Persistance -> AddDbContext and Identity DbContext
-//For IOptions<ConnectionStrings> - bind etme i�lemi
+//For IOptions<ConnectionStrings> - bind etme islemi
 builder.Services.Configure<ConnectionStrings>(builder.Configuration.GetSection(ConnectionStrings.Key));
 
 builder.AddDbContexts(builder.Configuration);
@@ -45,7 +57,6 @@ builder.Services.AddHostedService<PingService>();
 //Ödeme işlemleri oluşturma DI
 builder.Services.AddScoped<GeneralPayment>();
 
-builder.Services.AddScoped<OrderMail>();
 
 
 
@@ -123,15 +134,9 @@ if (!app.Environment.IsDevelopment())
 
 
 
-
-
 app.UseHttpsRedirection();
 
-
-
 app.UseStaticFiles();  // wwwroot çalışır
-
-
 
 app.UseRouting();
 
@@ -148,6 +153,12 @@ app.UseAuthorization();
 
 app.MapRazorPages();
 
+//Hangfire Dashboard!
+app.UseHangfireDashboard("/hangfire-morlidoDevelopment", new DashboardOptions
+{
+    Authorization = new[] { new AllowAllDashboardAuthorizationFilter() }
+});
+
 
 app.MapControllerRoute(
     name: "sitemap",
@@ -158,6 +169,34 @@ app.MapControllerRoute(
     name: "productfeed",
     pattern: "product-feed.xml",
     defaults: new { controller = "ProductFeed", action = "Generate" });
+
+
+
+RecurringJob.AddOrUpdate<TempPaymentSessionCleanupJob>(
+    "temp-payment-cleanup",
+    x => x.CleanAsync(),
+    Cron.Daily(3),
+    TimeZoneInfo.Local);
+
+
+RecurringJob.AddOrUpdate<LogCleanupJob>(
+    "file-log-cleanup",
+    x => x.Clean(),
+    Cron.Daily(3),
+    TimeZoneInfo.Local);
+
+
+RecurringJob.AddOrUpdate<TempPaymentSessionCleanupJob>(
+    "temp-payment-cleanup-manual",
+    x => x.CleanAsync(),
+    Cron.Never()
+);
+
+RecurringJob.AddOrUpdate<LogCleanupJob>(
+    "file-log-cleanup-manual",
+    x => x.Clean(),
+    Cron.Never()
+);
 
 
 

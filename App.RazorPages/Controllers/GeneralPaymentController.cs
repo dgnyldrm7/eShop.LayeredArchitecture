@@ -51,8 +51,7 @@ namespace App.RazorPages.Controllers
                     shippingInputModelDto: model.ShippingInfo,
                     totalPriceFromCheckout: model.TotalAmount,
                     sessionId: model.SessionId,
-                    couponCode: model.CouponCode,
-                    "abc"
+                    couponCode: model.CouponCode                    
                 );
 
                 if (!state)

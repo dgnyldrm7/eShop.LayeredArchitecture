@@ -1,5 +1,6 @@
 ﻿using App.Core.DTOs;
 using App.Core.Entities.OrderManagment;
+using App.Infrastructure.User;
 using App.Persistance.DbContext;
 using App.Services.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -16,12 +17,14 @@ namespace App.RazorPages.Controllers
     {
         private readonly ILogger<PaymentController> logger;
         private readonly AppDbContext _context; // Veritabanı context'ini enjekte ettik
+        private readonly UserService userService;
 
         // IWebHostEnvironment (dosya sistemi) kaldırıldı, yerine veritabanı geldi
-        public PaymentController(ILogger<PaymentController> logger, AppDbContext context)
+        public PaymentController(ILogger<PaymentController> logger, AppDbContext context, UserService userService)
         {
             this.logger = logger;
             _context = context;
+            this.userService = userService;
         }
 
         private const string MerchantId = "641244";
@@ -113,6 +116,8 @@ namespace App.RazorPages.Controllers
                     new FormUrlEncodedContent(data)
                 );
 
+
+
                 var rawJson = await response.Content.ReadAsStringAsync();
                 var parsed = Newtonsoft.Json.Linq.JObject.Parse(rawJson);
 
@@ -121,6 +126,36 @@ namespace App.RazorPages.Controllers
 
                 logger.LogInformation("PayTR response received. Status: {Status}, MerchantOid: {MerchantOid}",
                     paytrStatus, merchant_oid);
+
+
+                //KENDİ KODUMUZU KULLANALIM!
+                string? loggedInUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+
+                if (paytrStatus == "success" && model.PaymentData != null)
+                {
+
+                    model.PaymentData.UserId = loggedInUserId;
+
+                    model.PaymentData.TrackingNumber = merchant_oid; // OID'yi atıyoruz
+                    var tempSession = new TempPaymentSession
+                    {
+                        MerchantOid = merchant_oid,
+                        PaymentDataJson = JsonConvert.SerializeObject(model.PaymentData),
+                        SessionId = model.PaymentData.SessionId ?? Guid.NewGuid().ToString(),
+                        IsProcessed = false,
+                        CreatedDate = DateTime.UtcNow.AddHours(3)
+                    };
+
+                    await _context.TempPaymentSessions.AddAsync(tempSession);
+                    await _context.SaveChangesAsync();
+                }
+
+                logger.LogInformation("PayTR response received. Status: {Status}, MerchantOid: {MerchantOid}",
+                    paytrStatus, merchant_oid);
+
+
+
 
                 return Ok(new
                 {
@@ -139,49 +174,14 @@ namespace App.RazorPages.Controllers
             }
         }
 
-        // ============================================
-        // 2) TEMP PAYMENT DATA KAYDET (DB'YE YAZILDI)
-        // ============================================
-        [HttpPost("save-temp-payment")]
-        public async Task<IActionResult> SaveTempPayment([FromBody] TempPaymentDto dto)
-        {
-            logger.LogInformation("Saving temp payment to DB. MerchantOid: {MerchantOid}", dto.MerchantOid);
 
-            try
-            {
-                var tempSession = new TempPaymentSession
-                {
-                    MerchantOid = dto.MerchantOid,
-                    PaymentDataJson = JsonConvert.SerializeObject(dto.PaymentData),
-                    SessionId = dto.PaymentData.SessionId,
-                    IsProcessed = false,
-                    CreatedDate = DateTime.UtcNow.AddHours(3) 
-                };
 
-                await _context.TempPaymentSessions.AddAsync(tempSession);
-                await _context.SaveChangesAsync();
-
-                logger.LogInformation("Temp payment saved successfully to DB. MerchantOid: {MerchantOid}", dto.MerchantOid);
-
-                return Ok(new { saved = true });
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Error saving temp payment to DB. MerchantOid: {MerchantOid}", dto.MerchantOid);
-                return StatusCode(500, "Temp payment save failed.");
-            }
-        }
-
-        public class TempPaymentDto
-        {
-            public string MerchantOid { get; set; }
-            public GeneralPaymentRequestDto PaymentData { get; set; }
-        }
 
         // ============================================
-        // 3) PAYTR CALLBACK – SİPARİŞ OLUŞTUR (IDEMPOTENCY EKLENDİ)
+        // 2) PAYTR CALLBACK – SİPARİŞ OLUŞTUR (IDEMPOTENCY EKLENDİ)
         // ============================================
         [HttpPost("paytr/callback")]
+        [IgnoreAntiforgeryToken]
         public async Task<IActionResult> Callback([FromServices] GeneralPayment generalPayment)
         {
             logger.LogInformation("PayTR callback received.");
@@ -215,24 +215,23 @@ namespace App.RazorPages.Controllers
                 {
                     logger.LogInformation("Payment successful from PayTR. Checking DB... MerchantOid: {MerchantOid}", merchant_oid);
 
-                    // 1. Veritabanından İlgili Kaydı Bul (Dosya okumak yerine)
+                    // 1 & 2. ATOMİK KONTROL (Çifte isteği veritabanı kilidi ile engeller)
+                    var affectedRows = await _context.TempPaymentSessions
+                        .Where(x => x.MerchantOid == merchant_oid && !x.IsProcessed)
+                        .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsProcessed, true));
+
+                    if (affectedRows == 0)
+                    {
+                        // Etkilenen satır 0 ise; ya böyle bir kayıt hiç yoktur ya da IsProcessed zaten true yapılmıştır (başka bir istek tarafından).
+                        logger.LogWarning("IDEMPOTENCY TRIGGERED: Payment already processed or not found. MerchantOid: {MerchantOid}", merchant_oid);
+                        return Content("OK"); // PayTR'ye her halükarda OK dönüyoruz
+                    }
+
+                    // 3. Veriyi JSON'dan Modele Çevir (Artık kaydın bize ait ve tekil işlem olduğundan eminiz)
                     var tempSession = await _context.TempPaymentSessions
+                        .AsNoTracking()
                         .FirstOrDefaultAsync(x => x.MerchantOid == merchant_oid);
 
-                    if (tempSession == null)
-                    {
-                        logger.LogError("Payment DB record not found! MerchantOid: {MerchantOid}", merchant_oid);
-                        return Content("PAYMENT RECORD NOT FOUND");
-                    }
-
-                    // 2. IDEMPOTENCY KONTROLÜ! (İşlem zaten yapıldıysa tekrar oluşturma)
-                    if (tempSession.IsProcessed)
-                    {
-                        logger.LogWarning("IDEMPOTENCY TRIGGERED: Payment already processed! Ignoring duplicate request. MerchantOid: {MerchantOid}", merchant_oid);
-                        return Content("OK"); // PayTR'ye OK dönüyoruz ki bi daha istek atmasın
-                    }
-
-                    // 3. Veriyi JSON'dan Modele Çevir
                     var request = JsonConvert.DeserializeObject<GeneralPaymentRequestDto>(tempSession.PaymentDataJson);
 
                     // 4. Asıl Sipariş Metodunu Çalıştır
@@ -241,19 +240,23 @@ namespace App.RazorPages.Controllers
                         request.TotalAmount,
                         request.SessionId,
                         request.CouponCode,
-                        merchant_oid
+                        merchant_oid,
+                        request.UserId
                     );
 
-                    // 5. İşlem Tamamlandı Olarak İşaretle (SİLME YOK, UPDATE VAR)
+                    // 5. İşlem Durumu
                     if (result)
                     {
-                        tempSession.IsProcessed = true;
-                        await _context.SaveChangesAsync();
-                        logger.LogInformation("Payment transaction completed and marked as processed. MerchantOid: {MerchantOid}", merchant_oid);
+                        logger.LogInformation("Payment transaction completed successfully. MerchantOid: {MerchantOid}", merchant_oid);
                     }
                     else
                     {
                         logger.LogError("GeneralPayment returned false! Transaction failed for MerchantOid: {MerchantOid}", merchant_oid);
+
+                        // İsteğe bağlı: Sipariş oluşturulamadıysa, adminin manuel deneyebilmesi için tekrar false'a çekilebilir.
+                        await _context.TempPaymentSessions
+                            .Where(x => x.MerchantOid == merchant_oid)
+                            .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsProcessed, false));
                     }
                 }
                 else
@@ -267,7 +270,7 @@ namespace App.RazorPages.Controllers
             catch (Exception ex)
             {
                 logger.LogCritical(ex, "Critical error in PayTR callback.");
-                return StatusCode(500);
+                return Content("OK");
             }
         }
     }
@@ -285,5 +288,7 @@ namespace App.RazorPages.Controllers
         public int NoInstallment { get; set; } = 1;
         public int MaxInstallment { get; set; } = 0;
         public string Currency { get; set; } = "TL";
+
+        public GeneralPaymentRequestDto PaymentData { get; set; }
     }
 }
