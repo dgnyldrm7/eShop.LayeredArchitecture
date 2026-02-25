@@ -37,6 +37,7 @@ namespace App.RazorPages.Pages.Urun
         public List<ProductSizeDto> ProductSizes { get; set; } = new();
         public List<string> ProductPhotos { get; set; }
         public decimal MinProductFiyat { get; set; }
+        public bool IsFavorite { get; set; } = false; // Sayfa ilk açılışında favori durumunu tutacak
 
 
 
@@ -57,6 +58,17 @@ namespace App.RazorPages.Pages.Urun
             }
 
             await LoadRecommendedProducts(product); // ← Listeyi yükledik
+            if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                // 1. GetFavoritesQueryableAsync üzerinden sorgulanabilir listeyi alıyoruz
+                var favoriteQuery = await favoriteService.GetFavoritesQueryableAsync();
+
+                // 2. Kullanıcının kimliğini alıyoruz
+                var userIdString = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+                // 3. Veritabanına sadece "Bu kullanıcının bu ürünü var mı?" diye soruyoruz (Çok performanslıdır, tüm listeyi çekmez)
+                IsFavorite = await favoriteQuery.AnyAsync(f => f.UserId == userIdString && f.ProductId == product.Id);
+            }
 
             return Page();
         }

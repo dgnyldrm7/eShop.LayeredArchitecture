@@ -263,7 +263,7 @@ namespace App.Services.Services.ProductManagmentService
 
 
 
-        public async Task<IEnumerable<AllProductDto>> GetAllProductsForViewComponentAsync(int take = 4)
+        public async Task<IEnumerable<AllProductDto>> GetAllProductsForViewComponentAsync(int take = 5)
         {
             var querayble = await _productRepository.GetQueryable();
 

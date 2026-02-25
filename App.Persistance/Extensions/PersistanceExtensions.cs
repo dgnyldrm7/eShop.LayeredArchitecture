@@ -23,9 +23,9 @@ namespace App.Persistance.Extensions
 
                 //SqlServer sunucusuna bağlanmaktadır!
                 
-                string connectionString = "server=78.142.210.82\\MSSQLSERVER2022;database=EcommerceDataBase;user=morlidoecom;password=61884063Aa*;TrustServerCertificate=True";
+                //string connectionString = "server=78.142.210.82\\MSSQLSERVER2022;database=EcommerceDataBase;user=morlidoecom;password=61884063Aa*;TrustServerCertificate=True";
                 
-                //string connectionString = "Data Source=DESKTOP-5ESD6TM\\SQLEXPRESS;Initial Catalog=EcommerceDataBase;Integrated Security=True;Encrypt=True;TrustServerCertificate=True";
+                string connectionString = "Data Source=DESKTOP-5ESD6TM\\SQLEXPRESS;Initial Catalog=EcommerceDataBase;Integrated Security=True;Encrypt=True;TrustServerCertificate=True";
                 
                 options.UseSqlServer(connectionString, sqlServerOptionsAction =>
                 {
