@@ -1907,10 +1907,17 @@ function restoreAddressSelectFlow() {
 async function redirectToPayment() {
 
     // =============================
-    // 1) GUID üret
+    // 1) URL PARAMETRELERİ (QUICK BUY KONTROLÜ) VE GUID
     // =============================
+    const urlParams = new URLSearchParams(window.location.search);
     const guid = self.crypto.randomUUID();
-    const coupon = new URLSearchParams(window.location.search).get("coupon");
+    const coupon = urlParams.get("coupon");
+
+    const isQuickBuy = urlParams.get("isQuickBuy") === "true" || urlParams.get("IsQuickBuy") === "true";
+    const quickBuyProductId = parseInt(urlParams.get("quickBuyProductId") || urlParams.get("QuickBuyProductId")) || null;
+    const quickBuyQuantity = parseInt(urlParams.get("quickBuyQuantity") || urlParams.get("QuickBuyQuantity")) || 1;
+    const quickBuyAttributeId = parseInt(urlParams.get("quickBuyAttributeId") || urlParams.get("QuickBuyAttributeId")) || null;
+
 
     // =============================
     // 2) UI – Yükleniyor durumu
@@ -1944,7 +1951,6 @@ async function redirectToPayment() {
             phone: document.getElementById("AddressRequestInput_Phone")?.value.trim() || ""
         };
 
-        // Zorunlu alan kontrolü
         if (!address.email || !address.fullname || !address.city ||
             !address.district || !address.neighborhood || !address.address ||
             !address.phone) {
@@ -1952,50 +1958,73 @@ async function redirectToPayment() {
         }
 
         // =============================
-        // 4) CART SUMMARY GETİR
+        // 4) CART SUMMARY VE FİYAT HESAPLAMA
         // =============================
-        const summaryUrl = coupon ? `/api/cart/summary?coupon=${coupon}` : `/api/cart/summary`;
-        let cartSummary = await fetch(summaryUrl).then(r => r.json());
+        let finalTotal = 0;
+        let basket = [];
+        let couponCode = null;
 
-        if (typeof cartSummary === "string") cartSummary = JSON.parse(cartSummary);
-        let finalTotal = cartSummary.total;
+        if (isQuickBuy) {
+            // YENİ VE KESİN ÇÖZÜM: Fiyatı HTML elementlerinden değil, doğrudan C#'ın bastığı değişkenden alıyoruz!
+            if (typeof window.ServerSideTotal !== 'undefined') {
+                finalTotal = parseFloat(window.ServerSideTotal);
+            }
 
-        // =============================
-        // 5) KUPON KONTROLÜ
-        // =============================
-        if (cartSummary.hasCoupon && cartSummary.couponCode) {
-            const couponRes = await fetch(`/api/coupon/check?code=${cartSummary.couponCode}`);
-            const couponResult = await couponRes.json();
+            // Güvenlik kontrolü
+            if (isNaN(finalTotal) || finalTotal <= 0) {
+                console.error("C#'tan gelen tutar okunamadı! window.ServerSideTotal:", window.ServerSideTotal);
+                throw new Error("Sepet tutarı hesaplanamadı. Lütfen sayfayı yenileyin.");
+            }
 
-            if (!couponResult.isSuccess) throw new Error("Sepetinize uygulanan kupon geçersiz.");
+            let unitPriceStr = (finalTotal / quickBuyQuantity).toFixed(2).toString();
+            basket = [
+                ["Hemen Satin Al Urunu", unitPriceStr, quickBuyQuantity]
+            ];
 
-            finalTotal -= couponResult.discountAmount ?? 0;
-            if (finalTotal < 0) finalTotal = 0;
+        } else {
+            const summaryUrl = coupon ? `/api/cart/summary?coupon=${coupon}` : `/api/cart/summary`;
+            const summaryRes = await fetch(summaryUrl);
+
+            if (!summaryRes.ok) throw new Error("Sepet bilgileri alınamadı.");
+
+            let cartSummary = await summaryRes.json();
+            if (typeof cartSummary === "string") cartSummary = JSON.parse(cartSummary);
+
+            finalTotal = cartSummary.total;
+            couponCode = cartSummary.couponCode;
+
+            if (cartSummary.hasCoupon && cartSummary.couponCode) {
+                const couponRes = await fetch(`/api/coupon/check?code=${cartSummary.couponCode}`);
+                const couponResult = await couponRes.json();
+
+                if (!couponResult.isSuccess) throw new Error("Sepetinize uygulanan kupon geçersiz.");
+
+                finalTotal -= couponResult.discountAmount ?? 0;
+                if (finalTotal < 0) finalTotal = 0;
+            }
+
+            // DÜZELTME: PayTR sepet isimlerinde özel karakter olmamasına özen göster
+            basket = cartSummary.items.map(p => {
+                let safeName = p.name ? p.name.replace(/"/g, '').replace(/'/g, '').replace(/\\/g, '') : "Urun";
+                let safePrice = Number(p.unitPrice).toFixed(2).toString();
+                return [safeName, safePrice, p.quantity];
+            });
         }
 
-        // =============================
-        // 6) PAYTR SEPET OLUŞTUR
-        // =============================
-        const basket = cartSummary.items.map(p => [
-            p.name.replace(/"/g, "'"),
-            Number(p.unitPrice).toFixed(2),
-            p.quantity
-        ]);
-
 
         // =============================
-        // 7) SHIPPING INFO HAZIRLA VE PAYTR TOKEN AL (BİRLEŞTİRİLDİ)
+        // 5) SHIPPING INFO HAZIRLA
         // =============================
         const shippingInfo = {
             firstName: address.fullname.split(" ")[0],
-            lastName: address.fullname.split(" ").slice(1).join(" "),
+            lastName: address.fullname.split(" ").slice(1).join(" ") || " ", // Soyadı boş olamaz
             country: "Türkiye",
-            addressHeaderName: address.title,
+            addressHeaderName: address.title || "Ev",
             addressFullName: `${address.address} ${address.district}/${address.city}`,
             city: address.city,
             state: address.district,
             neighborhood: address.neighborhood,
-            zipCode: address.zipcode,
+            zipCode: address.zipcode || "00000",
             phone: address.phone,
             email: address.email,
             paymentMethod: "PayTR",
@@ -2009,7 +2038,23 @@ async function redirectToPayment() {
             return null;
         }
 
-        // Tek istekte hem PayTR'ye veri gidiyor, hem de kendi DB'mize kaydedilecek Temp datamız gidiyor.
+        const requestPaymentData = {
+            shippingInfo: shippingInfo,
+            totalAmount: finalTotal,
+            sessionId: getCookie("Morlido_Cart_SessionID") || null,
+            couponCode: couponCode,
+            isQuickBuy: isQuickBuy
+        };
+
+        if (isQuickBuy) {
+            requestPaymentData.productId = quickBuyProductId;
+            requestPaymentData.quantity = quickBuyQuantity;
+            requestPaymentData.productAttributeOptionId = quickBuyAttributeId;
+        }
+
+        // =============================
+        // 6) PAYTR İSTEĞİNİ AT
+        // =============================
         const payRes = await fetch("/api/payment/paytr/create-payment", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -2018,32 +2063,39 @@ async function redirectToPayment() {
                 userName: address.fullname,
                 userAddress: `${address.address} ${address.district}/${address.city}`,
                 userPhone: address.phone,
-                amount: finalTotal,
-                basket: JSON.stringify(basket),
+                amount: finalTotal, // Backend bunu 100 ile çarpacak
+                basket: JSON.stringify(basket), // Array'i string olarak gönderiyoruz (Backend Base64'e çevirecek)
                 noInstallment: 1,
                 maxInstallment: 0,
                 currency: "TL",
-                paymentData: {
-                    shippingInfo: shippingInfo,
-                    totalAmount: finalTotal,
-                    sessionId: getCookie("Morlido_Cart_SessionID") ?? null,
-                    couponCode: cartSummary.couponCode ?? null
-                }
+                paymentData: requestPaymentData
             })
         });
+
+        // EĞER SUNUCU 500 VEYA 400 DÖNDÜYSE BURADA YAKALA
+        if (!payRes.ok) {
+            const errorText = await payRes.text();
+            console.error("Backend Hatası:", errorText);
+            throw new Error("Ödeme altyapısına bağlanırken sunucu hatası oluştu.");
+        }
 
         let result = await payRes.json();
         if (typeof result === "string") result = JSON.parse(result);
 
         const token = result.token || result.paytr?.token || result.data?.paymentForm?.ptr_url?.split("/").pop();
-        if (!token) throw new Error("Ödeme altyapısına bağlanılamadı. Lütfen tekrar deneyin.");
+
+        // Eğer PayTR'den gelen status "failed" ise
+        if (result.paytr && result.paytr.status === "failed") {
+            console.error("PayTR Hatası:", result);
+            throw new Error("PayTR Hatası: " + (result.paytr.reason || "Bilinmeyen hata"));
+        }
+
+        if (!token) throw new Error("Ödeme altyapısından token alınamadı.");
 
 
         // =============================
-        // 9) UI GÜNCELLEMESİ & MODAL AÇILIŞI (GÜVENLİ)
+        // 7) UI GÜNCELLEMESİ & MODAL
         // =============================
-
-        // Soru işareti (?.) ile null check yapıyoruz. Element yoksa hata vermez.
         document.getElementById("rightProductsArea")?.classList.add("hidden");
         document.getElementById("rightPaymentArea")?.classList.add("hidden");
         document.getElementById("mainCheckoutWrapper")?.classList.add("hidden");
@@ -2053,12 +2105,9 @@ async function redirectToPayment() {
         const paytrIframeArea = document.getElementById("paytrIframeArea");
 
         if (paytrModal && paytrContainer && paytrIframeArea) {
-            // YENİ MODAL TASARIMI
             paytrModal.classList.remove("hidden");
             document.body.style.overflow = 'hidden';
 
-            // YENİ KOD (Değişecek Kısım):
-            // İskeleti her açılışta görünür yapıyoruz
             document.getElementById('paytrSkeleton')?.classList.remove('hidden');
 
             paytrIframeArea.innerHTML = `
@@ -2071,13 +2120,11 @@ async function redirectToPayment() {
                 </iframe>
             `;
 
-            // Animasyonlu yukarı kayma (Bottom Sheet) efekti
             setTimeout(() => {
                 paytrContainer.classList.remove("translate-y-full");
             }, 50);
 
         } else {
-            // ESKİ TASARIM (Modal HTML'i sayfada yoksa fallback olarak eski div'i kullan)
             document.getElementById("paytrIframeWrapper")?.classList.remove("hidden");
             const oldIframeArea = document.getElementById("paytrIframeArea");
             if (oldIframeArea) {
@@ -2092,7 +2139,7 @@ async function redirectToPayment() {
         }
 
         // =============================
-        // 10) URL GÜNCELLE
+        // 8) URL GÜNCELLE
         // =============================
         let newUrl = `/sepet?step=payment&id=${guid}`;
         if (coupon) newUrl += `&coupon=${coupon}`;
@@ -2101,7 +2148,6 @@ async function redirectToPayment() {
     } catch (err) {
         console.error("Ödeme Başlatma Hatası:", err);
 
-        // Hata durumunda Error Modal veya Toast gösterimi (SweetAlert tarzı kullanılabilir)
         const errorBox = document.getElementById("toastErrorMessage");
         const errorToast = document.getElementById("toastErrorBox");
 
@@ -2118,7 +2164,6 @@ async function redirectToPayment() {
             alert(err.message || "Ödeme başlatılamadı.");
         }
 
-        // Butonu eski haline getir
         if (btn) {
             btn.disabled = false;
             btn.classList.remove("opacity-70", "cursor-not-allowed");

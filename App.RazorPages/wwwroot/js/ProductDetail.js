@@ -533,11 +533,70 @@ function initProductPage() {
     if (stickyCartBtn) stickyCartBtn.addEventListener('click', executeAddToCart);
 
     // Buy now, Copy Link, vs.
+    // Ürün Detay sayfasındaki "Hemen Satın Al" butonu JS Kodu
+    // ProductDetail.js içindeki "Hemen Satın Al" butonu kodu
     var buyNowBtn = document.getElementById('buyNowBtn');
+
     if (buyNowBtn) {
-        buyNowBtn.addEventListener('click', function () {
-            if (sizeSelect && !sizeSelect.value) { showToast('Lütfen önce ölçü seçiniz!'); return; }
+        buyNowBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            // 1. ÜRÜN ID'SİNİ BUL (HTML'deki Sepete Ekle butonundan veya Formdan alıyoruz)
+            var addToCartBtn = document.getElementById('addToCartBtn');
+            var productIdInput = document.querySelector('input[name="productId"]');
+
+            var productId = null;
+            if (addToCartBtn) {
+                productId = addToCartBtn.getAttribute('data-product-id');
+            } else if (productIdInput) {
+                productId = productIdInput.value;
+            }
+
+            if (!productId) {
+                console.error("HATA: Sayfada Product ID bulunamadı!");
+                showToast('Sistemsel bir hata oluştu, ürün bilgisi alınamadı.');
+                return;
+            }
+
+            // 2. VARYANT (ÖLÇÜ) KONTROLÜ
+            var sizeSelectEl = document.getElementById('sizeSelect');
+            var attrId = '';
+
+            // Eğer sayfada select elementi varsa (örneğin tekstil kategorisindeyse)
+            if (sizeSelectEl) {
+                if (!sizeSelectEl.value || sizeSelectEl.value === "") {
+                    showToast('Lütfen önce ölçü seçiniz!');
+                    return;
+                }
+                attrId = sizeSelectEl.value;
+            }
+
+            // 3. MİKTAR (QUANTITY) KONTROLÜ
+            // HTML'deki <span id="qtyValue"> değerinden okuyoruz
+            var qtySpan = document.getElementById('qtyValue');
+            var qty = 1;
+            if (qtySpan && qtySpan.innerText) {
+                var parsedQty = parseInt(qtySpan.innerText.trim(), 10);
+                if (!isNaN(parsedQty) && parsedQty > 0) {
+                    qty = parsedQty;
+                }
+            }
+
+            // 4. YÖNLENDİRME
             showToast('Ödeme sayfasına yönlendiriliyorsunuz...');
+
+            // URL'yi oluştur
+            var redirectUrl = `/sepet?step=payment&isQuickBuy=true&quickBuyProductId=${productId}&quickBuyQuantity=${qty}`;
+
+            // Eğer varyant (ölçü) seçildiyse URL'ye ekle
+            if (attrId) {
+                redirectUrl += `&quickBuyAttributeId=${attrId}`;
+            }
+
+            // Kısa bir süre bekleyip yönlendir (Toast mesajının görünmesi için)
+            setTimeout(function () {
+                window.location.href = redirectUrl;
+            }, 1300);
         });
     }
 

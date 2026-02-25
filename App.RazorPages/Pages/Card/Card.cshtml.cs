@@ -103,6 +103,21 @@ namespace App.RazorPages.Pages
 
 
 
+        // CardModel içine eklenecek Property'ler
+        [BindProperty(SupportsGet = true)]
+        public bool IsQuickBuy { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public int? QuickBuyProductId { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public int? QuickBuyQuantity { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public int? QuickBuyAttributeId { get; set; }
+
+
+
 
 
 
@@ -129,8 +144,6 @@ namespace App.RazorPages.Pages
                 Coupon
             );
 
-            var summary = await _cartService.GetCartSummaryAsync(sessionId, Coupon);
-
             if (!string.IsNullOrEmpty(Coupon))
                 EnteredCoupon = Coupon;
 
@@ -139,34 +152,22 @@ namespace App.RazorPages.Pages
                 ViewData["CheckoutId"] = Id;
                 AddressRequestInput = new AddressRequestInputDto();
 
-                logger.LogInformation(
-                    "CheckoutId bulundu | CheckoutId: {CheckoutId}",
-                    Id
-                );
+                logger.LogInformation("CheckoutId bulundu | CheckoutId: {CheckoutId}", Id);
             }
 
             IsUserLoggedIn = User.Identity?.IsAuthenticated == true;
 
-            logger.LogInformation(
-                "Kullanıcı giriş durumu | IsAuthenticated: {IsAuthenticated}",
-                IsUserLoggedIn
-            );
+            logger.LogInformation("Kullanıcı giriş durumu | IsAuthenticated: {IsAuthenticated}", IsUserLoggedIn);
 
             if (IsUserLoggedIn)
             {
                 var user = await userService.GetCurrentUserAsync();
 
-                logger.LogInformation(
-                    "Giriş yapan kullanıcı | UserId: {UserId}",
-                    user!.Id
-                );
+                logger.LogInformation("Giriş yapan kullanıcı | UserId: {UserId}", user!.Id);
 
                 var addressResult = await addressService.GetUserAddressesAsync(user.Id);
 
-                logger.LogInformation(
-                    "Kullanıcı adresleri alındı | AddressCount: {Count}",
-                    addressResult.Data?.Count() ?? 0
-                );
+                logger.LogInformation("Kullanıcı adresleri alındı | AddressCount: {Count}", addressResult.Data?.Count() ?? 0);
 
                 if (addressResult.isSuccess && addressResult.Data != null)
                     SavedAddresses = addressResult.Data.ToList();
@@ -175,19 +176,13 @@ namespace App.RazorPages.Pages
 
                 IsFirstOrder = !usersOrder.Any();
 
-                logger.LogInformation(
-                    "Sipariş geçmişi kontrol edildi | IsFirstOrder: {IsFirstOrder} | OrderCount: {OrderCount}",
-                    IsFirstOrder,
-                    usersOrder.Count()
-                );
+                logger.LogInformation("Sipariş geçmişi kontrol edildi | IsFirstOrder: {IsFirstOrder} | OrderCount: {OrderCount}", IsFirstOrder, usersOrder.Count());
             }
 
+            // --- ÖNERİLEN ÜRÜNLER KISMI (Ortak) ---
             var data = await productService.GetAllProductsAsync();
 
-            logger.LogInformation(
-                "Önerilen ürünler hazırlanıyor | TotalProductCount: {Count}",
-                data.Count()
-            );
+            logger.LogInformation("Önerilen ürünler hazırlanıyor | TotalProductCount: {Count}", data.Count());
 
             SuggProductDto = data
                 .OrderBy(x => Guid.NewGuid())
@@ -204,12 +199,109 @@ namespace App.RazorPages.Pages
                 })
                 .ToList();
 
+            // =====================================================================
+            // QUICK BUY (HEMEN SATIN AL) SENARYOSU
+            // =====================================================================
+            if (IsQuickBuy && QuickBuyProductId.HasValue && QuickBuyQuantity.HasValue)
+            {
+                logger.LogInformation("Hemen Satın Al (Quick Buy) akışı başlatıldı. ProductId: {ProductId}", QuickBuyProductId.Value);
+
+                var product = await productService.GetProductByIdAsync(QuickBuyProductId.Value);
+
+                if (product != null)
+                {
+                    // Fiyat Belirleme
+                    decimal unitPrice = product.DiscountPrice > 0 ? product.DiscountPrice : product.RegularPrice;
+                    string attributeValueStr = "";
+
+                    // Eğer Varyant(Ölçü vs.) seçildiyse:
+                    if (QuickBuyAttributeId.HasValue)
+                    {
+                        // 1. Ölçü Fiyatını Getir (ProductAttributePrice servisi üzerinden - doğrudan DbContext de kullanılabilir)
+                        // Senin yapında IProductPriceService var gibi görünüyor, onu kullanacağız.
+                        var priceQuery = await productPriceService.GetProductPriceQueryableAsync();
+
+                        var attrPrice = await priceQuery
+                            .FirstOrDefaultAsync(ap => ap.ProductId == QuickBuyProductId.Value && ap.ProductAttributeOptionId == QuickBuyAttributeId.Value);
+
+                        if (attrPrice != null && attrPrice.Price > 0)
+                        {
+                            unitPrice = attrPrice.Price; // Ana fiyatı eziyoruz
+                        }
+
+                        // 2. Ölçü Adını (Örn: "160x120 cm") Getir
+                        var attrValueQuery = await productAttributeValue.GetProductAttributeValueQueryableAsync();
+                        var attrValue = await attrValueQuery
+                            .Include(v => v.ProductAttributeOption)
+                            .FirstOrDefaultAsync(v => v.ProductId == QuickBuyProductId.Value && v.ProductAttributeOptionId == QuickBuyAttributeId.Value);
+
+                        if (attrValue != null)
+                        {
+                            attributeValueStr = attrValue.ProductAttributeOption?.Value ?? "";
+                        }
+                    }
+
+                    // Sepet görünümünü tekil ürünle ez
+                    Items = new List<OrderSummaryDto>
+            {
+                new OrderSummaryDto
+                {
+                    CartItemId = 0, // Sanal ID
+                    ProductId = product.Id,
+                    Quantity = QuickBuyQuantity.Value,
+                    UnitPrice = unitPrice,
+                    RegularPrice = unitPrice,
+                    DiscountPrice = unitPrice,
+                    Slug = product.Slug,
+                    Name = product.Name,
+                    FirstPhotoUrl = product.FirstPhotoUrl,
+                    CategoryName = product.Category?.Name ?? "",
+                    AttributeOptionValue = attributeValueStr
+                }
+            };
+
+                    ItemCount = 1;
+                    CurrentSubtotal = unitPrice * QuickBuyQuantity.Value;
+
+                    // Kargo Kuralı
+                    CargoFee = CurrentSubtotal < 500 ? 85.00m : 0m;
+
+                    decimal totalDiscount = 0m;
+                    decimal runningTotal = CurrentSubtotal;
+
+                    if (IsFirstOrder && runningTotal > 0)
+                    {
+                        const decimal firstOrderDiscountRate = 0.10m;
+                        var firstOrderDiscount = runningTotal * firstOrderDiscountRate;
+
+                        totalDiscount += firstOrderDiscount;
+                        runningTotal -= firstOrderDiscount;
+
+                        logger.LogInformation("Quick Buy - İlk sipariş indirimi uygulandı | Discount: {Discount}", firstOrderDiscount);
+                    }
+
+                    runningTotal += CargoFee;
+                    runningTotal = Math.Max(runningTotal, 0);
+                    if (runningTotal == 0) runningTotal = 1;
+
+                    CurrentTotal = runningTotal;
+                    DiscountAmount = totalDiscount;
+                    AppliedCouponCode = null;
+                    HasCoupon = false;
+
+                    logger.LogInformation("Quick Buy hesaplama tamamlandı | FinalTotal: {FinalTotal}", CurrentTotal);
+
+                    return Page();
+                }
+            }
+            // =====================================================================
+
+
+            // --- MEVCUT NORMAL SEPET SENARYOSU ---
+            var summary = await _cartService.GetCartSummaryAsync(sessionId, Coupon);
             var cartItems = await _cartItemService.GetAllCartItemsAsync();
 
-            logger.LogInformation(
-                "Sepet ürünleri alındı | ItemCount: {ItemCount}",
-                cartItems.Count()
-            );
+            logger.LogInformation("Sepet ürünleri alındı | ItemCount: {ItemCount}", cartItems.Count());
 
             var productIds = cartItems.Select(ci => ci.ProductId).ToList();
 
@@ -249,61 +341,35 @@ namespace App.RazorPages.Pages
 
             logger.LogInformation(
                 "Sepet özeti | Subtotal: {Subtotal} | HasCoupon: {HasCoupon} | CouponCode: {CouponCode} | CargoFee: {CargoFee}",
-                CurrentSubtotal,
-                HasCoupon,
-                AppliedCouponCode,
-                CargoFee
-            );
+                CurrentSubtotal, HasCoupon, AppliedCouponCode, CargoFee);
 
-            decimal totalDiscount = 0m;
-            decimal runningTotal = CurrentSubtotal;
+            decimal normalTotalDiscount = 0m;
+            decimal normalRunningTotal = CurrentSubtotal;
 
             if (HasCoupon && summary.DiscountAmount > 0)
             {
-                var couponDiscount = Math.Min(summary.DiscountAmount, runningTotal);
-
-                totalDiscount += couponDiscount;
-                runningTotal -= couponDiscount;
-
-                logger.LogInformation(
-                    "Kupon indirimi uygulandı | Discount: {Discount}",
-                    couponDiscount
-                );
+                var couponDiscount = Math.Min(summary.DiscountAmount, normalRunningTotal);
+                normalTotalDiscount += couponDiscount;
+                normalRunningTotal -= couponDiscount;
             }
-            else if (IsFirstOrder && runningTotal > 0)
+            else if (IsFirstOrder && normalRunningTotal > 0)
             {
                 const decimal firstOrderDiscountRate = 0.10m;
-                var firstOrderDiscount = runningTotal * firstOrderDiscountRate;
-
-                totalDiscount += firstOrderDiscount;
-                runningTotal -= firstOrderDiscount;
-
-                logger.LogInformation(
-                    "İlk sipariş indirimi uygulandı | Discount: {Discount}",
-                    firstOrderDiscount
-                );
+                var firstOrderDiscount = normalRunningTotal * firstOrderDiscountRate;
+                normalTotalDiscount += firstOrderDiscount;
+                normalRunningTotal -= firstOrderDiscount;
             }
 
-            runningTotal += CargoFee;
-            runningTotal = Math.Max(runningTotal, 0);
+            normalRunningTotal += CargoFee;
+            normalRunningTotal = Math.Max(normalRunningTotal, 0);
 
-            if (runningTotal == 0)
+            if (normalRunningTotal == 0)
             {
-                logger.LogWarning(
-                    "Toplam tutar 0 geldi, ödeme kuralı gereği 1 TL set edildi"
-                );
-                runningTotal = 1;
+                normalRunningTotal = 1;
             }
 
-            CurrentTotal = runningTotal;
-            DiscountAmount = totalDiscount;
-
-            logger.LogInformation(
-                "Checkout hesaplama tamamlandı | ItemCount: {ItemCount} | Discount: {Discount} | FinalTotal: {FinalTotal}",
-                ItemCount,
-                DiscountAmount,
-                CurrentTotal
-            );
+            CurrentTotal = normalRunningTotal;
+            DiscountAmount = normalTotalDiscount;
 
             return Page();
         }

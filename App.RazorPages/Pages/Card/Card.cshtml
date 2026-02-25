@@ -4,7 +4,10 @@
 @{
     ViewData["Title"] = "Sepet";
     bool isSepetPage = string.IsNullOrEmpty(Request.Query["step"]);
+
 }
+
+
 
 <style>
     .mobile-logo {
@@ -249,6 +252,97 @@
 
 @if (Model.Step == "payment" && Model.ItemCount > 0 || ViewData["CheckoutId"] != null && Model.ItemCount > 0)
 {
+     ViewData["HideNavbar"] = true;
+
+    <style>
+        /* Standart header ve footer'ı tamamen devre dışı bırak */
+        header, nav:not(.checkout-nav) { display: none !important; }
+        
+        body { 
+            background-color: #f9fafb !important; 
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .checkout-nav { 
+            background: transparent;
+            /* Desktop'ta geniş boşluk */
+            padding-top: 50px; 
+            padding-bottom: 20px;
+        }
+
+        .nav-text-secure { 
+            font-size: 11px; 
+            font-weight: 700; 
+            text-transform: uppercase; 
+            letter-spacing: 0.12em; 
+            color: #64748b; 
+        }
+
+        /* MOBİL İÇİN ÖZEL AYARLAR */
+        @@media (max-width: 768px) {
+            .checkout-nav { 
+                /* Mobilde de yukarıdan yeterli boşluğu vererek logoları aşağı indirdik */
+                padding-top: 45px; 
+                padding-bottom: 15px; 
+            }
+            .checkout-logo { 
+                height: 26px !important; 
+            }
+            .nav-text-secure { 
+                font-size: 10px; 
+                letter-spacing: 0.08em;
+            }
+            /* Mobilde kenar boşluklarını biraz daraltalım */
+            .checkout-nav-container {
+                padding-left: 20px !important;
+                padding-right: 20px !important;
+            }
+        }
+    </style>
+
+
+     
+    <nav class="checkout-nav w-full">
+        <div class="max-w-7xl mx-auto px-8 flex items-end justify-between checkout-nav-container">
+            
+            <div class="flex items-center">
+                <a href="/">
+                    <img src="https://morlido.com/siteimage/morlido-logotype-gold@4x.png" 
+                         alt="Morlido" 
+                         class="checkout-logo h-10 sm:h-12 w-auto object-contain" />
+                </a>
+            </div>
+
+            <div class="flex items-center gap-3 mb-1">
+                <div class="hidden sm:flex items-center gap-2 border-r border-gray-300 pr-4 text-slate-400">
+                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-green-600">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <div class="flex flex-col">
+                        <span class="text-[8px] font-bold leading-none tracking-tighter uppercase">SSL</span>
+                        <span class="text-[8px] font-bold leading-none tracking-tighter uppercase">Secured</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <svg class="text-green-600 sm:hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                         <path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z"></path>
+                         <path d="M9 12L11 14L15 10"></path>
+                    </svg>
+                    <span class="nav-text-secure whitespace-nowrap">Güvenli Ödeme</span>
+                </div>
+            </div>
+
+        </div>
+    </nav>
+
+
+    <script>
+        window.ServerSideTotal = @Model.CurrentTotal.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+    </script>
+
     <div class="w-full min-h-screen bg-gray-50 py-10 px-4 flex justify-center" id="mainCheckoutWrapper">
         <div class="w-full max-w-6xl flex flex-col lg:flex-row gap-8">            
             
@@ -1374,6 +1468,7 @@
             <!-- RIGHT / SUMMARY -->
             <div class="bg-white rounded-2xl p-6 shadow-md sticky top-24 h-fit border border-slate-200">
 
+                <input type="hidden" id="hiddenFinalTotal" value="@Model.CurrentTotal.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
                 <!-- Başlık -->
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-semibold text-slate-900">Sipariş Özeti</h3>

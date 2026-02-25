@@ -3,6 +3,7 @@ using App.Core.Entities.OrderManagment;
 using App.Infrastructure.User;
 using App.Persistance.DbContext;
 using App.Services.Services;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore; // DbContext işlemleri için
 using Newtonsoft.Json;
@@ -234,26 +235,41 @@ namespace App.RazorPages.Controllers
 
                     var request = JsonConvert.DeserializeObject<GeneralPaymentRequestDto>(tempSession.PaymentDataJson);
 
-                    // 4. Asıl Sipariş Metodunu Çalıştır
-                    bool result = await generalPayment.PaymentTransactionAsync(
-                        request.ShippingInfo,
-                        request.TotalAmount,
-                        request.SessionId,
-                        request.CouponCode,
-                        merchant_oid,
-                        request.UserId
-                    );
+                    bool result = false;
 
-                    // 5. İşlem Durumu
-                    if (result)
+                    if (request.IsQuickBuy && request.ProductId.HasValue)
                     {
-                        logger.LogInformation("Payment transaction completed successfully. MerchantOid: {MerchantOid}", merchant_oid);
+                        // Birim fiyatı toplamdan türet (Veya DTO'dan direkt al)
+                        decimal unitPrice = (request.TotalAmount ?? 0) / (request.Quantity ?? 1);
+
+                        result = await generalPayment.QuickPaymentTransactionAsync(
+                            request.ShippingInfo,
+                            request.ProductId.Value,
+                            request.Quantity ?? 1,
+                            request.ProductAttributeOptionId,
+                            unitPrice,
+                            request.UserId,
+                            request.SessionId,
+                            request.CouponCode,
+                            merchant_oid
+                        );
                     }
                     else
                     {
-                        logger.LogError("GeneralPayment returned false! Transaction failed for MerchantOid: {MerchantOid}", merchant_oid);
+                        result = await generalPayment.PaymentTransactionAsync(
+                            request.ShippingInfo,
+                            request.TotalAmount,
+                            request.SessionId,
+                            request.CouponCode,
+                            merchant_oid,
+                            request.UserId
+                        );
+                    }
 
-                        // İsteğe bağlı: Sipariş oluşturulamadıysa, adminin manuel deneyebilmesi için tekrar false'a çekilebilir.
+                    if (!result)
+                    {
+                        // Başarısız olursa logla ve gerekirse IsProcessed geri çekilebilir (Manuel müdahale için)
+                        logger.LogError("Transaction failed for OID: {MerchantOid}", merchant_oid);
                         await _context.TempPaymentSessions
                             .Where(x => x.MerchantOid == merchant_oid)
                             .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsProcessed, false));
