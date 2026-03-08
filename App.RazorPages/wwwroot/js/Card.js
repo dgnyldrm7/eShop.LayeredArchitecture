@@ -918,6 +918,7 @@ function openCouponModal() {
     }, 10);
 }
 
+
 function closeCouponModal() {
     const modal = document.getElementById("couponModal");
     const content = document.getElementById("couponModalContent");
@@ -929,8 +930,10 @@ function closeCouponModal() {
     }, 200);
 }
 
+
 async function applyCoupon() {
-    const couponCode = document.getElementById("couponInput").value.trim();
+    const couponInput = document.getElementById("couponInput");
+    const couponCode = couponInput.value.trim();
     const errorBox = document.getElementById("couponError");
 
     errorBox.classList.add("hidden");
@@ -945,34 +948,46 @@ async function applyCoupon() {
     const formData = new FormData();
     formData.append("couponCode", couponCode);
 
-    const response = await fetch("/sepet?handler=ApplyCoupon", {
-        method: "POST",
-        body: formData
-    });
+    try {
+        const response = await fetch("/sepet?handler=ApplyCoupon", {
+            method: "POST",
+            body: formData,
+            // Razor Pages için RequestVerificationToken gerekiyorsa buraya eklenebilir
+        });
 
-    const result = await response.json();
+        const result = await response.json();
 
-    if (!result.success) {
-        errorBox.innerHTML = result.message;
+        if (!result.success) {
+            errorBox.innerHTML = result.message;
+            errorBox.classList.remove("hidden");
+            return;
+        }
+
+        // 🟢 KUPON BAŞARIYLA UYGULANDI - POPUP GÖSTER
+        Swal.fire({
+            title: 'Kupon Uygulandı!',
+            text: result.message || 'İndirim tutarı sepetine yansıtıldı.',
+            icon: 'success',
+            confirmButtonText: 'Harika!',
+            confirmButtonColor: '#8B733B', // Altın/Vizon marka rengin
+            timer: 2000, // 2 saniye sonra otomatik kapanır
+            timerProgressBar: true
+        }).then(() => {
+            // 🟡 Popup kapandıktan sonra yönlendirme yap
+            closeCouponModal();
+
+            const url = new URL(window.location.href);
+            url.searchParams.set("coupon", couponCode);
+
+            // 🟩 Yeni URL'e yönlendir
+            window.location.href = url.toString();
+        });
+
+    } catch (error) {
+        console.error("Hata:", error);
+        errorBox.innerHTML = "Bir sorun oluştu, lütfen tekrar deneyin.";
         errorBox.classList.remove("hidden");
-        return;
     }
-
-    // 🟢 Kupon başarıyla uygulandı
-    closeCouponModal();
-
-    // 🟡 Mevcut URL'i al
-    const url = new URL(window.location.href);
-
-    // 🟣 Bu URL'e kupon kodu parametresini ekle
-    url.searchParams.set("coupon", couponCode);
-
-    // 🔥 STEP / ID varsa ASLA KAYBOLMAZ
-    // ör: /sepet?step=payment → /sepet?step=payment&coupon=TEST10
-    // ör: /sepet?step=payment&id=XYZ → /sepet?step=payment&id=XYZ&coupon=TEST10
-
-    // 🟩 Yeni URL'e yönlendir (backend summary hesaplayacak)
-    window.location.href = url.toString();
 }
 
 
@@ -2034,7 +2049,9 @@ async function redirectToPayment() {
         function getCookie(name) {
             const value = `; ${document.cookie}`;
             const parts = value.split(`; ${name}=`);
-            if (parts.length === 2) return parts.pop().split('').shift();
+            if (parts.length === 2) {
+                return parts.pop().split(';').shift();
+            }
             return null;
         }
 

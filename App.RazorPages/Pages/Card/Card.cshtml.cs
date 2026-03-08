@@ -406,7 +406,6 @@ namespace App.RazorPages.Pages
                 return new JsonResult(new { success = false, message = "Kupon kodu boş olamaz." });
 
             var sessionId = Request.Cookies["Morlido_Cart_SessionID"];
-            var user = await userService.GetCurrentUserAsync();
 
             // Kupon doğrulama
             var couponCheck = await allCouponService.CheckCouponExists(couponCode);
@@ -416,15 +415,16 @@ namespace App.RazorPages.Pages
 
             var coupon = couponCheck.Data as Coupon;
 
-            if (!coupon.IsActive || coupon.EndDate < DateTime.Now)
-                return new JsonResult(new { success = false, message = "Bu kuponun kullanım süresi dolmuş." });
+            if (coupon == null || !coupon.IsActive || coupon.EndDate < DateTime.Now)
+                return new JsonResult(new { success = false, message = "Bu kuponun kullanım süresi dolmuş veya geçersiz." });
 
-            // Yeni summary
+            // Yeni summary (Kuponlu hesaplama)
             var summary = await _cartService.GetCartSummaryAsync(sessionId, couponCode);
 
             return new JsonResult(new
             {
                 success = true,
+                message = $"'{couponCode}' kuponu başarıyla uygulandı!", // Popup'ta görünecek mesaj
                 subtotal = summary.Subtotal,
                 discount = summary.DiscountAmount,
                 cargo = summary.CargoFee,

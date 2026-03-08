@@ -15,6 +15,11 @@ using Serilog;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.AddServerHeader = false;
+});
+
 string connectionString = "server=78.142.210.82\\MSSQLSERVER2022;database=EcommerceDataBase;user=morlidoecom;password=61884063Aa*;TrustServerCertificate=True";
 
 builder.Services.AddHangfire(config =>

@@ -33,6 +33,7 @@
     <meta name="keywords" content="@(Model.Product.Name.ToLower()), morlido, ev tekstili, mutfak tekstili, @(Model.CategoryName.ToLower())" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href="@currentUrl" />
+    <link rel="icon" type="image/png" href="/siteimage/morlido-favicon.png" />
 
     @if (Model.ProductPhotos != null && Model.ProductPhotos.Any())
     {
@@ -42,6 +43,10 @@
     <meta property="og:type" content="product" />
     <meta property="og:title" content="@Model.Product.Name — Morlido" />
     <meta property="og:description" content="@ViewData["MetaDescription"]" />
+    <meta name="copyright" content="Bu Websitesinin Tüm Hakları Morlido.com'a Aittir">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="Morlido">
+    <meta name="publisher" content="Morlido">
     <meta property="og:url" content="@currentUrl" />
     <meta property="og:site_name" content="Morlido" />
     <meta property="og:image" content="@productImg" />
@@ -96,10 +101,63 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="stylesheet" href="~/css/ProductDetail.css" />
+
+    <script>
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '1506561283752100');
+        fbq('track', 'PageView');
+    </script>
+    <noscript>
+        <img height="1" width="1" style="display:none"
+             src="https://www.facebook.com/tr?id=1506561283752100&ev=PageView&noscript=1" />
+    </noscript>
+    <script>
+    document.addEventListener("click", function (e) {
+
+        const el = e.target.closest("[data-analytics]");
+        if (!el) return;
+
+        const eventName = el.dataset.analytics;
+        const value = el.dataset.analyticsValue;
+
+        // context
+        const container = el.closest("[data-analytics-context]");
+
+        const payload = {};
+
+        if (value) payload.value = value;
+
+        if (container) {
+            if (container.dataset.analyticsContext)
+                payload.context = container.dataset.analyticsContext;
+
+            if (container.dataset.productId)
+                payload.productId = container.dataset.productId;
+
+            if (container.dataset.category)
+                payload.category = container.dataset.category;
+        }
+
+        if (typeof fbq !== "undefined") {
+            fbq("trackCustom", eventName, payload);
+        }
+
+        if (typeof gtag !== "undefined") {
+            gtag("event", eventName, payload);
+        }
+
+    });
+    </script>
 </head>
 <body>
 
-    <!-- ========= SKELETON LOADING ========= -->
     <div class="skeleton-page" id="skeletonPage" aria-hidden="true">
         <div class="sk-navbar">
             <div class="sk-bone sk-logo"></div>
@@ -132,31 +190,25 @@
         </div>
     </div>
 
-    <!-- ========= REAL CONTENT ========= -->
     <div class="real-content" id="realContent" style="display:none">
 
-        <!-- Navbar (minimal — product detail focus) -->
-        <!-- Navbar (ultra minimal — mobile focus) -->
         <header class="mnav-minimal" id="morlidoNav">
             <div class="mnav-min-inner">
 
-                <!-- Left: Back Icon -->
                 <a href="javascript:history.back()" class="mnav-min-back" aria-label="Geri Dön">
                     <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                 </a>
 
-                <!-- Center: Logo -->
                 <a href="https://morlido.com" class="mnav-min-logo" aria-label="Morlido Ana Sayfa">
                     <img src="https://morlido.com/siteimage/morlido-logotype-gold@4x.png" alt="Morlido" width="100"
                         height="22" />
                 </a>
 
-                <!-- Right: Icons -->
-                    <div class="mnav-min-icons">
+                <div class="mnav-min-icons">
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
                             <div class="user-menu-wrapper js-user-wrapper">
-                                <button type="button" class="mnav-min-icon js-user-trigger" aria-label="Hesabım">
+                                <button type="button" class="mnav-min-icon js-user-trigger" aria-label="Hesabım" data-analytics="UserMenuOpen">
                                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                         <circle cx="12" cy="7" r="4"></circle>
@@ -166,22 +218,22 @@
                                 <div class="user-dropdown">
                                     <div class="user-email">@User.Identity.Name</div>
                                     <div class="user-divider"></div>
-                                    <a href="/User/Account" class="user-link">Hesabım</a>
-                                    <a href="/User/Logout" class="user-link">Çıkış Yap</a>
+                                    <a href="/User/Account" class="user-link" data-analytics="GoToAccount">Hesabım</a>
+                                    <a href="/User/Logout" class="user-link" data-analytics="Logout">Çıkış Yap</a>
                                 </div>
                             </div>
                         }
                         else
                         {
-                            <a href="/User/Login" class="mnav-min-icon" aria-label="Giriş Yap">
+                            <a href="/User/Login" class="mnav-min-icon" aria-label="Giriş Yap" data-analytics="GoToLogin">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                     <circle cx="12" cy="7" r="4"></circle>
                                 </svg>
                             </a>
                         }
-    
-                        <a href="/sepet" class="mnav-min-icon mnav-min-cart">
+ 
+                        <a href="/sepet" class="mnav-min-icon mnav-min-cart" data-analytics="ViewCart">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                 <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                                 <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -196,7 +248,6 @@
 
 
 
-        <!-- Breadcrumb -->
         <nav class="breadcrumb-bar" aria-label="Breadcrumb">
             <ol class="breadcrumb-inner">
                 <li><a href="https://morlido.com">Ana Sayfa</a></li>
@@ -210,13 +261,12 @@
         </nav>
 
         <main class="page-wrapper">
-            <article class="product-grid">
+            <article class="product-grid" data-analytics-context="ProductDetail" data-product-id="@Model.Product.Id" data-category="@Model.CategoryName">
 
-                <!-- Gallery -->
-               <div class="gallery-col">
+                <div class="gallery-col">
                  <div class="gallery-main" id="galleryMain">
                      <div class="campaign-badge">Avantajlı Ürün</div>
-                     <button class="zoom-btn desktop-only" id="zoomBtn" aria-label="Fotoğrafı büyüt"><i
+                     <button class="zoom-btn desktop-only" id="zoomBtn" aria-label="Fotoğrafı büyüt" data-analytics="ViewImageZoom"><i
                              class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i></button>
          
                      <button class="gallery-nav gallery-prev" id="galleryPrev" aria-label="Önceki görsel"><i
@@ -292,13 +342,11 @@
                  </div>
              </div>
 
-                <!-- Info -->
                 <div class="info-col">
                     <h1 class="product-title" itemprop="name">@Model.Product.Name
                     </h1>
 
 
-                    <!-- Price -->
                     <div class="price-block" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
                         <meta itemprop="priceCurrency" content="TRY" />
                         <meta itemprop="availability" content="https://schema.org/InStock" />
@@ -339,7 +387,7 @@
                             <input type="hidden" name="productId" value="@Model.Product.Id" />
                             <input name="__RequestVerificationToken" type="hidden" value='@Antiforgery.GetAndStoreTokens(HttpContext).RequestToken' />
 
-                            <button type="button" class="fav-btn" id="favBtn" aria-label="Favorilere Ekle">
+                            <button type="button" class="fav-btn" id="favBtn" aria-label="Favorilere Ekle" data-analytics="AddToWishlist" data-analytics-value="@Model.Product.Id">
                                 @if (Model.IsFavorite)
                                 {
                                     <i class="fa-solid fa-heart" style="color:#e53e3e;"></i>
@@ -353,7 +401,6 @@
 
                     </div>
 
-                    <!-- Premium Opportunity Block -->
                     <div class="opportunity-block pulse-attention" role="status">
                         <div class="ob-icon-bg">
                             <i class="fa-solid fa-clock text-accent" aria-hidden="true"></i>
@@ -370,38 +417,17 @@
 
 
 
-                    <!-- Color 
-                    <div class="field-group">
-                        <label class="field-label">Renk: <strong id="selectedColor">Krem / Gold</strong></label>
-                        <div class="color-row">
-                            <button class="color-dot active" data-color="Krem / Gold"
-                                style="background:linear-gradient(135deg,#f5f0e3 50%,#c6922a 50%)" title="Krem / Gold"
-                                aria-label="Renk: Krem / Gold"></button>
-                            <button class="color-dot" data-color="Beyaz / Gümüş"
-                                style="background:linear-gradient(135deg,#fff 50%,#b0b0b0 50%)" title="Beyaz / Gümüş"
-                                aria-label="Renk: Beyaz / Gümüş"></button>
-                            <button class="color-dot" data-color="Bordo / Gold"
-                                style="background:linear-gradient(135deg,#800020 50%,#c6922a 50%)" title="Bordo / Gold"
-                                aria-label="Renk: Bordo / Gold"></button>
-                            <button class="color-dot" data-color="Lacivert / Krem"
-                                style="background:linear-gradient(135deg,#1a2744 50%,#f5f0e3 50%)"
-                                title="Lacivert / Krem" aria-label="Renk: Lacivert / Krem"></button>
-                        </div>
-                    </div>
-                    -->
-
                     @if(Model.CategoryName == "Tekstil")
                     {
                         var minPriceSizeId = Model.ProductSizes
                             .OrderBy(x => x.Price)
                             .FirstOrDefault()?.Id;
 
-                         <!-- Size (En x Boy dropdown) -->
-                        <div class="field-group">
+                         <div class="field-group">
                             <div class="size-label-row">
                                 <label class="field-label" for="sizeSelect">En x Boy</label>
                                 <button class="size-guide-btn" id="sizeGuideBtn" type="button"
-                                    aria-label="Ölçü rehberini aç">
+                                    aria-label="Ölçü rehberini aç" data-analytics="ViewSizeGuide">
                                     <i class="fa-solid fa-ruler-combined" aria-hidden="true"></i> Ölçü Rehberi
                                 </button>
                             </div>
@@ -409,7 +435,7 @@
                                 <select class="field-select"
                                     id="sizeSelect"
                                     data-product-id="@Model.Product.Id"
-                                    aria-label="Masa örtüsü ölçüsü seçiniz">
+                                    aria-label="Masa örtüsü ölçüsü seçiniz" data-analytics="ChangeSize">
                                     <option value="" disabled selected>Ölçü seçiniz…</option>
                                     @foreach (var attr in Model.ProductSizes)
                                     {
@@ -429,7 +455,6 @@
                     }
 
 
-                    <!-- Qty + Cart -->
                     <div class="field-group"><label class="field-label">Adet</label></div>
                     <div class="cart-row">
                         <div class="qty-control">
@@ -439,12 +464,12 @@
                             <button class="qty-btn" id="qtyPlus" aria-label="Adet artır"><i class="fa-solid fa-plus"
                                     aria-hidden="true"></i></button>
                         </div>
-                        <button class="btn-cart" id="addToCartBtn" data-product-id="@Model.Product.Id">
+                        <button class="btn-cart" id="addToCartBtn" data-product-id="@Model.Product.Id" data-analytics="AddToCart" data-analytics-value="@Model.Product.DiscountPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">
                             <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Sepete Ekle
                         </button>
                     </div>
 
-                    <button class="btn-buy-now" id="buyNowBtn"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Hemen
+                    <button class="btn-buy-now" id="buyNowBtn" data-analytics="InitiateCheckout"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Hemen
                         Satın Al
                     </button>
 
@@ -453,7 +478,6 @@
                     </div>
 
 
-                    <!-- Cargo -->
                     <div class="cargo-box">
                         <div class="cargo-item"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i>
                             <strong>500 TL Üzeri Kargo Ücretsiz</strong>
@@ -464,7 +488,6 @@
                     </div>
 
 
-                    <!-- Trust -->
                     <div class="trust-row">
                         <div class="trust-chip"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Orijinal
                             Ürün</div>
@@ -473,7 +496,6 @@
                         <div class="trust-chip"><i class="fa-solid fa-lock" aria-hidden="true"></i> Güvenli Ödeme</div>
                     </div>
 
-                    <!-- Payment -->
                     <div class="payment-section">
                         <span class="section-label">Ödeme Seçenekleri:</span>
                         <div class="po-grid">
@@ -491,7 +513,6 @@
                         </div>
                     </div>
 
-                    <!-- Minimal WhatsApp Support -->
                     <div class="whatsapp-minimal">
                         <div class="wm-left">
                             <i class="fa-brands fa-whatsapp wm-icon" aria-hidden="true"></i>
@@ -504,12 +525,12 @@
                             class="wm-btn"
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label="WhatsApp üzerinden canlı destek alın">
+                            aria-label="WhatsApp üzerinden canlı destek alın"
+                            data-analytics="ContactSupport" data-analytics-value="WhatsApp">
                             Bize Yazın
                         </a>
                     </div>
 
-                    <!-- AI Insight Banner (Compact) -->
                     <div class="ai-summary-compact" aria-label="Yapay Zeka Analizi">
                         <i class="fa-solid fa-wand-magic-sparkles ai-compact-icon" aria-hidden="true"></i>
                         <p class="ai-compact-text">
@@ -519,41 +540,45 @@
                         </p>
                     </div>
 
-                    <!-- Social Share -->
-                        <div class="share-section" aria-label="Ürünü paylaş">
+                    <div class="share-section" aria-label="Ürünü paylaş">
                             <span class="section-label">Paylaş:</span>
                             <div class="share-row">
                                 @* Facebook *@
                                 <a href="https://www.facebook.com/sharer/sharer.php?u=@encodedUrl"
                                    class="share-btn share-fb" target="_blank" rel="noopener noreferrer"
-                                   aria-label="Facebook'ta paylaş" title="Facebook'ta paylaş">
+                                   aria-label="Facebook'ta paylaş" title="Facebook'ta paylaş"
+                                   data-analytics="Share" data-analytics-value="Facebook">
                                     <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
                                 </a>
 
                                 @* X (Twitter) *@
                                 <a href="https://twitter.com/intent/tweet?text=@(encodedTitle)&url=@encodedUrl"
                                    class="share-btn share-x" target="_blank" rel="noopener noreferrer"
-                                   aria-label="X'te paylaş" title="X (Twitter)'da paylaş">
+                                   aria-label="X'te paylaş" title="X (Twitter)'da paylaş"
+                                   data-analytics="Share" data-analytics-value="X">
                                     <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
                                 </a>
 
                                 @* Pinterest *@
                                 <a href="https://pinterest.com/pin/create/button/?url=@encodedUrl&description=@encodedTitle"
                                    class="share-btn share-pin" target="_blank" rel="noopener noreferrer"
-                                   aria-label="Pinterest'te paylaş" title="Pinterest'te paylaş">
+                                   aria-label="Pinterest'te paylaş" title="Pinterest'te paylaş"
+                                   data-analytics="Share" data-analytics-value="Pinterest">
                                     <i class="fa-brands fa-pinterest-p" aria-hidden="true"></i>
                                 </a>
 
                                 @* WhatsApp *@
                                 <a href="https://wa.me/?text=@(encodedTitle)%20@encodedUrl"
                                    class="share-btn share-wa" target="_blank" rel="noopener noreferrer"
-                                   aria-label="WhatsApp'ta paylaş" title="WhatsApp'ta paylaş">
+                                   aria-label="WhatsApp'ta paylaş" title="WhatsApp'ta paylaş"
+                                   data-analytics="Share" data-analytics-value="WhatsAppShare">
                                     <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
                                 </a>
 
                                 @* Link Kopyala (JS bu ID'yi kullanacak) *@
                                 <button class="share-btn share-copy" id="shareCopyBtn" aria-label="Linki kopyala"
-                                        title="Linki kopyala" data-url="@currentFullUrl">
+                                        title="Linki kopyala" data-url="@currentFullUrl"
+                                        data-analytics="Share" data-analytics-value="CopyLink">
                                     <i class="fa-solid fa-link" aria-hidden="true"></i>
                                 </button>
                             </div>
@@ -561,7 +586,6 @@
 
                     <div class="detail-sections" role="region" aria-label="Ürün detayları">
 
-                        <!-- Premium Description Area -->
                         <div class="detail-section open" id="descSection">
                             <button class="section-toggle" aria-expanded="true" aria-controls="descPanel">
                                 <span><i class="fa-solid fa-align-left text-accent" style="margin-right: 8px;"></i> Ürün
@@ -601,7 +625,6 @@
                             </div>
                         </div>
 
-                        <!-- Premium Specifications Area -->
                         <div class="detail-section open" id="specSection">
                             <button class="section-toggle" aria-expanded="true" aria-controls="specPanel">
                                 <span><i class="fa-solid fa-list-ul text-accent" style="margin-right: 8px;"></i> Ürün
@@ -618,7 +641,7 @@
                                         </tr>
                                         <tr>
                                             <td class="sl"><i class="fa-solid fa-barcode"></i> Ürün Kodu</td>
-                                            <td class="sv skeleton-text">PRD-0001</td>
+                                            <td class="sv skeleton-text">@Model.Product.Id</td>
                                         </tr>
                                         <tr>
                                             <td class="sl"><i class="fa-solid fa-layer-group"></i> Materyal / İçerik
@@ -648,7 +671,6 @@
                             </div>
                         </div>
 
-                        <!-- Premium Shipping & Returns Area -->
                         <div class="detail-section open" id="shipSection">
                             <button class="section-toggle" aria-expanded="true" aria-controls="shipPanel">
                                 <span><i class="fa-solid fa-box-open text-accent" style="margin-right: 8px;"></i>
@@ -697,7 +719,6 @@
 
                     @if(Model.CategoryName == "Tekstil")
                     {
-                        <!-- PREMIUM TRUST / CRO SECTION (Moved to Desktop Right Column) -->
                         <div class="tech-showcase" aria-label="Leke Tutmaz Teknoloji Gösterimi">
                             <div class="ts-content">
                                 <span class="ts-tag"><i class="fa-solid fa-shield-cat" aria-hidden="true"></i> ONAYLI
@@ -724,7 +745,7 @@
                                 <div class="ts-surface"></div>
                             </div>
                         </div>
-                    }                    
+                    }                  
                 </div>
     </div>
     </article>
@@ -733,7 +754,6 @@
 
     @if(Model.CategoryName == "Tekstil")
     {
-        <!-- Size Guide Modal -->
         <div class="modal-overlay" id="sizeGuideModal" role="dialog" aria-modal="true" aria-labelledby="sgTitle">
             <div class="modal-box">
                 <div class="modal-header">
@@ -797,7 +817,6 @@
     }
     
 
-    <!-- Mobile Fullscreen Slider (Trendyol-style) -->
     <div class="mobile-slider" id="mobileSlider" role="dialog" aria-modal="true" aria-label="Ürün görselleri">
         <div class="ms-header">
             <span class="ms-counter" id="msCounter">1 / 4</span>
@@ -806,13 +825,11 @@
         </div>
         <div class="ms-viewport" id="msViewport">
             <div class="ms-track" id="msTrack">
-                <!-- images cloned via JS -->
-            </div>
+                </div>
         </div>
         <div class="ms-dots" id="msDots"></div>
     </div>
 
-    <!-- Mobile Sticky CTA -->
     <div class="mobile-sticky" id="mobileSticky">
         <div class="sticky-left">
 
@@ -830,18 +847,10 @@
 
 
         </div>
-        <button class="btn-cart s-cart" id="stickyCartBtn" data-product-id="@Model.Product.Id">
+        <button class="btn-cart s-cart" id="stickyCartBtn" data-product-id="@Model.Product.Id" data-analytics="AddToCart" data-analytics-value="@Model.Product.DiscountPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">
             <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Sepete Ekle 
         </button>
     </div>
-
-
-
-
-    <!-- ═══════════════════════════════
-             BU ÜRÜNÜ ALAN BUNLARI DA ALDI
-             ═══════════════════════════════ -->
-    
 
 
 
@@ -928,16 +937,11 @@
     </div>
 </footer>
 
-    </div><!-- /real-content -->
-
-
-    <!-- Toast -->
     <div class="toast" id="toast" role="status" aria-live="polite">
         <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
         <span id="toastText"></span>
     </div>
 
-    <!-- Desktop Lightbox -->
     <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Görsel büyütme">
         <button class="lb-close" id="lbClose" aria-label="Kapat"><i class="fa-solid fa-xmark"
                 aria-hidden="true"></i></button>
